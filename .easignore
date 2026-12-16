@@ -1,0 +1,9 @@
+# EAS uploads from the git root. Keep local env files and build output out.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+**/.expo/
+**/dist/
+**/android/
+**/ios/
