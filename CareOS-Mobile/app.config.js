@@ -19,5 +19,23 @@ module.exports = ({ config }) => {
       );
     }
   }
+
+  // Invite links (https://<web app>/invite/<token>) open straight in the app. Android checks that the web
+  // app allows this: CareOs/client/public/.well-known/assetlinks.json must list the APK's signing key.
+  const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? '';
+  if (webUrl.startsWith('https://')) {
+    config.android = {
+      ...config.android,
+      intentFilters: [
+        ...(config.android?.intentFilters ?? []),
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: [{ scheme: 'https', host: new URL(webUrl).host, pathPrefix: '/invite/' }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
+    };
+  }
   return config;
 };
