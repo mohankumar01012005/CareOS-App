@@ -1,0 +1,396 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { getErrorMessageKey } from '@/api/errors';
+import {
+  APPETITE,
+  BOWEL,
+  MOODS,
+  NOTE_SHIFTS,
+  type Appetite,
+  type Bowel,
+  type Mood,
+  type NoteCategory,
+  type NoteShift,
+  type NoteUrgency,
+  type VitalsSnapshot,
+} from '@/api/notes.api';
+import { NumberPad } from '@/components/health/NumberPad';
+import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
+import { AppText, BottomSheet, Button, Chip, Icon, Notice, Screen, TopBar } from '@/components/ui';
+import { Colors, Fonts, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift } from '@/features/notes/labels';
+import { useCreateNote } from '@/features/notes/use-notes';
+import { localDateString } from '@/utils/time';
+
+type ReadingKind = 'bp' | 'sugar' | 'spo2';
+
+/** Add a duty note — mostly taps, typing is optional (kit screen 7). */
+export default function AddNoteScreen() {
+  const { t } = useTranslation();
+  const { circle, can } = useActiveCircle();
+  const create = useCreateNote(circle?.id ?? '');
+
+  const [category, setCategory] = useState<NoteCategory>('HANDOVER');
+  const [shift, setShift] = useState<NoteShift>(currentShift());
+  const [urgency, setUrgency] = useState<NoteUrgency>('NORMAL');
+  const [appetite, setAppetite] = useState<Appetite | null>(null);
+  const [mood, setMood] = useState<Mood | null>(null);
+  const [bowel, setBowel] = useState<Bowel | null>(null);
+  const [vitals, setVitals] = useState<VitalsSnapshot>({});
+  const [text, setText] = useState('');
+  const [reading, setReading] = useState<ReadingKind | null>(null);
+  const [tried, setTried] = useState(false);
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
+  const toggle = <T,>(cur: T | null, v: T, set: (x: T | null) => void) => set(cur === v ? null : v);
+
+  // Nothing typed? Build the note text from the chips so the family still gets a readable note.
+  const autoText = [
+    appetite && `${t('notes.quick.food')}: ${t(`notes.appetite.${appetite}`)}`,
+    mood && `${t('notes.quick.mood')}: ${t(`notes.mood.${mood}`)}`,
+    bowel && `${t('notes.quick.toilet')}: ${t(`notes.bowel.${bowel}`)}`,
+  ]
+    .filter(Boolean)
+    .join(' • ');
+  const hasVitals = !!(vitals.bpSystolic || vitals.bloodSugar || vitals.spO2);
+  const content = text.trim() || autoText || (hasVitals ? t('notes.readingsOnly') : '');
+  const empty = content.length < 2;
+
+  const save = () => {
+    setTried(true);
+    if (empty) return;
+    create.mutate(
+      {
+        content,
+        category,
+        shift,
+        urgency,
+        noteDate: localDateString(),
+        dietMood: appetite || mood || bowel ? { appetite, mood, bowelMovement: bowel } : undefined,
+        vitalsSnapshot: hasVitals ? vitals : undefined,
+      },
+      { onSuccess: goBack },
+    );
+  };
+
+  if (!can.addNote) {
+    return (
+      <Screen header={<TopBar title={t('notes.addTitle')} onBack={goBack} />}>
+        <Notice tone="info" icon="lock" message={t('notes.readOnly')} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen
+      header={<TopBar title={t('notes.addTitle')} onBack={goBack} />}
+      gap={Spacing.xl}
+      footer={<Button title={t('notes.save')} icon="check" loading={create.isPending} onPress={save} />}>
+      <Field label={t('notes.form.type')}>
+        {ADD_CATEGORIES.map((c) => (
+          <Chip key={c} label={t(`notes.categories.${c}`)} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
+        ))}
+      </Field>
+
+      <Field label={t('notes.form.shift')}>
+        {NOTE_SHIFTS.map((s) => (
+          <Chip key={s} label={t(`slots.${s}`)} selected={shift === s} onPress={() => setShift(s)} />
+        ))}
+      </Field>
+
+      <Field label={t('notes.form.urgency')}>
+        <UrgencyChip label={t('notes.urgency.NORMAL')} tone="success" selected={urgency === 'NORMAL'} onPress={() => setUrgency('NORMAL')} />
+        <UrgencyChip label={t('notes.urgency.URGENT')} tone="danger" selected={urgency === 'URGENT'} onPress={() => setUrgency('URGENT')} />
+      </Field>
+
+      {/* Quick tap — no typing needed */}
+      <View style={styles.card}>
+        <AppText variant="titleMd">{t('notes.quick.title')}</AppText>
+        <QuickRow label={t('notes.quick.foodLabel')}>
+          {APPETITE.map((a) => (
+            <Chip key={a} label={t(`notes.appetite.${a}`)} selected={appetite === a} onPress={() => toggle(appetite, a, setAppetite)} />
+          ))}
+        </QuickRow>
+        <QuickRow label={t('notes.quick.moodLabel')}>
+          {MOODS.map((m) => (
+            <Chip key={m} label={t(`notes.mood.${m}`)} selected={mood === m} onPress={() => toggle(mood, m, setMood)} />
+          ))}
+        </QuickRow>
+        <QuickRow label={t('notes.quick.toiletLabel')}>
+          {BOWEL.map((b) => (
+            <Chip key={b} label={t(`notes.bowel.${b}`)} selected={bowel === b} onPress={() => toggle(bowel, b, setBowel)} />
+          ))}
+        </QuickRow>
+      </View>
+
+      {/* Optional readings */}
+      <View style={styles.card}>
+        <View style={styles.cardHead}>
+          <AppText variant="titleMd" style={styles.flex}>
+            {t('notes.readings.title')}
+          </AppText>
+          <Pressable onPress={() => router.push('/health/record')} accessibilityRole="link" hitSlop={8} style={styles.link}>
+            <AppText variant="labelMd" color="primary">
+              {t('notes.readings.fullKeypad')}
+            </AppText>
+          </Pressable>
+        </View>
+        <View style={styles.tiles}>
+          <Tile
+            label={t('notes.readings.bp')}
+            value={vitals.bpSystolic && vitals.bpDiastolic ? `${vitals.bpSystolic}/${vitals.bpDiastolic}` : null}
+            onPress={() => setReading('bp')}
+          />
+          <Tile label={t('notes.readings.sugar')} value={vitals.bloodSugar ? String(vitals.bloodSugar) : null} onPress={() => setReading('sugar')} />
+          <Tile label={t('notes.readings.spo2')} value={vitals.spO2 ? `${vitals.spO2}%` : null} onPress={() => setReading('spo2')} />
+        </View>
+      </View>
+
+      <View style={styles.field}>
+        <AppText variant="labelMd">{t('notes.form.text')}</AppText>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          placeholder={t('notes.form.textPlaceholder')}
+          placeholderTextColor={Colors.textSecondary}
+          multiline
+          maxLength={3000}
+          textAlignVertical="top"
+          style={styles.textarea}
+          accessibilityLabel={t('notes.form.text')}
+        />
+        <View style={styles.twoCol}>
+          <SoonButton icon="mic" label={t('notes.form.voice')} />
+          <SoonButton icon="camera" label={t('notes.form.photo')} />
+        </View>
+      </View>
+
+      {tried && empty ? <Notice tone="warning" message={t('notes.form.empty')} /> : null}
+      {create.isError ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
+
+      <ReadingSheet
+        kind={reading}
+        onClose={() => setReading(null)}
+        onDone={(kind, m) => {
+          setVitals((v) => {
+            if (kind === 'bp') return { ...v, bpSystolic: m.systolic ?? null, bpDiastolic: m.diastolic ?? null };
+            if (kind === 'sugar') return { ...v, bloodSugar: m.sugarLevel ?? null };
+            return { ...v, spO2: m.spO2 ?? null };
+          });
+          setReading(null);
+        }}
+      />
+    </Screen>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <AppText variant="labelMd">{label}</AppText>
+      <View style={styles.chips}>{children}</View>
+    </View>
+  );
+}
+
+function QuickRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.quickRow} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <AppText variant="labelMd" color="textSecondary">
+        {label}
+      </AppText>
+      <View style={styles.chips}>{children}</View>
+    </View>
+  );
+}
+
+function UrgencyChip({ label, tone, selected, onPress }: { label: string; tone: 'success' | 'danger'; selected: boolean; onPress: () => void }) {
+  const soft = tone === 'success' ? Colors.successSoft : Colors.dangerSoft;
+  const strong = tone === 'success' ? Colors.success : Colors.danger;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      style={[styles.urgency, { backgroundColor: soft, borderColor: selected ? strong : 'transparent' }]}>
+      <Icon name={selected ? 'check' : tone === 'success' ? 'unchecked' : 'error'} size={18} color={tone === 'success' ? 'onSuccessSoft' : 'onDangerSoft'} />
+      <AppText variant="labelMd" color={tone === 'success' ? 'onSuccessSoft' : 'onDangerSoft'}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+function Tile({ label, value, onPress }: { label: string; value: string | null; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value ?? '--'}`}
+      style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
+      <AppText variant="labelSm" color="textSecondary" align="center">
+        {label}
+      </AppText>
+      <AppText variant="label" color={value ? 'text' : 'textSecondary'} align="center" style={styles.num}>
+        {value ?? '--'}
+      </AppText>
+    </Pressable>
+  );
+}
+
+function SoonButton({ icon, label }: { icon: 'mic' | 'camera'; label: string }) {
+  return (
+    <View style={styles.soon} accessible accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityLabel={label}>
+      <Icon name={icon} size={20} color="textSecondary" />
+      <AppText variant="labelSm" color="textSecondary" style={styles.shrink}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+/** Number pad in a sheet for the note's quick BP / Sugar / SpO₂ readings. */
+function ReadingSheet({
+  kind,
+  onClose,
+  onDone,
+}: {
+  kind: ReadingKind | null;
+  onClose: () => void;
+  onDone: (kind: ReadingKind, m: { systolic?: number | null; diastolic?: number | null; sugarLevel?: number | null; spO2?: number | null }) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <BottomSheet visible={!!kind} title={kind ? t(`notes.readings.${kind}Title`) : ''} onClose={onClose}>
+      {kind ? <ReadingPad key={kind} kind={kind} onDone={(m) => onDone(kind, m)} /> : null}
+    </BottomSheet>
+  );
+}
+
+function ReadingPad({ kind, onDone }: { kind: ReadingKind; onDone: (m: Record<string, number | undefined>) => void }) {
+  const { t } = useTranslation();
+  const fields: PadField[] = useMemo(
+    () =>
+      kind === 'bp'
+        ? [
+            { key: 'systolic', decimals: false, maxLen: 3, label: t('health.fields.systolic') },
+            { key: 'diastolic', decimals: false, maxLen: 3, label: t('health.fields.diastolic') },
+          ]
+        : kind === 'sugar'
+          ? [{ key: 'sugarLevel', decimals: false, maxLen: 3, label: 'mg/dL' }]
+          : [{ key: 'spO2', decimals: false, maxLen: 3, label: '%' }],
+    [kind, t],
+  );
+  const pad = usePadInput(fields);
+  const m = pad.measurements as Record<string, number | undefined>;
+  const complete = fields.every((f) => m[f.key] !== undefined);
+  return (
+    <View style={styles.sheet}>
+      <ValueBoxes fields={fields} values={pad.values} active={pad.active} onSelect={pad.setActive} alertKeys={pad.invalid} />
+      {pad.invalid.length ? <Notice tone="warning" message={t('health.outOfRange')} /> : null}
+      <NumberPad onKey={pad.onKey} special={kind === 'bp' ? '/' : null} />
+      <Button title={t('common.done')} icon="check" disabled={!complete || pad.invalid.length > 0} onPress={() => onDone(m)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  shrink: {
+    flexShrink: 1,
+  },
+  field: {
+    gap: Spacing.sm,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    gap: Spacing.lg,
+  },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  link: {
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+  },
+  quickRow: {
+    gap: Spacing.sm,
+  },
+  urgency: {
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.pill,
+    borderWidth: 2,
+  },
+  tiles: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  tile: {
+    flex: 1,
+    minHeight: 64,
+    justifyContent: 'center',
+    padding: Spacing.sm,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
+  },
+  tilePressed: {
+    backgroundColor: Colors.primarySoft,
+  },
+  num: {
+    fontVariant: ['tabular-nums'],
+  },
+  textarea: {
+    minHeight: 96,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    fontSize: 16,
+    fontFamily: Fonts.regular,
+    color: Colors.text,
+  },
+  twoCol: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  soon: {
+    flex: 1,
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  sheet: {
+    gap: Spacing.md,
+  },
+});

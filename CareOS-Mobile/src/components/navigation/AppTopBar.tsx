@@ -1,0 +1,87 @@
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Avatar } from '@/components/home/TodayCards';
+import { AppText, Icon } from '@/components/ui';
+import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import { useSessionStore } from '@/store/session-store';
+
+/** Kit top bar on the main tabs: "Papa ▾" patient switcher, bell, my avatar. */
+export function AppTopBar({ onBell }: { onBell: () => void }) {
+  const { t } = useTranslation();
+  const user = useSessionStore((s) => s.user);
+  const { circle } = useActiveCircle();
+  const patientName = circle?.careRecipient?.fullName ?? circle?.name ?? '';
+
+  return (
+    <View style={styles.bar}>
+      <Pressable
+        onPress={() => router.push('/circle/choose')}
+        accessibilityRole="button"
+        accessibilityLabel={t('today.switchPatient', { name: patientName })}
+        style={styles.patientChip}>
+        <AppText variant="labelMd" color="onPrimarySoft" numberOfLines={1}>
+          {shortName(patientName)} ▾
+        </AppText>
+      </Pressable>
+      <View style={styles.actions}>
+        <Pressable onPress={onBell} accessibilityRole="button" accessibilityLabel={t('today.notifications')} style={styles.iconButton}>
+          <Icon name="bell" size={24} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.navigate('/more')}
+          accessibilityRole="button"
+          accessibilityLabel={t('today.profile', { name: user?.name ?? '' })}>
+          <Avatar name={user?.name} photo={user?.profilePhoto} size={TouchTarget.min} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** First word of a long name keeps the chip small ("Rameshwar Prasad" → "Rameshwar"). */
+function shortName(name: string) {
+  const first = name.trim().split(/\s+/)[0] ?? name;
+  return first.length > 14 ? `${first.slice(0, 13)}…` : first;
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    backgroundColor: Colors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  patientChip: {
+    flexShrink: 1,
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.primarySoft,
+    borderWidth: 1,
+    borderColor: 'rgba(15,107,92,0.2)',
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  iconButton: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+});

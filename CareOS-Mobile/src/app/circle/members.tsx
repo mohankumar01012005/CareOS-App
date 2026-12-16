@@ -1,0 +1,474 @@
+import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, Linking, Platform, Pressable, RefreshControl, Share, StyleSheet, View } from 'react-native';
+
+import { ASSIGNABLE_ROLES, type CircleMember } from '@/api/circles.api';
+import { getErrorMessageKey } from '@/api/errors';
+import { INVITE_ROLES, type CircleInvitation, type CreatedInvitation, type InviteRole } from '@/api/invitations.api';
+import { Avatar } from '@/components/home/TodayCards';
+import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { ROLE_ICONS, type Role } from '@/constants/roles';
+import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import {
+  inviteLink,
+  useChangeMemberRole,
+  useCircleMembers,
+  useCreateInvitation,
+  useInvitations,
+  useRemoveMember,
+  useRevokeInvitation,
+} from '@/features/circles/use-members';
+import { useSessionStore } from '@/store/session-store';
+import { daysFromToday } from '@/utils/time';
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Everyone looking after the patient, plus invites (main caretaker). */
+export default function MembersScreen() {
+  const { t } = useTranslation();
+  const { circle, can } = useActiveCircle();
+  const circleId = circle?.id ?? '';
+  const me = useSessionStore((s) => s.user);
+  const members = useCircleMembers(circleId);
+  const invites = useInvitations(circleId, can.manageMembers);
+  const revoke = useRevokeInvitation(circleId);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [managing, setManaging] = useState<CircleMember | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  /** Main caretaker can change anyone except themselves and the main caretaker. */
+  const canManage = (m: CircleMember) => can.manageMembers && m.user?.id !== me?.id && m.role !== 'MAIN_CARETAKER';
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
+
+  const confirmRevoke = (inv: CircleInvitation) => {
+    const run = () =>
+      revoke.mutate(inv.id, {
+        onSuccess: () => setToast(t('members.inviteCancelled')),
+        onError: (e) => setToast(t(getErrorMessageKey(e))),
+      });
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm?.(t('members.cancelConfirm', { email: inv.email }))) run();
+      return;
+    }
+    Alert.alert(t('members.cancelInvite'), t('members.cancelConfirm', { email: inv.email }), [
+      { text: t('common.back'), style: 'cancel' },
+      { text: t('members.cancelInvite'), style: 'destructive', onPress: run },
+    ]);
+  };
+
+  let body;
+  if (members.isPending) {
+    body = <LoadingState />;
+  } else if (!members.data) {
+    body = <ErrorState message={t(getErrorMessageKey(members.error))} onRetry={() => members.refetch()} retrying={members.isFetching} />;
+  } else {
+    const list = members.data.members;
+    body = (
+      <>
+        <View style={styles.card}>
+          {list.map((m, i) => (
+            <MemberRow
+              key={m.id}
+              member={m}
+              isMe={m.user?.id === me?.id}
+              divider={i > 0}
+              onManage={canManage(m) ? () => setManaging(m) : undefined}
+            />
+          ))}
+        </View>
+        {list.some(canManage) ? (
+          <AppText variant="small" color="textSecondary">
+            {t('members.tapToChange')}
+          </AppText>
+        ) : null}
+      </>
+    );
+  }
+
+  const pending = invites.data ?? [];
+
+  return (
+    <View style={styles.flex}>
+      <Screen
+        header={<TopBar title={t('members.title')} onBack={goBack} />}
+        footer={can.manageMembers ? <Button title={t('members.invite')} icon="personAdd" onPress={() => setInviteOpen(true)} /> : undefined}
+        refreshControl={
+          <RefreshControl
+            refreshing={members.isRefetching}
+            onRefresh={() => {
+              void members.refetch();
+              if (can.manageMembers) void invites.refetch();
+            }}
+            colors={[Colors.primary]}
+          />
+        }>
+        <AppText color="textSecondary">{t('members.subtitle', { name: circle?.careRecipient?.fullName ?? '' })}</AppText>
+        {body}
+
+        {can.manageMembers && pending.length ? (
+          <>
+            <AppText variant="titleMd">{t('members.pending')}</AppText>
+            <View style={styles.card}>
+              {pending.map((inv, i) => {
+                const days = Math.max(0, daysFromToday(inv.expiresAt));
+                return (
+                  <View key={inv.id} style={[styles.row, i > 0 && styles.divider]}>
+                    <View style={styles.pendingIcon}>
+                      <Icon name="email" size={22} color="onAccentSoft" />
+                    </View>
+                    <View style={styles.flex}>
+                      <AppText variant="label" numberOfLines={1}>
+                        {inv.email}
+                      </AppText>
+                      <AppText variant="small" color="textSecondary">
+                        {t(`roles.${inv.role}`)} • {t('members.expiresIn', { count: days })}
+                      </AppText>
+                    </View>
+                    <Pressable
+                      onPress={() => confirmRevoke(inv)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('members.cancelInviteFor', { email: inv.email })}
+                      style={styles.iconBtn}>
+                      <Icon name="close" size={22} color="textSecondary" />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+            <AppText variant="small" color="textSecondary">
+              {t('members.pendingHelp')}
+            </AppText>
+          </>
+        ) : null}
+
+        {!can.manageMembers ? <Notice tone="info" message={t('members.viewOnly')} /> : null}
+      </Screen>
+
+      <InviteSheet
+        visible={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        circleId={circleId}
+        patient={circle?.careRecipient?.fullName ?? ''}
+        inviter={me?.name ?? ''}
+      />
+      <ManageSheet
+        member={managing}
+        circleId={circleId}
+        patient={circle?.careRecipient?.fullName ?? ''}
+        onClose={() => setManaging(null)}
+        onDone={(message) => {
+          setManaging(null);
+          setToast(message);
+        }}
+      />
+      <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl * 3} />
+    </View>
+  );
+}
+
+function MemberRow({
+  member,
+  isMe,
+  divider,
+  onManage,
+}: {
+  member: CircleMember;
+  isMe: boolean;
+  divider: boolean;
+  onManage?: () => void;
+}) {
+  const { t } = useTranslation();
+  const name = member.user?.name ?? t('members.unknown');
+  const phone = member.user?.phone;
+  return (
+    <Pressable
+      onPress={onManage}
+      disabled={!onManage}
+      accessibilityRole={onManage ? 'button' : undefined}
+      accessibilityLabel={onManage ? t('members.manageName', { name, role: t(`roles.${member.role}`) }) : undefined}
+      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}>
+      <Avatar name={name} photo={member.user?.profilePhoto} size={48} />
+      <View style={styles.flex}>
+        <AppText variant="label" numberOfLines={1}>
+          {isMe ? t('members.you', { name }) : name}
+        </AppText>
+        <View style={styles.roleRow}>
+          <Pill tone={member.role === 'MAIN_CARETAKER' ? 'primary' : 'muted'} icon={ROLE_ICONS[member.role]} label={t(`roles.${member.role}`)} />
+        </View>
+      </View>
+      {phone && !isMe ? (
+        <Pressable
+          onPress={() => Linking.openURL(`tel:${phone}`)}
+          accessibilityRole="button"
+          accessibilityLabel={t('members.callName', { name })}
+          style={[styles.iconBtn, styles.callBtn]}>
+          <Icon name="call" size={22} color="onPrimarySoft" />
+        </Pressable>
+      ) : null}
+      {onManage ? <Icon name="edit" size={22} color="primary" /> : null}
+    </Pressable>
+  );
+}
+
+/** Main caretaker: change a member's role, or remove them from the family. */
+function ManageSheet({
+  member,
+  circleId,
+  patient,
+  onClose,
+  onDone,
+}: {
+  member: CircleMember | null;
+  circleId: string;
+  patient: string;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}) {
+  const { t } = useTranslation();
+  const changeRole = useChangeMemberRole(circleId);
+  const remove = useRemoveMember(circleId);
+  const [picked, setPicked] = useState<Role | null>(null);
+  const name = member?.user?.name ?? t('members.unknown');
+  const role = picked ?? member?.role ?? 'FAMILY_MEMBER';
+
+  const close = () => {
+    setPicked(null);
+    changeRole.reset();
+    remove.reset();
+    onClose();
+  };
+  const finish = (message: string) => {
+    setPicked(null);
+    changeRole.reset();
+    remove.reset();
+    onDone(message);
+  };
+
+  const saveRole = () => {
+    if (!member || role === member.role) return close();
+    changeRole.mutate(
+      { memberId: member.id, role },
+      { onSuccess: () => finish(t('members.roleChanged', { name, role: t(`roles.${role}`) })) },
+    );
+  };
+
+  const confirmRemove = () => {
+    if (!member) return;
+    const run = () => remove.mutate(member.id, { onSuccess: () => finish(t('members.removed', { name })) });
+    const message = t('members.removeConfirm', { name, patient });
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm?.(message)) run();
+      return;
+    }
+    Alert.alert(t('members.removeTitle', { name }), message, [
+      { text: t('common.back'), style: 'cancel' },
+      { text: t('members.remove'), style: 'destructive', onPress: run },
+    ]);
+  };
+
+  const error = changeRole.error ?? remove.error;
+
+  return (
+    <BottomSheet visible={!!member} title={name} onClose={close}>
+      <AppText variant="label">{t('members.changeRole')}</AppText>
+      <View style={styles.chips}>
+        {ASSIGNABLE_ROLES.map((r) => (
+          <Chip key={r} icon={ROLE_ICONS[r]} label={t(`roles.${r}`)} selected={r === role} onPress={() => setPicked(r)} />
+        ))}
+      </View>
+      <AppText variant="small" color="textSecondary">
+        {t(`members.roleHelp.${role as Exclude<Role, 'MAIN_CARETAKER'>}`)}
+      </AppText>
+      {error ? <Notice tone="danger" message={t(getErrorMessageKey(error))} /> : null}
+      <Button
+        title={t('members.saveRole')}
+        icon="check"
+        loading={changeRole.isPending}
+        disabled={remove.isPending || role === member?.role}
+        onPress={saveRole}
+      />
+      <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={changeRole.isPending} onPress={confirmRemove} />
+    </BottomSheet>
+  );
+}
+
+/** Email + role → create invite → share on WhatsApp (or copy). */
+function InviteSheet({
+  visible,
+  onClose,
+  circleId,
+  patient,
+  inviter,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  circleId: string;
+  patient: string;
+  inviter: string;
+}) {
+  const { t } = useTranslation();
+  const create = useCreateInvitation(circleId);
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<InviteRole>('FAMILY_MEMBER');
+  const [submitted, setSubmitted] = useState(false);
+  const [created, setCreated] = useState<CreatedInvitation | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const close = () => {
+    onClose();
+    setEmail('');
+    setRole('FAMILY_MEMBER');
+    setSubmitted(false);
+    setCreated(null);
+    setCopied(false);
+    create.reset();
+  };
+
+  const message = (c: CreatedInvitation) =>
+    t('members.shareMessage', {
+      inviter,
+      patient,
+      role: t(`roles.${c.invitation.role}`),
+      link: inviteLink(c.token),
+      code: c.token,
+      email: c.invitation.email,
+    });
+
+  const share = async (c: CreatedInvitation) => {
+    try {
+      await Share.share({ message: message(c) });
+    } catch {
+      // closed the share sheet
+    }
+  };
+
+  const emailError = !EMAIL.test(email.trim()) ? t('members.emailInvalid') : undefined;
+  const submit = () => {
+    setSubmitted(true);
+    if (emailError) return;
+    create.mutate(
+      { email: email.trim().toLowerCase(), role },
+      {
+        onSuccess: (c) => {
+          setCreated(c);
+          void share(c);
+        },
+      },
+    );
+  };
+
+  return (
+    <BottomSheet visible={visible} title={created ? t('members.inviteReady') : t('members.inviteTitle')} onClose={close}>
+      {created ? (
+        <>
+          <View style={styles.ready}>
+            <Icon name="check" size={28} color="success" />
+            <AppText style={styles.flex}>{t('members.inviteReadyMessage', { email: created.invitation.email })}</AppText>
+          </View>
+          <Button title={t('members.shareWhatsApp')} icon="share" onPress={() => share(created)} />
+          <Button
+            title={copied ? t('members.copied') : t('members.copyCode')}
+            icon={copied ? 'check' : 'paste'}
+            variant="secondary"
+            onPress={async () => {
+              await Clipboard.setStringAsync(message(created));
+              setCopied(true);
+            }}
+          />
+          <Button title={t('common.done')} variant="ghost" onPress={close} />
+        </>
+      ) : (
+        <>
+          <AppText color="textSecondary">{t('members.inviteHelp')}</AppText>
+          <Input
+            label={t('members.emailLabel')}
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t('members.emailPlaceholder')}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            error={submitted ? emailError : undefined}
+          />
+          <AppText variant="label">{t('members.roleLabel')}</AppText>
+          <View style={styles.chips}>
+            {INVITE_ROLES.map((r) => (
+              <Chip key={r} icon={ROLE_ICONS[r]} label={t(`roles.${r}`)} selected={r === role} onPress={() => setRole(r)} />
+            ))}
+          </View>
+          <AppText variant="small" color="textSecondary">
+            {t(`members.roleHelp.${role}`)}
+          </AppText>
+          {create.error ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
+          <Button title={t('members.createAndShare')} icon="share" loading={create.isPending} onPress={submit} />
+        </>
+      )}
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    minHeight: TouchTarget.min + Spacing.xl,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+  },
+  divider: {
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    marginTop: 4,
+  },
+  iconBtn: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: TouchTarget.min / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callBtn: {
+    backgroundColor: Colors.primarySoft,
+  },
+  pressed: {
+    backgroundColor: Colors.surfaceMuted,
+  },
+  pendingIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  ready: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.successSoft,
+  },
+});

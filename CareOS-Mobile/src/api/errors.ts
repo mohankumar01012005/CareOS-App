@@ -1,0 +1,119 @@
+import type { ParseKeys } from 'i18next';
+
+/** Every failed request becomes an ApiError so screens can handle errors one way. */
+export class ApiError extends Error {
+  /** HTTP status, or 0 for network failure / timeout. */
+  readonly status: number;
+  /** Backend `code` (e.g. INVALID_CREDENTIALS), or NETWORK_ERROR / TIMEOUT. */
+  readonly code: string;
+  /** Field-level validation errors from the backend, if any. */
+  readonly fieldErrors?: { field: string; message: string }[];
+
+  constructor(status: number, code: string, message: string, fieldErrors?: { field: string; message: string }[]) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fieldErrors = fieldErrors;
+  }
+
+  get isNetworkError() {
+    return this.code === 'NETWORK_ERROR' || this.code === 'TIMEOUT';
+  }
+}
+
+/** Codes that mean "your login is no longer valid". */
+export const SESSION_ENDED_CODES = new Set([
+  'REFRESH_TOKEN_REQUIRED',
+  'REFRESH_TOKEN_INVALID',
+  'REFRESH_TOKEN_NOT_FOUND',
+  'REFRESH_TOKEN_EXPIRED',
+  'TOKEN_REUSE_DETECTED',
+  'USER_INACTIVE',
+  'USER_NOT_FOUND',
+  'ACCOUNT_INACTIVE',
+  'AUTH_TOKEN_INVALID',
+  'AUTH_TOKEN_MISSING',
+  'SESSION_EXPIRED',
+]);
+
+/**
+ * Turns any error into a translation key with a friendly, plain-language message.
+ * Screens should show `t(getErrorMessageKey(error))` — never raw backend messages.
+ * Feature sprints can add more specific codes here (e.g. INVALID_CREDENTIALS).
+ */
+const CODE_MESSAGES: Record<string, ParseKeys> = {
+  INVALID_CREDENTIALS: 'errors.invalidCredentials',
+  USER_ALREADY_EXISTS: 'errors.emailTaken',
+  DUPLICATE_KEY: 'errors.emailTaken',
+  ACCOUNT_INACTIVE: 'errors.accountInactive',
+  USER_INACTIVE: 'errors.accountInactive',
+  INVITATION_NOT_FOUND: 'errors.inviteNotFound',
+  INVITATION_ALREADY_USED: 'errors.inviteUsed',
+  INVITATION_REVOKED: 'errors.inviteRevoked',
+  INVITATION_EXPIRED: 'errors.inviteExpired',
+  INVITATION_EMAIL_MISMATCH: 'errors.inviteEmailMismatch',
+  MEMBERSHIP_ALREADY_EXISTS: 'errors.alreadyMember',
+  CIRCLE_NOT_ACTIVE: 'errors.circleNotActive',
+  CIRCLE_NOT_FOUND: 'errors.circleNotFound',
+  MEMBER_NOT_FOUND: 'errors.memberNotFound',
+  CANNOT_MODIFY_SELF: 'errors.cannotChangeSelf',
+  CANNOT_MODIFY_MAIN_CARETAKER: 'errors.cannotChangeMain',
+};
+
+/** Backend field name (last part of e.g. "careRecipient.emergencyContact.phone") → which box to check. */
+const FIELD_MESSAGES: Record<string, ParseKeys> = {
+  name: 'errors.field.name',
+  fullName: 'errors.field.name',
+  email: 'errors.field.email',
+  password: 'errors.field.password',
+  phone: 'errors.field.phone',
+  dateOfBirth: 'errors.field.age',
+  title: 'errors.field.title',
+  content: 'errors.field.text',
+  dueDate: 'errors.field.date',
+  startDate: 'errors.field.date',
+  endDate: 'errors.field.date',
+  issueDate: 'errors.field.date',
+  expiryDate: 'errors.field.date',
+  scheduledDate: 'errors.field.date',
+  time: 'errors.field.time',
+  dueTime: 'errors.field.time',
+  scheduledTime: 'errors.field.time',
+  dosage: 'errors.field.dose',
+  doseQuantity: 'errors.field.dose',
+  quantity: 'errors.field.quantity',
+  currentQuantity: 'errors.field.quantity',
+  quantityTaken: 'errors.field.quantity',
+  systolic: 'errors.field.reading',
+  diastolic: 'errors.field.reading',
+  sugarLevel: 'errors.field.reading',
+  spO2: 'errors.field.reading',
+  temperature: 'errors.field.reading',
+  weight: 'errors.field.reading',
+  bpm: 'errors.field.reading',
+};
+
+function fieldMessageKey(error: ApiError): ParseKeys | undefined {
+  const field = error.fieldErrors?.[0]?.field;
+  if (!field) return undefined;
+  const last = field.split('.').pop()?.replace(/\[\d+\]$/, '') ?? '';
+  return FIELD_MESSAGES[last];
+}
+
+export function getErrorMessageKey(error: unknown): ParseKeys {
+  if (!(error instanceof ApiError)) return 'errors.generic';
+  // Specific codes first: e.g. a wrong password is also a 401 but is not "session expired".
+  const specific = CODE_MESSAGES[error.code];
+  if (specific) return specific;
+  if (error.code === 'TIMEOUT') return 'errors.timeout';
+  if (error.code === 'NETWORK_ERROR') return 'errors.network';
+  if (SESSION_ENDED_CODES.has(error.code) || error.status === 401) return 'errors.sessionExpired';
+  if (error.status === 403) return 'errors.forbidden';
+  if (error.status === 404) return 'errors.notFound';
+  if (error.code === 'VALIDATION_ERROR' || error.status === 400 || error.status === 422) {
+    return fieldMessageKey(error) ?? 'errors.validation';
+  }
+  if (error.status >= 500) return 'errors.server';
+  return 'errors.generic';
+}

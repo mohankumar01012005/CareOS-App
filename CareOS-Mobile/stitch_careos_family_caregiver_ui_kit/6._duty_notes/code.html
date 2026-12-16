@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duty Notes | CareOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F6B5C',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0A4F44',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E4F2EF',
+        'on-primary-container': '#0A4F44',
+        'accent': '#E08A1E',
+        'on-accent': '#1F2A2E',
+        'accent-container': '#FDF2E3',
+        'on-accent-container': '#7A4706',
+        'success': '#2E7D4F',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F4EC',
+        'on-success-container': '#1B5433',
+        'warning': '#D98A00',
+        'on-warning': '#1F2A2E',
+        'warning-container': '#FDF3DF',
+        'on-warning-container': '#7A4B00',
+        'critical': '#C0392B',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FBEAE8',
+        'on-critical-container': '#8F251B',
+        'background': '#FBF7F0',
+        'on-background': '#1F2A2E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2A2E',
+        'surface-muted': '#F4EFE6',
+        'on-surface-muted': '#1F2A2E',
+        'text-secondary': '#5B6B70',
+        'border-sand': '#E6DED2',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch': '48px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans"', 'sans-serif'],
+        'headline': ['"Noto Sans"', 'sans-serif'],
+        'title': ['"Noto Sans"', 'sans-serif'],
+        'body': ['"Noto Sans"', 'sans-serif'],
+        'label': ['"Noto Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar (Shell Parity) -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border-sand px-lg py-md flex items-center justify-between gap-sm">
+      <button type="button" class="inline-flex items-center gap-xs min-h-touch px-md py-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-md">
+        <span data-design-text-token="label-md">Papa ▾</span>
+      </button>
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Notifications, 2 unread" class="relative inline-flex items-center justify-center w-touch h-touch rounded-full bg-surface text-on-surface border border-border-sand">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">2</span>
+        </button>
+        <a href="../14-profile/Profile.html" aria-label="Priya&#39;s Profile" class="w-touch h-touch rounded-full overflow-hidden border border-border-sand bg-primary-container shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjvNZOfNCr5dorbwehNX-mHlJRUQivSwH79kpKCvTZwgadq2cth5H84KG0XrigDU3BDpteieCnSqt08VgfjhJzEoUvwrNVELKnkBG2GWL-FxeiZAm9PC05cT3cYT3dAhmznwH6XiWqfQghGef4zrJelfAvXlR2cLkoKSCQX6eNpiuOuGS7eb1xLcbrQEzoCGoPdb7RaLxiqDWDvimPV0au_x9CuaEd-vp4uwlgmOvBzlpo5qvhcA" alt="Priya Sharma" class="w-full h-full object-cover">
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-lg pt-md flex flex-col gap-md">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Duty Notes / नोट्स</h1>
+
+      <!-- Daily Summary Strip -->
+      <section aria-label="Daily summary" class="bg-surface border border-border-sand rounded-md p-md grid grid-cols-3 gap-sm text-center">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">4</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Notes today</p>
+        </div>
+        <div class="border-x border-border-sand">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-critical tabular-nums">1</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Urgent</p>
+        </div>
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">160/100</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Latest BP</p>
+        </div>
+      </section>
+
+      <!-- Pinned Handover Card -->
+      <article class="bg-accent-container border border-accent/40 rounded-md p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-on-accent-container text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">push_pin</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-accent-container">Handover • Night shift</span>
+          </div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-accent-container">7:00 AM</span>
+        </div>
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Night duty note from Sunita</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface mt-xs">Papa slept well after 11 PM. Woke up once for water at 3 AM. Morning tea &amp; biscuits taken.</p>
+        </div>
+        <button type="button" class="w-full inline-flex items-center justify-center gap-xs min-h-touch px-lg rounded-md bg-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">done_all</span>
+          <span data-design-text-token="label-lg">Seen ✓</span>
+        </button>
+      </article>
+
+      <!-- Note Card 2: Urgent Incident -->
+      <article class="bg-surface border border-border-sand rounded-md p-lg flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-xs">
+          <div class="flex flex-wrap items-center gap-xs">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">error</span>
+              <span>Urgent</span>
+            </span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">monitor_heart</span>
+              <span>Incident</span>
+            </span>
+            <span class="inline-flex items-center px-sm py-xs rounded-full bg-surface-muted text-text-secondary font-label text-label-sm">Morning</span>
+          </div>
+          <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">push_pin</span>
+        </div>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface">Felt slightly dizzy before lunch. Checked BP: 160/100. Resting in bed now.</p>
+        <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">By Priya • 10:15 AM</p>
+      </article>
+
+      <!-- Note Card 3: Medicine Observation -->
+      <article class="bg-surface border border-border-sand rounded-md p-lg flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center gap-xs">
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+            <span>Normal</span>
+          </span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">medication</span>
+            <span>Medicine observation</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface">Swallowed morning Amlodipine easily with warm water. No nausea today.</p>
+        <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">By Sunita • Yesterday, 8:20 AM</p>
+      </article>
+    </main>
+
+    <!-- FAB: Add Note -->
+    <a href="../07-add-note/AddNote.html" class="fixed bottom-[80px] right-4 z-30 inline-flex items-center justify-center gap-sm min-h-touch px-xl py-md rounded-full bg-primary text-on-primary shadow-lg font-label text-label-lg">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit_note</span>
+      <span data-design-text-token="label-lg">Add note</span>
+    </a>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t border-border-sand grid grid-cols-5 px-xs py-xs">
+      <a href="../01-home-today/HomeToday.html" class="flex flex-col items-center justify-center min-h-touch gap-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+      </a>
+      <a href="../02-medicines-schedule/MedicinesSchedule.html" class="flex flex-col items-center justify-center min-h-touch gap-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">medication</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Medicines</span>
+      </a>
+      <a href="../04-tasks-list/TasksList.html" class="flex flex-col items-center justify-center min-h-touch gap-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">task_alt</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+      </a>
+      <a href="../06-duty-notes/DutyNotes.html" aria-current="page" class="flex flex-col items-center justify-center min-h-touch gap-xs text-primary">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">edit_note</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Notes</span>
+      </a>
+      <a href="../13-more-settings/MoreSettings.html" class="flex flex-col items-center justify-center min-h-touch gap-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

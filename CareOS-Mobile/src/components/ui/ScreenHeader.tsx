@@ -1,0 +1,86 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+
+import { AppText } from './AppText';
+import { Icon } from './Icon';
+
+type ScreenHeaderProps = {
+  title?: string;
+  /** Defaults to going back, or to the start screen if there is nothing to go back to. */
+  onBack?: () => void;
+  showBack?: boolean;
+  /** Extra controls on the right. */
+  right?: ReactNode;
+};
+
+/** Round back button + title. Used inside a page, or as the fixed top bar via `TopBar`. */
+export function ScreenHeader({ title, onBack, showBack = true, right }: ScreenHeaderProps) {
+  const { t } = useTranslation();
+  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
+
+  return (
+    <View style={styles.row}>
+      {showBack ? (
+        <Pressable
+          onPress={goBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          hitSlop={4}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
+          <Icon name="back" size={24} />
+        </Pressable>
+      ) : null}
+      {title ? (
+        <AppText variant="heading" style={styles.title} accessibilityRole="header">
+          {title}
+        </AppText>
+      ) : null}
+      {right}
+    </View>
+  );
+}
+
+/** Fixed top bar (kit): cream background, thin sand line underneath. Pass to `<Screen header>`. */
+export function TopBar(props: ScreenHeaderProps) {
+  return (
+    <View style={styles.bar}>
+      <ScreenHeader {...props} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    minHeight: TouchTarget.min,
+  },
+  bar: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    backgroundColor: Colors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  back: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  pressed: {
+    backgroundColor: Colors.surfaceMuted,
+  },
+  title: {
+    flex: 1,
+  },
+});

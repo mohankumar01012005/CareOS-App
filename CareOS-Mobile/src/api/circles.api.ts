@@ -1,0 +1,123 @@
+import type { Role } from '@/constants/roles';
+
+import type { User } from './auth.api';
+import { apiRequest } from './client';
+
+export type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say';
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'unknown';
+
+export type CareRecipient = {
+  id?: string;
+  _id?: string;
+  fullName: string;
+  dateOfBirth?: string | null;
+  gender?: Gender | null;
+  bloodGroup?: BloodGroup | null;
+  knownConditions?: string[];
+  allergies?: string[];
+  profilePhoto?: string | null;
+  emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
+};
+
+/** One entry of GET /api/care-circles — a circle plus *my* role in it. */
+export type CircleSummary = {
+  id: string;
+  name: string;
+  status: 'ACTIVE' | 'ARCHIVED';
+  role: Role;
+  membershipStatus: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+  joinedAt?: string;
+  createdAt?: string;
+  careRecipient: CareRecipient | null;
+};
+
+export type CircleMember = {
+  id: string;
+  role: Role;
+  membershipStatus: string;
+  joinedAt?: string;
+  user: User | null;
+};
+
+export type CircleDetail = {
+  careCircle: { id: string; name: string; status: string; careRecipient: CareRecipient | null };
+  currentUserRole: Role;
+  members: CircleMember[];
+};
+
+export type CreateCircleInput = {
+  name: string;
+  recipient: {
+    fullName: string;
+    dateOfBirth?: string;
+    gender?: Gender;
+    bloodGroup?: BloodGroup;
+    knownConditions?: string[];
+    emergencyContact?: { name?: string; relationship?: string; phone?: string };
+  };
+};
+
+export type CreateCircleResult = {
+  careCircle: { id: string; name: string };
+  careRecipient: CareRecipient;
+  membership: { role: Role };
+};
+
+/** GET /api/care-circles — every circle I'm an active member of. */
+export function listCircles() {
+  return apiRequest<CircleSummary[]>('/api/care-circles');
+}
+
+/** GET /api/care-circles/:id — circle with members. */
+export function getCircle(circleId: string) {
+  return apiRequest<CircleDetail>(`/api/care-circles/${circleId}`);
+}
+
+/** POST /api/care-circles — creator becomes MAIN_CARETAKER automatically. */
+export function createCircle(input: CreateCircleInput) {
+  return apiRequest<CreateCircleResult>('/api/care-circles', { method: 'POST', body: input });
+}
+
+/** Body of PATCH /api/care-circles/:id — only the fields sent change; null clears an optional field. */
+export type UpdateCircleInput = {
+  name?: string;
+  recipient?: {
+    fullName?: string;
+    dateOfBirth?: string | null;
+    gender?: Gender | null;
+    bloodGroup?: BloodGroup | null;
+    knownConditions?: string[];
+    allergies?: string[];
+    emergencyContact?: { name?: string | null; relationship?: string | null; phone?: string | null } | null;
+  };
+};
+
+/** PATCH /api/care-circles/:id — edit patient details / emergency contact / group name (caretakers). */
+export function updateCircle(circleId: string, input: UpdateCircleInput) {
+  return apiRequest<{ careCircle: { id: string; name: string }; careRecipient: CareRecipient }>(
+    `/api/care-circles/${circleId}`,
+    { method: 'PATCH', body: input },
+  );
+}
+
+/** Roles the main caretaker can give an existing member (never MAIN_CARETAKER). */
+export const ASSIGNABLE_ROLES: readonly Role[] = [
+  'FAMILY_MEMBER',
+  'PAID_CARETAKER',
+  'PAID_DOCTOR',
+  'SUB_CARETAKER',
+  'CARE_RECEIVER',
+];
+
+/** PATCH /api/care-circles/:id/members/:memberId — change a member's role (main caretaker). */
+export function updateMemberRole(circleId: string, memberId: string, role: Role) {
+  return apiRequest<{ member: CircleMember }>(`/api/care-circles/${circleId}/members/${memberId}`, {
+    method: 'PATCH',
+    body: { role },
+  });
+}
+
+/** DELETE /api/care-circles/:id/members/:memberId — remove a member (main caretaker). */
+export function removeMember(circleId: string, memberId: string) {
+  return apiRequest<{ memberId: string }>(`/api/care-circles/${circleId}/members/${memberId}`, { method: 'DELETE' });
+}

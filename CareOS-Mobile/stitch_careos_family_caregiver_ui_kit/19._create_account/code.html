@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | CareOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F6B5C',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0A4F44',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E4F2EF',
+        'on-primary-container': '#0A4F44',
+        'accent': '#E08A1E',
+        'on-accent': '#1F2A2E',
+        'accent-container': '#FDF2E3',
+        'on-accent-container': '#7A4706',
+        'success': '#2E7D4F',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F4EC',
+        'on-success-container': '#1B5433',
+        'warning': '#D98A00',
+        'on-warning': '#1F2A2E',
+        'warning-container': '#FDF3DF',
+        'on-warning-container': '#7A4B00',
+        'critical': '#C0392B',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FBEAE8',
+        'on-critical-container': '#8F251B',
+        'background': '#FBF7F0',
+        'on-background': '#1F2A2E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2A2E',
+        'surface-muted': '#F4EFE6',
+        'on-surface-muted': '#1F2A2E',
+        'text-secondary': '#5B6B70',
+        'border-sand': '#E6DED2',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch': '48px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans"', 'sans-serif'],
+        'headline': ['"Noto Sans"', 'sans-serif'],
+        'title': ['"Noto Sans"', 'sans-serif'],
+        'body': ['"Noto Sans"', 'sans-serif'],
+        'label': ['"Noto Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border-sand px-lg py-md flex items-center gap-sm">
+      <a href="../17-landing-welcome/LandingWelcome.html" aria-label="Back to Welcome" class="w-touch h-touch inline-flex items-center justify-center rounded-full bg-surface border border-border-sand text-on-surface shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Create account / नया खाता</h1>
+    </header>
+
+    <main class="flex-1 px-lg pt-md flex flex-col gap-md">
+      <form class="flex flex-col gap-md" onsubmit="return false;">
+        <!-- Name -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Name / नाम</span>
+          <input type="text" value="Priya Sharma" placeholder="Your full name" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface placeholder:text-text-secondary">
+        </label>
+
+        <!-- Email with Inline Error Example -->
+        <div class="flex flex-col gap-xs">
+          <label for="signup-email" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email / ईमेल</label>
+          <input id="signup-email" type="email" value="priya.sharma@example.in" placeholder="you@example.com" aria-invalid="true" class="min-h-touch px-md py-sm rounded-md bg-surface border border-critical text-body-md text-on-surface">
+          <div role="alert" class="flex items-center gap-xs text-critical">
+            <span class="material-symbols-outlined text-[18px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">error</span>
+            <span data-design-text-token="body-sm" class="text-body-sm">This email is already used. Try logging in.</span>
+          </div>
+        </div>
+
+        <!-- Password with Strength Hint -->
+        <div class="flex flex-col gap-xs">
+          <label for="signup-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password / पासवर्ड</label>
+          <input id="signup-password" type="password" placeholder="Create a password" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface placeholder:text-text-secondary">
+          <div class="flex items-center gap-xs text-text-secondary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+            <span data-design-text-token="body-sm" class="text-body-sm">Use 8+ letters</span>
+          </div>
+        </div>
+
+        <!-- Mobile Number (optional) -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Mobile number (optional) / मोबाइल नंबर</span>
+          <input type="tel" inputmode="numeric" placeholder="+91 98XXX XXXXX" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface placeholder:text-text-secondary tabular-nums">
+        </label>
+
+        <!-- Terms Checkbox -->
+        <label class="flex items-center gap-sm min-h-touch py-xs cursor-pointer">
+          <input type="checkbox" checked class="w-6 h-6 rounded-sm border-border-sand text-primary focus:ring-primary">
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">I agree to the Terms &amp; Privacy Policy</span>
+        </label>
+
+        <!-- Primary Create Account Button -->
+        <a href="../01-home-today/HomeToday.html" class="w-full inline-flex items-center justify-center gap-xs min-h-touch px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark">
+          <span data-design-text-token="label-lg">Create account</span>
+        </a>
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-md py-xs">
+        <div class="flex-1 h-px bg-border-sand"></div>
+        <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">or</span>
+        <div class="flex-1 h-px bg-border-sand"></div>
+      </div>
+
+      <!-- Join With Invite Instead -->
+      <a href="../20-join-invite/JoinInvite.html" class="w-full inline-flex items-center justify-center gap-sm min-h-touch px-xl rounded-md bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group_add</span>
+        <span data-design-text-token="label-lg">Join with invite instead</span>
+      </a>
+
+      <!-- Bottom Link -->
+      <p class="text-center">
+        <a href="../18-login/Login.html" class="inline-flex items-center min-h-touch text-body-md text-on-surface">
+          Already have an account? <span class="text-primary font-semibold ml-1">Log in</span>
+        </a>
+      </p>
+    </main>
+  </div>
+
+
+</body></html>

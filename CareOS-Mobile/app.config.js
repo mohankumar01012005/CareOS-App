@@ -1,0 +1,23 @@
+/**
+ * Adds build-time checks on top of app.json (all app settings stay in app.json).
+ *
+ * On EAS cloud builds the local .env is NOT used (it is git-ignored), so the backend address must be
+ * saved in EAS:  npx eas-cli env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://... --visibility plaintext
+ * Release Android builds block plain http://, so testers' phones need an https:// backend.
+ */
+module.exports = ({ config }) => {
+  if (process.env.EAS_BUILD) {
+    const url = process.env.EXPO_PUBLIC_API_URL ?? '';
+    if (!url) {
+      throw new Error(
+        '[CareOS] EXPO_PUBLIC_API_URL is not set for this EAS build. Add it with `npx eas-cli env:create` (see MOBILE_PLAN.md / M5).',
+      );
+    }
+    if (!url.startsWith('https://')) {
+      throw new Error(
+        `[CareOS] EXPO_PUBLIC_API_URL must start with https:// for an APK (Android blocks http:// in release builds). Got: ${url}`,
+      );
+    }
+  }
+  return config;
+};

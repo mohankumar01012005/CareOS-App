@@ -1,0 +1,133 @@
+import type { TFunction } from 'i18next';
+
+import type { DoctorsBrief } from '@/api/health.api';
+import type { VitalType } from '@/api/today.api';
+import { ageFromDob } from '@/features/circles/use-circles';
+import { UNITS, formatReading } from '@/features/health/labels';
+import { dayTime, fullDate, shortDate } from '@/utils/date-labels';
+import { formatTimeOfDay } from '@/utils/time';
+
+/** Doctor's Brief text helpers, shared by the screen, the WhatsApp text and the PDF. */
+
+export const VITAL_ORDER: VitalType[] = ['BLOOD_PRESSURE', 'BLOOD_SUGAR', 'OXYGEN_SATURATION', 'TEMPERATURE', 'WEIGHT', 'HEART_RATE'];
+
+export function adherencePercent(rate: DoctorsBrief['medications']['adherenceRate']) {
+  if (rate === null || rate === undefined) return null;
+  const n = typeof rate === 'number' ? rate : Number.parseFloat(String(rate));
+  return Number.isFinite(n) ? Math.round(n) : null;
+}
+
+export function readingLine(t: TFunction, v: VitalType, s: NonNullable<DoctorsBrief['vitalSummary'][VitalType]>) {
+  const unit = UNITS[v] ? ` ${UNITS[v]}` : '';
+  return t('brief.readingLine', {
+    name: t(`health.typeName.${v}`, { defaultValue: v }),
+    value: `${formatReading(v, s.latest)}${unit}`,
+    count: s.count,
+    abnormal: s.abnormalCount,
+  });
+}
+
+export function medLine(t: TFunction, m: DoctorsBrief['medications']['list'][number]) {
+  const parts = [m.dosage, m.foodTiming ? t(`food.${m.foodTiming}`, { defaultValue: '' }) : ''].filter(Boolean);
+  return parts.length ? `${m.name} — ${parts.join(', ')}` : m.name;
+}
+
+export function patientFacts(t: TFunction, r: DoctorsBrief['careRecipient']) {
+  const age = ageFromDob(r.dateOfBirth);
+  return [
+    age !== null ? t('today.years', { count: age }) : null,
+    r.gender ? t(`gender.${r.gender}`, { defaultValue: r.gender }) : null,
+    r.bloodGroup && r.bloodGroup !== 'unknown' ? t('today.bloodGroup', { group: r.bloodGroup }) : null,
+  ].filter((x): x is string => !!x);
+}
+
+function symptomAndNoteLines(t: TFunction, b: DoctorsBrief) {
+  return [
+    ...b.symptoms.active.map((s) =>
+      t('brief.symptomLine', {
+        name: t(`health.symptoms.${s.symptomCategory}`, { defaultValue: s.symptomName }),
+        severity: t(`health.severities.${s.severity}`),
+        when: dayTime(t, s.onsetTime),
+      }),
+    ),
+    ...b.recentHandoverObservations.map((n) => `${n.content} — ${n.authorName ?? ''}, ${shortDate(t, n.noteDate)}`),
+  ];
+}
+
+/** Plain text for WhatsApp / SMS sharing, in the user's language. */
+export function briefText(t: TFunction, b: DoctorsBrief) {
+  const r = b.careRecipient;
+  const lines = [
+    `${t('brief.title')} — ${r.fullName}`,
+    t('brief.window', { days: b.timeframeDays }),
+    '',
+    `${t('brief.medsTaken')}: ${adherencePercent(b.medications.adherenceRate) ?? '--'}%`,
+    `${t('brief.abnormalReadings')}: ${b.abnormalAlerts.length}`,
+    '',
+    `${t('brief.readings', { days: b.timeframeDays })}:`,
+    ...VITAL_ORDER.filter((v) => b.vitalSummary[v]?.count).map((v) => `- ${readingLine(t, v, b.vitalSummary[v]!)}`),
+    '',
+    `${t('brief.medicines')}:`,
+    ...b.medications.list.map((m) => `- ${medLine(t, m)}`),
+  ];
+  const notes = symptomAndNoteLines(t, b);
+  if (notes.length) lines.push('', `${t('brief.symptomsNotes')}:`, ...notes.map((n) => `- ${n}`));
+  lines.push('', t('brief.sharedFrom'));
+  return lines.join('\n');
+}
+
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function htmlList(items: string[], empty: string) {
+  if (!items.length) return `<p class="muted">${esc(empty)}</p>`;
+  return `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+}
+
+/** Printable A4 brief (made on the phone with expo-print), in the user's language. */
+export function briefHtml(t: TFunction, b: DoctorsBrief) {
+  const r = b.careRecipient;
+  const alerts = b.abnormalAlerts.length;
+  const adherence = adherencePercent(b.medications.adherenceRate);
+  const vitals = VITAL_ORDER.filter((v) => b.vitalSummary[v]?.count).map((v) => readingLine(t, v, b.vitalSummary[v]!));
+  const conditions = r.knownConditions?.length ? `<div>${esc(t('brief.conditions', { list: r.knownConditions.join(', ') }))}</div>` : '';
+  const allergies = r.allergies?.length ? `<div class="danger">${esc(t('brief.allergies', { list: r.allergies.join(', ') }))}</div>` : '';
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8" />
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif; color: #1E2A2A; font-size: 13px; line-height: 1.45; }
+  .top { border-bottom: 3px solid #0F6B5C; padding-bottom: 10px; margin-bottom: 14px; }
+  .brand { color: #0F6B5C; font-weight: 700; letter-spacing: .5px; font-size: 12px; }
+  h1 { margin: 4px 0 2px; font-size: 24px; }
+  h2 { font-size: 15px; color: #0F6B5C; margin: 18px 0 6px; border-bottom: 1px solid #E7DFD2; padding-bottom: 4px; }
+  .muted { color: #5F6B6B; }
+  .danger { color: #C0392B; font-weight: 600; }
+  .metrics { display: flex; gap: 12px; margin-top: 12px; }
+  .metric { flex: 1; border-radius: 10px; padding: 10px 14px; background: #E6F4EA; }
+  .metric.bad { background: #FBE9E7; }
+  .metric b { font-size: 22px; display: block; }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  .foot { margin-top: 24px; font-size: 11px; color: #5F6B6B; border-top: 1px solid #E7DFD2; padding-top: 8px; }
+</style></head><body>
+<div class="top">
+  <div class="brand">CareOS · ${esc(t('brief.title'))}</div>
+  <h1>${esc(r.fullName)}</h1>
+  <div class="muted">${esc(patientFacts(t, r).join(' • '))}</div>
+  ${conditions}
+  ${allergies}
+  <div class="muted">${esc(t('brief.window', { days: b.timeframeDays }))}</div>
+</div>
+<div class="metrics">
+  <div class="metric"><b>${adherence !== null ? `${adherence}%` : '--'}</b>${esc(t('brief.medsTaken'))}</div>
+  <div class="metric ${alerts ? 'bad' : ''}"><b>${alerts}</b>${esc(alerts ? t('brief.abnormalReadings') : t('brief.noAlerts'))}</div>
+</div>
+<h2>${esc(t('brief.readings', { days: b.timeframeDays }))}</h2>
+${htmlList(vitals, t('brief.noReadings'))}
+<h2>${esc(t('brief.medicines'))}</h2>
+${htmlList(b.medications.list.map((m) => medLine(t, m)), t('brief.noMedicines'))}
+<h2>${esc(t('brief.symptomsNotes'))}</h2>
+${htmlList(symptomAndNoteLines(t, b), t('brief.nothingNew'))}
+<div class="foot">${esc(t('brief.generated', { when: `${fullDate(t, b.generatedAt)}, ${formatTimeOfDay(b.generatedAt)}` }))} · ${esc(t('brief.sharedFrom'))}</div>
+</body></html>`;
+}

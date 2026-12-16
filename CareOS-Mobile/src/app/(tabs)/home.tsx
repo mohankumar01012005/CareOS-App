@@ -1,0 +1,159 @@
+import { router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { getErrorMessageKey } from '@/api/errors';
+import {
+  AlertBanner,
+  HandoverCard,
+  LowStockChip,
+  MedicinesCard,
+  PatientSummary,
+  QuickActions,
+  type QuickAction,
+  TasksCard,
+} from '@/components/home/TodayCards';
+import { AppTopBar } from '@/components/navigation/AppTopBar';
+import { AppText, Icon, Toast } from '@/components/ui';
+import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import { lowStockMedicines, pendingDoses, useGiveDose, useToday } from '@/features/today/use-today';
+import { timeAgo } from '@/utils/time';
+
+
+/** An alert older than this is history, not something to act on now. */
+const ALERT_FRESH_MS = 24 * 60 * 60 * 1000;
+
+/** Home "Today" for caretakers (kit screen 1). */
+export default function HomeScreen() {
+  const { t } = useTranslation();
+  const { circle, can } = useActiveCircle();
+  const [toast, setToast] = useState<string | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+
+  // The tabs layout only renders this screen once a patient is chosen.
+  const circleId = circle?.id ?? '';
+  const today = useToday(circleId);
+  const give = useGiveDose(circleId);
+
+  // Re-render every minute so "Updated 2 min ago" and Due/Later stay correct.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!circle) return null;
+
+  const comingSoon = () => setToast(t('common.comingSoonNext'));
+  const doses = pendingDoses(today.schedule.data);
+  const lowStock = lowStockMedicines(today.medications.data)[0];
+  const alert = today.alert.data;
+  const showAlert = !!alert && now - new Date(alert.recordedAt).getTime() < ALERT_FRESH_MS;
+
+  const actions: QuickAction[] = [
+    can.recordDose && { key: 'med', icon: 'medicine', label: t('today.quick.giveMed'), tone: 'primary', onPress: () => router.navigate('/medicines') },
+    can.addNote && { key: 'note', icon: 'editNote', label: t('today.quick.addNote'), tone: 'accent', onPress: () => router.navigate('/notes') },
+    can.recordVitals && { key: 'vitals', icon: 'health', label: t('today.quick.vitals'), tone: 'primary', onPress: () => router.push('/health/record') },
+    can.addTask && { key: 'task', icon: 'addTask', label: t('today.quick.addTask'), tone: 'primary', onPress: () => router.push('/task/add') },
+  ].filter(Boolean) as QuickAction[];
+
+  const updated = today.updatedAt > 0 ? timeAgo(today.updatedAt) : null;
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <AppTopBar onBell={comingSoon} />
+
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={
+          <RefreshControl
+            refreshing={today.isRefetching}
+            onRefresh={() => void today.refetchAll()}
+            colors={[Colors.primary]}
+            tintColor={Colors.primary}
+          />
+        }>
+        <View style={styles.content}>
+          <View style={styles.refreshHint}>
+            <Icon name="arrowDown" size={16} color="textSecondary" />
+            <AppText variant="small" color="textSecondary">
+              {t('today.pullToRefresh')}
+              {updated ? ` • ${t('today.updated', { ago: t(`today.ago.${updated.unit}`, { count: updated.value }) })}` : ''}
+            </AppText>
+          </View>
+
+          <PatientSummary circle={circle} />
+
+          {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
+
+          {lowStock ? (
+            <LowStockChip
+              name={lowStock.medication.name}
+              daysLeft={lowStock.daysLeft}
+              onPress={() => router.navigate('/medicines')}
+            />
+          ) : null}
+
+          <QuickActions title={t('today.quick.title')} actions={actions} />
+
+          <MedicinesCard
+            schedule={today.schedule.data}
+            next={doses[0]}
+            loading={today.schedule.isPending}
+            error={today.schedule.isError}
+            canGive={can.recordDose}
+            giving={give.isPending}
+            onGive={(dose) =>
+              give.mutate(dose, {
+                onSuccess: () => setToast(t('today.meds.givenToast', { name: dose.name })),
+                onError: (error) => setToast(t(getErrorMessageKey(error))),
+              })
+            }
+            onOpen={() => router.navigate('/medicines')}
+          />
+
+          <TasksCard
+            tasks={today.tasks.data}
+            loading={today.tasks.isPending}
+            error={today.tasks.isError}
+            onSeeAll={() => router.navigate('/tasks')}
+          />
+
+          {today.handover.data ? (
+            <HandoverCard note={today.handover.data} onPress={() => router.navigate('/notes')} />
+          ) : null}
+        </View>
+      </ScrollView>
+
+      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  scroll: {
+    flexGrow: 1,
+  },
+  content: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xl,
+    gap: Spacing.lg,
+  },
+  refreshHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+  },
+});
