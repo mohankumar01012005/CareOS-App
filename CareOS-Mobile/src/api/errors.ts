@@ -59,6 +59,11 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   MEMBER_NOT_FOUND: 'errors.memberNotFound',
   CANNOT_MODIFY_SELF: 'errors.cannotChangeSelf',
   CANNOT_MODIFY_MAIN_CARETAKER: 'errors.cannotChangeMain',
+  FILE_TOO_LARGE: 'docs.tooBig',
+  UNSUPPORTED_FILE_TYPE: 'errors.fileType',
+  DANGEROUS_FILE_TYPE: 'errors.fileType',
+  CORRUPTED_OR_DISGUISED_FILE: 'errors.fileType',
+  STORAGE_NOT_CONFIGURED: 'errors.storageNotReady',
 };
 
 /** Backend field name (last part of e.g. "careRecipient.emergencyContact.phone") → which box to check. */
@@ -111,6 +116,8 @@ export function getErrorMessageKey(error: unknown): ParseKeys {
   if (SESSION_ENDED_CODES.has(error.code) || error.status === 401) return 'errors.sessionExpired';
   if (error.status === 403) return 'errors.forbidden';
   if (error.status === 404) return 'errors.notFound';
+  // The hosting itself refuses very large uploads, without a backend code.
+  if (error.status === 413) return 'docs.tooBig';
   if (error.code === 'VALIDATION_ERROR' || error.status === 400 || error.status === 422) {
     return fieldMessageKey(error) ?? 'errors.validation';
   }

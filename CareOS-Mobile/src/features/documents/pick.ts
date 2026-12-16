@@ -3,8 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 
 import type { PickedFile } from '@/api/documents.api';
 
-/** Backend limit is 15 MB. */
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+/** The online backend accepts up to 4 MB (hosting limit); keep in step with MAX_DOCUMENT_FILE_SIZE_MB. */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 /** File types the backend accepts. */
 const ACCEPTED_TYPES = [
