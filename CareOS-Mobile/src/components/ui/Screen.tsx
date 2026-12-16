@@ -1,0 +1,81 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+
+type ScreenProps = {
+  children: ReactNode;
+  /** Fixed at the top, outside the scrolling area (e.g. `<TopBar>`). */
+  header?: ReactNode;
+  /** Pinned to the bottom, within thumb reach — use for the screen's one main action. */
+  footer?: ReactNode;
+  scroll?: boolean;
+  refreshControl?: React.ReactElement<RefreshControlProps>;
+  /** Inside the bottom tab bar the tabs already handle the bottom safe area. */
+  edges?: Edge[];
+  /** Space between sections. Defaults to 16. */
+  gap?: number;
+};
+
+/** Standard page wrapper: safe areas, cream background, 16dp margins, max width on tablets/web. */
+export function Screen({
+  children,
+  header,
+  footer,
+  scroll = true,
+  refreshControl,
+  edges = ['top', 'left', 'right', 'bottom'],
+  gap = Spacing.lg,
+}: ScreenProps) {
+  const content = <View style={[styles.content, { gap }]}>{children}</View>;
+
+  return (
+    <SafeAreaView style={styles.safe} edges={edges}>
+      {header}
+      {scroll ? (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={refreshControl}>
+          {content}
+        </ScrollView>
+      ) : (
+        <View style={styles.flex}>{content}</View>
+      )}
+      {footer ? <View style={styles.footer}>{footer}</View> : null}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  content: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    padding: Spacing.lg,
+  },
+  footer: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
+    gap: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    backgroundColor: Colors.background,
+  },
+});

@@ -1,0 +1,224 @@
+# CareOS Mobile — Product & Build Plan
+
+> The single source of context for the CareOS mobile app. Read this first.
+> Last updated: 2026-12-16 (M5)
+
+---
+
+## 0. Repos & current status
+
+| Part | Location | Status |
+|---|---|---|
+| Backend (Node + Express 5 + MongoDB/Mongoose) | `Desktop/CareOs/server` (GitHub: `mohankumar01012005/CareOs`, public) | Core modules done |
+| Web app (React 19 + Vite + Tailwind 4) | `Desktop/CareOs/client` | Most pages done; Health, Notifications, Settings are placeholders |
+| Backend API guide for mobile | `Desktop/CareOs/docs/MOBILE_BACKEND_INTEGRATION_GUIDE.md` | Full endpoint list, token rules, error codes |
+| **Mobile app (Expo SDK 58 + Expo Router)** | `Desktop/CareOS-App/CareOS-Mobile` | **M0–M5 done (auth, Home, Medicines, Tasks, Notes, Health, Documents, Family, Profile, Simple Mode, polish). Waiting on: Hindi review, real-user test, first tester APK — see Progress log** |
+
+**Backend has:** email/password auth with JWT (15 min access + 7 day refresh, rotation + reuse detection), care circles, invitations, 6 roles with per-circle RBAC, tasks + calendar, medicines + dose logs + adherence, care notes + shift handover, document vault on S3, health tracker (vitals, symptoms, alerts, trends, baseline, Doctor's Brief).
+
+**Backend does NOT have yet:** phone OTP login, push notifications, real-time (no Socket.io), scheduled reminders, SOS, WhatsApp/SMS, admin, language preference.
+
+**Roles (in code):** `MAIN_CARETAKER`, `SUB_CARETAKER`, `FAMILY_MEMBER`, `CARE_RECEIVER`, `PAID_DOCTOR`, `PAID_CARETAKER`.
+
+**Open security issue:** `server/.env` is committed to the public repo. Rotate secrets + `git rm --cached server/.env`.
+
+---
+
+## 1. The updated idea (what changed)
+
+**Old focus:** urban families, NRI siblings, "clinical-grade" language.
+**New focus:** **every Indian family** — metro, tier-2, tier-3 towns and villages. Anyone who can use WhatsApp, PhonePe or YouTube should be able to use CareOS without help.
+
+### Who we design for
+| Person | Reality | What they need |
+|---|---|---|
+| Son/daughter in a tier-2 town (main caretaker) | Mid-range Android, Hindi/regional + some English, busy | See today at a glance, assign work, check medicines given |
+| Sibling in a metro / abroad | Good phone, English | Know what's happening, help remotely |
+| Paid attendant / village helper | Cheap Android (2–3 GB RAM), basic reading, prefers speaking | Big buttons: "Medicine given ✓", "Task done ✓", voice note |
+| Elderly parent (care receiver) | Large text, weak eyesight, may not read English | One screen: today's medicines, call family, SOS |
+| Local doctor / ASHA-type health worker | Busy, phone-first | Quick patient summary, vitals, medicine list |
+
+### Design rules (non-negotiable)
+1. **Language first.** Choose language on first open. Launch with **English + Hindi**, structure ready for Marathi, Tamil, Telugu, Bengali, Kannada, Gujarati. No hard-coded strings ever.
+2. **Simple words.** "Medicine" not "Medication adherence". "Today's work" not "Task summary". "Night duty notes" not "Shift handover". Roles shown as "Main caretaker / Helper / Family / Doctor / Patient".
+3. **Icon + text + colour together.** Never rely on text alone. Green ✓ = done, orange = due, red = missed/urgent.
+4. **One main action per screen.** Big primary button at the bottom, within thumb reach.
+5. **Big touch targets.** Min 48×48 dp, base font 16–18 sp, respect system font scaling, high contrast.
+6. **Type less.** Prefer chips, toggles, pickers, number pads, voice input, and photos over typing.
+7. **Works on weak phones & weak networks.** Android 8+, 2 GB RAM, 2G/3G. Small APK, cached data, clear "No internet — showing saved data" banner, retry buttons.
+8. **Forgiving.** Undo after marking done; confirm only destructive actions; friendly error messages ("Could not save. Check internet and try again."), never raw error codes.
+9. **Familiar patterns.** Bottom tab bar, cards, pull-to-refresh, bottom sheets — the same patterns people already know from UPI/WhatsApp-style apps. Follow Material 3 on Android and platform conventions on iOS.
+10. **Read aloud.** A 🔊 button on key screens (today's medicines, notes) using text-to-speech for low-literacy users.
+
+---
+
+## 2. Tech stack (mobile)
+
+| Need | Choice | Why |
+|---|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19.3, TypeScript | Already set up; OTA updates via EAS |
+| Navigation | Expo Router (file-based, `src/app/`) | Already set up |
+| Server data | **TanStack Query** | Caching, refetch on focus, retries, offline cache — replaces need for real-time for now |
+| Offline cache | TanStack Query persister + AsyncStorage | Show last data when offline |
+| App state | Zustand (small: active circle, language, user) | Light |
+| Tokens | `expo-secure-store` | Required by backend guide |
+| Forms | React Hook Form + Zod | Validation |
+| Languages | `i18next` + `react-i18next` + `expo-localization` | Multi-language |
+| Read aloud | `expo-speech` | Low-literacy support |
+| Files/photos | `expo-image-picker`, `expo-document-picker` | Document vault, note photos |
+| Charts | Simple custom bars/sparklines first (keep APK small); add a chart lib only if needed | Weak phones |
+| Push (later) | `expo-notifications` | Needs backend token endpoint |
+| UI kit | **Own small design system** in `src/components/ui` (Button, Card, Chip, Input, Screen, EmptyState, StatusBadge, BottomSheet) | Full control, light, consistent |
+
+Before writing Expo code, check docs for SDK 58 (see `CareOS-Mobile/AGENTS.md`). Install packages with `npx expo install`. Run `npx expo lint` and `npx tsc --noEmit` before calling a task done.
+
+---
+
+## 3. Folder structure
+
+```
+CareOS-Mobile/src/
+  app/                      # routes only
+    _layout.tsx             # providers: Query, i18n, theme, auth gate
+    (auth)/                 # language, welcome, login, register, invite
+    (onboarding)/           # create circle / pick circle
+    (tabs)/                 # home, tasks, medicines, notes, more
+    medicine/[id].tsx, task/[id].tsx, note/[id].tsx, documents/, health/, circle/
+  api/                      # client.ts (fetch + refresh), one file per module
+  components/ui/            # design system
+  components/<feature>/     # feature components
+  features/<feature>/       # hooks (useTodayMedicines etc.)
+  i18n/                     # en.json, hi.json, index.ts
+  store/                    # zustand stores
+  constants/                # theme tokens, roles, role labels
+  utils/
+```
+
+---
+
+## 4. Navigation & screens
+
+### First-time flow
+`Choose language` → `Welcome (3 simple slides, skippable)` → `Login / Register` → either `Join with invite link/code` or `Create care circle (patient name, age, conditions — 3 short steps)` → `Home`.
+
+### Bottom tabs (max 5)
+| Tab | Who sees it | What's on it |
+|---|---|---|
+| **Home** | All | Patient card (name, age, blood group), "Today" summary: medicines due/given, tasks due, latest night-duty note, any health alert. Big quick actions. |
+| **Tasks** | All except care receiver (read-only) | Today / Upcoming / Done. Mark done with one tap. Add task (caretakers). |
+| **Medicines** | All | Today's schedule by time (Morning / Afternoon / Night) with "Given ✓ / Skipped" buttons. Medicine list, refill warnings. |
+| **Notes** | All | Duty notes feed, latest handover on top, add note (quick chips: Mood, Food, Sleep, Toilet, Pain + voice/photo). |
+| **More** | All | Health readings, Documents, Family members & invites, Switch patient (circle), Language, Profile, Help, Logout. |
+
+### Role-based home
+- **Main / Sub caretaker:** full home, can add/assign.
+- **Family member:** same view, fewer add buttons.
+- **Paid caretaker (helper):** "My duty today" — my tasks, medicines to give, add note, record BP/sugar. Nothing else on home.
+- **Care receiver (elder) — Simple Mode:** one screen, huge text: today's medicines with 🔊, "Call family" buttons, (later) SOS. No tabs.
+- **Doctor:** patient summary, vitals trends, medicine list, Doctor's Brief, notes (read).
+
+---
+
+## 5. Build phases
+
+Each sprint ends with: lint + typecheck pass, tested on a low-end Android (or emulator with 2 GB RAM), Hindi strings complete.
+
+### Sprint M0 — Foundation (≈1 week)
+- Remove Expo template screens (`npm run reset-project` or delete manually).
+- Theme tokens (colours, spacing, font sizes), light mode first, large-text friendly.
+- Design system components in `components/ui`.
+- i18n setup with `en` + `hi`, language picker screen, saved choice.
+- API client: base URL from env, `Authorization: Bearer`, auto refresh on `AUTH_TOKEN_EXPIRED`, logout on refresh failure, 403 → "You don't have access" message. Tokens in SecureStore.
+- TanStack Query + offline persister, network status banner.
+- Error + empty + loading states as shared components.
+
+### Sprint M1 — Auth & onboarding (≈1 week)
+- Login, Register, Logout, `GET /auth/me` on start (auth gate).
+- Accept invitation (deep link `careosmobile://invite/<token>` + manual code entry).
+- Create care circle (3-step form), pick circle if user has many.
+- Store active circle + user's role in that circle; role helpers (`can.addTask` etc.).
+
+### Sprint M2 — Daily core (≈2 weeks)
+- Home "Today" screen (uses tasks summary, today's medicine schedule, latest handover, vitals alerts).
+- Medicines: today's schedule, record dose (given/skipped + reason chips), list, details, add/edit (caretaker roles), refill stock.
+- Tasks: list with filters, mark status, add/edit with assignee picker and due date.
+
+### Sprint M3 — Notes & health (≈1.5 weeks)
+- Care notes feed, latest handover card, add note with quick chips, photo attach.
+- Health: log vitals (big number pad), log symptoms (chips), alerts list, simple trend view, Doctor's Brief view.
+
+### Sprint M4 — Documents & circle (≈1.5 weeks)
+- Document vault: categories as icon grid, upload (camera/file), view/download via presigned URL, emergency docs section, expiring docs.
+- Circle members list, invite via **WhatsApp share sheet** / copy link, role labels in simple words, remove member (main caretaker).
+- Profile + settings (language, text size).
+
+### Sprint M5 — Accessibility & polish (≈1 week)
+- Elder **Simple Mode** screen.
+- Read-aloud on key screens.
+- Hindi review by a real Hindi reader; test with 2–3 real users from a small town.
+- Performance pass (list virtualization, image sizes), APK size check.
+- EAS build: internal Android APK for testers.
+
+### Phase 2 (needs backend work first)
+- Push notifications (medicine due, task assigned, abnormal vital, urgent note).
+- Phone number + OTP login.
+- SOS button with location + alert to all members.
+- WhatsApp/SMS reminders.
+- Voice notes with transcription (Hindi).
+- More regional languages.
+- **Send invites by email** (user's plan, added 2026-12-16): when the main caretaker invites someone, the backend also emails the invite (link + code, in simple words) to that address, so it works even without WhatsApp. App keeps Share on WhatsApp / Copy, and shows "Invite sent to <email>". Needs an email service on the backend (none today — invites are only returned as a token).
+- Real-time updates (Socket.io) — until then use refetch on focus + pull-to-refresh + short polling on Home.
+
+---
+
+## 6. Backend changes needed for the new focus
+
+| Change | Why | Priority |
+|---|---|---|
+| Phone number field + OTP login (MSG91/Twilio) | Many users don't use email | High (Phase 2) |
+| `preferredLanguage` on User | Notifications/messages in user's language | Medium |
+| Push token endpoint (`POST /api/users/me/devices`) + notification sender | Reminders | High (Phase 2) |
+| Pagination + `fields`/lighter list responses | 2G/3G data cost | Medium |
+| Allow mobile origins / review CORS for native (no browser origin) | Mobile calls | Check in M0 |
+| Error responses always include stable `code` | So mobile can show translated messages | High (M0) |
+| SOS module | Emergency | Phase 2 |
+| Send invitation email (email service, e.g. Resend / Amazon SES / SMTP; template with link + code; resend option) | Invite reaches people who don't use WhatsApp | Medium |
+
+---
+
+## 7. Web app alignment
+
+The web app should follow the same simple-language rules: same role labels, Hindi toggle (shared translation keys if possible), larger default text, icon + label navigation. Finish the placeholder pages (Health, Notifications, Settings) after the mobile M3.
+
+---
+
+## 8. Definition of done (every screen)
+- [ ] All text via i18n, Hindi added
+- [ ] Loading, empty, error, offline states handled
+- [ ] Works with system font size at largest setting
+- [ ] Touch targets ≥ 48 dp, contrast checked
+- [ ] Role permissions respected (hide what the user can't do)
+- [ ] Lint + typecheck pass
+- [ ] Tried on a low-end Android
+
+---
+
+## 9. Progress log
+Update this as sprints finish.
+
+| Date | Sprint | Status / notes |
+|---|---|---|
+| 2026-11-30 | Plan | Plan written. Mobile app is still Expo template. |
+| 2026-11-30 | **M0 done** | Template removed. Theme tokens + design system (`src/components/ui`). i18n en/hi with typed keys, language picker saved to device. API client (`src/api/client.ts`): bearer token, single-flight refresh on `AUTH_TOKEN_EXPIRED`, logout on refresh failure, 20s timeout, `ApiError` + friendly message keys. Tokens in SecureStore. TanStack Query with offline cache (AsyncStorage, 24h) + NetInfo online status + offline banner. Screens: `/language`, `/welcome` (with live server check), `/dev/components` (dev only). `.env.example` added. Lint, typecheck and Android bundle pass; backend health verified over LAN. Refresh flow untested until M1 login exists. |
+| 2026-12-01 | SDK upgrade | Upgraded Expo SDK 57 → 58 (RN 0.88.1, React 19.3) because current Expo Go only supports SDK 58. `Input` switched from `forwardRef` to React 19 `ref` prop. expo-doctor 20/20, lint, typecheck, Android bundle pass. |
+| 2026-12-01 | **M1 done** | Auth gate with `Stack.Protected` (logged-in / logged-out groups); splash waits for saved language + session. Session store (`src/store/session-store.ts`): user + active circle saved to device, tokens in SecureStore, opens offline with cached profile and confirms with `GET /auth/me` in background, clears all cached data on logout / user change, auto-logout when refresh fails. Screens: `/welcome` (log in / create account / join with invite), `/login`, `/register` (RHF + Zod, rules match backend), `/invite` (paste link or code), `/invite/[token]` (preview → join / log in / create account and join; handles wrong-account, already-member, expired/used/revoked), `/circle/create` (3 steps: name+age+gender → blood group+illness chips → emergency contact+group name; only name required), `/circle/choose`, `/home` (M1 placeholder: patient card, role badge, switch patient, add patient, language, logout). Roles + permission helpers in `src/constants/roles.ts` (`getPermissions(role)`), `useActiveCircle()` hook. Friendly messages for auth/invite error codes. ~95 new en+hi strings. Lint, typecheck, Android bundle pass; all 20 M1 API calls verified against local backend. Notes: age is stored as DOB = 1 Jan of birth year; illnesses saved in English so web/doctors can read them; backend `validate` middleware returns no `code` on 400s (app shows generic "check details"). Invites are email-only on the backend — phone invites need Phase 2 backend work. |
+| 2026-12-15 | Landing + theme refresh | New mature theme: deep blue primary `#1F4E79` (trusted bank/govt feel), warm ivory background `#F7F5F0`, warm accent for decoration only; splash + Android icon background updated. New landing screen (`/welcome`), simplified: brand, one SVG illustration that explains the app (phone with medicines ticked off, elderly mother / son / daughter / doctor connected around it — `src/components/welcome/WelcomeIllustration.tsx`, uses `react-native-svg`), headline, one-line subtitle, Log in / Create account / "Got an invite from family? Join here". Fits one screen. Dev-only preview at `/dev/welcome`. Removed dev server-check card and design-preview link from landing. Language screen taken out of first launch and Home for now (route `/language` kept for later settings); app opens in English (a previously saved choice still applies). Removed stale Expo template files OneDrive had restored. Lint + typecheck pass; checked on emulator. |
+| 2026-12-15 | **Stitch kit cloned (auth + caretaker Home)** | Switched to the Stitch "Warm Trust" kit (`stitch_careos_family_caregiver_ui_kit`): teal primary `#0F6B5C`, saffron accent, warm cream background, sand borders, 12px radius, Noto Sans (400/600/700, supports Hindi), 48dp targets. Theme tokens + UI kit restyled; new `Pill`, `ProgressBar`, `OrDivider`, `Checkbox`, `Toast`, `TopBar`. Screens cloned: Landing (EN/हिंदी toggle, image card, Log in / Create account / Join with invite), Log in, Create account (terms checkbox, optional phone), Join with invite (Paste link / Enter code + clipboard paste), invite preview. New logged-in **bottom tabs** (Today, Medicines, Tasks, Notes, More) with kit tab bar; patient gating moved into `(tabs)/_layout.tsx`. **Caretaker Home "Today"** on real data (`src/features/today/use-today.ts`, `src/api/today.api.ts`): patient chip + bell + avatar, patient card, recent health alert banner, low-stock chip, 4 quick actions, Medicines today (progress + next dose + one-tap "Give ✓"), Tasks today (progress + next 3), latest handover note, pull-to-refresh. Medicines/Tasks/Notes tabs show "coming in next update"; More tab has switch/add patient, join invite, log out. en + hi strings added. Lint, typecheck, Android bundle pass. Gaps: kit photos are behind Google login (SVG used; drop `assets/images/landing.jpg` and set `LANDING_PHOTO`), backend invite tokens are long links not 6-digit codes, no Terms page / forgot-password / notifications yet. |
+| 2026-12-15 | **M2 done (Medicines + Tasks, kit screens 2–5)** | **Medicines tab** (`(tabs)/medicines.tsx`): Morning/Afternoon/Evening/Night pill tabs (only slots that have doses, badge = doses left, ✓ when all done, opens on the current slot), dose cards with one-tap "Given ✓" (shows "Given by X at T"), Skip → reason chips sheet ("Skipped: reason" + "Give now"), 5-second UNDO toast (dose saved after the window / when app goes to background, because backend has no dose delete). **Medicine detail** (`medicine/[id].tsx`): facts grid, stock card with ~days left + Low/Enough pill + "Add stock" sheet (+10/+15/+30/+60 or type), 7-day adherence % + streak + bars from dose log, dose history; read-only for roles that can't manage medicines. **All medicines** (`medicine/all.tsx`) and **Add medicine** (`medicine/add.tsx`, kit-style — kit has no screen for it; times via slot chips, dose stepper, stock optional = not tracked). **Tasks tab** (`(tabs)/tasks.tsx`): Today/Upcoming/Done, search, Person/Type/Priority filter sheets, grouped by time of day (Today) or date, one-tap "Mark done" with UNDO + "Not done". **Add task / Task detail** (`task/add.tsx`, `task/[id].tsx`, `components/tasks/TaskForm.tsx`): type chips with icons, priority grid, date chips for 7 days, exact time sheet (hour grid + :00/:15/:30/:45) or time slot, place, assign to Anyone/member; detail shows done-by banner, edit (caretakers or creator), delete with confirm. Shared `AppTopBar`, `TabScreen`, Toast with action. en + hi complete (512 keys each). Verified on emulator against local backend: give/skip/undo/give-now, refill, adherence, mark done/undo, add task. Lint, typecheck, Android bundle pass. Gaps: refill history not on backend; Notes tab still placeholder (M3); no edit screen for medicines yet; backend `PATCH doses/:id` (used by "Give now" after a skip) keeps the skip time/person and does not reduce stock — needs a small backend fix. |
+| 2026-12-15 | **M3 done (Notes + Health, kit screens 6–10)** | **Notes tab** (`(tabs)/notes.tsx`): today strip (notes today / urgent / latest BP, red when high), pinned latest Handover card ("Seen ✓" button → acknowledge, "You've seen this ✓" + seen count), All / Urgent / Handover filters, feed with urgency + type + shift pills, Food/Mood/Toilet chips and readings line; tap a note → sheet with Pin to top / Delete (with confirm, role-gated). **Add note** (`note/add.tsx`): type chips, shift (defaults to current), Normal/Urgent, quick-tap Food / Mood / Toilet chips, BP / Sugar / SpO₂ tiles with a big number pad sheet, text box (optional — note text is built from the chips if nothing typed). Readings in a note are also saved as health readings so they show in Trends/alerts. **Record reading** (`health/record.tsx`): BP (+pulse) / Sugar (fasting / after food / random) / SpO₂ / Temperature / Weight, big number pad (`/` jumps to next box, auto-advance), instant Normal / High / Critical banner from the patient baseline (shown below the pad so keys never move), symptoms chips + how bad + since when (saved with onset time), toast with TRENDS. **Health Trends** (`health/trends.tsx`): type tabs, 7 / 30 days, SVG line chart with green normal band, red dots for abnormal, dotted diastolic line, Min / Average / Max, recent readings with status pills. **Doctor's Brief** (`health/brief.tsx`): patient header, medicines-taken %, abnormal alert count, readings summary per type, current medicines, active symptoms + recent handover notes, Share summary (phone share sheet / WhatsApp). Home quick action "BP / Sugar" and the health alert banner now open these screens; More tab has Doctor's Brief + Health Trends. Fixes found while testing: number pad uses a reducer (fast taps never lose digits), horizontal chip rows no longer stretch on short screens, Home/Notes handover card now shows the newest note of type Handover (backend `/notes/recent/handover` also returns any note with a shift, e.g. an urgent incident). en + hi complete (713 keys each). Verified on emulator against local backend: add note with chips + BP (note + vital saved), pin, record 185/112 + symptom (CRITICAL saved), trends chart, brief + share. Lint, typecheck, Android bundle pass. Gaps: photo and voice on notes need backend upload support (shown as "coming soon"); Doctor's Brief PDF not built (share is text); backend health API guide lists wrong response shapes (app reads top-level `vitalReading`, `dataPoints`, `doctorsBrief` etc.); "Give now" after a skip still needs the backend fix from M2. |
+| 2026-12-15 | **M4 built — testing not finished** | New screens: **Documents** (`documents/index.tsx`, kit 11: Take photo / Choose file, category grid with counts, expiry banner, cards with privacy + emergency + expiry warnings, sheet with Open / Edit / Delete), **Save / edit document** (`documents/add.tsx`: type chips, name, who can see, Show in Emergency, number, issue/expiry dates DD-MM-YYYY), **Emergency** (`documents/emergency.tsx`, kit 12: patient, blood group, allergies, emergency contact Call, emergency documents), **Family** (`circle/members.tsx`: members with role + call, invite by email + role → share on WhatsApp / copy, pending invites with cancel), **Profile** (`profile.tsx`, kit 14, read-only), **Help** (`help.tsx`), **More** rebuilt (kit 13: language EN/हिन्दी, text size Normal/Large, read aloud (soon), family preview, documents, emergency, brief, trends, profile, help). Added expo-image-picker + expo-document-picker, camera permission text, per-request timeout (2 min for uploads), optional `EXPO_PUBLIC_WEB_URL` for invite links. en + hi 880 keys each; lint + typecheck pass. Checked on emulator: More screen, Large text, Hindi. **Still to test:** documents upload/open/edit/delete, emergency page, members + invite share, profile, help; Android bundle export. Backend gaps: no AWS keys locally (upload needs `USE_MOCK_S3=true` in server .env for testing, or real AWS keys), no update-profile endpoint, no remove-member endpoint. |
+| 2026-12-16 | **M4 done (tested)** | Finished emulator testing of M4 on the test account. Verified: upload from file picker (with mock storage), Open document (gets a download link and opens the browser), Edit, Delete (confirm), category counts + expiry banner, Emergency page, Family invite → share sheet → "Invite ready" (Share on WhatsApp / Copy) → pending invite → cancel, Profile, Help, More (EN/हिन्दी, Large text). Fixes: **uploads were failing on SDK 58** because expo/fetch does not accept React Native `{uri,name,type}` file parts — file forms now go through XHR inside `src/api/client.ts` (same auth/refresh/error handling); upload error now shown above the Save button; category grid fixed to 4 per row; new `dangerSoft` button for delete actions (documents, notes); More screen headings wrap on small screens; Documents list moved to `src/app/documents.tsx` (typed-route bug with `documents/index`); Emergency page says "No emergency contact saved" instead of showing nothing; Home low-stock chip says "runs out today" instead of "only 0 days left". en + hi 882 keys each. Lint, typecheck, Android bundle export pass. Gaps: invite link is `careosmobile://…` (not clickable in WhatsApp) unless `EXPO_PUBLIC_WEB_URL` is set and the web app handles `/invite/<token>`; real uploads need AWS keys on the backend; no backend endpoints for update profile, remove member, or editing the patient's emergency contact; Take photo not tested on emulator camera. |
+| 2026-12-16 | **Group A done (app-only leftovers)** | **Edit medicine** (`medicine/add.tsx?id=…` prefilled; times, dose, stock, doctor) + **Stop this medicine** (confirm → backend marks DISCONTINUED) on medicine detail, caretaker roles only. **Health alerts list** (`health/alerts.tsx`: All / Serious, red/orange cards, tap → trends, "Record a reading"); Home alert banner + More row open it. **Doctor's Brief PDF** (`expo-print` → A4 PDF incl. Hindi → share sheet; shared text/HTML in `features/health/brief-format.ts`). **Read aloud** (`expo-speech`, hi-IN / en-IN): Listen button on Medicines tab, pinned handover note and Simple Mode; On/Off in More. **Elder Simple Mode** (`simple.tsx`): huge greeting + date, today's medicines with status and "I took it", Listen, Call family (members with phone + emergency contact), हिन्दी/English toggle, press-and-hold to exit (patient: logs out). Patients (CARE_RECEIVER) always land here; caretakers can turn it on from More for a shared phone. **Language on first open** (`/language` before anything else when no language saved — existing installs see it once) and **3 welcome slides** (`intro.tsx`, skippable, shown once before Log in). New packages: expo-print, expo-sharing, expo-speech, expo-file-system. Fixes: PDF share failed in Expo Go ("not allowed to read file") → PDF written as base64 to app cache first; toasts on Brief/Simple moved outside the scroll so they show; long Hindi titles on slides/language screen no longer break into two narrow lines. en + hi 942 keys each. Verified on emulator: edit/revert medicine, stop dialog, alerts list, PDF share + print preview, Listen (TTS plays), Simple Mode in EN + HI and exit, slides, language screen. Lint, typecheck, Android bundle export pass. **Not built (need backend):** edit patient details / emergency contact (no PATCH for care recipient) and change member role (no endpoint). Gaps: alerts can't be marked "seen" (no backend field); "I took it" in Simple Mode has no undo. |
+| 2026-12-16 | **Backend: edit patient, change role, remove member (+ app screens)** | **Backend (`../CareOs/server`, not committed):** `PATCH /api/care-circles/:circleId` (main + sub caretaker; partial update of group name and patient: name, DOB, gender, blood group, illnesses, allergies, emergency contact merged per field; lists trimmed + de-duplicated; future DOB rejected), `PATCH /api/care-circles/:circleId/members/:memberId` (main caretaker; role ∈ SUB_CARETAKER / FAMILY_MEMBER / CARE_RECEIVER / PAID_DOCTOR / PAID_CARETAKER; codes `CANNOT_MODIFY_SELF`, `CANNOT_MODIFY_MAIN_CARETAKER`, `MEMBER_NOT_FOUND`), `DELETE /api/care-circles/:circleId/members/:memberId` (main caretaker; soft remove → INACTIVE). Invite-accept now reactivates a removed member instead of failing on the unique index. **Bug fixed:** `GET /api/care-circles` did not return `emergencyContact`, so the Emergency page / Simple Mode never showed a saved contact. Main-caretaker-only 403 message no longer says "manage invitations". API guide updated. 30 API checks pass (permissions, validation, re-invite). **App:** new **Patient details** screen (`circle/edit.tsx`: name, age, gender, blood group, illness chips, new allergy chips, emergency contact, group name; prefilled; only changes the birth date if the age was changed; keeps a relation typed on the web) — opened from More → Patient details and Emergency → "Add emergency contact / Change details" (caretakers only, `can.editPatient`). **Family** screen: main caretaker taps a member → sheet with role chips + "Save role" and "Remove from family" (confirm). Contact-name placeholder fixed on both patient forms. en + hi 978 keys each. Verified on emulator: add contact + allergy → Emergency page shows them with Call; role Helper → Family; remove member; Hindi. Lint, typecheck, Android bundle export pass. Note: strict refresh-token rotation logs the user out if the server rotates the token but the reply is lost (seen once while restarting the server) — consider a short grace window on the backend for weak networks. Throwaway test users `helper-*@example.com` were created in the dev DB (removed from the test circle). |
+| 2026-12-16 | **M5 done (polish — app side)** | **Speed:** Noto Sans fonts cut to Latin + Hindi + symbols (3×615 KB → 3×212 KB, `assets/fonts/`, rebuild steps in its README); long lists (Tasks Upcoming/Done, Notes, Documents, Health alerts) draw 20 cards and a "Show more (N more)" button (`hooks/use-show-more.ts`, `ui/ShowMore`). **Big text:** checked at phone font 1.3× in English and Hindi — fixed patient card on Home (role badge under the name, name no longer breaks mid-word) and handover card header (time drops to its own line). **Offline (airplane mode + server unreachable):** app opens with the "No internet" banner and saved data. Fixed two bugs: buttons (Give, Mark done, Save…) spun forever offline because each save waited for a background refresh — saves now finish right away and show "Could not reach CareOS. Check your internet" (mutations `networkMode: 'always'`, refreshes not awaited); a screen never opened before now says "Not saved on this phone yet — opens by itself when internet is back" instead of loading forever. **Hindi review:** `docs/hindi-review.csv` (969 lines: English, Hindi now, OK?, Better Hindi, Notes) + `npm run hindi:export` / `npm run hindi:import` (import refuses lines that break `{{placeholders}}`). **APK setup:** `eas.json` (`preview` = installable APK, `production` = Play Store bundle), `app.config.js` stops an EAS build early if `EXPO_PUBLIC_API_URL` is missing or not `https://` (release Android blocks http). Expo packages updated to latest SDK 58 patches (expo 58.1.3, RN 0.88.2, expo-router 58.1.0 …). en + hi 981 keys each. expo-doctor 20/20, lint, typecheck, Android export pass; checked on emulator. **Still needs the user:** Hindi review by a native reader, test with 2–3 real users from a small town, an https backend + first `eas build` (needs their Expo account). Gaps: "+ Add" button on Medicines stacks icon over text in Hindi at large font (readable); offline saves are not queued (user retries when back online). |
+| 2026-12-16 | **Backend small fixes (+ app error messages)** | **Backend (`../CareOs/server`, not committed):** (1) **"Give now" after a skip** — `PATCH …/medications/doses/:id` with a new `status` now records who and when (`administeredBy` = caller, `administeredAt` = now), going to TAKEN deducts stock once and clears the skip reason, going back from TAKEN restores stock (`stockDeducted` tracked). (2) **No more surprise logouts on weak networks** — refresh-token grace window: if the phone retries with its previous token within `REFRESH_REUSE_GRACE_SECONDS` (default 120, `0` = off) and the new token was never used, it gets that same new token; rotation is now atomic so two refreshes at once both succeed; theft detection still fires once the new token has been used, after the window, or for logged-out tokens. (3) **Error codes** — every validation 400 returns `code: "VALIDATION_ERROR"` + `field` (also Mongoose validation errors); last codeless 500 in auth middleware fixed. API guide + `server/.env.example` updated. 27 new API checks + the earlier 30 pass; test data cleaned up. **App:** form errors now say which detail to fix ("Please check the phone number / date / time / dose / reading…", en + hi) instead of only "check the details" (`api/errors.ts` `FIELD_MESSAGES`). en + hi 993 keys each; lint + typecheck pass. |

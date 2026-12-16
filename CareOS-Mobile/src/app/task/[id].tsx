@@ -1,0 +1,193 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
+
+import { getErrorMessageKey } from '@/api/errors';
+import type { TaskDetail } from '@/api/tasks.api';
+import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
+import { AppText, Button, ErrorState, LoadingState, Notice, Pill, Screen, TopBar } from '@/components/ui';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
+import { useAssignableMembers } from '@/features/tasks/use-assignable';
+import { useDeleteTask, useSaveTask, useSetTaskStatus, useTask } from '@/features/tasks/use-tasks';
+import { useSessionStore } from '@/store/session-store';
+import { dayTime } from '@/utils/date-labels';
+
+const idOf = (p?: { id?: string; _id?: string } | null) => p?.id ?? p?._id ?? null;
+
+function toForm(task: TaskDetail): TaskFormValues {
+  return {
+    title: task.title,
+    category: task.category,
+    priority: task.priority,
+    dueDate: task.dueDate,
+    exactTime: task.exactTime ?? null,
+    timeSlot: task.timeSlot ?? 'anytime',
+    location: task.location ?? '',
+    assignedTo: idOf(task.assignedTo),
+  };
+}
+
+/** Task detail: edit (caretakers / creator) or read-only view, plus Mark done and Delete. */
+export default function TaskDetailScreen() {
+  const { t } = useTranslation();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const me = useSessionStore((s) => s.user);
+  const { circle, can } = useActiveCircle();
+  const circleId = circle?.id ?? '';
+  const task = useTask(circleId, id ?? '');
+  const save = useSaveTask(circleId, id);
+  const status = useSetTaskStatus(circleId);
+  const remove = useDeleteTask(circleId);
+  const members = useAssignableMembers(circleId);
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tasks'));
+
+  const header = <TopBar title={t('taskForm.detailTitle')} onBack={goBack} />;
+  if (task.isPending) {
+    return (
+      <Screen header={header}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+  if (!task.data) {
+    return (
+      <Screen header={header}>
+        <ErrorState message={t(getErrorMessageKey(task.error))} onRetry={() => task.refetch()} retrying={task.isFetching} />
+      </Screen>
+    );
+  }
+
+  const data = task.data;
+  const mine = !!me && idOf(data.createdBy) === me.id;
+  const canEdit = can.addTask || mine;
+  const canDelete = can.deleteAnyTask || mine;
+  const done = data.status === 'COMPLETED';
+
+  const confirmDelete = () => {
+    const run = () => remove.mutate(data.id, { onSuccess: goBack });
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm?.(t('taskForm.deleteConfirm'))) run();
+      return;
+    }
+    Alert.alert(t('taskForm.deleteTitle'), t('taskForm.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('taskForm.delete'), style: 'destructive', onPress: run },
+    ]);
+  };
+
+  const statusBlock = (
+    <View style={[styles.status, done ? styles.statusDone : styles.statusOpen]}>
+      <View style={styles.flex}>
+        <AppText variant="label" color={done ? 'onSuccessSoft' : 'text'}>
+          {done ? t('tasks.doneLabel') : t('taskForm.notDoneYet')}
+        </AppText>
+        {done && data.completedBy?.name ? (
+          <AppText variant="small" color="onSuccessSoft">
+            {t('taskForm.doneBy', { name: data.completedBy.name, when: dayTime(t, data.completedAt) })}
+          </AppText>
+        ) : null}
+      </View>
+      {can.completeTask ? (
+        <Button
+          title={done ? t('tasks.notDone') : t('tasks.markDone')}
+          icon={done ? 'undo' : 'check'}
+          variant={done ? 'secondary' : 'primary'}
+          fullWidth={false}
+          loading={status.isPending}
+          onPress={() => status.mutate({ id: data.id, status: done ? 'PENDING' : 'COMPLETED' }, { onSuccess: () => void task.refetch() })}
+        />
+      ) : null}
+    </View>
+  );
+
+  return (
+    <Screen header={header}>
+      {statusBlock}
+      {save.isError || remove.isError || status.isError ? (
+        <Notice tone="danger" message={t(getErrorMessageKey(save.error ?? remove.error ?? status.error))} />
+      ) : null}
+
+      {canEdit ? (
+        <TaskForm
+          key={data.id}
+          initial={toForm(data)}
+          members={members}
+          submitLabel={t('taskForm.saveChanges')}
+          saving={save.isPending}
+          onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
+        />
+      ) : (
+        <ReadOnly task={data} />
+      )}
+
+      {canDelete ? (
+        <Button title={t('taskForm.delete')} icon="delete" variant="danger" loading={remove.isPending} onPress={confirmDelete} />
+      ) : null}
+    </Screen>
+  );
+}
+
+function ReadOnly({ task }: { task: TaskDetail }) {
+  const { t } = useTranslation();
+  const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
+  const rows: [string, string][] = [
+    [t('taskForm.when'), taskWhen(t, task, true)],
+    [t('taskForm.assign'), task.assignedTo?.name ?? t('today.tasks.anyone')],
+    ...(task.location ? ([[t('taskForm.place'), task.location]] as [string, string][]) : []),
+    ...(task.createdBy?.name ? ([[t('taskForm.addedBy'), task.createdBy.name]] as [string, string][]) : []),
+  ];
+  return (
+    <View style={styles.card}>
+      <View style={styles.pills}>
+        <Pill tone="primary" icon={TASK_ICONS[task.category]} label={t(`tasks.categories.${task.category}`)} />
+        <Pill tone={prio.tone} icon={prio.icon} label={t(`tasks.priorities.${task.priority}`)} />
+      </View>
+      <AppText variant="title">{task.title}</AppText>
+      {rows.map(([label, value]) => (
+        <View key={label}>
+          <AppText variant="small" color="textSecondary">
+            {label}
+          </AppText>
+          <AppText variant="label">{value}</AppText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  statusDone: {
+    backgroundColor: Colors.successSoft,
+    borderColor: 'rgba(46,125,79,0.3)',
+  },
+  statusOpen: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+});

@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Task | CareOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F6B5C',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0A4F44',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E4F2EF',
+        'on-primary-container': '#0A4F44',
+        'accent': '#E08A1E',
+        'on-accent': '#1F2A2E',
+        'accent-container': '#FDF2E3',
+        'on-accent-container': '#7A4706',
+        'success': '#2E7D4F',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F4EC',
+        'on-success-container': '#1B5433',
+        'warning': '#D98A00',
+        'on-warning': '#1F2A2E',
+        'warning-container': '#FDF3DF',
+        'on-warning-container': '#7A4B00',
+        'critical': '#C0392B',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FBEAE8',
+        'on-critical-container': '#8F251B',
+        'background': '#FBF7F0',
+        'on-background': '#1F2A2E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2A2E',
+        'surface-muted': '#F4EFE6',
+        'on-surface-muted': '#1F2A2E',
+        'text-secondary': '#5B6B70',
+        'border-sand': '#E6DED2',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch': '48px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans"', 'sans-serif'],
+        'headline': ['"Noto Sans"', 'sans-serif'],
+        'title': ['"Noto Sans"', 'sans-serif'],
+        'body': ['"Noto Sans"', 'sans-serif'],
+        'label': ['"Noto Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border-sand px-lg py-md flex items-center gap-sm">
+      <a href="../04-tasks-list/TasksList.html" aria-label="Back to Tasks" class="w-touch h-touch inline-flex items-center justify-center rounded-full bg-surface border border-border-sand text-on-surface shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Add Task / नया काम</h1>
+    </header>
+
+    <main class="flex-1 px-lg pt-md flex flex-col gap-lg">
+      <!-- Task Title -->
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Task title / काम का नाम</span>
+        <input type="text" value="Evening walk in courtyard" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface">
+      </label>
+
+      <!-- Type Chips -->
+      <fieldset class="flex flex-col gap-xs">
+        <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-xs">Type / प्रकार</legend>
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">medication</span>
+            <span>Medicine</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitor_heart</span>
+            <span>BP/Sugar</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant</span>
+            <span>Meals</span>
+          </button>
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_walk</span>
+            <span>Walking</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stethoscope</span>
+            <span>Doctor visit</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span>Errand</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bathtub</span>
+            <span>Bathing</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <!-- Priority Chips -->
+      <fieldset class="flex flex-col gap-xs">
+        <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-xs">Priority / प्राथमिकता</legend>
+        <div class="grid grid-cols-4 gap-xs">
+          <button type="button" class="min-h-touch rounded-md bg-surface border border-border-sand font-label text-label-md text-on-surface">Low</button>
+          <button type="button" aria-pressed="true" class="min-h-touch rounded-md bg-primary text-on-primary font-label text-label-md">Normal</button>
+          <button type="button" class="min-h-touch rounded-md bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-md">High</button>
+          <button type="button" class="min-h-touch rounded-md bg-critical-container text-on-critical-container border border-critical/30 font-label text-label-md">Urgent</button>
+        </div>
+      </fieldset>
+
+      <!-- Date & Time Slot -->
+      <div class="grid grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Date</span>
+          <input type="text" value="Today, 15 Dec" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Exact time</span>
+          <input type="text" value="5:30 PM" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface tabular-nums">
+        </label>
+      </div>
+
+      <fieldset class="flex flex-col gap-xs">
+        <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-xs">Or time slot</legend>
+        <div class="grid grid-cols-4 gap-xs">
+          <button type="button" class="min-h-[40px] rounded-full bg-surface border border-border-sand font-label text-label-sm">Morning</button>
+          <button type="button" class="min-h-[40px] rounded-full bg-surface border border-border-sand font-label text-label-sm">Afternoon</button>
+          <button type="button" aria-pressed="true" class="min-h-[40px] rounded-full bg-primary text-on-primary font-label text-label-sm">Evening</button>
+          <button type="button" class="min-h-[40px] rounded-full bg-surface border border-border-sand font-label text-label-sm">Night</button>
+        </div>
+      </fieldset>
+
+      <!-- Place -->
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Place (optional) / जगह</span>
+        <input type="text" value="Front courtyard" class="min-h-touch px-md py-sm rounded-md bg-surface border border-border-sand text-body-md text-on-surface">
+      </label>
+
+      <!-- Assign To -->
+      <fieldset class="flex flex-col gap-xs">
+        <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-xs">Assign to / किसे दें</legend>
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs min-h-touch px-md rounded-full bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span>Anyone</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-touch px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjvNZOfNCr5dorbwehNX-mHlJRUQivSwH79kpKCvTZwgadq2cth5H84KG0XrigDU3BDpteieCnSqt08VgfjhJzEoUvwrNVELKnkBG2GWL-FxeiZAm9PC05cT3cYT3dAhmznwH6XiWqfQghGef4zrJelfAvXlR2cLkoKSCQX6eNpiuOuGS7eb1xLcbrQEzoCGoPdb7RaLxiqDWDvimPV0au_x9CuaEd-vp4uwlgmOvBzlpo5qvhcA" alt class="w-6 h-6 rounded-full object-cover">
+            <span>Priya</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-touch px-md rounded-full bg-surface border border-border-sand font-label text-label-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN55VjxAU3dwDsOoLaM_BlW60f3Oc2BwE560xc0wKrzvn9yoLpCksX7yfe-L7ao5QRHdqlwiQNWLPr1ltwS6fOnV4s3lCi21-x9mqDbVXhbZK_zUqEdXG5y_fV7pSnkPLEgQdixnaqXlmCdUqYd0Mgtr-DQhm3j7plaNNH-OrgJt21DHgP9EVRLnQD2ugzGSQM4UQhilvQZoiX6pNB4DuHyX-CNJDFlrGOfdKIuX-hqKCsOGkJoQU" alt class="w-6 h-6 rounded-full object-cover">
+            <span>Sunita</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <!-- Save Task Primary Button -->
+      <button type="button" class="w-full inline-flex items-center justify-center gap-xs min-h-touch px-xl rounded-md bg-primary text-on-primary font-label text-label-lg mt-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+        <span data-design-text-token="label-lg">Save task</span>
+      </button>
+    </main>
+  </div>
+
+
+</body></html>

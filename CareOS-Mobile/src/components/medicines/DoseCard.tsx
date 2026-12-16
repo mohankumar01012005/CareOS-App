@@ -1,0 +1,239 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText, BottomSheet, Button, Chip, Icon, Pill } from '@/components/ui';
+import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { doseLine, SKIP_REASONS, skipReasonLabel, type SkipReasonKey } from '@/features/medicines/labels';
+import type { DueDose } from '@/features/today/use-today';
+import { formatTimeOfDay } from '@/utils/time';
+
+export type DoseView =
+  | { state: 'todo' }
+  | { state: 'given'; by?: string | null; at?: string | null }
+  | { state: 'skipped'; reason?: string | null; doseLogId?: string }
+  | { state: 'missed'; doseLogId?: string };
+
+/** One medicine in today's schedule (kit screen 2). */
+export function DoseCard({
+  dose,
+  view,
+  canRecord,
+  onOpen,
+  onGive,
+  onSkip,
+  onGiveNow,
+}: {
+  dose: DueDose;
+  view: DoseView;
+  canRecord: boolean;
+  onOpen: () => void;
+  onGive: () => void;
+  onSkip: () => void;
+  onGiveNow: () => void;
+}) {
+  const { t } = useTranslation();
+  const title = [dose.name, dose.dosage].filter(Boolean).join(' ');
+
+  return (
+    <View style={[styles.card, view.state === 'skipped' || view.state === 'missed' ? styles.tight : null]}>
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={title} style={styles.header}>
+        <View style={styles.flex}>
+          <AppText variant="titleMd">{title}</AppText>
+          <AppText variant="small" color="textSecondary">
+            {doseLine(t, dose)}
+          </AppText>
+        </View>
+        <Icon name="chevronRight" size={24} color="textSecondary" />
+      </Pressable>
+
+      {view.state === 'given' ? (
+        <>
+          <View style={styles.givenButton} accessibilityRole="text" accessibilityLabel={t('meds.given')}>
+            <Icon name="check" size={20} color="onAccent" />
+            <AppText variant="label" color="onAccent">
+              {t('meds.given')}
+            </AppText>
+          </View>
+          {view.by ? (
+            <AppText variant="small" color="textSecondary">
+              {view.at
+                ? t('meds.givenByAt', { name: view.by, time: formatTimeOfDay(view.at) })
+                : t('meds.givenBy', { name: view.by })}
+            </AppText>
+          ) : null}
+        </>
+      ) : null}
+
+      {view.state === 'todo' && canRecord ? (
+        <View style={styles.row}>
+          <Pressable
+            onPress={onGive}
+            accessibilityRole="button"
+            accessibilityLabel={t('meds.markGiven', { name: dose.name })}
+            style={({ pressed }) => [styles.giveButton, pressed && styles.givePressed]}>
+            <Icon name="check" size={20} color="primary" />
+            <AppText variant="label" color="primary">
+              {t('meds.given')}
+            </AppText>
+          </Pressable>
+          <Pressable
+            onPress={onSkip}
+            accessibilityRole="button"
+            accessibilityLabel={t('meds.skip.button')}
+            style={({ pressed }) => [styles.skipButton, pressed && styles.skipPressed]}>
+            <AppText variant="labelMd" color="textSecondary">
+              {t('meds.skip.button')}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {view.state === 'todo' && !canRecord ? <Pill tone="muted" icon="time" label={t('meds.notYet')} /> : null}
+
+      {view.state === 'skipped' || view.state === 'missed' ? (
+        <View style={styles.row}>
+          <View style={styles.flexShrink}>
+            {view.state === 'skipped' ? (
+              <Pill
+                tone="warning"
+                icon="cancel"
+                iconSize={18}
+                label={
+                  view.reason
+                    ? t('meds.skippedReason', { reason: skipReasonLabel(t, view.reason) })
+                    : t('meds.skipped')
+                }
+              />
+            ) : (
+              <Pill tone="danger" icon="error" iconSize={18} label={t('meds.missed')} />
+            )}
+          </View>
+          {canRecord && view.doseLogId ? (
+            <Pressable onPress={onGiveNow} accessibilityRole="button" style={styles.giveNow}>
+              <AppText variant="labelMd" color="primary">
+                {t('meds.giveNow')}
+              </AppText>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** "Why was it skipped?" — quick reason chips, no typing. */
+export function SkipSheet({
+  dose,
+  onClose,
+  onConfirm,
+}: {
+  dose: DueDose | null;
+  onClose: () => void;
+  onConfirm: (reason: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [reason, setReason] = useState<SkipReasonKey | null>(null);
+  const close = () => {
+    setReason(null);
+    onClose();
+  };
+
+  return (
+    <BottomSheet visible={!!dose} title={t('meds.skip.title', { name: dose?.name ?? '' })} onClose={close}>
+      <AppText color="textSecondary">{t('meds.skip.why')}</AppText>
+      <View style={styles.chips}>
+        {(Object.keys(SKIP_REASONS) as SkipReasonKey[]).map((key) => (
+          <Chip key={key} label={t(`meds.skip.reasons.${key}`)} selected={reason === key} onPress={() => setReason(key)} />
+        ))}
+      </View>
+      <Button
+        title={t('meds.skip.confirm')}
+        icon="cancel"
+        variant="secondary"
+        disabled={!reason}
+        onPress={() => {
+          if (!reason) return;
+          onConfirm(SKIP_REASONS[reason]);
+          setReason(null);
+        }}
+      />
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  tight: {
+    gap: Spacing.sm,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+  },
+  flex: {
+    flex: 1,
+  },
+  flexShrink: {
+    flexShrink: 1,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  givenButton: {
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.accent,
+  },
+  giveButton: {
+    flex: 1,
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.surface,
+  },
+  givePressed: {
+    backgroundColor: Colors.primarySoft,
+  },
+  skipButton: {
+    minHeight: TouchTarget.min,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skipPressed: {
+    backgroundColor: Colors.surfaceMuted,
+  },
+  giveNow: {
+    minHeight: TouchTarget.min,
+    paddingHorizontal: Spacing.md,
+    justifyContent: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+});
