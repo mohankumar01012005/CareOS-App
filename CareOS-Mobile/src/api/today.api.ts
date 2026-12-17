@@ -73,7 +73,9 @@ export type Medication = {
   dosage?: string;
   form?: string;
   status: 'ACTIVE' | 'PAUSED' | 'DISCONTINUED';
-  schedule?: { slot: MedSlot; time?: string; doseQuantity?: number }[];
+  schedule?: { slot: MedSlot; time?: string | null; doseQuantity?: number }[];
+  startDate?: string | null;
+  endDate?: string | null;
   stock?: { tracked?: boolean; currentQuantity?: number; lowStockThreshold?: number; unit?: string } | null;
 };
 

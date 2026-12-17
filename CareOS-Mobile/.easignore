@@ -49,3 +49,7 @@ example
 .env
 .env.*
 !.env.example
+
+# Firebase (stored in EAS; this repo is public)
+google-services.json
+*firebase-adminsdk*.json

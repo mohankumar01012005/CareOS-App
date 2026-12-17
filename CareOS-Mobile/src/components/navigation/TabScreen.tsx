@@ -12,14 +12,12 @@ import { AppTopBar } from './AppTopBar';
  */
 export function TabScreen({
   children,
-  onBell,
   refreshing,
   onRefresh,
   overlay,
   gap = Spacing.lg,
 }: {
   children: ReactNode;
-  onBell: () => void;
   refreshing: boolean;
   onRefresh: () => void;
   overlay?: ReactNode;
@@ -27,7 +25,7 @@ export function TabScreen({
 }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <AppTopBar onBell={onBell} />
+      <AppTopBar />
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"

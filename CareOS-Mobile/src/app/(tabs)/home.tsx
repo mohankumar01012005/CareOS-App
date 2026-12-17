@@ -16,6 +16,7 @@ import {
   TasksCard,
 } from '@/components/home/TodayCards';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
+import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Icon, Toast } from '@/components/ui';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -47,7 +48,6 @@ export default function HomeScreen() {
 
   if (!circle) return null;
 
-  const comingSoon = () => setToast(t('common.comingSoonNext'));
   const doses = pendingDoses(today.schedule.data);
   const lowStock = lowStockMedicines(today.medications.data)[0];
   const alert = today.alert.data;
@@ -64,7 +64,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <AppTopBar onBell={comingSoon} />
+      <AppTopBar />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -86,6 +86,8 @@ export default function HomeScreen() {
           </View>
 
           <PatientSummary circle={circle} />
+
+          <TurnOnCard />
 
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
 

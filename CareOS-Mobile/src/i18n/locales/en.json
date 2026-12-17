@@ -1213,5 +1213,33 @@
     "milk": "Milk",
     "peanuts": "Peanuts",
     "dust": "Dust"
+  },
+  "notif": {
+    "title": "Notifications",
+    "turnOnTitle": "Turn on notifications",
+    "turnOnMessage": "CareOS will remind you at medicine time, and tell you when family needs you.",
+    "blockedMessage": "Notifications are off for CareOS. Open settings and turn them on.",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "openSettings": "Open settings",
+    "reminders": "Medicine reminders on this phone",
+    "remindersHelp": "Rings at medicine time, even without internet. Open CareOS at least once every 2 weeks to keep reminders going.",
+    "markAllRead": "Mark all as read",
+    "emptyTitle": "Nothing new",
+    "emptyMessage": "New tasks, urgent notes and health alerts will show here.",
+    "new": "New",
+    "tapToRead": "Tap to read",
+    "task": "{{actor}} gave you a task for {{patient}}",
+    "note": "{{actor}} wrote an urgent note about {{patient}}",
+    "vital": "{{patient}}'s new reading needs attention",
+    "joined": "{{actor}} joined {{patient}}'s family",
+    "channelMedicine": "Medicine reminders",
+    "channelFamily": "Family and health alerts",
+    "medicineTitle": "Medicine time • {{time}}",
+    "medicineBody": "{{name}}: {{medicines}}",
+    "bellUnread_one": "Notifications, {{count}} new",
+    "bellUnread_other": "Notifications, {{count}} new",
+    "onTimeTitle": "Ring exactly at medicine time",
+    "onTimeMessage": "Some phones ring late to save battery. On the next screen, turn on “Allow setting alarms and reminders”, then come back."
   }
 }

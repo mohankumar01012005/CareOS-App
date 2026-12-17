@@ -114,7 +114,6 @@ export default function NotesTab() {
 
   return (
     <TabScreen
-      onBell={() => setToast(t('common.comingSoonNext'))}
       refreshing={feed.isRefetching && !feed.isPlaceholderData}
       onRefresh={() => void refreshAll()}
       gap={Spacing.md}

@@ -6,13 +6,15 @@ import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Icon } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
+import { useNotifications } from '@/features/notifications/use-notifications';
 import { useSessionStore } from '@/store/session-store';
 
 /** Kit top bar on the main tabs: "Papa ▾" patient switcher, bell, my avatar. */
-export function AppTopBar({ onBell }: { onBell: () => void }) {
+export function AppTopBar() {
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const { circle } = useActiveCircle();
+  const unread = useNotifications().data?.unreadCount ?? 0;
   const patientName = circle?.careRecipient?.fullName ?? circle?.name ?? '';
 
   return (
@@ -27,8 +29,19 @@ export function AppTopBar({ onBell }: { onBell: () => void }) {
         </AppText>
       </Pressable>
       <View style={styles.actions}>
-        <Pressable onPress={onBell} accessibilityRole="button" accessibilityLabel={t('today.notifications')} style={styles.iconButton}>
+        <Pressable
+          onPress={() => router.push('/notifications')}
+          accessibilityRole="button"
+          accessibilityLabel={unread ? t('notif.bellUnread', { count: unread }) : t('today.notifications')}
+          style={styles.iconButton}>
           <Icon name="bell" size={24} />
+          {unread ? (
+            <View style={styles.badge}>
+              <AppText variant="small" color="onPrimary" maxFontSizeMultiplier={1} style={styles.badgeText}>
+                {unread > 9 ? '9+' : unread}
+              </AppText>
+            </View>
+          ) : null}
         </Pressable>
         <Pressable
           onPress={() => router.navigate('/more')}
@@ -83,5 +96,22 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 4,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.danger,
+  },
+  badgeText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: 'NotoSans_700Bold',
   },
 });

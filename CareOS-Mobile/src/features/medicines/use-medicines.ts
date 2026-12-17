@@ -63,7 +63,8 @@ export function useMedicationDoses(circleId: string, id: string) {
   });
 }
 
-function useInvalidateToday(circleId: string) {
+/** Reload everything about today's care, including the medicine list the phone's reminders are made from. */
+export function useInvalidateToday(circleId: string) {
   const queryClient = useQueryClient();
   return useCallback(() => void queryClient.invalidateQueries({ queryKey: todayKeys.all(circleId) }), [queryClient, circleId]);
 }

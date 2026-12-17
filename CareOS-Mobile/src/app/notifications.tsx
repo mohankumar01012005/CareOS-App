@@ -1,0 +1,206 @@
+import { router } from 'expo-router';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+
+import { getErrorMessageKey } from '@/api/errors';
+import type { AppNotification, NotificationType } from '@/api/notifications.api';
+import { TurnOnCard } from '@/components/notifications/TurnOnCard';
+import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, TopBar } from '@/components/ui';
+import { Colors, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { useActiveCircle } from '@/features/circles/use-circles';
+import { notificationsSupported } from '@/features/notifications/device';
+import { openTarget } from '@/features/notifications/open-target';
+import { useRemindersOn } from '@/features/notifications/reminders';
+import { useMarkRead, useNotifications } from '@/features/notifications/use-notifications';
+import { useSettingsStore } from '@/store/settings-store';
+import { dayTime } from '@/utils/date-labels';
+
+const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorName }> = {
+  TASK_ASSIGNED: { icon: 'tasks', fg: 'onPrimarySoft', bg: 'primarySoft' },
+  NOTE_URGENT: { icon: 'notes', fg: 'onDangerSoft', bg: 'dangerSoft' },
+  VITAL_ABNORMAL: { icon: 'health', fg: 'onWarningSoft', bg: 'warningSoft' },
+  MEMBER_JOINED: { icon: 'groupAdd', fg: 'onSuccessSoft', bg: 'successSoft' },
+};
+
+/** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
+export default function NotificationsScreen() {
+  const { t } = useTranslation();
+  const list = useNotifications();
+  const markRead = useMarkRead();
+  const { circles } = useActiveCircle();
+  const circleIds = (circles.data ?? []).map((c) => c.id);
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+
+  const open = (n: AppNotification) => {
+    if (!n.readAt) markRead.mutate([n.id]);
+    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId }, circleIds);
+  };
+
+  return (
+    <Screen
+      header={<TopBar title={t('notif.title')} onBack={goBack} />}
+      refreshControl={
+        <RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[Colors.primary]} />
+      }>
+      {notificationsSupported ? (
+        <>
+          <TurnOnCard always />
+          <ReminderSwitch />
+        </>
+      ) : null}
+
+      {list.data ? (
+        <>
+          {list.data.unreadCount > 0 ? (
+            <Button
+              title={t('notif.markAllRead')}
+              icon="doneAll"
+              variant="secondary"
+              onPress={() => markRead.mutate(undefined)}
+            />
+          ) : null}
+          {list.data.notifications.length ? (
+            <View style={styles.list}>
+              {list.data.notifications.map((n) => (
+                <Row key={n.id} item={n} onPress={() => open(n)} />
+              ))}
+            </View>
+          ) : (
+            <EmptyState icon="bell" title={t('notif.emptyTitle')} message={t('notif.emptyMessage')} />
+          )}
+        </>
+      ) : list.isPending ? (
+        <LoadingState />
+      ) : (
+        <ErrorState message={t(getErrorMessageKey(list.error))} onRetry={() => list.refetch()} retrying={list.isFetching} />
+      )}
+    </Screen>
+  );
+}
+
+/** Medicine reminders on this phone: on / off. */
+function ReminderSwitch() {
+  const { t } = useTranslation();
+  const on = useRemindersOn();
+  const setSetting = useSettingsStore((s) => s.setMedicineReminders);
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHead}>
+        <Icon name="medicine" size={24} color="primary" />
+        <AppText variant="label" style={styles.flex}>
+          {t('notif.reminders')}
+        </AppText>
+      </View>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('notif.reminders')}>
+        <Chip label={t('more.on')} selected={on} onPress={() => setSetting(true)} />
+        <Chip label={t('more.off')} selected={!on} onPress={() => setSetting(false)} />
+      </View>
+      <AppText variant="small" color="textSecondary">
+        {t('notif.remindersHelp')}
+      </AppText>
+    </View>
+  );
+}
+
+function describe(t: TFunction, { type, data }: AppNotification) {
+  const names = { actor: data.actorName ?? '', patient: data.patientName ?? '' };
+  switch (type) {
+    case 'TASK_ASSIGNED':
+      return { title: t('notif.task', names), detail: data.taskTitle };
+    case 'NOTE_URGENT':
+      return { title: t('notif.note', names), detail: t('notif.tapToRead') };
+    case 'VITAL_ABNORMAL':
+      return {
+        title: t('notif.vital', names),
+        detail: data.vitalType ? t(`vitals.${data.vitalType}`) : null,
+      };
+    case 'MEMBER_JOINED':
+      return { title: t('notif.joined', names), detail: data.role ? t(`roles.${data.role}`) : null };
+  }
+}
+
+function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) {
+  const { t } = useTranslation();
+  const look = LOOK[item.type];
+  const { title, detail } = describe(t, item);
+  const unread = !item.readAt;
+  const when = dayTime(t, item.createdAt);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={[unread ? t('notif.new') : null, title, detail, when].filter(Boolean).join(', ')}
+      style={({ pressed }) => [styles.row, unread && styles.unread, pressed && styles.pressed]}>
+      <View style={[styles.iconBox, { backgroundColor: Colors[look.bg] }]}>
+        <Icon name={look.icon} size={26} color={look.fg} />
+      </View>
+      <View style={styles.flex}>
+        <AppText variant={unread ? 'label' : 'body'}>{title}</AppText>
+        {detail ? <AppText>{detail}</AppText> : null}
+        <AppText variant="small" color="textSecondary">
+          {when}
+        </AppText>
+      </View>
+      {unread ? <View style={styles.dot} /> : null}
+      <Icon name="chevronRight" size={22} color="textSecondary" />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  card: {
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  list: {
+    gap: Spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.md,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  unread: {
+    borderColor: Colors.primary,
+  },
+  pressed: {
+    backgroundColor: Colors.surfaceMuted,
+  },
+  iconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: {
+    width: 12,
+    height: 12,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.danger,
+  },
+});

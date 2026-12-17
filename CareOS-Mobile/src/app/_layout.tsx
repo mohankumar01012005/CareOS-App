@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { OfflineBanner } from '@/components/ui';
 import { Colors } from '@/constants/theme';
+import { NotificationsManager } from '@/features/notifications/NotificationsManager';
 import { useAppReady } from '@/hooks/use-settings-hydrated';
 import { AppProviders } from '@/providers/AppProviders';
 import { useSessionStore } from '@/store/session-store';
@@ -45,6 +46,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <View style={styles.root}>
         <OfflineBanner />
+        <NotificationsManager />
         <Stack
           screenOptions={{
             headerShown: false,
@@ -85,6 +87,7 @@ export default function RootLayout() {
             <Stack.Screen name="documents/emergency" />
             <Stack.Screen name="circle/members" />
             <Stack.Screen name="circle/edit" />
+            <Stack.Screen name="notifications" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="help" />
             <Stack.Screen name="simple" />

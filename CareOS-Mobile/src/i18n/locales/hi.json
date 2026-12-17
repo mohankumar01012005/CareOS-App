@@ -1213,5 +1213,33 @@
     "milk": "दूध",
     "peanuts": "मूँगफली",
     "dust": "धूल"
+  },
+  "notif": {
+    "title": "सूचनाएँ",
+    "turnOnTitle": "सूचनाएँ चालू करें",
+    "turnOnMessage": "CareOS दवा के समय याद दिलाएगा, और परिवार को ज़रूरत होने पर आपको बताएगा।",
+    "blockedMessage": "CareOS की सूचनाएँ बंद हैं। सेटिंग खोलें और इन्हें चालू करें।",
+    "turnOn": "चालू करें",
+    "notNow": "अभी नहीं",
+    "openSettings": "सेटिंग खोलें",
+    "reminders": "इस फ़ोन पर दवा की याद",
+    "remindersHelp": "दवा के समय बजता है, बिना इंटरनेट के भी। याद चालू रखने के लिए 2 हफ़्ते में कम से कम एक बार CareOS खोलें।",
+    "markAllRead": "सब पढ़ लिया",
+    "emptyTitle": "कुछ नया नहीं",
+    "emptyMessage": "नए काम, ज़रूरी नोट और सेहत की चेतावनी यहाँ दिखेंगी।",
+    "new": "नया",
+    "tapToRead": "पढ़ने के लिए दबाएँ",
+    "task": "{{actor}} ने आपको {{patient}} के लिए एक काम दिया है",
+    "note": "{{actor}} ने {{patient}} के बारे में ज़रूरी नोट लिखा है",
+    "vital": "{{patient}} की नई रीडिंग पर ध्यान दें",
+    "joined": "{{actor}} अब {{patient}} के परिवार में हैं",
+    "channelMedicine": "दवा की याद",
+    "channelFamily": "परिवार और सेहत की सूचनाएँ",
+    "medicineTitle": "दवा का समय • {{time}}",
+    "medicineBody": "{{name}}: {{medicines}}",
+    "bellUnread_one": "सूचनाएँ, {{count}} नई",
+    "bellUnread_other": "सूचनाएँ, {{count}} नई",
+    "onTimeTitle": "ठीक दवा के समय बजे",
+    "onTimeMessage": "कुछ फ़ोन बैटरी बचाने के लिए देर से बजते हैं। अगली स्क्रीन पर अलार्म और रिमाइंडर की अनुमति चालू करें, फिर वापस आएँ।"
   }
 }
