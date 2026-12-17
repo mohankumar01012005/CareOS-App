@@ -89,6 +89,8 @@
     "fileType": "This type of file can't be saved. Choose a photo or PDF.",
     "storageNotReady": "Saving documents is not available right now. Please try again later.",
     "cannotChangeMain": "The main caretaker can't be changed or removed.",
+    "resetCode": "This code is wrong or too old. Check it, or send a new code.",
+    "emailNotSent": "We could not send the email right now. Please try again later.",
     "field": {
       "name": "Please check the name.",
       "email": "Please check the email address.",
@@ -144,7 +146,6 @@
     "passwordPlaceholder": "Enter password",
     "newPasswordPlaceholder": "Create a password",
     "forgotPassword": "Forgot password?",
-    "forgotComingSoon": "Password reset coming soon.",
     "newHere": "New here?",
     "haveAccountPrefix": "Already have an account?",
     "joinInsteadInvite": "Join with invite instead",
@@ -163,7 +164,24 @@
     "passwordNeedsNumber": "Password must have letters and at least one number",
     "phoneInvalid": "This mobile number does not look right",
     "ageInvalid": "Please enter age in years (0–120)",
-    "circleNameInvalid": "Please enter a name (2 to 100 letters)"
+    "circleNameInvalid": "Please enter a name (2 to 100 letters)",
+    "codeInvalid": "Please enter the 6 numbers from the email"
+  },
+  "forgot": {
+    "title": "Forgot password / पासवर्ड भूल गए",
+    "emailIntro": "Enter your email. We will send you a code to make a new password.",
+    "sendCode": "Send code",
+    "haveCode": "I already have a code",
+    "sentTitle": "Check your email",
+    "sentMessage": "If {{email}} has a CareOS account, a 6-digit code is on its way. If you don't see it, look in Spam.",
+    "enterCodeFor": "Type the 6-digit code we sent to {{email}}.",
+    "code": "Code from the email",
+    "codePlaceholder": "6 numbers",
+    "newPassword": "New password",
+    "save": "Save and log in",
+    "resend": "Send code again",
+    "resendIn": "Send code again in {{seconds}}s",
+    "changeEmail": "Use a different email"
   },
   "invite": {
     "haveInvite": "Join with invite",

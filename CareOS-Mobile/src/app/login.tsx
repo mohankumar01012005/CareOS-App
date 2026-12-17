@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,8 +9,8 @@ import { login } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { FormInput } from '@/components/form/FormInput';
 import { SwitchLink } from '@/components/form/SwitchLink';
-import { AppText, Button, OrDivider, Screen, Toast, TopBar } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { AppText, Button, OrDivider, Screen, TopBar } from '@/components/ui';
+import { Spacing, TouchTarget } from '@/constants/theme';
 import { loginSchema, type LoginForm } from '@/features/auth/schemas';
 import { useSessionStore } from '@/store/session-store';
 
@@ -20,7 +19,6 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const signIn = useSessionStore((s) => s.signIn);
-  const [showForgot, setShowForgot] = useState(false);
 
   const { control, handleSubmit, setError, getValues } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -68,7 +66,9 @@ export default function LoginScreen() {
 
         <View style={styles.forgotRow}>
           <Pressable
-            onPress={() => setShowForgot(true)}
+            onPress={() =>
+              router.push({ pathname: '/forgot-password', params: { email: getValues('email') || undefined } })
+            }
             accessibilityRole="button"
             hitSlop={6}
             style={styles.forgot}>
@@ -90,13 +90,6 @@ export default function LoginScreen() {
         action={t('auth.createAccount')}
         onPress={() => router.replace({ pathname: '/register', params: { email: getValues('email') || undefined } })}
       />
-
-      <Toast
-        visible={showForgot}
-        message={t('auth.forgotComingSoon')}
-        okLabel={t('common.ok')}
-        onClose={() => setShowForgot(false)}
-      />
     </Screen>
   );
 }
@@ -110,7 +103,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   forgot: {
-    minHeight: 36,
+    minHeight: TouchTarget.min,
     justifyContent: 'center',
   },
 });

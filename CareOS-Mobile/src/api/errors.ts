@@ -64,6 +64,9 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   DANGEROUS_FILE_TYPE: 'errors.fileType',
   CORRUPTED_OR_DISGUISED_FILE: 'errors.fileType',
   STORAGE_NOT_CONFIGURED: 'errors.storageNotReady',
+  RESET_CODE_INVALID: 'errors.resetCode',
+  EMAIL_NOT_CONFIGURED: 'errors.emailNotSent',
+  EMAIL_SEND_FAILED: 'errors.emailNotSent',
 };
 
 /** Backend field name (last part of e.g. "careRecipient.emergencyContact.phone") → which box to check. */
