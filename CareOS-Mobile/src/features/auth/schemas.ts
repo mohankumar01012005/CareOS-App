@@ -35,6 +35,15 @@ export type LoginForm = z.infer<typeof loginSchema>;
 export const registerSchema = z.object({ name, email, phone, password: newPassword });
 export type RegisterForm = z.infer<typeof registerSchema>;
 
+export const forgotPasswordSchema = z.object({ email });
+export type ForgotPasswordForm = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, 'validation.codeInvalid'),
+  password: newPassword,
+});
+export type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
+
 /** Joining via invite: email comes from the invitation. */
 export const inviteRegisterSchema = z.object({ name, phone, password: newPassword });
 export type InviteRegisterForm = z.infer<typeof inviteRegisterSchema>;

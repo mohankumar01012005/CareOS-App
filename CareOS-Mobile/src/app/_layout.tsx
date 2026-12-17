@@ -62,6 +62,7 @@ export default function RootLayout() {
             <Stack.Screen name="welcome" />
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
+            <Stack.Screen name="forgot-password" />
           </Stack.Protected>
 
           {/* Only when logged in */}

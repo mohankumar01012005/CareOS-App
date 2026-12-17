@@ -40,6 +40,22 @@ export function register(input: RegisterInput) {
   });
 }
 
+/** POST /api/auth/forgot-password — emails a 6-digit code if the email has an account. */
+export function requestPasswordCode(email: string) {
+  return apiRequest<{ expiresInMinutes: number; resendAfterSeconds: number }>('/api/auth/forgot-password', {
+    method: 'POST',
+    auth: false,
+    body: { email },
+    // Sending an email can take the server a while on top of a slow network.
+    timeoutMs: 40_000,
+  });
+}
+
+/** POST /api/auth/reset-password — sets the new password, logs out other devices and logs in here. */
+export function resetPassword(input: { email: string; code: string; password: string }) {
+  return apiRequest<AuthResult>('/api/auth/reset-password', { method: 'POST', auth: false, body: input });
+}
+
 /** GET /api/auth/me — current user, used on app start to confirm the session is still valid. */
 export async function getMe() {
   const data = await apiRequest<{ user: User }>('/api/auth/me');
