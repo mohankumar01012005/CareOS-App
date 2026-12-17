@@ -1,11 +1,10 @@
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
 import { TabScreen } from '@/components/navigation/TabScreen';
-import { AppText, Button, Icon, type IconName, Toast } from '@/components/ui';
+import { AppText, Button, Icon, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
@@ -28,7 +27,6 @@ export default function MoreTab() {
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const { circle, circles, can } = useActiveCircle();
   const members = useCircleMembers(circle?.id ?? '');
-  const [toast, setToast] = useState<string | null>(null);
   const many = (circles.data?.length ?? 0) > 1;
   const list = members.data?.members ?? [];
   const go = (href: Href) => () => router.push(href);
@@ -64,13 +62,11 @@ export default function MoreTab() {
 
   return (
     <TabScreen
-      onBell={() => setToast(t('common.comingSoonNext'))}
       refreshing={members.isRefetching}
       onRefresh={() => {
         void members.refetch();
         void circles.refetch();
-      }}
-      overlay={<Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} />}>
+      }}>
       <AppText variant="title" accessibilityRole="header">
         {t('tabs.moreTitle')}
       </AppText>
@@ -167,8 +163,9 @@ export default function MoreTab() {
 
       {/* Me & patients */}
       <View style={[styles.card, styles.list]}>
-        {can.editPatient ? <Row icon="edit" label={t('more.patientDetails')} onPress={go('/circle/edit')} /> : null}
-        <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider={can.editPatient} />
+        <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} />
+        {can.editPatient ? <Row icon="edit" label={t('more.patientDetails')} onPress={go('/circle/edit')} divider /> : null}
+        <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
         {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
         <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
         <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />

@@ -24,6 +24,14 @@ type SettingsState = {
   /** One big, simple screen instead of tabs (for an elder using this phone). */
   simpleMode: boolean;
   setSimpleMode: (on: boolean) => void;
+  /** Medicine reminders on this phone. null = not chosen, so it depends on the person's role. */
+  medicineReminders: boolean | null;
+  setMedicineReminders: (on: boolean) => void;
+  /** "Not now" was tapped on Home's notification cards. */
+  hideTurnOnCard: boolean;
+  setHideTurnOnCard: () => void;
+  hideOnTimeCard: boolean;
+  setHideOnTimeCard: () => void;
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -34,6 +42,9 @@ export const useSettingsStore = create<SettingsState>()(
       seenIntro: false,
       readAloud: true,
       simpleMode: false,
+      medicineReminders: null,
+      hideTurnOnCard: false,
+      hideOnTimeCard: false,
       setTextSize: (textSize) => set({ textSize }),
       setLanguage: (language) => {
         i18n.changeLanguage(language);
@@ -42,6 +53,9 @@ export const useSettingsStore = create<SettingsState>()(
       setSeenIntro: () => set({ seenIntro: true }),
       setReadAloud: (readAloud) => set({ readAloud }),
       setSimpleMode: (simpleMode) => set({ simpleMode }),
+      setMedicineReminders: (medicineReminders) => set({ medicineReminders }),
+      setHideTurnOnCard: () => set({ hideTurnOnCard: true }),
+      setHideOnTimeCard: () => set({ hideOnTimeCard: true }),
     }),
     {
       name: 'careos-settings',
@@ -52,6 +66,9 @@ export const useSettingsStore = create<SettingsState>()(
         seenIntro: state.seenIntro,
         readAloud: state.readAloud,
         simpleMode: state.simpleMode,
+        medicineReminders: state.medicineReminders,
+        hideTurnOnCard: state.hideTurnOnCard,
+        hideOnTimeCard: state.hideOnTimeCard,
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.language) i18n.changeLanguage(state.language);

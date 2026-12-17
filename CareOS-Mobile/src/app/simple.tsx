@@ -11,12 +11,13 @@ import {
 
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
 import { SpeakButton } from "@/components/speech/SpeakButton";
+import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { useActiveCircle } from "@/features/circles/use-circles";
 import { useCircleMembers } from "@/features/circles/use-members";
 import { doseAmount, foodLabel } from "@/features/medicines/labels";
-import { useSchedule } from "@/features/medicines/use-medicines";
+import { useInvalidateToday, useSchedule } from "@/features/medicines/use-medicines";
 import { medicinesSpeech } from "@/features/speech/scripts";
 import { useGiveDose } from "@/features/today/use-today";
 import { LANGUAGES, type LanguageCode } from "@/i18n";
@@ -40,6 +41,7 @@ export default function SimpleModeScreen() {
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const schedule = useSchedule(circleId);
+  const refreshAll = useInvalidateToday(circleId);
   const members = useCircleMembers(circleId);
   const give = useGiveDose(circleId);
   const [toast, setToast] = useState<string | null>(null);
@@ -79,9 +81,10 @@ export default function SimpleModeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={schedule.isRefetching}
-            onRefresh={() =>
-              void Promise.all([schedule.refetch(), members.refetch()])
-            }
+            onRefresh={() => {
+              refreshAll();
+              void members.refetch();
+            }}
             colors={[Colors.primary]}
           />
         }
@@ -94,6 +97,8 @@ export default function SimpleModeScreen() {
             {fullDate(t, new Date())}
           </AppText>
         </View>
+
+        <TurnOnCard />
 
         {/* Today's medicines */}
         <View style={styles.card}>

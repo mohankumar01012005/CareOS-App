@@ -6,6 +6,7 @@ import { getMe, logoutOnServer, type AuthResult, type User } from '@/api/auth.ap
 import { onSessionExpired } from '@/api/client';
 import { ApiError, SESSION_ENDED_CODES } from '@/api/errors';
 import { tokenStorage } from '@/api/token-storage';
+import { unregisterForPush } from '@/features/notifications/device';
 import { queryClient, queryPersister } from '@/lib/query-client';
 
 /**
@@ -86,7 +87,10 @@ export const useSessionStore = create<SessionState>()(
       },
 
       signOut: async ({ callServer = true } = {}) => {
-        if (callServer) await logoutOnServer();
+        if (callServer) {
+          await unregisterForPush();
+          await logoutOnServer();
+        }
         await tokenStorage.clear();
         queryClient.clear();
         await queryPersister.removeClient();

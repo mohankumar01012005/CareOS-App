@@ -5,6 +5,10 @@
  * saved in EAS:  npx eas-cli env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://... --visibility plaintext
  * Release Android builds block plain http://, so testers' phones need an https:// backend.
  */
+const fs = require('fs');
+
+const LOCAL_GOOGLE_SERVICES = './google-services.json';
+
 module.exports = ({ config }) => {
   if (process.env.EAS_BUILD) {
     const url = process.env.EXPO_PUBLIC_API_URL ?? '';
@@ -19,6 +23,13 @@ module.exports = ({ config }) => {
       );
     }
   }
+
+  // Push notifications on Android need the Firebase file. It is not in git (public repo): EAS builds get it
+  // from the file variable GOOGLE_SERVICES_JSON. Without it the app works, but gets no push messages.
+  const googleServices =
+    process.env.GOOGLE_SERVICES_JSON ?? (fs.existsSync(LOCAL_GOOGLE_SERVICES) ? LOCAL_GOOGLE_SERVICES : null);
+  if (googleServices) config.android = { ...config.android, googleServicesFile: googleServices };
+  else if (process.env.EAS_BUILD) console.warn('[CareOS] GOOGLE_SERVICES_JSON is not set: this build gets no push messages.');
 
   // Invite links (https://<web app>/invite/<token>) open straight in the app. Android checks that the web
   // app allows this: CareOs/client/public/.well-known/assetlinks.json must list the APK's signing key.

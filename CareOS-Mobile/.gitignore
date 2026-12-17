@@ -44,3 +44,7 @@ example
 
 # CareOS env (copy from .env.example)
 .env
+
+# Firebase (stored in EAS; this repo is public)
+google-services.json
+*firebase-adminsdk*.json

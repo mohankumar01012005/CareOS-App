@@ -12,7 +12,7 @@ import { SpeakButton } from '@/components/speech/SpeakButton';
 import { medicinesSpeech } from '@/features/speech/scripts';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { doseKey, useSchedule, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
+import { doseKey, useInvalidateToday, useSchedule, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
 import type { DueDose } from '@/features/today/use-today';
 import { useSessionStore } from '@/store/session-store';
 
@@ -36,6 +36,7 @@ export default function MedicinesTab() {
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const schedule = useSchedule(circleId);
+  const refreshAll = useInvalidateToday(circleId);
   const [picked, setPicked] = useState<MedSlot | null>(null);
   const [skipping, setSkipping] = useState<DueDose | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
@@ -65,8 +66,6 @@ export default function MedicinesTab() {
   // Pick the starting tab once, then stay there — the tab must not jump when the last dose is given.
   if (picked === null && autoSlot) setPicked(autoSlot);
   const slot = picked && slots.includes(picked) ? picked : autoSlot;
-
-  const comingSoon = () => setToast({ message: t('common.comingSoonNext'), icon: 'check', undo: false });
 
   /** What the card should show, including a tap that is still inside its UNDO window. */
   const viewFor = (item: ScheduleItem, s: MedSlot): DoseView => {
@@ -203,9 +202,8 @@ export default function MedicinesTab() {
 
   return (
     <TabScreen
-      onBell={comingSoon}
       refreshing={schedule.isRefetching}
-      onRefresh={() => void schedule.refetch()}
+      onRefresh={refreshAll}
       overlay={
         <>
           <Toast

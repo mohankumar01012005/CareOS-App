@@ -169,7 +169,6 @@ export default function TasksTab() {
 
   return (
     <TabScreen
-      onBell={() => setToast({ message: t('common.comingSoonNext') })}
       refreshing={list.isRefetching && !list.isPlaceholderData}
       onRefresh={() => void list.refetch()}
       gap={Spacing.md}
