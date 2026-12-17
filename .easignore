@@ -8,3 +8,7 @@
 **/android/
 **/ios/
 **/.claude/
+
+# Firebase: the app file comes from the EAS variable GOOGLE_SERVICES_JSON; the private key must never be uploaded.
+**/google-services.json
+**/*firebase-adminsdk*.json

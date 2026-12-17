@@ -19,7 +19,11 @@
       "environment": "production",
       "autoIncrement": true,
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://careos-api-one.vercel.app",
+        "EXPO_PUBLIC_WEB_URL": "https://careos-web-seven.vercel.app"
       }
     }
   }
