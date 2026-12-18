@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
@@ -139,7 +140,14 @@ export default function SimpleModeScreen() {
                 give.mutate(item, {
                   onSuccess: () =>
                     setToast(t("simple.saved", { name: item.name })),
-                  onError: () => setToast(t("simple.saveFailed")),
+                  onError: (error) =>
+                    setToast(
+                      t(
+                        error instanceof ApiError && error.code === "DOSE_ALREADY_LOGGED"
+                          ? "errors.doseAlreadyLogged"
+                          : "simple.saveFailed",
+                      ),
+                    ),
                 })
               }
             />

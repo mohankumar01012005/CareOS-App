@@ -106,7 +106,8 @@
       "reading": "Please check the reading. The number looks wrong."
     },
     "cannotBeMain": "This person cannot be the main caretaker.",
-    "passwordIncorrect": "The password is not correct."
+    "passwordIncorrect": "The password is not correct.",
+    "doseAlreadyLogged": "Someone already marked this medicine. The list now shows who did."
   },
   "dev": {
     "componentsTitle": "Design preview",

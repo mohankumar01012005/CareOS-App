@@ -70,6 +70,7 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   CANNOT_MODIFY_MAIN_CARETAKER: 'errors.cannotChangeMain',
   CANNOT_BE_MAIN_CARETAKER: 'errors.cannotBeMain',
   PASSWORD_INCORRECT: 'errors.passwordIncorrect',
+  DOSE_ALREADY_LOGGED: 'errors.doseAlreadyLogged',
   HAND_OVER_FIRST: 'account.handOverFirst',
   ACCOUNT_DELETE_FAILED: 'account.deleteFailed',
   FILE_TOO_LARGE: 'docs.tooBig',
