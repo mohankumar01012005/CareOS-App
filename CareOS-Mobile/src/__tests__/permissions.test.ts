@@ -1,0 +1,52 @@
+import { getPermissions, ROLES } from '@/constants/roles';
+
+describe('role permissions', () => {
+  it('only the main caretaker can manage the family', () => {
+    for (const role of ROLES) {
+      expect(getPermissions(role).manageMembers).toBe(role === 'MAIN_CARETAKER');
+    }
+  });
+
+  it('the patient can only read', () => {
+    const p = getPermissions('CARE_RECEIVER');
+    expect(p.isReadOnly).toBe(true);
+    expect(p.recordDose).toBe(false);
+    expect(p.completeTask).toBe(false);
+    expect(p.addNote).toBe(false);
+    expect(p.recordVitals).toBe(false);
+    expect(p.uploadDocument).toBe(false);
+  });
+
+  it('a helper gives medicines, finishes work and writes notes, but cannot plan or manage', () => {
+    const p = getPermissions('PAID_CARETAKER');
+    expect(p.recordDose).toBe(true);
+    expect(p.completeTask).toBe(true);
+    expect(p.addNote).toBe(true);
+    expect(p.recordVitals).toBe(true);
+    expect(p.addTask).toBe(false);
+    expect(p.manageMedicines).toBe(false);
+    expect(p.editPatient).toBe(false);
+  });
+
+  it('a doctor manages medicines and the normal range, but not the family or tasks', () => {
+    const p = getPermissions('PAID_DOCTOR');
+    expect(p.manageMedicines).toBe(true);
+    expect(p.editBaseline).toBe(true);
+    expect(p.pinNote).toBe(true);
+    expect(p.addTask).toBe(false);
+    expect(p.editPatient).toBe(false);
+  });
+
+  it('a second caretaker plans like the main one but cannot manage people', () => {
+    const p = getPermissions('SUB_CARETAKER');
+    expect(p.addTask).toBe(true);
+    expect(p.editPatient).toBe(true);
+    expect(p.manageDocuments).toBe(true);
+    expect(p.manageMembers).toBe(false);
+  });
+
+  it('no role means no rights', () => {
+    const p = getPermissions(null);
+    expect(Object.entries(p).filter(([, v]) => v === true)).toEqual([]);
+  });
+});

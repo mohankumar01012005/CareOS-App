@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { listCircles, type CircleSummary } from '@/api/circles.api';
 import { getPermissions } from '@/constants/roles';
 import { useSessionStore } from '@/store/session-store';
+import { ageFromDob } from '@/utils/age';
 
 export const circleKeys = {
   all: ['circles'] as const,
@@ -37,14 +38,5 @@ export function useActiveCircle() {
   };
 }
 
-/** Age in whole years from an ISO date, or null. */
-export function ageFromDob(dateOfBirth?: string | null): number | null {
-  if (!dateOfBirth) return null;
-  const dob = new Date(dateOfBirth);
-  if (Number.isNaN(dob.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - dob.getFullYear();
-  const m = now.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
-  return age >= 0 ? age : null;
-}
+/** Kept here so older imports keep working; the function lives in utils/age (no app dependencies). */
+export { ageFromDob };

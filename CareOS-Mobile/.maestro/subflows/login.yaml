@@ -1,0 +1,9 @@
+# Logs in with ${EMAIL} (password Test1234) from the start screen.
+appId: host.exp.exponent
+---
+- tapOn: "Log in"
+- tapOn: "Enter your email"
+- inputText: ${EMAIL}
+- tapOn: "Enter password"
+- inputText: "Test1234"
+- tapOn: "Log in"
