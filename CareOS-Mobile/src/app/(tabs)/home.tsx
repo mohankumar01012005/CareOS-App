@@ -15,6 +15,7 @@ import {
   type QuickAction,
   TasksCard,
 } from '@/components/home/TodayCards';
+import { HelperHome } from '@/components/home/HelperHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Icon, Toast } from '@/components/ui';
@@ -27,8 +28,14 @@ import { timeAgo } from '@/utils/time';
 /** An alert older than this is history, not something to act on now. */
 const ALERT_FRESH_MS = 24 * 60 * 60 * 1000;
 
-/** Home "Today" for caretakers (kit screen 1). */
+/** Home: paid helpers get "My duty today"; everyone else the caretaker "Today" screen. */
 export default function HomeScreen() {
+  const { role } = useActiveCircle();
+  return role === 'PAID_CARETAKER' ? <HelperHome /> : <CaretakerHome />;
+}
+
+/** Home "Today" for caretakers (kit screen 1). */
+function CaretakerHome() {
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const [toast, setToast] = useState<string | null>(null);

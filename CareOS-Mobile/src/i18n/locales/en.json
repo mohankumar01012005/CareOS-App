@@ -1273,5 +1273,19 @@
     "openFamily": "Open {{name}}'s family",
     "handOverHow": "In Family, tap a person and choose \"Make main caretaker\". Then come back here.",
     "deleteFailed": "Could not delete everything. Please try again."
+  },
+  "helper": {
+    "title": "My duty today",
+    "medsTitle": "Medicines to give",
+    "medsLeft_one": "{{count}} left today",
+    "medsLeft_other": "{{count}} left today",
+    "giveNow": "Give now",
+    "at": "At {{time}}",
+    "tasksTitle": "My work today",
+    "tasksLeft_one": "{{count}} to do",
+    "tasksLeft_other": "{{count}} to do",
+    "tasksNone": "No work given to you today.",
+    "taskDone": "{{title}} marked done ✓",
+    "call": "Call {{name}}"
   }
 }

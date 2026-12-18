@@ -1273,5 +1273,19 @@
     "openFamily": "{{name}} का परिवार खोलें",
     "handOverHow": "परिवार में किसी व्यक्ति पर टैप करें और \"मुख्य देखभालकर्ता बनाएँ\" चुनें। फिर यहाँ वापस आएँ।",
     "deleteFailed": "सब कुछ नहीं हट पाया। कृपया फिर से कोशिश करें।"
+  },
+  "helper": {
+    "title": "आज की मेरी ड्यूटी",
+    "medsTitle": "देने वाली दवाइयाँ",
+    "medsLeft_one": "आज {{count}} बाकी",
+    "medsLeft_other": "आज {{count}} बाकी",
+    "giveNow": "अभी दें",
+    "at": "{{time}} पर",
+    "tasksTitle": "आज के मेरे काम",
+    "tasksLeft_one": "{{count}} काम करना है",
+    "tasksLeft_other": "{{count}} काम करने हैं",
+    "tasksNone": "आज आपको कोई काम नहीं दिया गया।",
+    "taskDone": "{{title}} पूरा हुआ ✓",
+    "call": "{{name}} को कॉल करें"
   }
 }

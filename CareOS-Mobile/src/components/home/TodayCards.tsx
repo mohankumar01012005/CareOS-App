@@ -217,7 +217,7 @@ export function QuickActions({ title, actions }: { title: string; actions: Quick
 }
 
 const FORMS = ['tablet', 'capsule', 'syrup', 'injection', 'drops', 'ointment', 'inhaler', 'powder'] as const;
-function formKey(form?: string) {
+export function formKey(form?: string) {
   return (FORMS as readonly string[]).includes(form ?? '') ? (form as (typeof FORMS)[number]) : 'other';
 }
 
@@ -320,7 +320,7 @@ export function MedicinesCard({
 /** Rough end of each part of the day, to decide if a task without an exact time is due yet. */
 const SLOT_START: Record<string, number> = { morning: 6 * 60, afternoon: 12 * 60, evening: 17 * 60, night: 20 * 60 };
 
-function isDueNow(task: CareTask) {
+export function isDueNow(task: CareTask) {
   const at = clockToMinutes(task.exactTime) ?? (task.timeSlot ? SLOT_START[task.timeSlot] : undefined);
   if (at === undefined) return true; // "anytime"
   return at <= nowMinutes() + 60;
