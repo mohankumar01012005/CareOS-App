@@ -294,7 +294,7 @@ function ManageSheet({
   );
 }
 
-/** Email + role → create invite → share on WhatsApp (or copy). */
+/** Email + role → invite is emailed by the server; WhatsApp / copy as extra ways to send it. */
 function InviteSheet({
   visible,
   onClose,
@@ -353,21 +353,31 @@ function InviteSheet({
       {
         onSuccess: (c) => {
           setCreated(c);
-          void share(c);
+          // Not emailed (server has no email set up, or it failed): open the share sheet right away, as before.
+          if (!c.emailSent) void share(c);
         },
       },
     );
   };
 
   return (
-    <BottomSheet visible={visible} title={created ? t('members.inviteReady') : t('members.inviteTitle')} onClose={close}>
+    <BottomSheet visible={visible} title={created ? (created.emailSent ? t('members.inviteEmailed') : t('members.inviteReady')) : t('members.inviteTitle')} onClose={close}>
       {created ? (
         <>
           <View style={styles.ready}>
             <Icon name="check" size={28} color="success" />
-            <AppText style={styles.flex}>{t('members.inviteReadyMessage', { email: created.invitation.email })}</AppText>
+            <AppText style={styles.flex}>
+              {t(created.emailSent ? 'members.inviteEmailedMessage' : 'members.inviteReadyMessage', {
+                email: created.invitation.email,
+              })}
+            </AppText>
           </View>
-          <Button title={t('members.shareWhatsApp')} icon="share" onPress={() => share(created)} />
+          <Button
+            title={t('members.shareWhatsApp')}
+            icon="share"
+            variant={created.emailSent ? 'secondary' : 'primary'}
+            onPress={() => share(created)}
+          />
           <Button
             title={copied ? t('members.copied') : t('members.copyCode')}
             icon={copied ? 'check' : 'paste'}
@@ -403,7 +413,7 @@ function InviteSheet({
             {t(`members.roleHelp.${role}`)}
           </AppText>
           {create.error ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
-          <Button title={t('members.createAndShare')} icon="share" loading={create.isPending} onPress={submit} />
+          <Button title={t('members.sendInvite')} icon="share" loading={create.isPending} onPress={submit} />
         </>
       )}
     </BottomSheet>

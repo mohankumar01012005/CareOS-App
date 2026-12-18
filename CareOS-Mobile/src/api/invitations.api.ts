@@ -65,7 +65,13 @@ export type CircleInvitation = {
   createdAt?: string;
 };
 
-export type CreatedInvitation = { invitation: CircleInvitation; token: string; expiresAt: string };
+export type CreatedInvitation = {
+  invitation: CircleInvitation;
+  token: string;
+  expiresAt: string;
+  /** True when the server also emailed the invite link (older servers leave it out). */
+  emailSent?: boolean;
+};
 
 /** POST /api/care-circles/:id/invitations — the raw token is returned only here, so share it right away. */
 export function createInvitation(circleId: string, input: { email: string; role: InviteRole }) {
