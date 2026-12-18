@@ -1073,7 +1073,7 @@
     "inviteCancelled": "Invite cancelled",
     "viewOnly": "Only the main caretaker can invite people.",
     "inviteTitle": "Invite to the family",
-    "inviteHelp": "Enter their email. You can then send the invite on WhatsApp.",
+    "inviteHelp": "Enter their email. We will email them the invite. You can also send it on WhatsApp.",
     "emailLabel": "Their email",
     "emailPlaceholder": "name@example.com",
     "emailInvalid": "Please type a correct email.",
@@ -1085,9 +1085,11 @@
       "SUB_CARETAKER": "Helps run things: can add tasks and medicines, like you.",
       "CARE_RECEIVER": "The patient's own phone: a simple screen with today's medicines and family calls."
     },
-    "createAndShare": "Create invite & share",
+    "sendInvite": "Send invite",
     "inviteReady": "Invite ready",
     "inviteReadyMessage": "Invite for {{email}} is ready. Send it on WhatsApp or copy it.",
+    "inviteEmailed": "Invite sent",
+    "inviteEmailedMessage": "We emailed the invite to {{email}}. You can also send it on WhatsApp.",
     "shareWhatsApp": "Share on WhatsApp",
     "copyCode": "Copy invite",
     "copied": "Copied ✓",
@@ -1127,7 +1129,7 @@
       "medicine": "Open the Medicines tab. Find the medicine for this time (Morning, Afternoon…) and tap \"Give ✓\". Made a mistake? Tap UNDO within 5 seconds.",
       "note": "Open the Notes tab and tap \"Add note\". Tap chips for food, mood and toilet, add BP if you checked it, then tap \"Save note\". Typing is optional.",
       "reading": "On the Today tab tap \"BP / Sugar\". Choose the type, type the numbers on the big keypad and tap \"Save reading\". The app tells you if it is normal.",
-      "invite": "Go to More → Family & Caretakers → \"Invite someone\". Enter their email, choose how they help, and share the invite on WhatsApp.",
+      "invite": "Go to More → Family & Caretakers → \"Invite someone\". Enter their email and choose how they help. We email them the invite, and you can also send it on WhatsApp.",
       "documents": "Go to More → Documents. Tap \"Take photo\" or \"Choose file\", pick the type and tap \"Save document\". Turn on \"Show in Emergency\" for Aadhaar and insurance.",
       "offline": "You can still see the last saved information. A message at the top tells you when you are offline. Try saving again when the internet is back."
     }
