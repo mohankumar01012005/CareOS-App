@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { getCircle, removeMember, updateCircle, updateMemberRole, type UpdateCircleInput } from '@/api/circles.api';
+import {
+  getCircle,
+  makeMainCaretaker,
+  removeMember,
+  updateCircle,
+  updateMemberRole,
+  type UpdateCircleInput,
+} from '@/api/circles.api';
 import type { Role } from '@/constants/roles';
 import { createInvitation, listInvitations, revokeInvitation, type InviteRole } from '@/api/invitations.api';
 import { Env } from '@/config/env';
@@ -74,6 +81,19 @@ export function useRemoveMember(circleId: string) {
   return useMutation({
     mutationFn: (memberId: string) => removeMember(circleId, memberId),
     onSuccess: () => void qc.invalidateQueries({ queryKey: circleKeys.detail(circleId) }),
+  });
+}
+
+/** Hand over the main caretaker role. My own role changes too, so the circle list is refreshed. */
+export function useMakeMainCaretaker(circleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) => makeMainCaretaker(circleId, memberId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: circleKeys.detail(circleId) });
+      void qc.invalidateQueries({ queryKey: circleKeys.all });
+      void qc.invalidateQueries({ queryKey: inviteKeys.list(circleId) });
+    },
   });
 }
 

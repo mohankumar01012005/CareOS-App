@@ -62,6 +62,23 @@ export async function getMe() {
   return data.user;
 }
 
+/** PATCH /api/auth/me — change my name and/or phone ("" clears the phone). */
+export async function updateProfile(input: { name?: string; phone?: string }) {
+  const data = await apiRequest<{ user: User }>('/api/auth/me', { method: 'PATCH', body: input });
+  return data.user;
+}
+
+/** A family the main caretaker must hand over before deleting (HAND_OVER_FIRST). */
+export type HandOverCircle = { id: string; name: string; patientName: string | null };
+
+/**
+ * DELETE /api/auth/me — delete my account (password to confirm).
+ * Families where I am alone are deleted; in shared families my records stay as "Deleted user".
+ */
+export function deleteAccount(password: string) {
+  return apiRequest<{ deletedFamilies: number }>('/api/auth/me', { method: 'DELETE', body: { password } });
+}
+
 /**
  * POST /api/auth/logout — revokes the refresh token on the server.
  * Best effort: logging out on the phone must work even with no internet.

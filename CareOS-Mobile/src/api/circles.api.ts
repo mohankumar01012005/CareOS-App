@@ -117,6 +117,13 @@ export function updateMemberRole(circleId: string, memberId: string, role: Role)
   });
 }
 
+/** POST …/members/:memberId/make-main — hand over: they become main caretaker, I become second caretaker. */
+export function makeMainCaretaker(circleId: string, memberId: string) {
+  return apiRequest<{ member: CircleMember; yourRole: Role }>(`/api/care-circles/${circleId}/members/${memberId}/make-main`, {
+    method: 'POST',
+  });
+}
+
 /** DELETE /api/care-circles/:id/members/:memberId — remove a member (main caretaker). */
 export function removeMember(circleId: string, memberId: string) {
   return apiRequest<{ memberId: string }>(`/api/care-circles/${circleId}/members/${memberId}`, { method: 'DELETE' });

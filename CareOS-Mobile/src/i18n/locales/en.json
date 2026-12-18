@@ -104,7 +104,9 @@
       "dose": "Please check the dose.",
       "quantity": "Please check the number of tablets.",
       "reading": "Please check the reading. The number looks wrong."
-    }
+    },
+    "cannotBeMain": "This person cannot be the main caretaker.",
+    "passwordIncorrect": "The password is not correct."
   },
   "dev": {
     "componentsTitle": "Design preview",
@@ -1094,7 +1096,7 @@
     "copyCode": "Copy invite",
     "copied": "Copied ✓",
     "shareMessage": "{{inviter}} has invited you to help look after {{patient}} on CareOS as {{role}}.\n\nOpen this link: {{link}}\n\nOr in the CareOS app tap \"Join with invite\" and paste this code:\n{{code}}\n\nLog in or sign up with {{email}}.",
-    "tapToChange": "Tap a person to change their role or remove them.",
+    "tapToChange": "Tap a person to change their role, make them main caretaker, or remove them.",
     "manageName": "{{name}}, {{role}}. Tap to change role or remove.",
     "changeRole": "Helps as",
     "saveRole": "Save role",
@@ -1102,7 +1104,11 @@
     "remove": "Remove from family",
     "removeTitle": "Remove {{name}}?",
     "removeConfirm": "{{name}} will no longer see {{patient}}'s care. You can invite them again later.",
-    "removed": "{{name}} removed from the family"
+    "removed": "{{name}} removed from the family",
+    "makeMain": "Make main caretaker",
+    "makeMainTitle": "Make {{name}} the main caretaker?",
+    "makeMainConfirm": "{{name}} will run {{patient}}'s family: invite and remove people. You will become Second caretaker.",
+    "mainChanged": "{{name}} is now the main caretaker"
   },
   "profile": {
     "title": "Profile / प्रोफ़ाइल",
@@ -1111,7 +1117,10 @@
     "phone": "Phone number / फ़ोन",
     "noPhone": "Not added",
     "email": "Email",
-    "editSoon": "Changing your name, phone or photo is coming soon."
+    "save": "Save changes",
+    "saved": "Saved ✓",
+    "nameInvalid": "Please enter your name (at least 2 letters)",
+    "emailFixed": "Email cannot be changed. You log in with it."
   },
   "help": {
     "title": "Help / सहायता",
@@ -1244,5 +1253,24 @@
     "bellUnread_other": "Notifications, {{count}} new",
     "onTimeTitle": "Ring exactly at medicine time",
     "onTimeMessage": "Some phones ring late to save battery. On the next screen, turn on “Allow setting alarms and reminders”, then come back."
+  },
+  "account": {
+    "title": "Delete account",
+    "intro": "Remove your CareOS account and your details for good.",
+    "delete": "Delete my account",
+    "whatHappens": "If you delete your account:",
+    "pointShared": "Families you share with others keep their records. Your name will show as \"Deleted user\".",
+    "pointAlone": "If you are the only person in a family, that patient and all their records and documents are deleted.",
+    "pointLogin": "You are logged out on every phone. This cannot be undone.",
+    "passwordLabel": "Type your password to confirm",
+    "deleteForever": "Delete forever",
+    "confirmTitle": "Delete your account?",
+    "confirmMessage": "This cannot be undone.",
+    "deleted": "Your CareOS account has been deleted.",
+    "deletedTitle": "Account deleted",
+    "handOverFirst": "You are the main caretaker for a family with other members. First make someone else the main caretaker, so the family keeps its records.",
+    "openFamily": "Open {{name}}'s family",
+    "handOverHow": "In Family, tap a person and choose \"Make main caretaker\". Then come back here.",
+    "deleteFailed": "Could not delete everything. Please try again."
   }
 }

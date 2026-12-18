@@ -8,13 +8,22 @@ export class ApiError extends Error {
   readonly code: string;
   /** Field-level validation errors from the backend, if any. */
   readonly fieldErrors?: { field: string; message: string }[];
+  /** Extra details some errors carry (e.g. HAND_OVER_FIRST lists the families). */
+  readonly data?: unknown;
 
-  constructor(status: number, code: string, message: string, fieldErrors?: { field: string; message: string }[]) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fieldErrors?: { field: string; message: string }[],
+    data?: unknown,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fieldErrors = fieldErrors;
+    this.data = data;
   }
 
   get isNetworkError() {
@@ -59,6 +68,10 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   MEMBER_NOT_FOUND: 'errors.memberNotFound',
   CANNOT_MODIFY_SELF: 'errors.cannotChangeSelf',
   CANNOT_MODIFY_MAIN_CARETAKER: 'errors.cannotChangeMain',
+  CANNOT_BE_MAIN_CARETAKER: 'errors.cannotBeMain',
+  PASSWORD_INCORRECT: 'errors.passwordIncorrect',
+  HAND_OVER_FIRST: 'account.handOverFirst',
+  ACCOUNT_DELETE_FAILED: 'account.deleteFailed',
   FILE_TOO_LARGE: 'docs.tooBig',
   UNSUPPORTED_FILE_TYPE: 'errors.fileType',
   DANGEROUS_FILE_TYPE: 'errors.fileType',

@@ -139,6 +139,7 @@ async function rawRequest<T>(
       json?.code ?? (response.status >= 500 ? 'INTERNAL_ERROR' : 'UNKNOWN_ERROR'),
       json?.message ?? `Request failed with status ${response.status}`,
       json?.errors,
+      json?.data,
     );
   }
 

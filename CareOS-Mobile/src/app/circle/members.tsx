@@ -18,6 +18,7 @@ import {
   useCircleMembers,
   useCreateInvitation,
   useInvitations,
+  useMakeMainCaretaker,
   useRemoveMember,
   useRevokeInvitation,
 } from '@/features/circles/use-members';
@@ -212,7 +213,7 @@ function MemberRow({
   );
 }
 
-/** Main caretaker: change a member's role, or remove them from the family. */
+/** Main caretaker: change a member's role, hand over the main caretaker role, or remove them. */
 function ManageSheet({
   member,
   circleId,
@@ -229,22 +230,26 @@ function ManageSheet({
   const { t } = useTranslation();
   const changeRole = useChangeMemberRole(circleId);
   const remove = useRemoveMember(circleId);
+  const makeMain = useMakeMainCaretaker(circleId);
   const [picked, setPicked] = useState<Role | null>(null);
   const name = member?.user?.name ?? t('members.unknown');
   const role = picked ?? member?.role ?? 'FAMILY_MEMBER';
 
-  const close = () => {
+  const reset = () => {
     setPicked(null);
     changeRole.reset();
     remove.reset();
+    makeMain.reset();
+  };
+  const close = () => {
+    reset();
     onClose();
   };
   const finish = (message: string) => {
-    setPicked(null);
-    changeRole.reset();
-    remove.reset();
+    reset();
     onDone(message);
   };
+  const busy = changeRole.isPending || remove.isPending || makeMain.isPending;
 
   const saveRole = () => {
     if (!member || role === member.role) return close();
@@ -268,7 +273,21 @@ function ManageSheet({
     ]);
   };
 
-  const error = changeRole.error ?? remove.error;
+  const confirmMakeMain = () => {
+    if (!member) return;
+    const run = () => makeMain.mutate(member.id, { onSuccess: () => finish(t('members.mainChanged', { name })) });
+    const message = t('members.makeMainConfirm', { name, patient });
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm?.(message)) run();
+      return;
+    }
+    Alert.alert(t('members.makeMainTitle', { name }), message, [
+      { text: t('common.back'), style: 'cancel' },
+      { text: t('members.makeMain'), onPress: run },
+    ]);
+  };
+
+  const error = changeRole.error ?? remove.error ?? makeMain.error;
 
   return (
     <BottomSheet visible={!!member} title={name} onClose={close}>
@@ -286,10 +305,20 @@ function ManageSheet({
         title={t('members.saveRole')}
         icon="check"
         loading={changeRole.isPending}
-        disabled={remove.isPending || role === member?.role}
+        disabled={busy || role === member?.role}
         onPress={saveRole}
       />
-      <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={changeRole.isPending} onPress={confirmRemove} />
+      {member && member.role !== 'CARE_RECEIVER' ? (
+        <Button
+          title={t('members.makeMain')}
+          icon="verified"
+          variant="secondary"
+          loading={makeMain.isPending}
+          disabled={busy}
+          onPress={confirmMakeMain}
+        />
+      ) : null}
+      <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={busy} onPress={confirmRemove} />
     </BottomSheet>
   );
 }
