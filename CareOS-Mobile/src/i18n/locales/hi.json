@@ -1287,5 +1287,19 @@
     "tasksNone": "आज आपको कोई काम नहीं दिया गया।",
     "taskDone": "{{title}} पूरा हुआ ✓",
     "call": "{{name}} को कॉल करें"
+  },
+  "doctor": {
+    "title": "मरीज़ का हाल",
+    "openBrief": "डॉक्टर रिपोर्ट खोलें (PDF / शेयर)",
+    "latestReadings": "ताज़ा रीडिंग",
+    "symptoms": "अभी के लक्षण",
+    "notNormal_one": "{{count}}× सामान्य नहीं",
+    "notNormal_other": "{{count}}× सामान्य नहीं",
+    "allNormal": "सामान्य",
+    "moreMeds_one": "+ {{count}} और दवा",
+    "moreMeds_other": "+ {{count}} और दवाइयाँ",
+    "urgent": "ज़रूरी",
+    "trends": "रुझान",
+    "alerts": "अलर्ट"
   }
 }

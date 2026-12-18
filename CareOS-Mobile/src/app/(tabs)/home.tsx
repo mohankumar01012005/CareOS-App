@@ -15,6 +15,7 @@ import {
   type QuickAction,
   TasksCard,
 } from '@/components/home/TodayCards';
+import { DoctorHome } from '@/components/home/DoctorHome';
 import { HelperHome } from '@/components/home/HelperHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
@@ -28,10 +29,12 @@ import { timeAgo } from '@/utils/time';
 /** An alert older than this is history, not something to act on now. */
 const ALERT_FRESH_MS = 24 * 60 * 60 * 1000;
 
-/** Home: paid helpers get "My duty today"; everyone else the caretaker "Today" screen. */
+/** Home by role: helpers get "My duty today", doctors a patient summary, everyone else "Today". */
 export default function HomeScreen() {
   const { role } = useActiveCircle();
-  return role === 'PAID_CARETAKER' ? <HelperHome /> : <CaretakerHome />;
+  if (role === 'PAID_CARETAKER') return <HelperHome />;
+  if (role === 'PAID_DOCTOR') return <DoctorHome />;
+  return <CaretakerHome />;
 }
 
 /** Home "Today" for caretakers (kit screen 1). */
