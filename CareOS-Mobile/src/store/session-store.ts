@@ -30,6 +30,8 @@ type SessionState = {
   signIn: (result: AuthResult) => Promise<void>;
   signOut: (options?: { callServer?: boolean }) => Promise<void>;
   setActiveCircle: (circleId: string | null) => void;
+  /** After editing my profile. */
+  setUser: (user: User) => void;
   setPendingInvite: (token: string | null) => void;
 };
 
@@ -98,6 +100,7 @@ export const useSessionStore = create<SessionState>()(
       },
 
       setActiveCircle: (activeCircleId) => set({ activeCircleId }),
+      setUser: (user) => set({ user }),
       setPendingInvite: (pendingInviteToken) => set({ pendingInviteToken }),
     }),
     {
