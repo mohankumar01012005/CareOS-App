@@ -1287,5 +1287,19 @@
     "tasksNone": "No work given to you today.",
     "taskDone": "{{title}} marked done ✓",
     "call": "Call {{name}}"
+  },
+  "doctor": {
+    "title": "Patient summary",
+    "openBrief": "Open Doctor's Brief (PDF / share)",
+    "latestReadings": "Latest readings",
+    "symptoms": "Active symptoms",
+    "notNormal_one": "Not normal {{count}}×",
+    "notNormal_other": "Not normal {{count}}×",
+    "allNormal": "Normal",
+    "moreMeds_one": "+ {{count}} more medicine",
+    "moreMeds_other": "+ {{count}} more medicines",
+    "urgent": "Urgent",
+    "trends": "Trends",
+    "alerts": "Alerts"
   }
 }

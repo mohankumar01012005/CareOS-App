@@ -11,8 +11,16 @@ import { formatTimeOfDay } from '@/utils/time';
 
 export const VITAL_ORDER: VitalType[] = ['BLOOD_PRESSURE', 'BLOOD_SUGAR', 'OXYGEN_SATURATION', 'TEMPERATURE', 'WEIGHT', 'HEART_RATE'];
 
-export function adherencePercent(rate: DoctorsBrief['medications']['adherenceRate']) {
+const percentText = (n: number | null) => (n === null ? '--' : `${n}%`);
+
+/**
+ * % of doses taken, or null when nothing can be said. The server reports "100%" when no dose was
+ * marked at all, which would wrongly look perfect, so that case is null ("--") too.
+ */
+export function adherencePercent(meds: Pick<DoctorsBrief['medications'], 'adherenceRate' | 'doseMetrics'>) {
+  const rate = meds.adherenceRate;
   if (rate === null || rate === undefined) return null;
+  if (meds.doseMetrics && meds.doseMetrics.totalScheduled === 0) return null;
   const n = typeof rate === 'number' ? rate : Number.parseFloat(String(rate));
   return Number.isFinite(n) ? Math.round(n) : null;
 }
@@ -61,7 +69,7 @@ export function briefText(t: TFunction, b: DoctorsBrief) {
     `${t('brief.title')} — ${r.fullName}`,
     t('brief.window', { days: b.timeframeDays }),
     '',
-    `${t('brief.medsTaken')}: ${adherencePercent(b.medications.adherenceRate) ?? '--'}%`,
+    `${t('brief.medsTaken')}: ${percentText(adherencePercent(b.medications))}`,
     `${t('brief.abnormalReadings')}: ${b.abnormalAlerts.length}`,
     '',
     `${t('brief.readings', { days: b.timeframeDays })}:`,
@@ -87,7 +95,7 @@ function htmlList(items: string[], empty: string) {
 export function briefHtml(t: TFunction, b: DoctorsBrief) {
   const r = b.careRecipient;
   const alerts = b.abnormalAlerts.length;
-  const adherence = adherencePercent(b.medications.adherenceRate);
+  const adherence = adherencePercent(b.medications);
   const vitals = VITAL_ORDER.filter((v) => b.vitalSummary[v]?.count).map((v) => readingLine(t, v, b.vitalSummary[v]!));
   const conditions = r.knownConditions?.length ? `<div>${esc(t('brief.conditions', { list: r.knownConditions.join(', ') }))}</div>` : '';
   const allergies = r.allergies?.length ? `<div class="danger">${esc(t('brief.allergies', { list: r.allergies.join(', ') }))}</div>` : '';

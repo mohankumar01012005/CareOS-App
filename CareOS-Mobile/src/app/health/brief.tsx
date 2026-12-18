@@ -101,7 +101,7 @@ export default function DoctorsBriefScreen() {
   } else {
     const r = b.careRecipient;
     const facts = patientFacts(t, r);
-    const adherence = adherencePercent(b.medications.adherenceRate);
+    const adherence = adherencePercent(b.medications);
     const alerts = b.abnormalAlerts.length;
     const vitals = VITAL_ORDER.filter((v) => b.vitalSummary[v]?.count);
 
