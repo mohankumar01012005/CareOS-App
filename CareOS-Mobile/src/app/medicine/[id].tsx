@@ -62,75 +62,78 @@ export default function MedicineDetailScreen() {
     ]);
 
   return (
-    <Screen
-      header={header}
-      refreshControl={
-        <RefreshControl
-          refreshing={detail.isRefetching}
-          onRefresh={() => void Promise.all([detail.refetch(), doses.refetch()])}
-          colors={[Colors.primary]}
-        />
-      }>
-      {!can.manageMedicines ? (
-        <View style={styles.lockNote}>
-          <Icon name="lock" size={20} color="textSecondary" />
-          <AppText variant="small" color="textSecondary" style={styles.flex}>
-            {t('medDetail.readOnly')}
-          </AppText>
-        </View>
-      ) : null}
-
-      <Overview med={med} />
-
-      <StockCard
-        med={med}
-        daysLeft={telemetry.daysRemaining}
-        isLow={telemetry.isLowStock}
-        canRefill={can.manageMedicines}
-        onRefill={() => setRefillOpen(true)}
-      />
-
-      <AdherenceCard med={med} doses={doses.data} loading={doses.isPending} />
-
-      <View style={styles.section}>
-        <AppText variant="titleMd">{t('medDetail.history')}</AppText>
-        {recentDoses.length ? (
-          <View style={styles.list}>
-            {recentDoses.map((d, i) => (
-              <HistoryRow key={d.id} dose={d} divider={i > 0} />
-            ))}
-          </View>
-        ) : (
-          <View style={styles.card}>
-            <AppText color="textSecondary">{t('medDetail.noHistory')}</AppText>
-          </View>
-        )}
-      </View>
-
-      {canChange ? (
-        <View style={styles.actions}>
-          <Button
-            title={t('medDetail.edit')}
-            icon="edit"
-            variant="secondary"
-            onPress={() => router.push({ pathname: '/medicine/add', params: { id: med.id } })}
+    <View style={styles.flex}>
+      <Screen
+        header={header}
+        refreshControl={
+          <RefreshControl
+            refreshing={detail.isRefetching}
+            onRefresh={() => void Promise.all([detail.refetch(), doses.refetch()])}
+            colors={[Colors.primary]}
           />
-          <Button title={t('medDetail.stop')} icon="close" variant="dangerSoft" loading={stop.isPending} onPress={confirmStop} />
-        </View>
-      ) : null}
+        }>
+        {!can.manageMedicines ? (
+          <View style={styles.lockNote}>
+            <Icon name="lock" size={20} color="textSecondary" />
+            <AppText variant="small" color="textSecondary" style={styles.flex}>
+              {t('medDetail.readOnly')}
+            </AppText>
+          </View>
+        ) : null}
 
-      <RefillSheet
-        visible={refillOpen}
-        circleId={circleId}
-        med={med}
-        onClose={() => setRefillOpen(false)}
-        onDone={(qty) => {
-          setRefillOpen(false);
-          setToast(t('medDetail.refillDone', { count: qty }));
-        }}
-      />
+        <Overview med={med} />
+
+        <StockCard
+          med={med}
+          daysLeft={telemetry.daysRemaining}
+          isLow={telemetry.isLowStock}
+          canRefill={can.manageMedicines}
+          onRefill={() => setRefillOpen(true)}
+        />
+
+        <AdherenceCard med={med} doses={doses.data} loading={doses.isPending} />
+
+        <View style={styles.section}>
+          <AppText variant="titleMd">{t('medDetail.history')}</AppText>
+          {recentDoses.length ? (
+            <View style={styles.list}>
+              {recentDoses.map((d, i) => (
+                <HistoryRow key={d.id} dose={d} divider={i > 0} />
+              ))}
+            </View>
+          ) : (
+            <View style={styles.card}>
+              <AppText color="textSecondary">{t('medDetail.noHistory')}</AppText>
+            </View>
+          )}
+        </View>
+
+        {canChange ? (
+          <View style={styles.actions}>
+            <Button
+              title={t('medDetail.edit')}
+              icon="edit"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/medicine/add', params: { id: med.id } })}
+            />
+            <Button title={t('medDetail.stop')} icon="close" variant="dangerSoft" loading={stop.isPending} onPress={confirmStop} />
+          </View>
+        ) : null}
+
+        <RefillSheet
+          visible={refillOpen}
+          circleId={circleId}
+          med={med}
+          onClose={() => setRefillOpen(false)}
+          onDone={(qty) => {
+            setRefillOpen(false);
+            setToast(t('medDetail.refillDone', { count: qty }));
+          }}
+        />
+      </Screen>
+      {/* Outside the scrolling page, so it always shows at the bottom of the screen. */}
       <Toast visible={!!toast} message={toast ?? ''} icon="check" okLabel={t('common.ok')} onClose={() => setToast(null)} />
-    </Screen>
+    </View>
   );
 }
 

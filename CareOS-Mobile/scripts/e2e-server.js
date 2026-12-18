@@ -88,7 +88,7 @@ async function seed() {
   const nowTime = `${pad(hour)}:${pad(Math.floor(now.getMinutes() / 15) * 15)}`;
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const meds = `/care-circles/${circle}/medications`;
-  await call('POST', meds, main, { name: 'Metformin', dosage: '500mg', form: 'tablet', frequency: 'once_daily', foodTiming: 'after_meal', schedule: [{ slot, time: nowTime, doseQuantity: 1 }] });
+  await call('POST', meds, main, { name: 'Metformin', dosage: '500mg', form: 'tablet', frequency: 'once_daily', foodTiming: 'after_meal', schedule: [{ slot, time: nowTime, doseQuantity: 1 }], stock: { tracked: true, currentQuantity: 30, lowStockThreshold: 5 } });
   await call('POST', meds, main, { name: 'Amlodipine', dosage: '5mg', form: 'tablet', frequency: 'once_daily', schedule: [{ slot: 'night', time: '23:45', doseQuantity: 1 }] });
 
   const tasks = `/care-circles/${circle}/tasks`;
