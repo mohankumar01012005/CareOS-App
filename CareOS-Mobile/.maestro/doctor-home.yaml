@@ -1,0 +1,21 @@
+appId: host.exp.exponent
+name: Doctor sees the patient summary and opens a trend
+tags: [doctor]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: doctor@e2e.test
+- extendedWaitUntil:
+    visible: "Patient summary"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Allergies: Penicillin"
+- assertVisible: "Abnormal readings"
+- assertVisible: "Open Doctor's Brief.*"
+- scrollUntilVisible:
+    element: "Blood pressure"
+- tapOn: "Blood pressure"
+- assertVisible: "Health Trends.*"
+- assertVisible: "172/104"

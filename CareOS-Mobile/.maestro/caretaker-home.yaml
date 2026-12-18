@@ -1,0 +1,20 @@
+appId: host.exp.exponent
+name: Main caretaker sees the whole day and gives a medicine
+tags: [caretaker]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Ramesh Kumar"
+- assertVisible: "Add Task"
+- tapOn: "Give ✓"
+- assertVisible: "Metformin marked as given ✓"
+# The main caretaker sees everyone's work, also tasks given to Ravi.
+- scrollUntilVisible:
+    element: "Pay electricity bill"

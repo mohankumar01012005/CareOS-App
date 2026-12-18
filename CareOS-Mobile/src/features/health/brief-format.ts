@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 import type { DoctorsBrief } from '@/api/health.api';
 import type { VitalType } from '@/api/today.api';
-import { ageFromDob } from '@/features/circles/use-circles';
+import { ageFromDob } from '@/utils/age';
 import { UNITS, formatReading } from '@/features/health/labels';
 import { dayTime, fullDate, shortDate } from '@/utils/date-labels';
 import { formatTimeOfDay } from '@/utils/time';

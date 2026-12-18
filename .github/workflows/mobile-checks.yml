@@ -1,0 +1,40 @@
+# Runs on every push and pull request: typecheck, lint and the Jest tests of the mobile app.
+# The Maestro screen tests (CareOS-Mobile/.maestro) need an emulator and run on the developer PC
+# for now: see CareOS-Mobile/TESTING.md.
+name: Mobile checks
+
+on:
+  push:
+    branches: [main]
+    paths: ['CareOS-Mobile/**', '.github/workflows/mobile-checks.yml']
+  pull_request:
+    paths: ['CareOS-Mobile/**', '.github/workflows/mobile-checks.yml']
+
+concurrency:
+  group: mobile-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: CareOS-Mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: CareOS-Mobile/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+      - name: Tests
+        run: npx jest --ci

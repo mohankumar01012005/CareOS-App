@@ -1,0 +1,168 @@
+/**
+ * Local test server for the Maestro end-to-end tests (.maestro/).
+ *
+ * Starts the CareOS backend on port 5000 with its own throwaway database (`careos_e2e`, never the
+ * real one), fills it with one test family, prints READY, and deletes the database again when
+ * stopped (Ctrl+C). Each Maestro flow first calls POST http://localhost:5001/reset (this PC only),
+ * which empties the database and adds the test family again, so every test starts the same. Uses the backend's own .env for the database connection; nothing is sent to
+ * phones (push is pointed at a dead address) and files use mock storage.
+ *
+ *   npm run e2e:server            (backend expected at ../../CareOs/server)
+ *   node scripts/e2e-server.js <path-to-CareOs/server>
+ *
+ * Test family "Papa care", patient Ramesh Kumar (Diabetes, High BP, allergic to Penicillin):
+ *   Asha Devi    asha@e2e.test    Main caretaker (phone 9876543210)
+ *   Meena Kumari meena@e2e.test   Helper
+ *   Priya Sharma doctor@e2e.test  Doctor
+ *   Ravi Kumar   ravi@e2e.test    Family
+ * All passwords: Test1234
+ */
+const path = require('path');
+const fs = require('fs');
+
+const server = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '..', 'CareOs', 'server'));
+if (!fs.existsSync(path.join(server, 'server.js'))) {
+  console.error(`CareOS backend not found at ${server}. Pass its folder: node scripts/e2e-server.js <path>`);
+  process.exit(1);
+}
+process.chdir(server);
+const req = require('module').createRequire(path.join(server, 'x.js'));
+const env = req('dotenv').parse(fs.readFileSync(path.join(server, '.env')));
+const url = new URL(env.MONGO_URI);
+url.pathname = '/careos_e2e';
+Object.assign(process.env, {
+  MONGO_URI: url.href,
+  EXPO_PUSH_URL: 'http://127.0.0.1:9',
+  WEB_APP_URL: '',
+  USE_MOCK_S3: 'true',
+  SMTP_HOST: '',
+});
+
+const mongoose = req('mongoose');
+const app = req('./server');
+const PORT = 5000;
+const RESET_PORT = 5001;
+const PASSWORD = 'Test1234';
+
+async function call(method, route, token, body) {
+  const res = await fetch(`http://localhost:${PORT}/api${route}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: body && JSON.stringify(body),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`${method} ${route}: ${JSON.stringify(json)}`);
+  return json.data;
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+async function seed() {
+  const main = (await call('POST', '/auth/register', null, { name: 'Asha Devi', email: 'asha@e2e.test', password: PASSWORD })).tokens.accessToken;
+  await call('PATCH', '/auth/me', main, { phone: '9876543210' });
+  const circle = (
+    await call('POST', '/care-circles', main, {
+      name: 'Papa care',
+      recipient: {
+        fullName: 'Ramesh Kumar',
+        dateOfBirth: '1952-01-01',
+        bloodGroup: 'B+',
+        knownConditions: ['Diabetes', 'High BP'],
+        allergies: ['Penicillin'],
+      },
+    })
+  ).careCircle.id;
+
+  const join = async (email, name, role) => {
+    const invite = await call('POST', `/care-circles/${circle}/invitations`, main, { email, role });
+    return (await call('POST', `/invitations/${invite.token}/accept-and-register`, null, { name, password: PASSWORD })).user.id;
+  };
+  const helperId = await join('meena@e2e.test', 'Meena Kumari', 'PAID_CARETAKER');
+  await join('doctor@e2e.test', 'Priya Sharma', 'PAID_DOCTOR');
+  const raviId = await join('ravi@e2e.test', 'Ravi Kumar', 'FAMILY_MEMBER');
+
+  // One medicine due now (this quarter hour) and one late at night, so "Give now" and "At 10:30 PM" both show.
+  const now = new Date();
+  const hour = now.getHours();
+  const slot = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 20 ? 'evening' : 'night';
+  const nowTime = `${pad(hour)}:${pad(Math.floor(now.getMinutes() / 15) * 15)}`;
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const meds = `/care-circles/${circle}/medications`;
+  await call('POST', meds, main, { name: 'Metformin', dosage: '500mg', form: 'tablet', frequency: 'once_daily', foodTiming: 'after_meal', schedule: [{ slot, time: nowTime, doseQuantity: 1 }] });
+  await call('POST', meds, main, { name: 'Amlodipine', dosage: '5mg', form: 'tablet', frequency: 'once_daily', schedule: [{ slot: 'night', time: '23:45', doseQuantity: 1 }] });
+
+  const tasks = `/care-circles/${circle}/tasks`;
+  await call('POST', tasks, main, { title: 'Give lunch', dueDate: today, category: 'MEALS', timeSlot: 'anytime', assignedTo: helperId });
+  await call('POST', tasks, main, { title: 'Evening walk', dueDate: today, category: 'MOBILITY', exactTime: '23:30' });
+  await call('POST', tasks, main, { title: 'Pay electricity bill', dueDate: today, category: 'ERRAND', assignedTo: raviId });
+
+  const health = `/care-circles/${circle}/health`;
+  await call('POST', `${health}/vitals`, main, { vitalType: 'BLOOD_PRESSURE', measurements: { systolic: 128, diastolic: 82 }, recordedAt: new Date(Date.now() - 2 * 864e5).toISOString() });
+  await call('POST', `${health}/vitals`, main, { vitalType: 'BLOOD_PRESSURE', measurements: { systolic: 172, diastolic: 104 } });
+  await call('POST', `${health}/vitals`, main, { vitalType: 'OXYGEN_SATURATION', measurements: { spO2: 97 } });
+  await call('POST', `${health}/symptoms`, main, { symptomCategory: 'DIZZINESS', symptomName: 'Dizziness', severity: 'MODERATE', onsetTime: new Date(Date.now() - 3 * 36e5).toISOString() });
+  await call('POST', `/care-circles/${circle}/notes`, main, { content: 'Felt dizzy after lunch, rested for an hour.', category: 'HANDOVER', shift: 'evening', urgency: 'URGENT' });
+}
+
+/** Connect; if this PC's DNS cannot look up the database address, retry once via public DNS. */
+async function connect() {
+  try {
+    await mongoose.connect(url.href);
+  } catch (error) {
+    if (!['ESERVFAIL', 'ETIMEOUT', 'ECONNREFUSED'].includes(error.code) || !/^query/.test(error.syscall ?? '')) throw error;
+    console.warn('This PC could not look up the database address (DNS). Retrying with public DNS (8.8.8.8, 1.1.1.1)…');
+    require('dns').setServers(['8.8.8.8', '1.1.1.1']);
+    await mongoose.connect(url.href);
+  }
+}
+
+(async () => {
+  await connect();
+  if (mongoose.connection.db.databaseName !== 'careos_e2e') throw new Error('Refusing to use a database other than careos_e2e');
+  const reset = async () => {
+    await mongoose.connection.dropDatabase();
+    await seed();
+  };
+  const listener = await new Promise((resolve) => {
+    const l = app.listen(PORT, () => resolve(l));
+  });
+  await mongoose.connection.dropDatabase();
+  await seed();
+
+  // Test-only reset switch, reachable from this PC only.
+  let busy = Promise.resolve();
+  const resetServer = require('http').createServer((request, response) => {
+    if (request.method !== 'POST' || request.url !== '/reset') {
+      response.writeHead(404).end();
+      return;
+    }
+    busy = busy.then(reset).then(
+      () => response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}'),
+      (error) => {
+        console.error(error);
+        response.writeHead(500).end(String(error));
+      },
+    );
+  });
+  await new Promise((resolve) => resetServer.listen(RESET_PORT, '127.0.0.1', resolve));
+  console.log(`READY on http://localhost:${PORT} (database careos_e2e). Press Ctrl+C to stop and delete it.`);
+
+  let stopping = false;
+  const stop = async () => {
+    if (stopping) return;
+    stopping = true;
+    listener.close();
+    resetServer.close();
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+    process.exit(0);
+  };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+})().catch(async (error) => {
+  console.error(error);
+  try {
+    await mongoose.connection.dropDatabase();
+  } catch {}
+  process.exit(1);
+});

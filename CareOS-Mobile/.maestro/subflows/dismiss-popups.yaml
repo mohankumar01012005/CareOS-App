@@ -1,0 +1,14 @@
+# Closes pop-ups that may cover the screen after logging in.
+appId: host.exp.exponent
+---
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Never"
+    commands:
+      - tapOn: "Never"
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"

@@ -1,0 +1,28 @@
+appId: host.exp.exponent
+name: Helper sees only their duty, gives a medicine and finishes work
+tags: [helper]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Medicines to give"
+- assertNotVisible: "Add Task"
+- tapOn:
+    text: "Give ✓"
+    index: 0
+- assertVisible: "Metformin marked as given ✓"
+- scrollUntilVisible:
+    element: "Give lunch"
+- assertNotVisible: "Pay electricity bill"
+- tapOn:
+    text: "Mark done"
+    index: 0
+- assertVisible: "Give lunch marked done ✓"
+- scrollUntilVisible:
+    element: "Call Asha"

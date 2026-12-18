@@ -1,0 +1,31 @@
+# Resets the test data, then opens CareOS fresh in Expo Go (Metro on port 8081), in English, past the welcome slides.
+appId: host.exp.exponent
+---
+- runScript: reset-data.js
+- launchApp:
+    clearState: true
+    stopApp: true
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "Choose your language|This is the developer menu.*"
+    timeout: 180000
+# Expo Go's first-run message, then its developer menu: close both.
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - back
+- extendedWaitUntil:
+    notVisible: "Go home"
+    timeout: 10000
+- tapOn: "English"
+- tapOn: "Continue"
+# Use the big bottom buttons (Skip sits under Expo Go's floating Tools button).
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
