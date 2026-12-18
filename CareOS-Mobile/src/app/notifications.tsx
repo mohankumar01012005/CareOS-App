@@ -15,12 +15,14 @@ import { useRemindersOn } from '@/features/notifications/reminders';
 import { useMarkRead, useNotifications } from '@/features/notifications/use-notifications';
 import { useSettingsStore } from '@/store/settings-store';
 import { dayTime } from '@/utils/date-labels';
+import { formatClock } from '@/utils/time';
 
 const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorName }> = {
   TASK_ASSIGNED: { icon: 'tasks', fg: 'onPrimarySoft', bg: 'primarySoft' },
   NOTE_URGENT: { icon: 'notes', fg: 'onDangerSoft', bg: 'dangerSoft' },
   VITAL_ABNORMAL: { icon: 'health', fg: 'onWarningSoft', bg: 'warningSoft' },
   MEMBER_JOINED: { icon: 'groupAdd', fg: 'onSuccessSoft', bg: 'successSoft' },
+  DOSE_MISSED: { icon: 'medicine', fg: 'onDangerSoft', bg: 'dangerSoft' },
 };
 
 /** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
@@ -118,6 +120,8 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       };
     case 'MEMBER_JOINED':
       return { title: t('notif.joined', names), detail: data.role ? t(`roles.${data.role}`) : null };
+    case 'DOSE_MISSED':
+      return { title: t('notif.missed', { ...names, time: formatClock(data.time) ?? '' }), detail: data.medicines };
   }
 }
 

@@ -1233,6 +1233,7 @@
     "note": "{{actor}} wrote an urgent note about {{patient}}",
     "vital": "{{patient}}'s new reading needs attention",
     "joined": "{{actor}} joined {{patient}}'s family",
+    "missed": "{{patient}}'s {{time}} medicine was not marked as given",
     "channelMedicine": "Medicine reminders",
     "channelFamily": "Family and health alerts",
     "medicineTitle": "Medicine time • {{time}}",

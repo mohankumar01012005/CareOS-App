@@ -16,6 +16,7 @@ export function openTarget({ type, circleId, taskId }: NotificationTarget, myCir
 
   switch (type) {
     case 'MEDICINE':
+    case 'DOSE_MISSED':
       router.navigate('/medicines');
       break;
     case 'TASK_ASSIGNED':

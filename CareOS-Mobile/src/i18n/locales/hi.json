@@ -1233,6 +1233,7 @@
     "note": "{{actor}} ने {{patient}} के बारे में ज़रूरी नोट लिखा है",
     "vital": "{{patient}} की नई रीडिंग पर ध्यान दें",
     "joined": "{{actor}} अब {{patient}} के परिवार में हैं",
+    "missed": "{{patient}} की {{time}} की दवा \"दी गई\" नहीं की गई",
     "channelMedicine": "दवा की याद",
     "channelFamily": "परिवार और सेहत की सूचनाएँ",
     "medicineTitle": "दवा का समय • {{time}}",

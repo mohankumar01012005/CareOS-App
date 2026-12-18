@@ -4,7 +4,8 @@ import type { LanguageCode } from '@/i18n';
 import { apiRequest } from './client';
 import type { VitalType } from './today.api';
 
-export type NotificationType = 'TASK_ASSIGNED' | 'NOTE_URGENT' | 'VITAL_ABNORMAL' | 'MEMBER_JOINED';
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED'] as const;
+export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
   id: string;
@@ -19,6 +20,9 @@ export type AppNotification = {
     vitalType?: VitalType | null;
     severity?: 'WARNING' | 'CRITICAL' | null;
     role?: Role | null;
+    medicines?: string | null;
+    /** Medicine time, "HH:MM". */
+    time?: string | null;
   };
   readAt: string | null;
   createdAt: string;
@@ -27,8 +31,10 @@ export type AppNotification = {
 export type NotificationList = { notifications: AppNotification[]; unreadCount: number };
 
 /** GET /api/notifications — newest 50, for every patient I belong to. */
-export function listNotifications() {
-  return apiRequest<NotificationList>('/api/notifications');
+export async function listNotifications() {
+  const list = await apiRequest<NotificationList>('/api/notifications?all=1');
+  // A newer backend may send types this version cannot show.
+  return { ...list, notifications: list.notifications.filter((n) => TYPES.includes(n.type)) };
 }
 
 /** PATCH /api/notifications/read — without ids, marks everything as read. */
