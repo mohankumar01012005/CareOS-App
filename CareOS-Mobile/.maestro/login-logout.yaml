@@ -1,0 +1,60 @@
+appId: host.exp.exponent
+name: Login shows clear mistakes, logs in, logs out; family cannot add medicines
+tags: [auth]
+---
+- runFlow: subflows/open-app.yaml
+- tapOn: "Log in"
+# Nothing typed: both boxes say what is missing.
+- tapOn: "Log in"
+- assertVisible: "Please enter your email"
+- assertVisible: "Please enter your password"
+# Email without @.
+- tapOn: "Enter your email"
+- inputText: "asha.e2e.test"
+- tapOn: "Enter password"
+- inputText: "Test1234"
+- tapOn: "Log in"
+- assertVisible: "This email does not look right.*"
+# Right email, wrong password: friendly message from the server.
+- tapOn: "asha.e2e.test"
+- eraseText: 30
+- inputText: "asha@e2e.test"
+- tapOn: "Enter password|•+"
+- eraseText: 30
+- inputText: "Wrong1234"
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "Email or password is wrong.*"
+    timeout: 20000
+# Right password: Home opens.
+- tapOn: "Enter password|•+"
+- eraseText: 30
+- inputText: "Test1234"
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# Log out from More (asks first).
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Log out"
+- tapOn: "Log out"
+- assertVisible: "Log out\\?"
+- tapOn: "Log out|LOG OUT"
+- extendedWaitUntil:
+    visible: "Log in"
+    timeout: 20000
+- assertVisible: "Create account"
+# Family member (Ravi): can give medicines but not add them.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Medicines"
+- assertVisible: "Mark Metformin as given"
+- assertNotVisible: "Add"

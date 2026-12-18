@@ -1,0 +1,43 @@
+appId: host.exp.exponent
+name: Add a medicine - form mistakes, then save and find it in the list
+tags: [medicines]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Medicines"
+- tapOn: "Add"
+- assertVisible: "Add medicine / .*"
+# Save with nothing filled: say what is missing.
+- tapOn: "Save medicine"
+- assertVisible: "Please write the medicine name."
+- assertVisible: "Please write the strength \\(e.g. 500mg\\)."
+- tapOn: "Example: Metformin"
+- inputText: "Paracetamol"
+- tapOn: "500mg"
+- inputText: "650mg"
+- hideKeyboard
+# Morning is chosen already; add Night.
+- tapOn: "Night.*"
+- scrollUntilVisible:
+    element: "30"
+- tapOn: "30"
+- inputText: "20"
+- hideKeyboard
+- tapOn: "Save medicine"
+# Back on Medicines; the new medicine is in the full list.
+- extendedWaitUntil:
+    visible: "Medicines / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "View all medicines"
+- tapOn: "View all medicines"
+- extendedWaitUntil:
+    visible: "Paracetamol.*"
+    timeout: 20000

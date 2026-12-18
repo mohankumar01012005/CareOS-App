@@ -1,0 +1,53 @@
+appId: host.exp.exponent
+name: Medicines tab - give, undo, skip with reason, give now, refill stock
+tags: [medicines]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Medicines"
+- assertVisible: "Medicines / .*"
+# Give, then UNDO within 5 seconds: the button comes back.
+- tapOn: "Mark Metformin as given"
+- assertVisible: "Metformin marked given ✓"
+- tapOn: "UNDO"
+- assertVisible: "Mark Metformin as given"
+# Skip with a reason.
+- tapOn:
+    text: "Skip"
+    index: 0
+- assertVisible: "Skip Metformin\\?"
+- tapOn: "Patient refused"
+- tapOn: "Skip this dose"
+- assertVisible: "Metformin marked skipped"
+- assertVisible: "Skipped: Patient refused"
+# After the undo window the skip is saved; then "Give now" marks it given.
+- extendedWaitUntil:
+    notVisible: "UNDO"
+    timeout: 15000
+- tapOn: "Give now"
+- assertVisible: "Metformin marked given ✓"
+- extendedWaitUntil:
+    visible: "Given by Asha Devi.*"
+    timeout: 20000
+# Medicine detail: giving took one tablet (30 -> 29); add a refill of 30.
+- extendedWaitUntil:
+    notVisible: "UNDO"
+    timeout: 15000
+- tapOn: "Metformin.*"
+- extendedWaitUntil:
+    visible: "29 left.*"
+    timeout: 20000
+- tapOn: "Add stock \\(refill\\)"
+- tapOn: "\\+30"
+- tapOn: "Add 30"
+- assertVisible: "Added 30 to stock ✓"
+- assertVisible: "59 left.*"
+- scrollUntilVisible:
+    element: "Given by Asha Devi"

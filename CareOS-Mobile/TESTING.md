@@ -5,7 +5,7 @@ Two kinds of automatic tests. Run both before every APK.
 | | What it checks | Tool | Time | Needs |
 |---|---|---|---|---|
 | **Logic tests** | Rules and calculations: who may do what, normal / high / critical readings, medicines still due, running-low warning, "medicines taken %", error messages, Hindi has every English text with the same `{{placeholders}}` | Jest (`jest-expo`) | ~5 s | Nothing |
-| **Screen tests** | The real app on an Android emulator: log in as main caretaker, helper and doctor, see the right Home, give a medicine, mark work done, open a trend | Maestro | ~4 min | Emulator, Metro, local test server |
+| **Screen tests** | The real app on an Android emulator: login mistakes + log out, Home for main caretaker / helper / doctor, family cannot add medicines, give / undo / skip / give now, refill stock, add a medicine, mark work done, open a trend | Maestro | ~9 min | Emulator, Metro, local test server |
 
 GitHub runs typecheck, lint and the logic tests on every push (`.github/workflows/mobile-checks.yml`).
 
