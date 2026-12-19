@@ -6,7 +6,9 @@ import { apiRequest } from './client';
 export type InvitationPreview = {
   valid: boolean;
   circleName: string;
+  /** Empty when the invite is for a phone number. */
   email: string;
+  phone?: string | null;
   role: Role;
   inviterName: string;
   expiresAt: string;
@@ -40,7 +42,7 @@ export function acceptInvitation(token: string) {
 }
 
 /** POST /api/invitations/:token/accept-and-register — new user creates account and joins in one go. */
-export function acceptAndRegister(token: string, input: { name: string; password: string; phone?: string }) {
+export function acceptAndRegister(token: string, input: { name: string; password: string; phone?: string; termsVersion: string }) {
   return apiRequest<AuthResult & AcceptResult>(`/api/invitations/${token}/accept-and-register`, {
     method: 'POST',
     auth: false,
@@ -59,6 +61,7 @@ export const INVITE_ROLES: readonly InviteRole[] = ['FAMILY_MEMBER', 'PAID_CARET
 export type CircleInvitation = {
   id: string;
   email: string;
+  phone?: string | null;
   role: InviteRole;
   status: 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
   expiresAt: string;
@@ -74,7 +77,7 @@ export type CreatedInvitation = {
 };
 
 /** POST /api/care-circles/:id/invitations — the raw token is returned only here, so share it right away. */
-export function createInvitation(circleId: string, input: { email: string; role: InviteRole }) {
+export function createInvitation(circleId: string, input: ({ email: string } | { phone: string }) & { role: InviteRole }) {
   return apiRequest<CreatedInvitation>(`/api/care-circles/${circleId}/invitations`, { method: 'POST', body: input });
 }
 

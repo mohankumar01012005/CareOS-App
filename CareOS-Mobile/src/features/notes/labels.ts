@@ -45,6 +45,18 @@ export function dietMoodLabels(t: TFunction, note: Pick<Note, 'dietMood'>) {
   return out;
 }
 
+/** Notes saved with only quick chips get their text built from the chips — don't show it twice. */
+export const isAutoText = (content: string, chips: string[]) => chips.length > 0 && content.trim() === chips.join(' • ');
+
+/**
+ * What the person really typed, to fill the edit form. Text the app made from the chips or readings
+ * is left out (it is made again on save), also when it was made in another language.
+ */
+export function typedText(note: Pick<Note, 'content' | 'dietMood'>, languages: TFunction[]) {
+  const made = languages.some((t) => isAutoText(note.content, dietMoodLabels(t, note)) || note.content === t('notes.readingsOnly'));
+  return made ? '' : note.content;
+}
+
 /** Part of the day right now, for the default shift. */
 export function currentShift(d = new Date()) {
   const h = d.getHours();

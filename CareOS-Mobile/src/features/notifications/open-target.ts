@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import type { NotificationType } from '@/api/notifications.api';
 import { useSessionStore } from '@/store/session-store';
 
-export type NotificationTarget = { type?: NotificationType | 'MEDICINE'; circleId?: string; taskId?: string | null };
+export type NotificationTarget = { type?: NotificationType | 'MEDICINE'; circleId?: string; taskId?: string | null; sosId?: string | null };
 
 /** Open the screen a notification is about, switching to that patient first. */
-export function openTarget({ type, circleId, taskId }: NotificationTarget, myCircleIds: string[]) {
+export function openTarget({ type, circleId, taskId, sosId }: NotificationTarget, myCircleIds: string[]) {
   if (!circleId || !myCircleIds.includes(circleId)) {
     router.navigate('/notifications');
     return;
@@ -28,6 +28,11 @@ export function openTarget({ type, circleId, taskId }: NotificationTarget, myCir
       break;
     case 'VITAL_ABNORMAL':
       router.push('/health/alerts');
+      break;
+    case 'SOS':
+    case 'SOS_OVER':
+      if (sosId) router.push({ pathname: '/sos/[id]', params: { id: sosId } });
+      else router.navigate('/home');
       break;
     case 'MEMBER_JOINED':
       router.push('/circle/members');

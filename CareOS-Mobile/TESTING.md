@@ -5,7 +5,7 @@ Two kinds of automatic tests. Run both before every APK.
 | | What it checks | Tool | Time | Needs |
 |---|---|---|---|---|
 | **Logic tests** | Rules and calculations: who may do what, normal / high / critical readings, medicines still due, running-low warning, "medicines taken %", error messages, Hindi has every English text with the same `{{placeholders}}` | Jest (`jest-expo`) | ~5 s | Nothing |
-| **Screen tests** | The real app on an Android emulator: login mistakes + log out, Home for main caretaker / helper / doctor, family cannot add medicines, give / undo / skip / give now, refill stock, add a medicine, mark work done, open a trend | Maestro | ~9 min | Emulator, Metro, local test server |
+| **Screen tests** | The real app on an Android emulator: login mistakes + log out, Home for main caretaker / helper / doctor, family cannot add medicines, give / undo / skip / give now, refill stock, add a medicine, tasks (search, done + undo, add, delete), notes (seen, add with chips, urgent filter), Simple Mode (patient takes a medicine, call family, hold to exit; caretaker turns it on), editing a note, Terms & Privacy (before sign-up, from More, from Simple Mode), create account (agreement saved), account from an invite, saving without internet and sending later, changing normal ranges, phone login with an SMS code | Maestro | ~35 min | Emulator, Metro, local test server |
 
 GitHub runs typecheck, lint and the logic tests on every push (`.github/workflows/mobile-checks.yml`).
 
@@ -41,7 +41,26 @@ Three terminals, from `CareOS-Mobile`:
 Every flow first resets the test data (`POST http://127.0.0.1:5001/reset`, this PC only) and opens the
 app fresh in Expo Go, so flows never depend on each other. Test accounts (password `Test1234`):
 `asha@e2e.test` (main caretaker), `meena@e2e.test` (helper), `doctor@e2e.test` (doctor),
-`ravi@e2e.test` (family). Failure screenshots: `~/.maestro/tests/<date>/`.
+`ravi@e2e.test` (family), `papa@e2e.test` (the patient, opens Simple Mode). Failure screenshots: `~/.maestro/tests/<date>/`.
+
+Texts (SMS) are never sent by the test server: the last one can be read at `GET http://127.0.0.1:5001/sms`.
+
+The test server prints requests that took over 5 seconds, failed or were cancelled, and lost database connections. If a flow fails once, look there first: it may have been the internet connection.
+
+### If the laptop crashes during screen tests
+
+On 2026-12-18 the laptop restarted by itself during a run (Windows error 0x116: the NVIDIA graphics driver
+crashed; the emulator draws on that card). The virtual phone `careos_e2e` on this PC uses software graphics instead:
+
+```bash
+"$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd careos_e2e -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+adb -s emulator-5556 reverse tcp:5000 tcp:5000
+adb -s emulator-5556 reverse tcp:8081 tcp:8081
+npx expo start --localhost
+maestro --device emulator-5556 test .maestro
+```
+
+(Remove `-no-window` to watch it.)
 
 ### Writing a new flow
 
@@ -51,6 +70,18 @@ app fresh in Expo Go, so flows never depend on each other. Test accounts (passwo
   lower on the screen.
 - Do not tap the top-right corner: Expo Go's floating Tools button sits there.
 - Add new test data in `seed()` in `scripts/e2e-server.js`.
+
+## Website and server tests
+
+```bash
+cd ../../CareOs/client && npm test           # website: readings, ranges, notifications, phone numbers
+cd ../../CareOs/server && node test-phone-login.js
+```
+
+Server tests that make their own throwaway database and need only `server/.env`: `test-account`, `test-dose-race`,
+`test-invitation-email`, `test-missed-doses`, `test-normal-ranges`, `test-note-edit`, `test-notifications`,
+`test-password-reset`, `test-phone-entries`, `test-phone-login`. Run them one at a time: some use the same port.
+The older tests (`test-auth`, `test-care-tasks`, …) use the database in `MONGO_URI`, so never run them against the real one.
 
 ### Later
 

@@ -1,0 +1,55 @@
+appId: host.exp.exponent
+name: Live updates - another phone's new task appears by itself, and two people cannot overwrite each other
+tags: [live]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Tasks"
+- extendedWaitUntil:
+    visible: "Give lunch"
+    timeout: 30000
+- runScript:
+    file: subflows/as-other-phone.js
+    env:
+      ACTION: addTask
+# No pull to refresh here: it must come by itself.
+- extendedWaitUntil:
+    visible: "Buy fruit"
+    timeout: 40000
+- scrollUntilVisible:
+    element: "Give lunch"
+    centerElement: true
+- tapOn: "Give lunch"
+- scrollUntilVisible:
+    element: "Save changes"
+    timeout: 30000
+- runScript:
+    file: subflows/as-other-phone.js
+    env:
+      ACTION: editTask
+- scrollUntilVisible:
+    element: "Give lunch"
+    direction: UP
+- tapOn: "Give lunch"
+- eraseText: 30
+- inputText: "Give big lunch"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save changes"
+- tapOn: "Save changes"
+- scrollUntilVisible:
+    element: "See the new version"
+    direction: UP
+    timeout: 30000
+- tapOn: "See the new version"
+- extendedWaitUntil:
+    visible: "Give soft lunch"
+    timeout: 30000
+- assertNotVisible: "See the new version"

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import type { TFunction } from 'i18next';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
@@ -13,7 +13,7 @@ import type { LanguageCode } from '@/i18n';
 
 export const notificationsSupported = Platform.OS !== 'web';
 
-export const CHANNELS = { medicine: 'medicine', family: 'family' } as const;
+export const CHANNELS = { medicine: 'medicine', family: 'family', sos: 'sos' } as const;
 
 const PUSH_TOKEN_KEY = 'careos-push-token';
 
@@ -78,6 +78,12 @@ export async function setupChannels(t: TFunction) {
   await Notifications.setNotificationChannelAsync(CHANNELS.family, {
     name: t('notif.channelFamily'),
     importance: AndroidImportance.HIGH,
+  });
+  await Notifications.setNotificationChannelAsync(CHANNELS.sos, {
+    name: t('notif.channelSos'),
+    importance: AndroidImportance.MAX,
+    vibrationPattern: [0, 1000, 400, 1000, 400, 1000],
+    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
 }
 

@@ -12,6 +12,7 @@ import { SwitchLink } from '@/components/form/SwitchLink';
 import { AppText, Button, OrDivider, Screen, TopBar } from '@/components/ui';
 import { Spacing, TouchTarget } from '@/constants/theme';
 import { loginSchema, type LoginForm } from '@/features/auth/schemas';
+import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useSessionStore } from '@/store/session-store';
 
 /** Log in (kit screen 18). */
@@ -19,6 +20,7 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const signIn = useSessionStore((s) => s.signIn);
+  const phoneLogin = usePhoneLoginAvailable();
 
   const { control, handleSubmit, setError, getValues } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -83,6 +85,9 @@ export default function LoginScreen() {
 
       <OrDivider label={t('common.or')} />
 
+      {phoneLogin ? (
+        <Button title={t('phoneLogin.title')} icon="call" variant="secondary" onPress={() => router.push('/phone-login')} />
+      ) : null}
       <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="secondary" onPress={() => router.push('/invite')} />
 
       <SwitchLink

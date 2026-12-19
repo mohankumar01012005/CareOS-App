@@ -1,0 +1,168 @@
+import { onlineManager } from '@tanstack/react-query';
+
+import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { recordSymptom, recordVital, type VitalReading } from '@/api/health.api';
+import { updateDoseLog } from '@/api/medicines.api';
+import { createNote } from '@/api/notes.api';
+import { createTask, setTaskStatus } from '@/api/tasks.api';
+import { recordDose } from '@/api/today.api';
+import { queryClient } from '@/lib/query-client';
+import { useSessionStore } from '@/store/session-store';
+
+import { useOutbox, type JobKind, type Jobs, type OutboxEntry } from './store';
+
+/** Don't wait longer than this for the lists to refresh before forgetting a sent entry. */
+const REFRESH_MAX_MS = 8000;
+
+export type SaveResult = {
+  /** True: kept on this phone, will be sent when the internet is back. */
+  queued: boolean;
+  /** The saved reading, when a reading reached the server. */
+  reading?: VitalReading;
+};
+
+/** 24 hex characters, like the ids the server makes itself: time first, then random. */
+export function newEntryId(now = Date.now()) {
+  const random = () =>
+    Math.floor(Math.random() * 0x100000000)
+      .toString(16)
+      .padStart(8, '0');
+  return Math.floor(now / 1000).toString(16).padStart(8, '0') + random() + random();
+}
+
+/** Worth trying again later: no internet, slow internet, or the server has a problem. */
+const isTemporary = (error: unknown) =>
+  error instanceof ApiError && (error.isNetworkError || error.status >= 500 || error.status === 429);
+
+async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalReading | undefined> {
+  switch (job.kind) {
+    case 'dose': {
+      const { medicationId, name: _name, doseLogId, ...dose } = job.body;
+      if (doseLogId) await updateDoseLog(circleId, doseLogId, { status: dose.status, skipReason: null, administeredAt: at });
+      else await recordDose(circleId, medicationId, { ...dose, id, administeredAt: at });
+      return undefined;
+    }
+    case 'note':
+      await createNote(circleId, { ...job.body, id, writtenAt: at });
+      return undefined;
+    case 'vital':
+      return recordVital(circleId, { ...job.body, id, recordedAt: at });
+    case 'symptom':
+      await recordSymptom(circleId, { ...job.body, onsetTime: job.body.onsetTime ?? at, id });
+      return undefined;
+    case 'task':
+      await createTask(circleId, { ...job.body, id });
+      return undefined;
+    case 'taskStatus':
+      await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
+      return undefined;
+  }
+}
+
+const refresh = (circleId: string) => queryClient.invalidateQueries({ queryKey: ['today', circleId] });
+
+/** Reload the lists, and only then forget the sent entries, so nothing jumps back on screen for a moment. */
+async function finish(sent: OutboxEntry[]) {
+  const circles = [...new Set(sent.map((e) => e.circleId))];
+  await Promise.race([
+    Promise.allSettled(circles.map(refresh)),
+    new Promise((resolve) => setTimeout(resolve, REFRESH_MAX_MS)),
+  ]);
+  useOutbox.getState().remove(sent.map((e) => e.id));
+}
+
+/** After a failed try, keep new entries on the phone straight away for this long instead of waiting again. */
+const DOWN_MS = 30_000;
+let downAt = 0;
+/** Saves take turns, so "give now" never overtakes the skip it belongs to. */
+let turn: Promise<unknown> = Promise.resolve();
+
+/**
+ * Save something now, or keep it on the phone if it cannot be sent. Throws only when the server
+ * refuses it (no permission, already marked…). It is written to the phone before the first try, so
+ * closing the app in the middle never loses it.
+ */
+export function saveEntry<K extends JobKind>(circleId: string, kind: K, body: Jobs[K]): Promise<SaveResult> {
+  const online = onlineManager.isOnline();
+  const entry = {
+    id: newEntryId(),
+    userId: useSessionStore.getState().user?.id ?? '',
+    circleId,
+    at: new Date().toISOString(),
+    kind,
+    body,
+    state: online ? 'sending' : 'waiting',
+  } as OutboxEntry;
+  useOutbox.getState().add(entry);
+  if (!online) return Promise.resolve({ queued: true });
+
+  const result = turn.then(() => firstTry(entry));
+  turn = result.catch(() => {});
+  return result;
+}
+
+async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
+  const { update, remove } = useOutbox.getState();
+  const keep = () => {
+    update(entry.id, { state: 'waiting' });
+    return { queued: true };
+  };
+  if (Date.now() - downAt < DOWN_MS) return keep();
+  // Older entries go first.
+  const olderWaiting = () => useOutbox.getState().entries.some((e) => e.userId === entry.userId && e.state === 'waiting');
+  if (olderWaiting()) {
+    await sendWaiting();
+    if (olderWaiting()) return keep();
+  }
+  try {
+    const reading = await send(entry);
+    update(entry.id, { state: 'sent' });
+    void finish([entry]);
+    return { queued: false, reading };
+  } catch (error) {
+    if (isTemporary(error)) {
+      downAt = Date.now();
+      return keep();
+    }
+    remove([entry.id]);
+    void refresh(entry.circleId);
+    throw error;
+  }
+}
+
+let running: Promise<void> | null = null;
+
+/** Send everything that is waiting, oldest first. Stops at the first sign of no internet. */
+export function sendWaiting(): Promise<void> {
+  running ??= sendAll().finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+async function sendAll() {
+  const sent: OutboxEntry[] = [];
+  for (;;) {
+    const { status, user } = useSessionStore.getState();
+    const { entries, update } = useOutbox.getState();
+    const next = entries.find((e) => e.userId === user?.id && e.state === 'waiting');
+    if (status !== 'signedIn' || !next) break;
+    try {
+      await send(next);
+      downAt = 0;
+      update(next.id, { state: 'sent' });
+      sent.push(next);
+    } catch (error) {
+      // Login ended (401): keep it for when this person logs in again.
+      if (isTemporary(error) || (error instanceof ApiError && error.status === 401)) break;
+      update(next.id, { state: 'failed', reason: getErrorMessageKey(error) });
+    }
+  }
+  if (sent.length) void finish(sent);
+}
+
+/** "Try again" on an entry the server refused. */
+export function retryEntry(id: string) {
+  useOutbox.getState().update(id, { state: 'waiting', reason: undefined });
+  return sendWaiting();
+}

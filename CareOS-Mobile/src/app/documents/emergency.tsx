@@ -6,6 +6,7 @@ import { Linking, Pressable, RefreshControl, StyleSheet, View } from 'react-nati
 
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, Toast, TopBar } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { ageFromDob, useActiveCircle } from '@/features/circles/use-circles';
@@ -85,6 +86,8 @@ export default function EmergencyScreen() {
       <Screen
         header={<TopBar title={t('emergency.title')} onBack={goBack} />}
         refreshControl={<RefreshControl refreshing={docs.isRefetching} onRefresh={() => void docs.refetch()} colors={[Colors.primary]} />}>
+        {circle ? <SosBanner circleId={circle.id} /> : null}
+        <SosButton />
         <View style={styles.hero} accessible accessibilityLabel={[t('emergency.showAt'), r?.fullName, ...facts, blood ? t('today.bloodGroup', { group: blood }) : null].filter(Boolean).join('. ')}>
           <AppText variant="labelSm" color="onPrimary" style={styles.heroLabel}>
             {t('emergency.showAt')}

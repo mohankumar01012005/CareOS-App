@@ -1,0 +1,112 @@
+appId: host.exp.exponent
+name: Phone login - a new helper joins from a phone invite with an SMS code, logs in again, and turns it on for an email account
+tags: [auth]
+---
+- runFlow: subflows/open-app.yaml
+# 1. A helper without email opens an invite for their number.
+- runScript:
+    file: subflows/create-invite.js
+    env:
+      PHONE: "9811122233"
+- openLink: exp://127.0.0.1:8081/--/invite/${output.inviteToken}
+- extendedWaitUntil:
+    visible: "98111 22233"
+    timeout: 60000
+- tapOn: "Log in with phone number"
+- tapOn: "Send code by SMS"
+- extendedWaitUntil:
+    visible: "We sent a 6-digit code by SMS to 98111 22233."
+    timeout: 30000
+- tapOn: "6 numbers"
+- inputText: "12"
+- tapOn: "Log in"
+- assertVisible: "Please enter the 6 numbers of the code"
+- tapOn: "12"
+- eraseText: 2
+- runScript:
+    file: subflows/read-sms.js
+    env:
+      PHONE: "919811122233"
+- inputText: ${output.smsCode}
+- hideKeyboard
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "You are new here. What is your name?"
+    timeout: 30000
+- tapOn: "Create account"
+- assertVisible: "Please agree to continue."
+- tapOn: "Your full name"
+- inputText: "Kamla Bai"
+- hideKeyboard
+- tapOn: "I agree to the Terms & Privacy Policy"
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Join circle"
+    timeout: 60000
+- tapOn: "Join circle"
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- runFlow: subflows/logout.yaml
+# 2. Asha has an email account and turns phone login on in her profile.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "My profile"
+    centerElement: true
+- tapOn: "My profile"
+- scrollUntilVisible:
+    element: "Turn on phone login"
+    centerElement: true
+- tapOn: "Turn on phone login"
+- tapOn: "Send code by SMS"
+- extendedWaitUntil:
+    visible: "We sent a 6-digit code by SMS to 98765 43210."
+    timeout: 30000
+- runScript:
+    file: subflows/read-sms.js
+    env:
+      PHONE: "919876543210"
+- tapOn: "6 numbers"
+- inputText: ${output.smsCode}
+- hideKeyboard
+- tapOn: "Check the code"
+- extendedWaitUntil:
+    visible: "On. You can log in with 98765 43210.*"
+    timeout: 30000
+- back
+- runFlow: subflows/logout.yaml
+# 3. The helper logs in again with number and code: no name asked, straight to Home.
+- tapOn: "Log in"
+- tapOn: "Log in with phone number"
+- tapOn: "10-digit number"
+- inputText: "98111"
+- hideKeyboard
+- tapOn: "Send code by SMS"
+- assertVisible: "Please type a correct 10-digit mobile number."
+- tapOn: "98111"
+- inputText: "22233"
+- hideKeyboard
+- tapOn: "Send code by SMS"
+- extendedWaitUntil:
+    visible: "We sent a 6-digit code by SMS to 98111 22233."
+    timeout: 30000
+- runScript:
+    file: subflows/read-sms.js
+    env:
+      PHONE: "919811122233"
+- tapOn: "6 numbers"
+- inputText: ${output.smsCode}
+- hideKeyboard
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000

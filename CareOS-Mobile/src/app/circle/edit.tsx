@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { BloodGroup, CareRecipient, Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
-import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
 import type { IconName } from '@/components/ui/Icon';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { cleanPhone } from '@/features/auth/schemas';
@@ -28,6 +28,7 @@ export default function EditPatientScreen() {
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const detail = useCircleMembers(circleId);
+  const { formKey, reload } = useFormReload(detail.refetch);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
 
   const recipient = detail.data?.careCircle.careRecipient;
@@ -39,7 +40,17 @@ export default function EditPatientScreen() {
   } else if (!detail.data || !recipient) {
     body = <ErrorState message={t(getErrorMessageKey(detail.error))} onRetry={() => detail.refetch()} retrying={detail.isFetching} />;
   } else {
-    return <EditForm key={circleId} circleId={circleId} groupName={detail.data.careCircle.name} recipient={recipient} onDone={goBack} />;
+    return (
+      <EditForm
+        key={`${circleId}-${formKey}`}
+        circleId={circleId}
+        groupName={detail.data.careCircle.name}
+        recipient={recipient}
+        version={detail.data.careCircle.editVersion}
+        onDone={goBack}
+        onReload={reload}
+      />
+    );
   }
 
   return <Screen header={<TopBar title={t('editPatient.title')} onBack={goBack} />}>{body}</Screen>;
@@ -63,16 +74,23 @@ function splitKnown<K extends string>(saved: string[] | undefined, options: read
 function EditForm({
   circleId,
   groupName,
-  recipient,
+  recipient: latest,
+  version,
   onDone,
+  onReload,
 }: {
   circleId: string;
   groupName: string;
   recipient: CareRecipient;
+  version?: number;
   onDone: () => void;
+  onReload: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const update = useUpdateCircle(circleId);
+  // As it was when the form opened: the live copy may change while typing.
+  const [recipient] = useState(latest);
+  const [editVersion] = useState(version);
 
   const savedAge = ageFromDob(recipient.dateOfBirth);
   const savedConditions = splitKnown(recipient.knownConditions, CONDITION_OPTIONS);
@@ -133,6 +151,7 @@ function EditForm({
 
     update.mutate(
       {
+        editVersion,
         name: circleName.trim(),
         recipient: {
           fullName: fullName.trim(),
@@ -158,7 +177,7 @@ function EditForm({
 
   const footer = (
     <>
-      {update.isError ? <Notice tone="danger" message={t(getErrorMessageKey(update.error))} /> : null}
+      <SaveError error={update.error} onReload={onReload} />
       <Button title={t('editPatient.save')} icon="check" loading={update.isPending} onPress={save} />
     </>
   );

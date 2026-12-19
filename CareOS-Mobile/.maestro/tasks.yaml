@@ -1,0 +1,73 @@
+appId: host.exp.exponent
+name: Tasks - search, mark done with undo, add a task, delete it
+tags: [tasks]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Tasks"
+- assertVisible: "Tasks / .*"
+# Search finds one task and hides the others.
+- tapOn: "Search tasks..."
+- inputText: "lunch"
+- hideKeyboard
+- assertVisible: "Give lunch"
+- assertNotVisible: "Evening walk"
+# Mark done, UNDO, then mark done for real.
+- tapOn: "Mark done"
+- assertVisible: "\"Give lunch\" done ✓"
+- tapOn: "UNDO"
+- assertVisible: "Mark done"
+- tapOn: "Mark done"
+- assertVisible: "\"Give lunch\" done ✓"
+- extendedWaitUntil:
+    notVisible: "UNDO"
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn: "Done"
+- assertVisible: "Give lunch"
+- tapOn: "Today"
+# Add a task: empty title is refused first.
+- tapOn: "Add task"
+- assertVisible: "Add Task / .*"
+- scrollUntilVisible:
+    element: "Save task"
+- tapOn: "Save task"
+- assertVisible: "Please fill the task title."
+- scrollUntilVisible:
+    element: "Example: Evening walk in courtyard"
+    direction: UP
+- tapOn: "Example: Evening walk in courtyard"
+- inputText: "Check sugar before dinner"
+- hideKeyboard
+- tapOn: "BP/Sugar"
+- tapOn: "High"
+- scrollUntilVisible:
+    element: "Meena.*"
+- tapOn: "Meena.*"
+- scrollUntilVisible:
+    element: "Save task"
+- tapOn: "Save task"
+- extendedWaitUntil:
+    visible: "Tasks / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Check sugar before dinner"
+# Open it and delete it (asks first).
+- tapOn: "Check sugar before dinner"
+- assertVisible: "Task / .*"
+- scrollUntilVisible:
+    element: "Delete task"
+- tapOn: "Delete task"
+- assertVisible: "Delete this task\\?"
+- tapOn: "Delete task|DELETE TASK"
+- extendedWaitUntil:
+    visible: "Pay electricity bill" # the list may still be scrolled down
+    timeout: 20000
+- assertNotVisible: "Check sugar before dinner"

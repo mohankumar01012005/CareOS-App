@@ -1,0 +1,59 @@
+appId: host.exp.exponent
+name: Simple Mode - patient takes a medicine and can call family; caretaker turns it on and off
+tags: [simple]
+---
+- runFlow: subflows/open-app.yaml
+# The patient (Papa) always lands on the one big screen.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Namaste, Ramesh"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Today's medicines"
+- assertVisible: "2 medicines still to take"
+- assertNotVisible: "Tasks"
+- tapOn: "I took Metformin"
+- assertVisible: "Metformin saved as taken"
+- assertVisible: "1 medicine still to take"
+- assertVisible: "Taken ✓"
+- scrollUntilVisible:
+    element: "Call Asha Devi"
+# A short tap only explains; press and hold logs the patient out.
+- scrollUntilVisible:
+    element: "Log out"
+- tapOn: "Log out"
+- assertVisible: "Press and hold to exit"
+- tapOn: "OK"
+- longPressOn: "Log out"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
+# Shared phone: the main caretaker turns Simple Mode on from More, then holds to exit.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Turn on simple mode"
+- tapOn: "Turn on simple mode"
+- assertVisible: "Turn on simple mode\\?"
+- tapOn: "Turn on simple mode|TURN ON SIMPLE MODE"
+- extendedWaitUntil:
+    visible: "Today's medicines"
+    timeout: 20000
+# Papa's own "I took it" reached the family.
+- assertVisible: "Taken ✓"
+- scrollUntilVisible:
+    element: "Exit simple mode"
+- longPressOn: "Exit simple mode"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 20000

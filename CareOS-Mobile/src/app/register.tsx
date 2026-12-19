@@ -10,9 +10,12 @@ import { register } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { FormInput } from '@/components/form/FormInput';
 import { SwitchLink } from '@/components/form/SwitchLink';
-import { Button, Checkbox, FieldError, Notice, OrDivider, Screen, TopBar } from '@/components/ui';
+import { TermsConsent } from '@/components/legal/TermsConsent';
+import { Button, Notice, OrDivider, Screen, TopBar } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { cleanPhone, registerSchema, type RegisterForm } from '@/features/auth/schemas';
+import { LEGAL_VERSION } from '@/features/legal/sections';
+import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useSessionStore } from '@/store/session-store';
 
 /** Create account (kit screen 19). */
@@ -20,6 +23,7 @@ export default function RegisterScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const signIn = useSessionStore((s) => s.signIn);
+  const phoneLogin = usePhoneLoginAvailable();
   const [agreed, setAgreed] = useState(false);
   const [showAgreeError, setShowAgreeError] = useState(false);
 
@@ -30,7 +34,7 @@ export default function RegisterScreen() {
 
   const mutation = useMutation({
     mutationFn: (v: RegisterForm) =>
-      register({ name: v.name.trim(), email: v.email.trim(), password: v.password, phone: cleanPhone(v.phone) }),
+      register({ name: v.name.trim(), email: v.email.trim(), password: v.password, phone: cleanPhone(v.phone), termsVersion: LEGAL_VERSION }),
     onSuccess: async (result) => {
       await signIn(result);
       router.replace('/');
@@ -103,24 +107,23 @@ export default function RegisterScreen() {
           onSubmitEditing={onSubmit}
         />
 
-        <View>
-          <Checkbox
-            checked={agreed}
-            onChange={(next) => {
-              setAgreed(next);
-              if (next) setShowAgreeError(false);
-            }}
-            label={t('auth.agreeTerms')}
-            error={showAgreeError}
-          />
-          {showAgreeError ? <FieldError message={t('auth.agreeTermsRequired')} /> : null}
-        </View>
+        <TermsConsent
+          checked={agreed}
+          onChange={(next) => {
+            setAgreed(next);
+            if (next) setShowAgreeError(false);
+          }}
+          error={showAgreeError}
+        />
 
         <Button title={t('auth.createAccount')} loading={mutation.isPending} onPress={onSubmit} />
       </View>
 
       <OrDivider label={t('common.or')} />
 
+      {phoneLogin ? (
+        <Button title={t('phoneLogin.signUp')} icon="call" variant="secondary" onPress={() => router.push('/phone-login')} />
+      ) : null}
       <Button
         title={t('auth.joinInsteadInvite')}
         icon="groupAdd"

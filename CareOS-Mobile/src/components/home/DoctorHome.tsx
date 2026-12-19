@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getErrorMessageKey } from '@/api/errors';
 import type { VitalType } from '@/api/today.api';
 import { PatientSummary, QuickActions, type QuickAction } from '@/components/home/TodayCards';
+import { SosBanner } from '@/components/sos/SosParts';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { AppText, Button, ErrorState, Icon, type IconName, LoadingState, Pill } from '@/components/ui';
 import { Colors, MaxContentWidth, Radius, Spacing, type ColorName } from '@/constants/theme';
@@ -232,6 +233,7 @@ export function DoctorHome() {
             <AppText color="textSecondary">{t('home.greeting', { name: me?.name?.split(' ')[0] ?? '' })}</AppText>
           </View>
           <PatientSummary circle={circle} />
+          <SosBanner circleId={circle.id} />
           {body}
           <QuickActions title={t('today.quick.title')} actions={actions} />
         </View>

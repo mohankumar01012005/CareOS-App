@@ -4,8 +4,15 @@ import { tokenStorage, type Tokens } from './token-storage';
 export type User = {
   id: string;
   name: string;
-  email: string;
+  /** Null when the account was made with a phone number. */
+  email: string | null;
   phone?: string | null;
+  /** Verified number this person can log in with. */
+  loginPhone?: string | null;
+  /** False when the account was made with a phone number (older servers leave it out). */
+  hasPassword?: boolean;
+  /** Text me when a medicine stays unmarked. */
+  smsReminders?: boolean;
   profilePhoto?: string | null;
   accountStatus?: 'active' | 'suspended' | 'pending';
 };
@@ -20,6 +27,8 @@ export type RegisterInput = {
   email: string;
   password: string;
   phone?: string;
+  /** Terms & Privacy version the person ticked "I agree" for. */
+  termsVersion: string;
 };
 
 /** POST /api/auth/login */
@@ -62,8 +71,8 @@ export async function getMe() {
   return data.user;
 }
 
-/** PATCH /api/auth/me — change my name and/or phone ("" clears the phone). */
-export async function updateProfile(input: { name?: string; phone?: string }) {
+/** PATCH /api/auth/me — change my name, phone ("" clears it) or SMS reminders. */
+export async function updateProfile(input: { name?: string; phone?: string; smsReminders?: boolean }) {
   const data = await apiRequest<{ user: User }>('/api/auth/me', { method: 'PATCH', body: input });
   return data.user;
 }
@@ -72,11 +81,11 @@ export async function updateProfile(input: { name?: string; phone?: string }) {
 export type HandOverCircle = { id: string; name: string; patientName: string | null };
 
 /**
- * DELETE /api/auth/me — delete my account (password to confirm).
+ * DELETE /api/auth/me — delete my account. Confirm with the password, or with an SMS code if there is none.
  * Families where I am alone are deleted; in shared families my records stay as "Deleted user".
  */
-export function deleteAccount(password: string) {
-  return apiRequest<{ deletedFamilies: number }>('/api/auth/me', { method: 'DELETE', body: { password } });
+export function deleteAccount(proof: { password: string } | { code: string }) {
+  return apiRequest<{ deletedFamilies: number }>('/api/auth/me', { method: 'DELETE', body: proof });
 }
 
 /**

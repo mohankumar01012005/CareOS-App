@@ -66,7 +66,7 @@ export default function TasksTab() {
   const setDone = (task: TaskDetail, done: boolean, withUndo: boolean) => {
     setOptimistic((o) => ({ ...o, [task.id]: done }));
     status.mutate(
-      { id: task.id, status: done ? 'COMPLETED' : 'PENDING' },
+      { id: task.id, title: task.title, status: done ? 'COMPLETED' : 'PENDING' },
       {
         onError: (error) => {
           setOptimistic((o) => ({ ...o, [task.id]: !done }));

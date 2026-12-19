@@ -1,0 +1,22 @@
+appId: host.exp.exponent
+name: An invite opened before logging in is finished after logging in with email
+tags: [auth]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/create-invite.js
+- runScript: subflows/create-account.js
+- openLink: exp://127.0.0.1:8081/--/invite/${output.inviteToken}
+- extendedWaitUntil:
+    visible: "Log in & join"
+    timeout: 60000
+- tapOn: "Log in & join"
+- tapOn: "Enter password"
+- inputText: "Test1234"
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "Join circle"
+    timeout: 60000
+- tapOn: "Join circle"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000

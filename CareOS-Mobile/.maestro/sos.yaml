@@ -1,0 +1,84 @@
+appId: host.exp.exponent
+name: SOS - the patient cancels a wrong tap, sends an SOS and sees who is coming; a helper answers the family's SOS
+tags: [sos]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Namaste, Ramesh"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# First time: the phone asks about the location. The SOS goes out even while that question is open.
+- tapOn: "SOS: I need help"
+- runFlow: subflows/allow-location.yaml
+- extendedWaitUntil:
+    visible: "Your family has been told"
+    timeout: 30000
+- tapOn: "I am safe now"
+- tapOn: "Yes, it is over|YES, IT IS OVER"
+- extendedWaitUntil:
+    visible: "This SOS is over"
+    timeout: 20000
+- tapOn: "Done"
+# Wrong tap: cancel, nobody is told.
+- tapOn: "SOS: I need help"
+- tapOn: "Cancel"
+- assertVisible: "SOS: I need help"
+- assertNotVisible: "Your SOS is on"
+- tapOn: "SOS: I need help"
+- extendedWaitUntil:
+    visible: "Your family has been told"
+    timeout: 30000
+- assertVisible: "Waiting for an answer.*"
+- assertVisible: "Call 112 .*"
+- scrollUntilVisible:
+    element: "Call Asha Devi .*"
+# Asha answers from her phone: shows here by itself.
+- runScript:
+    file: subflows/sos-family.js
+    env:
+      ACTION: helping
+- scrollUntilVisible:
+    element: "Asha Devi is coming"
+    direction: UP
+    timeout: 30000
+- tapOn: "I am safe now"
+- tapOn: "Yes, it is over|YES, IT IS OVER"
+- extendedWaitUntil:
+    visible: "This SOS is over"
+    timeout: 20000
+- tapOn: "Done"
+- assertNotVisible: "Your SOS is on"
+- scrollUntilVisible:
+    element: "Log out"
+- longPressOn: "Log out"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
+# Asha needs help; the helper sees the red banner on Home.
+- runScript:
+    file: subflows/sos-family.js
+    env:
+      ACTION: send
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "Asha Devi needs help"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Asha Devi needs help"
+- assertVisible: "Nobody has answered yet."
+- assertVisible: "Show the place on the map"
+- tapOn: "I am coming"
+- assertVisible: "You said you are coming"
+- assertNotVisible: "I am coming"
+- tapOn: "The SOS is over"
+- tapOn: "Yes, it is over|YES, IT IS OVER"
+- extendedWaitUntil:
+    visible: "This SOS is over"
+    timeout: 20000

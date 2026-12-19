@@ -1,0 +1,40 @@
+appId: host.exp.exponent
+name: SMS if a medicine is missed - turning it on checks the phone number first
+tags: [notifications]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/notifications
+- extendedWaitUntil:
+    visible: "SMS if a medicine is missed"
+    timeout: 60000
+- tapOn: "SMS on"
+- tapOn: "10-digit number"
+- inputText: "9844455566"
+- hideKeyboard
+- tapOn: "Send code by SMS"
+- extendedWaitUntil:
+    visible: "We sent a 6-digit code by SMS to 98444 55566."
+    timeout: 30000
+- runScript:
+    file: subflows/read-sms.js
+    env:
+      PHONE: "919844455566"
+- tapOn: "6 numbers"
+- inputText: ${output.smsCode}
+- hideKeyboard
+- tapOn: "Check the code"
+- extendedWaitUntil:
+    visible: "We send the SMS to 98444 55566.*"
+    timeout: 30000
+- tapOn: "SMS off"
+- extendedWaitUntil:
+    visible: "If a medicine is still not marked.*"
+    timeout: 30000

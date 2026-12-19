@@ -1,0 +1,84 @@
+appId: host.exp.exponent
+name: No internet - entries are kept on the phone and sent once the internet is back
+tags: [offline]
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: disabled
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# Open Notes once, so the list is saved on the phone.
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: ".*Felt dizzy after lunch.*"
+    timeout: 30000
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Medicines to give"
+    timeout: 20000
+
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "No internet connection.*"
+    timeout: 30000
+- tapOn:
+    text: "Give ✓"
+    index: 0
+- assertVisible: "Metformin is saved on this phone.*"
+- extendedWaitUntil:
+    visible: ".*1 entry is saved on this phone.*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Give lunch"
+- tapOn:
+    text: "Mark done"
+    below: "Give lunch"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*2 entries are saved on this phone.*"
+    timeout: 10000
+# An urgent note: the app says that nobody has been told yet.
+- tapOn: "Notes"
+- tapOn: "Add note"
+- assertVisible: "Add Note / .*"
+- tapOn: "Urgent"
+- scrollUntilVisible:
+    element: "e.g., Ate half bowl of khichdi and rested well."
+- tapOn: "e.g., Ate half bowl of khichdi and rested well."
+- inputText: "Written without internet"
+- hideKeyboard
+- tapOn: "Save note"
+- extendedWaitUntil:
+    visible: "Your family has not been told yet"
+    timeout: 10000
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: ".*Written without internet.*"
+- assertVisible: "Waiting"
+# The list of waiting entries.
+- tapOn: ".*3 entries are saved on this phone.*"
+- assertVisible: "Waiting to be sent"
+- assertVisible: "Metformin: given"
+- assertVisible: "Give lunch: done"
+- assertVisible: "Written without internet"
+
+# Internet is back: everything goes out by itself.
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "Everything is sent ✓"
+    timeout: 120000
+- runScript:
+    file: subflows/check-offline-sent.js
+    env:
+      EMAIL: meena@e2e.test
+- back
+- scrollUntilVisible:
+    element: ".*Written without internet.*"
+- assertNotVisible: "Waiting"

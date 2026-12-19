@@ -1,0 +1,57 @@
+appId: host.exp.exponent
+name: Terms & Privacy open before sign-up, from More, and from the patient's Simple Mode
+tags: [legal]
+---
+- runFlow: subflows/open-app.yaml
+# Before creating an account: the link opens the terms, and what was typed stays.
+- tapOn: "Create account"
+- tapOn: "Your full name"
+- inputText: "Sita"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Read the Terms & Privacy Policy"
+- tapOn: "Read the Terms & Privacy Policy"
+- assertVisible: "CareOS is not a doctor"
+- tapOn: "Privacy"
+- assertVisible: "What we save"
+- scrollUntilVisible:
+    element: "Last updated:.*"
+- back
+- scrollUntilVisible:
+    element: "Sita"
+    direction: UP
+- back
+# The patient opens it from the bottom of Simple Mode.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Namaste, Ramesh"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Terms & Privacy"
+- tapOn: "Terms & Privacy"
+- assertVisible: "CareOS is not a doctor"
+- back
+- scrollUntilVisible:
+    element: "Log out"
+- longPressOn: "Log out"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
+# Everyone else (here the helper) opens it from More.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Terms & Privacy"
+- tapOn: "Terms & Privacy"
+- assertVisible: "CareOS is not a doctor"

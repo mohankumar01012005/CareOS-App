@@ -20,8 +20,10 @@ tags: [helper]
 - scrollUntilVisible:
     element: "Give lunch"
 - assertNotVisible: "Pay electricity bill"
+# Late in the evening another task can be first in the list.
 - tapOn:
     text: "Mark done"
+    below: "Give lunch"
     index: 0
 - assertVisible: "Give lunch marked done ✓"
 - scrollUntilVisible:

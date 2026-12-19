@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import {
@@ -12,6 +12,7 @@ import {
   type Appetite,
   type Bowel,
   type Mood,
+  type Note,
   type NoteCategory,
   type NoteShift,
   type NoteUrgency,
@@ -19,33 +20,57 @@ import {
 } from '@/api/notes.api';
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
-import { AppText, BottomSheet, Button, Chip, Icon, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
 import { Colors, Fonts, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift } from '@/features/notes/labels';
-import { useCreateNote } from '@/features/notes/use-notes';
+import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift, typedText, vitalsLine } from '@/features/notes/labels';
+import { useCreateNote, useNote, useUpdateNote } from '@/features/notes/use-notes';
 import { localDateString } from '@/utils/time';
 
 type ReadingKind = 'bp' | 'sugar' | 'spo2';
 
-/** Add a duty note — mostly taps, typing is optional (kit screen 7). */
-export default function AddNoteScreen() {
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
+
+/** Add a duty note, or change one (`?id=`). */
+export default function NoteScreen() {
   const { t } = useTranslation();
+  const { id = '' } = useLocalSearchParams<{ id?: string }>();
+  const { circle } = useActiveCircle();
+  const note = useNote(circle?.id ?? '', id);
+  const { formKey, reload } = useFormReload(note.refetch);
+
+  if (!id || note.data) return <NoteForm key={formKey} note={id ? note.data : undefined} onReload={reload} />;
+  return (
+    <Screen header={<TopBar title={t('notes.editTitle')} onBack={goBack} />}>
+      {note.isError ? (
+        <ErrorState message={t(getErrorMessageKey(note.error))} onRetry={() => note.refetch()} retrying={note.isFetching} />
+      ) : (
+        <LoadingState />
+      )}
+    </Screen>
+  );
+}
+
+/** Mostly taps, typing is optional (kit screen 7). */
+function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<void> }) {
+  const { t, i18n } = useTranslation();
   const { circle, can } = useActiveCircle();
   const create = useCreateNote(circle?.id ?? '');
+  const update = useUpdateNote(circle?.id ?? '');
+  const [editVersion] = useState(note?.editVersion);
+  const title = t(note ? 'notes.editTitle' : 'notes.addTitle');
 
-  const [category, setCategory] = useState<NoteCategory>('HANDOVER');
-  const [shift, setShift] = useState<NoteShift>(currentShift());
-  const [urgency, setUrgency] = useState<NoteUrgency>('NORMAL');
-  const [appetite, setAppetite] = useState<Appetite | null>(null);
-  const [mood, setMood] = useState<Mood | null>(null);
-  const [bowel, setBowel] = useState<Bowel | null>(null);
-  const [vitals, setVitals] = useState<VitalsSnapshot>({});
-  const [text, setText] = useState('');
+  const [category, setCategory] = useState<NoteCategory>(note?.category ?? 'HANDOVER');
+  const [shift, setShift] = useState<NoteShift>(note ? (note.shift ?? 'none') : currentShift());
+  const [urgency, setUrgency] = useState<NoteUrgency>(note?.urgency ?? 'NORMAL');
+  const [appetite, setAppetite] = useState<Appetite | null>(note?.dietMood?.appetite ?? null);
+  const [mood, setMood] = useState<Mood | null>(note?.dietMood?.mood ?? null);
+  const [bowel, setBowel] = useState<Bowel | null>(note?.dietMood?.bowelMovement ?? null);
+  const [vitals, setVitals] = useState<VitalsSnapshot>(note?.vitalsSnapshot ?? {});
+  const [text, setText] = useState(() => (note ? typedText(note, ['en', 'hi'].map((l) => i18n.getFixedT(l))) : ''));
   const [reading, setReading] = useState<ReadingKind | null>(null);
   const [tried, setTried] = useState(false);
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
   const toggle = <T,>(cur: T | null, v: T, set: (x: T | null) => void) => set(cur === v ? null : v);
 
   // Nothing typed? Build the note text from the chips so the family still gets a readable note.
@@ -63,6 +88,13 @@ export default function AddNoteScreen() {
   const save = () => {
     setTried(true);
     if (empty) return;
+    if (note) {
+      update.mutate(
+        { id: note.id, editVersion, content, category, shift, urgency, dietMood: { appetite, mood, bowelMovement: bowel } },
+        { onSuccess: goBack },
+      );
+      return;
+    }
     create.mutate(
       {
         content,
@@ -73,13 +105,18 @@ export default function AddNoteScreen() {
         dietMood: appetite || mood || bowel ? { appetite, mood, bowelMovement: bowel } : undefined,
         vitalsSnapshot: hasVitals ? vitals : undefined,
       },
-      { onSuccess: goBack },
+      {
+        onSuccess: ({ queued }) => {
+          goBack();
+          if (queued && urgency === 'URGENT') Alert.alert(t('outbox.notToldTitle'), t('outbox.notToldNote'));
+        },
+      },
     );
   };
 
   if (!can.addNote) {
     return (
-      <Screen header={<TopBar title={t('notes.addTitle')} onBack={goBack} />}>
+      <Screen header={<TopBar title={title} onBack={goBack} />}>
         <Notice tone="info" icon="lock" message={t('notes.readOnly')} />
       </Screen>
     );
@@ -87,9 +124,9 @@ export default function AddNoteScreen() {
 
   return (
     <Screen
-      header={<TopBar title={t('notes.addTitle')} onBack={goBack} />}
+      header={<TopBar title={title} onBack={goBack} />}
       gap={Spacing.xl}
-      footer={<Button title={t('notes.save')} icon="check" loading={create.isPending} onPress={save} />}>
+      footer={<Button title={t(note ? 'notes.saveChanges' : 'notes.save')} icon="check" loading={create.isPending || update.isPending} onPress={save} />}>
       <Field label={t('notes.form.type')}>
         {ADD_CATEGORIES.map((c) => (
           <Chip key={c} label={t(`notes.categories.${c}`)} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
@@ -127,28 +164,32 @@ export default function AddNoteScreen() {
         </QuickRow>
       </View>
 
-      {/* Optional readings */}
-      <View style={styles.card}>
-        <View style={styles.cardHead}>
-          <AppText variant="titleMd" style={styles.flex}>
-            {t('notes.readings.title')}
-          </AppText>
-          <Pressable onPress={() => router.push('/health/record')} accessibilityRole="link" hitSlop={8} style={styles.link}>
-            <AppText variant="labelMd" color="primary">
-              {t('notes.readings.fullKeypad')}
+      {/* Optional readings. Not changed here: they are also saved as health readings. */}
+      {note ? (
+        hasVitals ? <Notice tone="info" icon="health" message={`${vitalsLine(t, vitals)}\n${t('notes.readings.notHere')}`} /> : null
+      ) : (
+        <View style={styles.card}>
+          <View style={styles.cardHead}>
+            <AppText variant="titleMd" style={styles.flex}>
+              {t('notes.readings.title')}
             </AppText>
-          </Pressable>
+            <Pressable onPress={() => router.push('/health/record')} accessibilityRole="link" hitSlop={8} style={styles.link}>
+              <AppText variant="labelMd" color="primary">
+                {t('notes.readings.fullKeypad')}
+              </AppText>
+            </Pressable>
+          </View>
+          <View style={styles.tiles}>
+            <Tile
+              label={t('notes.readings.bp')}
+              value={vitals.bpSystolic && vitals.bpDiastolic ? `${vitals.bpSystolic}/${vitals.bpDiastolic}` : null}
+              onPress={() => setReading('bp')}
+            />
+            <Tile label={t('notes.readings.sugar')} value={vitals.bloodSugar ? String(vitals.bloodSugar) : null} onPress={() => setReading('sugar')} />
+            <Tile label={t('notes.readings.spo2')} value={vitals.spO2 ? `${vitals.spO2}%` : null} onPress={() => setReading('spo2')} />
+          </View>
         </View>
-        <View style={styles.tiles}>
-          <Tile
-            label={t('notes.readings.bp')}
-            value={vitals.bpSystolic && vitals.bpDiastolic ? `${vitals.bpSystolic}/${vitals.bpDiastolic}` : null}
-            onPress={() => setReading('bp')}
-          />
-          <Tile label={t('notes.readings.sugar')} value={vitals.bloodSugar ? String(vitals.bloodSugar) : null} onPress={() => setReading('sugar')} />
-          <Tile label={t('notes.readings.spo2')} value={vitals.spO2 ? `${vitals.spO2}%` : null} onPress={() => setReading('spo2')} />
-        </View>
-      </View>
+      )}
 
       <View style={styles.field}>
         <AppText variant="labelMd">{t('notes.form.text')}</AppText>
@@ -163,14 +204,16 @@ export default function AddNoteScreen() {
           style={styles.textarea}
           accessibilityLabel={t('notes.form.text')}
         />
-        <View style={styles.twoCol}>
-          <SoonButton icon="mic" label={t('notes.form.voice')} />
-          <SoonButton icon="camera" label={t('notes.form.photo')} />
-        </View>
+        {note ? null : (
+          <View style={styles.twoCol}>
+            <SoonButton icon="mic" label={t('notes.form.voice')} />
+            <SoonButton icon="camera" label={t('notes.form.photo')} />
+          </View>
+        )}
       </View>
 
       {tried && empty ? <Notice tone="warning" message={t('notes.form.empty')} /> : null}
-      {create.isError ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
+      <SaveError error={create.error ?? update.error} onReload={onReload} />
 
       <ReadingSheet
         kind={reading}

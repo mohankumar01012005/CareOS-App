@@ -56,6 +56,12 @@
           "color": "#0F6B5C",
           "defaultChannel": "family"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CareOS sends your location to your family only when you press SOS."
+        }
       ]
     ],
     "experiments": {

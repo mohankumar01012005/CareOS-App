@@ -2,6 +2,7 @@ import type { Role } from '@/constants/roles';
 
 import type { User } from './auth.api';
 import { apiRequest } from './client';
+import type { Changes } from '@/features/live/changes';
 
 export type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say';
 export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'unknown';
@@ -40,7 +41,7 @@ export type CircleMember = {
 };
 
 export type CircleDetail = {
-  careCircle: { id: string; name: string; status: string; careRecipient: CareRecipient | null };
+  careCircle: { id: string; name: string; status: string; careRecipient: CareRecipient | null; editVersion?: number };
   currentUserRole: Role;
   members: CircleMember[];
 };
@@ -80,6 +81,7 @@ export function createCircle(input: CreateCircleInput) {
 
 /** Body of PATCH /api/care-circles/:id — only the fields sent change; null clears an optional field. */
 export type UpdateCircleInput = {
+  editVersion?: number;
   name?: string;
   recipient?: {
     fullName?: string;
@@ -98,6 +100,11 @@ export function updateCircle(circleId: string, input: UpdateCircleInput) {
     `/api/care-circles/${circleId}`,
     { method: 'PATCH', body: input },
   );
+}
+
+/** GET /api/care-circles/:id/changes — how many times each section changed. */
+export async function getChanges(circleId: string) {
+  return (await apiRequest<{ changes: Changes }>(`/api/care-circles/${circleId}/changes`)).changes;
 }
 
 /** Roles the main caretaker can give an existing member (never MAIN_CARETAKER). */

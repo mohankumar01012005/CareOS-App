@@ -20,6 +20,8 @@ export type TaskFormValues = {
   timeSlot: TaskSlot;
   location: string;
   assignedTo: string | null;
+  /** The version this form was filled from. */
+  editVersion?: number;
 };
 
 export const emptyTask = (): TaskFormValues => ({
@@ -43,6 +45,7 @@ export function toTaskInput(v: TaskFormValues): TaskInput {
     timeSlot: v.timeSlot,
     location: v.location.trim() || null,
     assignedTo: v.assignedTo,
+    editVersion: v.editVersion,
   };
 }
 

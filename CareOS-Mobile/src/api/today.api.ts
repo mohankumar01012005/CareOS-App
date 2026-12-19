@@ -93,7 +93,15 @@ export async function listMedications(circleId: string) {
 export function recordDose(
   circleId: string,
   medicationId: string,
-  body: { slot: MedSlot; scheduledDate: string; status: 'TAKEN' | 'SKIPPED'; quantityTaken?: number; skipReason?: string },
+  body: {
+    slot: MedSlot;
+    scheduledDate: string;
+    status: 'TAKEN' | 'SKIPPED';
+    quantityTaken?: number;
+    skipReason?: string;
+    id?: string;
+    administeredAt?: string;
+  },
 ) {
   return apiRequest<{ stockRemaining?: number }>(`/api/care-circles/${circleId}/medications/${medicationId}/doses`, {
     method: 'POST',
@@ -118,6 +126,8 @@ export type CareTask = {
   timeSlot?: TaskSlot | null;
   exactTime?: string | null;
   assignedTo?: PersonRef;
+  completedBy?: PersonRef;
+  completedAt?: string | null;
 };
 
 export type TodayTasks = {

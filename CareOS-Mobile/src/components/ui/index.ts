@@ -6,7 +6,7 @@ export { Chip } from './Chip';
 export { Checkbox, OrDivider, Pill, type PillTone, ProgressBar, Toast } from './Extras';
 export { Icon, type IconName } from './Icon';
 export { FieldError, Input, PasswordInput } from './Input';
-export { OfflineBanner } from './OfflineBanner';
+export { SaveError, useFormReload } from './SaveError';
 export { Screen } from './Screen';
 export { EmptyState, ErrorState, LoadingState } from './States';
 export { StatusBadge, type Status } from './StatusBadge';

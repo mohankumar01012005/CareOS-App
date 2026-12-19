@@ -1,0 +1,40 @@
+appId: host.exp.exponent
+name: Create account - must agree to the terms first, and the agreement is saved
+tags: [auth, legal]
+---
+- runFlow: subflows/open-app.yaml
+- tapOn: "Create account"
+- tapOn: "Your full name"
+- inputText: "Kavita Rao"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Enter your email"
+- tapOn: "Enter your email"
+- inputText: "kavita@e2e.test"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Create a password|Make a password"
+- tapOn: "Create a password|Make a password"
+- inputText: "Test1234"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "I agree to the Terms & Privacy Policy"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Already have an account.*"
+- tapOn: "Create account"
+- scrollUntilVisible:
+    element: "Please agree to continue."
+    direction: UP
+- tapOn: "I agree to the Terms & Privacy Policy"
+- assertNotVisible: "Please agree to continue."
+- scrollUntilVisible:
+    element: "Already have an account.*"
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "No patient added yet"
+    timeout: 60000
+- runScript:
+    file: subflows/check-consent.js
+    env:
+      EMAIL: kavita@e2e.test

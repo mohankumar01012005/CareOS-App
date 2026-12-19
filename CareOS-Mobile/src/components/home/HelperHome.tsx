@@ -17,6 +17,7 @@ import {
   type QuickAction,
 } from '@/components/home/TodayCards';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
+import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Icon, Pill, Toast } from '@/components/ui';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -117,9 +118,12 @@ export function HelperHome() {
 
           <PatientSummary circle={circle} />
 
+          <SosBanner circleId={circleId} />
           <TurnOnCard />
 
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
+
+          <SosButton />
 
           {/* Medicines to give */}
           <View style={styles.card}>
@@ -171,7 +175,7 @@ export function HelperHome() {
                         disabled={give.isPending && !busy}
                         onPress={() =>
                           give.mutate(dose, {
-                            onSuccess: () => setToast(t('today.meds.givenToast', { name: dose.name })),
+                            onSuccess: ({ queued }) => setToast(t(queued ? 'outbox.doseSaved' : 'today.meds.givenToast', { name: dose.name })),
                             onError: (error) => setToast(t(getErrorMessageKey(error))),
                           })
                         }
@@ -236,7 +240,7 @@ export function HelperHome() {
                         disabled={setStatus.isPending && !busy}
                         onPress={() =>
                           setStatus.mutate(
-                            { id: task.id, status: 'COMPLETED' },
+                            { id: task.id, title: task.title, status: 'COMPLETED' },
                             {
                               onSuccess: () => setToast(t('helper.taskDone', { title: task.title })),
                               onError: (error) => setToast(t(getErrorMessageKey(error))),

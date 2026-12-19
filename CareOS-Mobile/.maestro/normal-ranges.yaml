@@ -1,0 +1,50 @@
+appId: host.exp.exponent
+name: Normal ranges - a caretaker sets the patient's own range and a reading is judged by it
+tags: [health]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Normal ranges"
+- tapOn: "Normal ranges"
+- extendedWaitUntil:
+    visible: "BP, top number.*"
+    timeout: 20000
+# A number inside the danger zone is refused.
+- tapOn: "BP, top number: Highest"
+- eraseText: 5
+- inputText: "185"
+- hideKeyboard
+- tapOn: "Save ranges"
+- scrollUntilVisible:
+    element: "Type a number from 81 to 179"
+    direction: UP
+- tapOn: "BP, top number: Highest"
+- eraseText: 5
+- inputText: "160"
+- hideKeyboard
+- tapOn: "Save ranges"
+- extendedWaitUntil:
+    notVisible: "Save ranges"
+    timeout: 20000
+# 150/85 would be high with the standard range; for this patient it is normal now.
+- scrollUntilVisible:
+    element: "Health Trends.*"
+- tapOn: "Health Trends.*"
+- extendedWaitUntil:
+    visible: "Normal: 90–160"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Change normal ranges"
+- tapOn: "Change normal ranges"
+- extendedWaitUntil:
+    visible: "Last changed by Asha Devi"
+    timeout: 20000

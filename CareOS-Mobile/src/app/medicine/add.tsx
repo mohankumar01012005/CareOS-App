@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import { MED_FORMS, type MedicationDetail, type NewMedication } from '@/api/medicines.api';
 import type { FoodTiming, MedSlot } from '@/api/today.api';
-import { AppText, Button, Chip, ErrorState, FieldError, Icon, Input, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Chip, ErrorState, FieldError, Icon, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCreateMedication, useMedicationDetail, useUpdateMedication } from '@/features/medicines/use-medicines';
@@ -33,6 +33,7 @@ export default function AddMedicineScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { circle } = useActiveCircle();
   const detail = useMedicationDetail(circle?.id ?? '', id ?? '');
+  const { formKey, reload } = useFormReload(detail.refetch);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/medicines'));
 
   if (!id) return <MedicineForm />;
@@ -51,13 +52,15 @@ export default function AddMedicineScreen() {
       </Screen>
     );
   }
-  return <MedicineForm existing={detail.data.medication} />;
+  return <MedicineForm key={formKey} existing={detail.data.medication} onReload={reload} />;
 }
 
-function MedicineForm({ existing }: { existing?: MedicationDetail }) {
+function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDetail; onReload?: () => Promise<void> }) {
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
+  // As it was when the form opened: the live copy may change while typing.
+  const [existing] = useState(latest);
   const create = useCreateMedication(circleId);
   const update = useUpdateMedication(circleId, existing?.id ?? '');
   const saving = existing ? update : create;
@@ -72,7 +75,8 @@ function MedicineForm({ existing }: { existing?: MedicationDetail }) {
   const [slots, setSlots] = useState<MedSlot[]>(startSlots);
   const [qty, setQty] = useState(existing?.schedule?.[0]?.doseQuantity ?? 1);
   const [food, setFood] = useState<FoodTiming>(existing?.foodTiming ?? 'after_meal');
-  const [stock, setStock] = useState(tracked ? String(existing?.stock?.currentQuantity ?? '') : '');
+  const savedStock = tracked ? String(existing?.stock?.currentQuantity ?? '') : '';
+  const [stock, setStock] = useState(savedStock);
   const [doctor, setDoctor] = useState(existing?.prescribedBy?.doctorName ?? '');
   const [tried, setTried] = useState(false);
 
@@ -105,7 +109,14 @@ function MedicineForm({ existing }: { existing?: MedicationDetail }) {
           schedule: slots.map((slot) => ({ slot, time: slotTime(slot), doseQuantity: qty })),
           foodTiming: food,
           prescribedBy: { ...existing.prescribedBy, doctorName: doctor.trim() || null },
-          stock: hasStock ? { tracked: true, currentQuantity: stockQty, lowStockThreshold: existing.stock?.lowStockThreshold ?? threshold } : { tracked: false },
+          // Untouched stock is left out: a dose given meanwhile has already changed it.
+          stock:
+            stock === savedStock
+              ? undefined
+              : hasStock
+                ? { tracked: true, currentQuantity: stockQty, lowStockThreshold: existing.stock?.lowStockThreshold ?? threshold }
+                : { tracked: false },
+          editVersion: existing.editVersion,
         },
         { onSuccess: () => goBack() },
       );
@@ -216,7 +227,7 @@ function MedicineForm({ existing }: { existing?: MedicationDetail }) {
         maxLength={100}
       />
 
-      {saving.isError ? <Notice tone="danger" message={t(getErrorMessageKey(saving.error))} /> : null}
+      <SaveError error={saving.error} onReload={onReload} />
     </Screen>
   );
 }

@@ -6,13 +6,13 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
 import { TabScreen } from '@/components/navigation/TabScreen';
-import { HandoverPinned, isAutoText, NoteCard } from '@/components/notes/NoteCard';
+import { EditedLine, HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
 import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, ShowMore, Toast } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { formatReading } from '@/features/health/labels';
 import { useRecentVitals } from '@/features/health/use-health';
-import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, vitalsLine } from '@/features/notes/labels';
+import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, isAutoText, vitalsLine } from '@/features/notes/labels';
 import { useAcknowledgeNote, useDeleteNote, useNoteSummary, useNotesFeed, usePinNote } from '@/features/notes/use-notes';
 import { useToday } from '@/features/today/use-today';
 import { useShowMore } from '@/hooks/use-show-more';
@@ -65,7 +65,8 @@ export default function NotesTab() {
   const refreshAll = () => Promise.all([feed.refetch(), summary.refetch(), handover.refetch(), bp.refetch()]);
   const onError = (error: unknown) => setToast(t(getErrorMessageKey(error)));
 
-  const canDelete = (n: Note) => can.deleteAnyNote || (n.author?.id ?? n.author?._id) === me?.id;
+  /** Edit or delete: the writer, or a caretaker. */
+  const canChange = (n: Note) => can.deleteAnyNote || (n.author?.id ?? n.author?._id) === me?.id;
 
   const confirmDelete = (n: Note) => {
     const go = () =>
@@ -135,8 +136,12 @@ export default function NotesTab() {
           <NoteSheet
             note={open}
             onClose={() => setOpen(null)}
-            canPin={can.pinNote}
-            canDelete={open ? canDelete(open) : false}
+            canPin={can.pinNote && !open?.waiting}
+            canChange={open ? canChange(open) && !open.waiting : false}
+            onEdit={(n) => {
+              setOpen(null);
+              router.push({ pathname: '/note/add', params: { id: n.id } });
+            }}
             pinBusy={pin.isPending}
             onPin={(n) =>
               pin.mutate(
@@ -242,21 +247,23 @@ function Stat({
   );
 }
 
-/** Full note with Pin / Delete (only for people allowed to). */
+/** Full note with Edit / Pin / Delete (only for people allowed to). */
 function NoteSheet({
   note,
   onClose,
   canPin,
-  canDelete,
+  canChange,
   pinBusy,
+  onEdit,
   onPin,
   onDelete,
 }: {
   note: Note | null;
   onClose: () => void;
   canPin: boolean;
-  canDelete: boolean;
+  canChange: boolean;
   pinBusy: boolean;
+  onEdit: (n: Note) => void;
   onPin: (n: Note) => void;
   onDelete: (n: Note) => void;
 }) {
@@ -289,6 +296,8 @@ function NoteSheet({
         <AppText variant="small" color="textSecondary">
           {t('notes.byWhen', { name: note.author?.name ?? '', when: dayTime(t, note.createdAt) })}
         </AppText>
+        <EditedLine note={note} />
+        {canChange ? <Button title={t('notes.edit')} icon="edit" variant="secondary" onPress={() => onEdit(note)} /> : null}
         {canPin ? (
           <Button
             title={t(note.isPinned ? 'notes.unpin' : 'notes.pin')}
@@ -298,7 +307,7 @@ function NoteSheet({
             onPress={() => onPin(note)}
           />
         ) : null}
-        {canDelete ? <Button title={t('notes.delete')} icon="delete" variant="dangerSoft" onPress={() => onDelete(note)} /> : null}
+        {canChange ? <Button title={t('notes.delete')} icon="delete" variant="dangerSoft" onPress={() => onDelete(note)} /> : null}
       </View>
     </BottomSheet>
   );
