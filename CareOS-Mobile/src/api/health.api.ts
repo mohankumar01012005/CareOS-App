@@ -37,6 +37,8 @@ export type VitalReading = {
 };
 
 export type Baseline = {
+  /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
+  editVersion?: number;
   bpSystolicMin: number;
   bpSystolicMax: number;
   bpDiastolicMin: number;
@@ -63,6 +65,8 @@ export type Baseline = {
     temperatureCriticalHigh: number;
     temperatureCriticalLow: number;
   }>;
+  /** Who changed the ranges last; missing while the standard ones are used. */
+  configuredBy?: PersonRef;
 };
 
 export type TrendPoint = Pick<VitalReading, 'id' | 'recordedAt' | 'measurements' | 'isAbnormal' | 'alertSeverity'>;
@@ -126,7 +130,10 @@ type Raw = Record<string, unknown>;
 const raw = async (path: string, options?: Parameters<typeof apiRequestRaw>[1]) =>
   (await apiRequestRaw<unknown>(path, options)) as unknown as Raw;
 
-export async function recordVital(circleId: string, body: { vitalType: VitalType; measurements: Measurements; notes?: string }) {
+export async function recordVital(
+  circleId: string,
+  body: { vitalType: VitalType; measurements: Measurements; notes?: string; id?: string; recordedAt?: string },
+) {
   const res = await raw(`${base(circleId)}/vitals`, { method: 'POST', body });
   return res.vitalReading as VitalReading;
 }
@@ -152,7 +159,13 @@ export async function getBaseline(circleId: string) {
   return res.baseline as Baseline;
 }
 
-export async function recordSymptom(circleId: string, body: SymptomInput) {
+/** Caretakers and doctors. Used for readings saved from now on. */
+export async function saveBaseline(circleId: string, body: Partial<Baseline>) {
+  const res = await raw(`${base(circleId)}/baseline`, { method: 'PUT', body });
+  return res.baseline as Baseline;
+}
+
+export async function recordSymptom(circleId: string, body: SymptomInput & { id?: string }) {
   const res = await raw(`${base(circleId)}/symptoms`, { method: 'POST', body });
   return res.symptomLog as { id: string };
 }

@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import {
   getLatestAlert,
@@ -6,12 +7,16 @@ import {
   getTodaySchedule,
   getTodayTasks,
   listMedications,
-  recordDose,
   type Medication,
   type MedSlot,
   type ScheduleItem,
   type TodaySchedule,
+  type TodayTasks,
 } from '@/api/today.api';
+import { saveEntry } from '@/features/outbox/outbox';
+import { withDoses, withTodayTasks } from '@/features/outbox/overlay';
+import { useMyEntries } from '@/features/outbox/store';
+import { useSessionStore } from '@/store/session-store';
 import { localDateString } from '@/utils/time';
 
 export const todayKeys = {
@@ -23,12 +28,32 @@ export const todayKeys = {
   medications: (circleId: string) => ['today', circleId, 'medications'] as const,
 };
 
+/** Today's medicines, including doses marked on this phone that are not sent yet. */
+export function useSchedule(circleId: string) {
+  const date = localDateString();
+  const entries = useMyEntries(circleId);
+  const me = useSessionStore((s) => s.user);
+  return useQuery({
+    queryKey: todayKeys.schedule(circleId, date),
+    queryFn: () => getTodaySchedule(circleId, date),
+    enabled: !!circleId,
+    select: useCallback((d: TodaySchedule) => withDoses(d, entries, me), [entries, me]),
+  });
+}
+
 /** All the data the Home "Today" screen needs, fetched in parallel and cached for offline use. */
 export function useToday(circleId: string) {
   const date = localDateString();
   const enabled = !!circleId;
-  const schedule = useQuery({ queryKey: todayKeys.schedule(circleId, date), queryFn: () => getTodaySchedule(circleId, date), enabled });
-  const tasks = useQuery({ queryKey: todayKeys.tasks(circleId, date), queryFn: () => getTodayTasks(circleId, date), enabled });
+  const entries = useMyEntries(circleId);
+  const me = useSessionStore((s) => s.user);
+  const schedule = useSchedule(circleId);
+  const tasks = useQuery({
+    queryKey: todayKeys.tasks(circleId, date),
+    queryFn: () => getTodayTasks(circleId, date),
+    enabled,
+    select: useCallback((d: TodayTasks) => withTodayTasks(d, entries, me), [entries, me]),
+  });
   const handover = useQuery({ queryKey: todayKeys.handover(circleId), queryFn: () => getLatestHandover(circleId), enabled });
   const alert = useQuery({ queryKey: todayKeys.alert(circleId), queryFn: () => getLatestAlert(circleId), enabled });
   const medications = useQuery({ queryKey: todayKeys.medications(circleId), queryFn: () => listMedications(circleId), enabled });
@@ -60,19 +85,18 @@ export function pendingDoses(schedule?: TodaySchedule): DueDose[] {
   );
 }
 
-/** One-tap "Given ✓". Refreshes the schedule and medicine stock afterwards. */
+/** One-tap "Given ✓". Without internet it is kept on the phone (`queued`) and sent later. */
 export function useGiveDose(circleId: string) {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (dose: DueDose) =>
-      recordDose(circleId, dose.medicationId, {
+      saveEntry(circleId, 'dose', {
+        medicationId: dose.medicationId,
+        name: dose.name,
         slot: dose.slot,
         scheduledDate: localDateString(),
         status: 'TAKEN',
         quantityTaken: dose.doseQuantity ?? 1,
       }),
-    // Not awaited: offline, the refetch pauses and the button would spin forever.
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: todayKeys.all(circleId) }),
   });
 }
 

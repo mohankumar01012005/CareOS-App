@@ -1,0 +1,15 @@
+# The phone's location question, and the one Expo Go adds, if they show.
+appId: host.exp.exponent
+---
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "While using the app|ALLOW|Allow"
+          timeout: 4000
+          optional: true
+      - runFlow:
+          when:
+            visible: "While using the app|ALLOW|Allow"
+          commands:
+            - tapOn: "While using the app|ALLOW|Allow"

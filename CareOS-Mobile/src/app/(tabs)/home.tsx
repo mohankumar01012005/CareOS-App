@@ -18,6 +18,7 @@ import {
 import { DoctorHome } from '@/components/home/DoctorHome';
 import { HelperHome } from '@/components/home/HelperHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
+import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Icon, Toast } from '@/components/ui';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -97,6 +98,7 @@ function CaretakerHome() {
 
           <PatientSummary circle={circle} />
 
+          <SosBanner circleId={circleId} />
           <TurnOnCard />
 
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
@@ -120,7 +122,7 @@ function CaretakerHome() {
             giving={give.isPending}
             onGive={(dose) =>
               give.mutate(dose, {
-                onSuccess: () => setToast(t('today.meds.givenToast', { name: dose.name })),
+                onSuccess: ({ queued }) => setToast(t(queued ? 'outbox.doseSaved' : 'today.meds.givenToast', { name: dose.name })),
                 onError: (error) => setToast(t(getErrorMessageKey(error))),
               })
             }

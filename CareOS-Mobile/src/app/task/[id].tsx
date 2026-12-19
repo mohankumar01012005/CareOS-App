@@ -5,7 +5,7 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import type { TaskDetail } from '@/api/tasks.api';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
-import { AppText, Button, ErrorState, LoadingState, Notice, Pill, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
@@ -26,6 +26,7 @@ function toForm(task: TaskDetail): TaskFormValues {
     timeSlot: task.timeSlot ?? 'anytime',
     location: task.location ?? '',
     assignedTo: idOf(task.assignedTo),
+    editVersion: task.editVersion,
   };
 }
 
@@ -38,6 +39,7 @@ export default function TaskDetailScreen() {
   const circleId = circle?.id ?? '';
   const task = useTask(circleId, id ?? '');
   const save = useSaveTask(circleId, id);
+  const { formKey, reload } = useFormReload(task.refetch);
   const status = useSetTaskStatus(circleId);
   const remove = useDeleteTask(circleId);
   const members = useAssignableMembers(circleId);
@@ -96,7 +98,7 @@ export default function TaskDetailScreen() {
           variant={done ? 'secondary' : 'primary'}
           fullWidth={false}
           loading={status.isPending}
-          onPress={() => status.mutate({ id: data.id, status: done ? 'PENDING' : 'COMPLETED' }, { onSuccess: () => void task.refetch() })}
+          onPress={() => status.mutate({ id: data.id, title: data.title, status: done ? 'PENDING' : 'COMPLETED' })}
         />
       ) : null}
     </View>
@@ -105,13 +107,17 @@ export default function TaskDetailScreen() {
   return (
     <Screen header={header}>
       {statusBlock}
-      {save.isError || remove.isError || status.isError ? (
-        <Notice tone="danger" message={t(getErrorMessageKey(save.error ?? remove.error ?? status.error))} />
-      ) : null}
+      <SaveError
+        error={save.error ?? remove.error ?? status.error}
+        onReload={async () => {
+          await reload();
+          save.reset();
+        }}
+      />
 
       {canEdit ? (
         <TaskForm
-          key={data.id}
+          key={`${data.id}-${formKey}`}
           initial={toForm(data)}
           members={members}
           submitLabel={t('taskForm.saveChanges')}

@@ -8,12 +8,12 @@ import {
   getMedication,
   refillStock,
   stopMedication,
-  updateDoseLog,
   updateMedication,
   type MedicationUpdate,
   type NewMedication,
 } from '@/api/medicines.api';
-import { getTodaySchedule, listMedications, recordDose, type DoseLog, type MedSlot } from '@/api/today.api';
+import { listMedications, type DoseLog, type MedSlot } from '@/api/today.api';
+import { saveEntry } from '@/features/outbox/outbox';
 import type { DueDose } from '@/features/today/use-today';
 import { todayKeys } from '@/features/today/use-today';
 import { localDateString } from '@/utils/time';
@@ -23,15 +23,6 @@ export const medicineKeys = {
   detail: (circleId: string, id: string) => ['today', circleId, 'medicine', id] as const,
   doses: (circleId: string, id: string) => ['today', circleId, 'medicine', id, 'doses'] as const,
 };
-
-export function useSchedule(circleId: string) {
-  const date = localDateString();
-  return useQuery({
-    queryKey: todayKeys.schedule(circleId, date),
-    queryFn: () => getTodaySchedule(circleId, date),
-    enabled: !!circleId,
-  });
-}
 
 export function useMedicationList(circleId: string) {
   return useQuery({
@@ -120,8 +111,10 @@ export const doseKey = (d: { medicationId: string; slot: MedSlot }) => `${d.medi
  * (or the app goes to the background, or the user acts on another dose), so UNDO never needs to
  * delete a saved record or put stock back.
  */
-export function useUndoableDose(circleId: string, onResult: (r: { ok: boolean; action: DoseAction; error?: unknown }) => void) {
-  const invalidate = useInvalidateToday(circleId);
+export function useUndoableDose(
+  circleId: string,
+  onResult: (r: { ok: boolean; action: DoseAction; queued?: boolean; error?: unknown }) => void,
+) {
   const [pending, setPending] = useState<DoseAction | null>(null);
   const pendingRef = useRef<DoseAction | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -132,28 +125,25 @@ export function useUndoableDose(circleId: string, onResult: (r: { ok: boolean; a
 
   const send = useCallback(
     async (action: DoseAction) => {
+      const saving = saveEntry(circleId, 'dose', {
+        medicationId: action.dose.medicationId,
+        name: action.dose.name,
+        slot: action.dose.slot,
+        scheduledDate: localDateString(),
+        status: action.kind === 'skip' ? 'SKIPPED' : 'TAKEN',
+        quantityTaken: action.dose.doseQuantity ?? 1,
+        skipReason: action.kind === 'skip' ? action.reason : undefined,
+        doseLogId: action.kind === 'giveNow' ? action.doseLogId : undefined,
+      });
+      // From here the schedule itself shows the dose as marked (features/outbox).
+      setPending((p) => (p === action ? null : p));
       try {
-        if (action.kind === 'giveNow') {
-          await updateDoseLog(circleId, action.doseLogId, { status: 'TAKEN', skipReason: null });
-        } else {
-          await recordDose(circleId, action.dose.medicationId, {
-            slot: action.dose.slot,
-            scheduledDate: localDateString(),
-            status: action.kind === 'give' ? 'TAKEN' : 'SKIPPED',
-            quantityTaken: action.dose.doseQuantity ?? 1,
-            skipReason: action.kind === 'skip' ? action.reason : undefined,
-          });
-        }
-        onResultRef.current({ ok: true, action });
+        onResultRef.current({ ok: true, action, queued: (await saving).queued });
       } catch (error) {
         onResultRef.current({ ok: false, action, error });
-      } finally {
-        await invalidate();
-        // Clear the optimistic state only after fresh data is in, so the card doesn't flicker back.
-        setPending((p) => (p === action ? null : p));
       }
     },
-    [circleId, invalidate],
+    [circleId],
   );
 
   const flush = useCallback(() => {

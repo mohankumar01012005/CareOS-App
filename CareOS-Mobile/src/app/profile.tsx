@@ -6,12 +6,17 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { deleteAccount, updateProfile, type HandOverCircle } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { unlinkPhone } from '@/api/phone.api';
+import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
+import { PhoneCode } from '@/components/auth/PhoneCode';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, BottomSheet, Button, Input, Notice, PasswordInput, Pill, Screen, Toast, TopBar } from '@/components/ui';
 import { ROLE_ICONS } from '@/constants/roles';
 import { Colors, Spacing } from '@/constants/theme';
-import { cleanPhone } from '@/features/auth/schemas';
+import { cleanPhone, showMobile } from '@/features/auth/schemas';
+import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
+import { useOutbox } from '@/features/outbox/store';
 import { useSessionStore } from '@/store/session-store';
 
 // Same rule as Create account.
@@ -30,6 +35,16 @@ export default function ProfileScreen() {
   const [submitted, setSubmitted] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const phoneLogin = usePhoneLoginAvailable();
+
+  const unlink = useMutation({
+    mutationFn: unlinkPhone,
+    onSuccess: (updated) => {
+      setUser(updated);
+      setToast(t('phoneLogin.turnedOff'));
+    },
+  });
 
   const save = useMutation({
     mutationFn: updateProfile,
@@ -103,13 +118,38 @@ export default function ProfileScreen() {
           maxLength={20}
           error={submitted ? phoneError : undefined}
         />
-        <Input label={t('profile.email')} value={user?.email ?? ''} editable={false} />
-        <AppText variant="small" color="textSecondary">
-          {t('profile.emailFixed')}
-        </AppText>
+        {user?.email ? (
+          <>
+            <Input label={t('profile.email')} value={user.email} editable={false} />
+            <AppText variant="small" color="textSecondary">
+              {t('profile.emailFixed')}
+            </AppText>
+          </>
+        ) : null}
         {save.error ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
 
-        <View style={styles.dangerZone}>
+        {phoneLogin || user?.loginPhone ? (
+          <View style={styles.section}>
+            <AppText variant="label">{t('phoneLogin.title')}</AppText>
+            <AppText variant="small" color="textSecondary">
+              {user?.loginPhone ? t('phoneLogin.isOn', { phone: showMobile(user.loginPhone) }) : t('phoneLogin.isOff')}
+            </AppText>
+            {unlink.error ? <Notice tone="danger" message={t(getErrorMessageKey(unlink.error))} /> : null}
+            {phoneLogin ? (
+              <Button
+                title={t(user?.loginPhone ? 'phoneLogin.changeNumber' : 'phoneLogin.turnOn')}
+                icon="call"
+                variant="secondary"
+                onPress={() => setLinkOpen(true)}
+              />
+            ) : null}
+            {user?.loginPhone && user.hasPassword !== false ? (
+              <Button title={t('phoneLogin.turnOff')} variant="ghost" loading={unlink.isPending} onPress={() => unlink.mutate()} />
+            ) : null}
+          </View>
+        ) : null}
+
+        <View style={styles.section}>
           <AppText variant="label">{t('account.title')}</AppText>
           <AppText variant="small" color="textSecondary">
             {t('account.intro')}
@@ -117,6 +157,15 @@ export default function ProfileScreen() {
           <Button title={t('account.delete')} icon="delete" variant="dangerSoft" onPress={() => setDeleteOpen(true)} />
         </View>
       </Screen>
+      <LinkPhoneSheet
+        visible={linkOpen}
+        phone={user?.loginPhone ? undefined : (user?.phone ?? undefined)}
+        onClose={() => setLinkOpen(false)}
+        onLinked={() => {
+          setLinkOpen(false);
+          setToast(t('phoneLogin.turnedOn'));
+        }}
+      />
       <DeleteAccountSheet visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
       <Toast
         message={toast ?? ''}
@@ -130,17 +179,20 @@ export default function ProfileScreen() {
   );
 }
 
-/** Explains what happens, asks for the password, and handles "hand over first". */
+/** Explains what happens, asks for the password (or an SMS code when there is none), and handles "hand over first". */
 function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const signOut = useSessionStore((s) => s.signOut);
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
+  const user = useSessionStore((s) => s.user);
+  const codePhone = user?.hasPassword === false ? user.loginPhone : null;
   const [password, setPassword] = useState('');
 
   const remove = useMutation({
     mutationFn: deleteAccount,
     onSuccess: () => {
       // The server already removed this phone's logins and push; just clear the phone.
+      useOutbox.getState().removeUser(useSessionStore.getState().user?.id ?? '');
       void signOut({ callServer: false }).then(() => router.replace('/'));
       const message = t('account.deleted');
       if (Platform.OS === 'web') globalThis.alert?.(message);
@@ -165,9 +217,8 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
     router.push('/circle/members');
   };
 
-  const confirm = () => {
-    if (!password) return;
-    const run = () => remove.mutate(password);
+  const confirm = (proof: { password: string } | { code: string }) => {
+    const run = () => remove.mutate(proof);
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(t('account.confirmMessage'))) run();
       return;
@@ -205,21 +256,38 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
             <AppText variant="small">• {t('account.pointAlone')}</AppText>
             <AppText variant="small">• {t('account.pointLogin')}</AppText>
           </View>
-          <PasswordInput
-            label={t('account.passwordLabel')}
-            value={password}
-            onChangeText={setPassword}
-            autoComplete="current-password"
-          />
-          {remove.error ? <Notice tone="danger" message={t(getErrorMessageKey(remove.error))} /> : null}
-          <Button
-            title={t('account.deleteForever')}
-            icon="delete"
-            variant="danger"
-            loading={remove.isPending}
-            disabled={!password}
-            onPress={confirm}
-          />
+          {codePhone && visible ? (
+            <PhoneCode
+              phone={codePhone}
+              fixed
+              danger
+              intro={t('phoneLogin.deleteIntro')}
+              submitLabel={t('account.deleteForever')}
+              busy={remove.isPending}
+              error={remove.error}
+              onSubmit={(_phone, code) => confirm({ code })}
+              onReset={remove.reset}
+            />
+          ) : null}
+          {codePhone ? null : (
+            <>
+              <PasswordInput
+                label={t('account.passwordLabel')}
+                value={password}
+                onChangeText={setPassword}
+                autoComplete="current-password"
+              />
+              {remove.error ? <Notice tone="danger" message={t(getErrorMessageKey(remove.error))} /> : null}
+              <Button
+                title={t('account.deleteForever')}
+                icon="delete"
+                variant="danger"
+                loading={remove.isPending}
+                disabled={!password}
+                onPress={() => confirm({ password })}
+              />
+            </>
+          )}
           <Button title={t('common.back')} variant="ghost" onPress={close} disabled={remove.isPending} />
         </>
       )}
@@ -245,7 +313,7 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
   },
-  dangerZone: {
+  section: {
     gap: Spacing.sm,
     marginTop: Spacing.lg,
     paddingTop: Spacing.lg,

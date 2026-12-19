@@ -8,6 +8,7 @@ import { AppText, Button, Icon, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
+import { useMyEntries } from '@/features/outbox/store';
 import { LANGUAGES, type LanguageCode } from '@/i18n';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore, type TextSize } from '@/store/settings-store';
@@ -30,6 +31,7 @@ export default function MoreTab() {
   const many = (circles.data?.length ?? 0) > 1;
   const list = members.data?.members ?? [];
   const go = (href: Href) => () => router.push(href);
+  const notSent = useMyEntries().filter((e) => e.state === 'waiting').length;
 
   const logout = async () => {
     await signOut();
@@ -37,11 +39,12 @@ export default function MoreTab() {
   };
 
   const confirmLogout = () => {
+    const message = [t('auth.logoutConfirmMessage'), notSent ? t('outbox.logout', { count: notSent }) : null].filter(Boolean).join('\n\n');
     if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('auth.logoutConfirmMessage'))) logout();
+      if (globalThis.confirm?.(message)) logout();
       return;
     }
-    Alert.alert(t('auth.logoutConfirmTitle'), t('auth.logoutConfirmMessage'), [
+    Alert.alert(t('auth.logoutConfirmTitle'), message, [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('auth.logout'), style: 'destructive', onPress: logout },
     ]);
@@ -159,6 +162,7 @@ export default function MoreTab() {
         <Row icon="summarize" label={t('more.doctorsBrief')} onPress={go('/health/brief')} divider />
         <Row icon="trend" label={t('more.healthTrends')} onPress={go('/health/trends')} divider />
         <Row icon="warning" label={t('more.healthAlerts')} onPress={go('/health/alerts')} divider />
+        {can.editBaseline ? <Row icon="verified" label={t('ranges.title')} onPress={go('/health/ranges')} divider /> : null}
       </View>
 
       {/* Me & patients */}
@@ -170,6 +174,7 @@ export default function MoreTab() {
         <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
         <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />
         <Row icon="help" label={t('more.help')} onPress={go('/help')} divider />
+        <Row icon="documents" label={t('legal.title')} onPress={go('/terms')} divider />
       </View>
 
       <View style={[styles.card, styles.list]}>

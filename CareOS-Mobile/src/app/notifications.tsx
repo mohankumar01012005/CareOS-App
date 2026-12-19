@@ -5,6 +5,7 @@ import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { AppNotification, NotificationType } from '@/api/notifications.api';
+import { SmsReminderCard } from '@/components/notifications/SmsReminderCard';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, TopBar } from '@/components/ui';
 import { Colors, Radius, Spacing, type ColorName } from '@/constants/theme';
@@ -23,6 +24,8 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   VITAL_ABNORMAL: { icon: 'health', fg: 'onWarningSoft', bg: 'warningSoft' },
   MEMBER_JOINED: { icon: 'groupAdd', fg: 'onSuccessSoft', bg: 'successSoft' },
   DOSE_MISSED: { icon: 'medicine', fg: 'onDangerSoft', bg: 'dangerSoft' },
+  SOS: { icon: 'emergency', fg: 'onDangerSoft', bg: 'dangerSoft' },
+  SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
 };
 
 /** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
@@ -36,7 +39,7 @@ export default function NotificationsScreen() {
 
   const open = (n: AppNotification) => {
     if (!n.readAt) markRead.mutate([n.id]);
-    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId }, circleIds);
+    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId }, circleIds);
   };
 
   return (
@@ -51,6 +54,7 @@ export default function NotificationsScreen() {
           <ReminderSwitch />
         </>
       ) : null}
+      <SmsReminderCard />
 
       {list.data ? (
         <>
@@ -120,6 +124,10 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       };
     case 'MEMBER_JOINED':
       return { title: t('notif.joined', names), detail: data.role ? t(`roles.${data.role}`) : null };
+    case 'SOS':
+      return { title: t('notif.sos', names), detail: data.patientName };
+    case 'SOS_OVER':
+      return { title: t('notif.sosOver', names), detail: data.patientName };
     case 'DOSE_MISSED':
       return { title: t('notif.missed', { ...names, time: formatClock(data.time) ?? '' }), detail: data.medicines };
   }

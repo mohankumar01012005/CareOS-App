@@ -15,6 +15,7 @@
  *   Meena Kumari meena@e2e.test   Helper
  *   Priya Sharma doctor@e2e.test  Doctor
  *   Ravi Kumar   ravi@e2e.test    Family
+ *   Ramesh Kumar papa@e2e.test    The patient (opens Simple Mode)
  * All passwords: Test1234
  */
 const path = require('path');
@@ -36,6 +37,11 @@ Object.assign(process.env, {
   WEB_APP_URL: '',
   USE_MOCK_S3: 'true',
   SMTP_HOST: '',
+  // Phone login: texts are not sent, the last one can be read at GET http://localhost:5001/sms
+  MSG91_AUTH_KEY: 'e2e',
+  MSG91_OTP_TEMPLATE_ID: 'e2e',
+  MSG91_REMINDER_TEMPLATE_ID: 'e2e-reminder',
+  MSG91_SMS_URL: 'http://127.0.0.1:5001/sms',
 });
 
 const mongoose = req('mongoose');
@@ -80,6 +86,10 @@ async function seed() {
   const helperId = await join('meena@e2e.test', 'Meena Kumari', 'PAID_CARETAKER');
   await join('doctor@e2e.test', 'Priya Sharma', 'PAID_DOCTOR');
   const raviId = await join('ravi@e2e.test', 'Ravi Kumar', 'FAMILY_MEMBER');
+  // The patient's own phone: invites cannot be for a patient, so join as family, then the main caretaker changes the role.
+  const papaId = await join('papa@e2e.test', 'Ramesh Kumar', 'FAMILY_MEMBER');
+  const papa = (await call('GET', `/care-circles/${circle}`, main)).members.find((m) => m.user?.id === papaId);
+  await call('PATCH', `/care-circles/${circle}/members/${papa.id}`, main, { role: 'CARE_RECEIVER' });
 
   // One medicine due now (this quarter hour) and one late at night, so "Give now" and "At 10:30 PM" both show.
   const now = new Date();
@@ -124,14 +134,39 @@ async function connect() {
     await seed();
   };
   const listener = await new Promise((resolve) => {
-    const l = app.listen(PORT, () => resolve(l));
+    // Slow or failed requests are shown here, to tell a slow database from an app problem.
+    const l = require('http').createServer((request, response) => {
+      const started = Date.now();
+      response.on('close', () => {
+        const ms = Date.now() - started;
+        if (ms > 5000 || response.statusCode >= 500 || !response.writableFinished) {
+          console.log(new Date().toISOString(), request.method, request.url, response.writableFinished ? response.statusCode : 'cancelled', ms + ' ms');
+        }
+      });
+      app(request, response);
+    }).listen(PORT, () => resolve(l));
+    for (const event of ['disconnected', 'reconnected', 'error']) {
+      mongoose.connection.on(event, () => console.log(new Date().toISOString(), 'database', event));
+    }
   });
   await mongoose.connection.dropDatabase();
   await seed();
 
   // Test-only reset switch, reachable from this PC only.
   let busy = Promise.resolve();
+  let lastSms = '{}';
   const resetServer = require('http').createServer((request, response) => {
+    if (request.url === '/sms') {
+      const answer = (text) => response.writeHead(200, { 'Content-Type': 'application/json' }).end(text);
+      if (request.method === 'GET') return answer(lastSms);
+      let text = '';
+      request.on('data', (chunk) => (text += chunk));
+      request.on('end', () => {
+        lastSms = JSON.stringify(JSON.parse(text).recipients[0]);
+        answer('{"type":"success"}');
+      });
+      return;
+    }
     if (request.method !== 'POST' || request.url !== '/reset') {
       response.writeHead(404).end();
       return;

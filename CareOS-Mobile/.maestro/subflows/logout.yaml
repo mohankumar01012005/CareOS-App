@@ -1,0 +1,12 @@
+# Logs out from the More tab; ends on the start screen.
+appId: host.exp.exponent
+---
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Log out"
+- tapOn: "Log out"
+- assertVisible: "Log out\\?"
+- tapOn: "Log out|LOG OUT"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000

@@ -40,6 +40,8 @@ export type VitalsSnapshot = {
 export type DietMood = { appetite?: Appetite | null; mood?: Mood | null; bowelMovement?: Bowel | null };
 
 export type Note = {
+  /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
+  editVersion?: number;
   id: string;
   title?: string | null;
   content: string;
@@ -53,6 +55,10 @@ export type Note = {
   acknowledgedBy?: { user: PersonRef | string; acknowledgedAt: string }[];
   author?: PersonRef;
   createdAt: string;
+  editedAt?: string | null;
+  editedBy?: PersonRef;
+  /** Still on this phone, not on the server yet (features/outbox). */
+  waiting?: boolean;
 };
 
 export type NoteInput = {
@@ -87,8 +93,19 @@ export function getDailyNoteSummary(circleId: string, date: string) {
   return apiRequest<DailyNoteSummary>(`${base(circleId)}/summary/daily`, { query: { date } });
 }
 
-export async function createNote(circleId: string, body: NoteInput) {
+export async function createNote(circleId: string, body: NoteInput & { id?: string; writtenAt?: string }) {
   const data = await apiRequest<{ note: Note }>(base(circleId), { method: 'POST', body });
+  return data.note;
+}
+
+export async function getNote(circleId: string, noteId: string) {
+  const data = await apiRequest<{ note: Note }>(`${base(circleId)}/${noteId}`);
+  return data.note;
+}
+
+/** Author or a caretaker. New words also clear everybody's "Seen" marks. */
+export async function updateNote(circleId: string, noteId: string, body: Partial<NoteInput> & { editVersion?: number }) {
+  const data = await apiRequest<{ note: Note }>(`${base(circleId)}/${noteId}`, { method: 'PATCH', body });
   return data.note;
 }
 

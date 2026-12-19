@@ -9,7 +9,7 @@ import {
   type UpdateCircleInput,
 } from '@/api/circles.api';
 import type { Role } from '@/constants/roles';
-import { createInvitation, listInvitations, revokeInvitation, type InviteRole } from '@/api/invitations.api';
+import { createInvitation, listInvitations, revokeInvitation } from '@/api/invitations.api';
 import { Env } from '@/config/env';
 
 import { circleKeys } from './use-circles';
@@ -40,7 +40,7 @@ export function useInvitations(circleId: string, enabled: boolean) {
 export function useCreateInvitation(circleId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { email: string; role: InviteRole }) => createInvitation(circleId, input),
+    mutationFn: (input: Parameters<typeof createInvitation>[1]) => createInvitation(circleId, input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: inviteKeys.list(circleId) }),
   });
 }

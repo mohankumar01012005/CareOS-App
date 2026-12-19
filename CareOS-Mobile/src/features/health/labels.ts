@@ -59,7 +59,7 @@ export const VALID_RANGE: Partial<Record<keyof Measurements, [number, number]>> 
 export type Level = 'normal' | 'warning' | 'critical' | 'none';
 export type Direction = 'high' | 'low' | null;
 
-const DEFAULT_BASELINE: Baseline = {
+export const DEFAULT_BASELINE: Baseline = {
   bpSystolicMin: 90,
   bpSystolicMax: 140,
   bpDiastolicMin: 60,

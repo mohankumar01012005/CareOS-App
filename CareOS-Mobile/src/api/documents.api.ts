@@ -17,6 +17,8 @@ export const PRIVACY_CHOICES = ['CIRCLE_WIDE', 'FAMILY_ONLY', 'DOCTOR_AND_CARETA
 export type PrivacyLevel = (typeof PRIVACY_CHOICES)[number] | 'EMERGENCY_SOS';
 
 export type CareDocument = {
+  /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
+  editVersion?: number;
   id: string;
   title: string;
   description?: string | null;
@@ -106,7 +108,7 @@ export function getDownloadLink(circleId: string, docId: string) {
 }
 
 /** PATCH /documents/:id — uploader or caretakers. */
-export async function updateDocument(circleId: string, docId: string, patch: Partial<DocMeta>) {
+export async function updateDocument(circleId: string, docId: string, patch: Partial<DocMeta> & { editVersion?: number }) {
   const data = await apiRequest<{ document: CareDocument }>(`${base(circleId)}/${docId}`, {
     method: 'PATCH',
     body: { ...patch, issuedDate: patch.issuedDate || undefined, expiryDate: patch.expiryDate || undefined },

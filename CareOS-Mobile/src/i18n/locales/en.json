@@ -21,7 +21,8 @@
     "comingSoonNext": "Coming in the next update",
     "undo": "UNDO",
     "clear": "Clear",
-    "showMore": "Show more ({{count}} more)"
+    "showMore": "Show more ({{count}} more)",
+    "seeNewVersion": "See the new version"
   },
   "language": {
     "title": "Choose your language",
@@ -59,7 +60,7 @@
   "network": {
     "offline": "No internet. Showing saved information.",
     "offlineTitle": "No internet connection",
-    "offlineMessage": "You can still view saved medicines & notes.",
+    "offlineMessage": "You can still give medicines, write notes and save readings.",
     "notSavedTitle": "Not saved on this phone yet",
     "notSavedMessage": "Connect to the internet to see this. It will open by itself when the internet is back."
   },
@@ -107,7 +108,14 @@
     },
     "cannotBeMain": "This person cannot be the main caretaker.",
     "passwordIncorrect": "The password is not correct.",
-    "doseAlreadyLogged": "Someone already marked this medicine. The list now shows who did."
+    "doseAlreadyLogged": "Someone already marked this medicine. The list now shows who did.",
+    "phoneCodeLimit": "Too many codes were sent today. Please try again tomorrow, or log in with email.",
+    "phoneSignupExpired": "That took too long. Please go back and check your number again.",
+    "phoneInUse": "Another account already uses this number to log in.",
+    "smsNotSent": "Could not send the SMS. Please try again later, or log in with email.",
+    "invitePhoneMismatch": "This invite is for another phone number. Log in with that number.",
+    "sosNotFound": "This SOS is no longer there.",
+    "editConflict": "Not saved. Someone else changed this while you were typing. Look at the new version, then make your change again."
   },
   "dev": {
     "componentsTitle": "Design preview",
@@ -145,7 +153,7 @@
     "hidePassword": "Hide password",
     "logout": "Log out",
     "logoutConfirmTitle": "Log out?",
-    "logoutConfirmMessage": "You will need your email and password to log in again.",
+    "logoutConfirmMessage": "You will need to log in again to use CareOS.",
     "passwordPlaceholder": "Enter password",
     "newPasswordPlaceholder": "Create a password",
     "forgotPassword": "Forgot password?",
@@ -168,7 +176,7 @@
     "phoneInvalid": "This mobile number does not look right",
     "ageInvalid": "Please enter age in years (0–120)",
     "circleNameInvalid": "Please enter a name (2 to 100 letters)",
-    "codeInvalid": "Please enter the 6 numbers from the email"
+    "codeInvalid": "Please enter the 6 numbers of the code"
   },
   "forgot": {
     "title": "Forgot password / पासवर्ड भूल गए",
@@ -185,6 +193,31 @@
     "resend": "Send code again",
     "resendIn": "Send code again in {{seconds}}s",
     "changeEmail": "Use a different email"
+  },
+  "phoneLogin": {
+    "title": "Log in with phone number",
+    "signUp": "Use my phone number instead",
+    "intro": "Type your mobile number. We will send you a code by SMS. No password needed.",
+    "number": "Mobile number",
+    "numberPlaceholder": "10-digit number",
+    "numberInvalid": "Please type a correct 10-digit mobile number.",
+    "sendCode": "Send code by SMS",
+    "sent": "We sent a 6-digit code by SMS to {{phone}}.",
+    "code": "Code from the SMS",
+    "changeNumber": "Use a different number",
+    "newTitle": "You are new here. What is your name?",
+    "maybeEmail": "You may already have a CareOS account with your email. Log in with it, then turn on phone login in My profile.",
+    "useEmail": "I have an account with email",
+    "linkTitle": "Log in with this number",
+    "linkIntro": "We will send a code by SMS to check the number is yours.",
+    "linkSave": "Check the code",
+    "isOn": "On. You can log in with {{phone}} and a code by SMS.",
+    "isOff": "Off. Turn it on to log in without a password.",
+    "turnOn": "Turn on phone login",
+    "turnOff": "Turn off phone login",
+    "turnedOn": "Phone login is on ✓",
+    "turnedOff": "Phone login is off",
+    "deleteIntro": "To be sure it is you, we will send a code by SMS."
   },
   "invite": {
     "haveInvite": "Join with invite",
@@ -219,7 +252,9 @@
     "check": "Check invite",
     "validFor": "Invite links are valid for 48 hours.",
     "invitedYou": "{{inviter}} invited you to join",
-    "inviteFor": "Invite for"
+    "inviteFor": "Invite for",
+    "wrongPhone": "This invite is for {{phone}}. If that is your number, check it with a code by SMS. If not, log out.",
+    "phoneIsMine": "This is my number"
   },
   "roles": {
     "MAIN_CARETAKER": "Main caretaker",
@@ -793,7 +828,8 @@
       "temp": "Temp",
       "bpTitle": "Blood pressure",
       "sugarTitle": "Sugar (mg/dL)",
-      "spo2Title": "Oxygen (SpO₂ %)"
+      "spo2Title": "Oxygen (SpO₂ %)",
+      "notHere": "Readings cannot be changed here. If one is wrong, record it again in Health."
     },
     "form": {
       "type": "Note type",
@@ -804,7 +840,11 @@
       "voice": "Voice (coming soon)",
       "photo": "Photo (coming soon)",
       "empty": "Tap a quick chip, add a reading, or write something."
-    }
+    },
+    "edit": "Edit note",
+    "editTitle": "Edit note",
+    "saveChanges": "Save changes",
+    "editedBy": "Edited by {{name}} • {{when}}"
   },
   "health": {
     "pad": {
@@ -1059,6 +1099,45 @@
     "addContact": "Add emergency contact",
     "editDetails": "Change details"
   },
+  "sos": {
+    "title": "SOS",
+    "button": "SOS: I need help",
+    "buttonHint": "Tells your family at once",
+    "countdown": "Telling your family in",
+    "countdownHint": "Pressed by mistake? Tap Cancel.",
+    "sendNow": "Send now",
+    "cancel": "Cancel",
+    "stop": "Stop and go back",
+    "sending": "Telling your family…",
+    "notSent": "Not sent yet",
+    "notSentOffline": "No internet. We keep trying. Please call or send an SMS now.",
+    "notSentOther": "We keep trying. Please call or send an SMS now.",
+    "sendSms": "Send SMS to {{name}}",
+    "smsText": "SOS! {{name}} needs help now. Please call or come.",
+    "sent": "Your family has been told",
+    "since": "Since {{time}}",
+    "waiting": "Waiting for an answer. If it is urgent, call now.",
+    "nobodyYet": "Nobody has answered yet.",
+    "isComing": "{{name}} is coming",
+    "youAreComing": "You said you are coming",
+    "iAmComing": "I am coming",
+    "locationSent": "Your family can see where you are.",
+    "locationMissing": "We are looking for your place. If it is not found, tell them on the phone where you are.",
+    "noLocation": "The place is not known yet. Call and ask.",
+    "openMap": "Show the place on the map",
+    "moreHelp": "Get more help",
+    "call112": "Call 112 (ambulance, police)",
+    "callPerson": "Call {{name}} ({{who}})",
+    "needsHelp": "{{name}} needs help",
+    "bannerMine": "Your SOS is on",
+    "bannerHint": "Since {{time}}. Tap to open.",
+    "safe": "I am safe now",
+    "over": "The SOS is over",
+    "overConfirm": "Everyone will be told that help is no longer needed.",
+    "overYes": "Yes, it is over",
+    "isOver": "This SOS is over",
+    "overBy": "{{name}} closed it at {{time}}."
+  },
   "members": {
     "title": "Family / परिवार",
     "subtitle": "Everyone looking after {{name}}.",
@@ -1069,7 +1148,7 @@
     "pending": "Invites waiting",
     "expiresIn_one": "ends in {{count}} day",
     "expiresIn_other": "ends in {{count}} days",
-    "pendingHelp": "They join after opening the invite and logging in with that email. To send again, cancel and invite again.",
+    "pendingHelp": "They join after opening the invite and logging in with that email or number. To send again, cancel and invite again.",
     "cancelInvite": "Cancel invite",
     "cancelInviteFor": "Cancel invite for {{email}}",
     "cancelConfirm": "The invite sent to {{email}} will stop working.",
@@ -1109,7 +1188,11 @@
     "makeMain": "Make main caretaker",
     "makeMainTitle": "Make {{name}} the main caretaker?",
     "makeMainConfirm": "{{name}} will run {{patient}}'s family: invite and remove people. You will become Second caretaker.",
-    "mainChanged": "{{name}} is now the main caretaker"
+    "mainChanged": "{{name}} is now the main caretaker",
+    "byEmail": "Email",
+    "byPhone": "Phone number",
+    "invitePhoneHelp": "Enter their mobile number, then send them the invite on WhatsApp. They join with a code by SMS, no password.",
+    "phoneLabel": "Their mobile number"
   },
   "profile": {
     "title": "Profile / प्रोफ़ाइल",
@@ -1253,7 +1336,15 @@
     "bellUnread_one": "Notifications, {{count}} new",
     "bellUnread_other": "Notifications, {{count}} new",
     "onTimeTitle": "Ring exactly at medicine time",
-    "onTimeMessage": "Some phones ring late to save battery. On the next screen, turn on “Allow setting alarms and reminders”, then come back."
+    "onTimeMessage": "Some phones ring late to save battery. On the next screen, turn on “Allow setting alarms and reminders”, then come back.",
+    "sos": "SOS: {{actor}} needs help",
+    "sosOver": "{{actor}} marked the SOS as over",
+    "channelSos": "SOS from family",
+    "sms": "SMS if a medicine is missed",
+    "smsOn": "SMS on",
+    "smsOff": "SMS off",
+    "smsHelp": "If a medicine is still not marked 1½ hours late, we send you an SMS. Works without internet. Free for you.",
+    "smsTo": "We send the SMS to {{phone}} when a medicine is still not marked 1½ hours late."
   },
   "account": {
     "title": "Delete account",
@@ -1301,5 +1392,156 @@
     "urgent": "Urgent",
     "trends": "Trends",
     "alerts": "Alerts"
+  },
+  "legal": {
+    "title": "Terms & Privacy",
+    "tabTerms": "Terms",
+    "tabPrivacy": "Privacy",
+    "updated": "Last updated: {{date}}",
+    "read": "Read the Terms & Privacy Policy",
+    "contact": "Questions? Write to us",
+    "contactFailed": "Could not open the email app. Write to {{email}}.",
+    "terms": {
+      "intro": "Simple rules for using CareOS. They are the same for everyone: family, helpers, doctors and patients.",
+      "use": {
+        "title": "What CareOS is for",
+        "text": "CareOS helps a family and their helpers look after a patient together: medicines, work, notes, health readings and papers."
+      },
+      "notDoctor": {
+        "title": "CareOS is not a doctor",
+        "text": "The app does not give medical advice. \"Normal\" and \"High\" labels are only a guide. Always ask a doctor before you start, stop or change a medicine."
+      },
+      "emergency": {
+        "title": "In an emergency, call 112",
+        "text": "The SOS button tells only your family. CareOS does not call an ambulance or the police. If someone is in danger, call 112 or go to the nearest hospital."
+      },
+      "reminders": {
+        "title": "Do not depend only on reminders",
+        "text": "Reminders and alerts can be late or may not come if the phone is off, has no internet or blocks notifications. Please also check medicines yourself."
+      },
+      "account": {
+        "title": "Your account",
+        "text": "You must be 18 or older to create an account. Give your real name, and your own email or phone number. Keep your password secret and do not share your account."
+      },
+      "family": {
+        "title": "Adding a patient and family",
+        "text": "Add a patient only if they agree, or if you are responsible for their care. Invite only people you trust, because they can see the patient's health information."
+      },
+      "duties": {
+        "title": "Use it honestly",
+        "text": "Mark a medicine or a task as done only when it is really done. Write true notes and readings. Other people make care decisions from them."
+      },
+      "private": {
+        "title": "Respect the patient's privacy",
+        "text": "Helpers, doctors and family must use the patient's information only for their care. Do not show it or send it to other people without permission."
+      },
+      "misuse": {
+        "title": "What is not allowed",
+        "text": "Do not use CareOS to harm or trouble anyone, to open information that is not yours, or to upload false or illegal files. We may close accounts that do this."
+      },
+      "changes": {
+        "title": "Changes and closing your account",
+        "text": "We may improve the app and update these terms. The date at the top shows the latest version. You can stop any time: My profile → Delete my account."
+      }
+    },
+    "privacy": {
+      "intro": "What we save, who can see it, and what you can do about it.",
+      "collect": {
+        "title": "What we save",
+        "text": "Your name, email and phone number (if you give it). The patient's details, medicines, tasks, notes, health readings, symptoms and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days."
+      },
+      "why": {
+        "title": "Why we save it",
+        "text": "To show it to the patient's care group, to send reminders, alerts and emails, and to keep accounts safe. We do not sell your information or show ads."
+      },
+      "see": {
+        "title": "Who can see it",
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it."
+      },
+      "companies": {
+        "title": "Companies that help us run the app",
+        "text": "We use other companies to run the server, store data and files, and send emails, text messages and notifications. They include Vercel, MongoDB, Amazon, Google, Expo and MSG91. Some of them may handle data outside India."
+      },
+      "safe": {
+        "title": "How we keep it safe",
+        "text": "Information is sent over a secure connection. Passwords are never saved as plain text. Papers are kept in private storage. No system is 100% safe, so lock your phone and keep your password secret."
+      },
+      "phone": {
+        "title": "What stays on your phone",
+        "text": "The app keeps a copy of recent information so it works without internet. It is cleared when you log out. Log out if you share or sell this phone."
+      },
+      "permissions": {
+        "title": "Camera, files and notifications",
+        "text": "The app uses the camera and files only when you add a paper. Notifications are used for medicine reminders and family alerts. You can turn them off."
+      },
+      "keep": {
+        "title": "How long we keep it",
+        "text": "Care records stay as long as the care group uses CareOS. Alerts in the bell list are deleted after 30 days."
+      },
+      "delete": {
+        "title": "Deleting your account",
+        "text": "Your name, email and phone are removed. If you were alone in a care group, its patient and all records are deleted. In a shared group, what you added stays for the family and shows \"Deleted user\". Delete your own papers first if you do not want them kept."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can see and correct your details in My profile. Caretakers can correct the patient's details. You can leave CareOS and take back your permission any time by deleting your account."
+      }
+    }
+  },
+  "outbox": {
+    "title": "Waiting to be sent",
+    "intro": "These are saved on this phone. CareOS sends them by itself when the internet is back. Please do not write them again.",
+    "emptyTitle": "Everything is sent ✓",
+    "emptyMessage": "Nothing is waiting on this phone.",
+    "offline_one": "{{count}} entry is saved on this phone. It will be sent when the internet is back.",
+    "offline_other": "{{count}} entries are saved on this phone. They will be sent when the internet is back.",
+    "banner_one": "{{count}} entry is waiting to be sent",
+    "banner_other": "{{count}} entries are waiting to be sent",
+    "failed_one": "{{count}} entry could not be saved. Tap to see.",
+    "failed_other": "{{count}} entries could not be saved. Tap to see.",
+    "logout_one": "{{count}} entry is not sent yet. It will be sent when you log in on this phone again.",
+    "logout_other": "{{count}} entries are not sent yet. They will be sent when you log in on this phone again.",
+    "saved": "Saved on this phone. It will be sent when the internet is back.",
+    "doseSaved": "{{name}} is saved on this phone. It will be sent when the internet is back.",
+    "notToldTitle": "Your family has not been told yet",
+    "notToldReading": "This reading is critical, and it is not sent yet because of the internet. Please call your family or the doctor now.",
+    "notToldNote": "This urgent note is not sent yet because of the internet. If it cannot wait, please call your family.",
+    "waiting": "Waiting",
+    "notSaved": "Not saved",
+    "sendNow": "Send now",
+    "stillOffline": "Still no internet. We will keep trying.",
+    "tryAgain": "Try again",
+    "remove": "Remove",
+    "removeTitle": "Remove this entry?",
+    "removeConfirm": "It is not sent. Your family will not see it.",
+    "given": "{{name}}: given",
+    "skipped": "{{name}}: skipped",
+    "newTask": "New task: {{title}}",
+    "taskDone": "{{title}}: done",
+    "taskOpen": "{{title}}: not done"
+  },
+  "ranges": {
+    "title": "Normal ranges",
+    "change": "Change normal ranges",
+    "readOnly": "Only caretakers and the doctor can change the normal ranges.",
+    "askDoctor": "Please ask the doctor before you change these numbers.",
+    "intro": "CareOS alerts the family when a reading is outside these numbers. Readings already saved do not change.",
+    "setBy": "Last changed by {{name}}",
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "groups": {
+      "bpTop": "BP, top number",
+      "bpBottom": "BP, bottom number",
+      "sugarFasting": "Sugar, empty stomach",
+      "sugarAfterFood": "Sugar, after food",
+      "oxygen": "Oxygen",
+      "temperature": "Temperature",
+      "pulse": "Pulse"
+    },
+    "order": "Highest must be more than lowest",
+    "limits": "Type a number from {{from}} to {{to}}",
+    "check": "Please check the numbers marked in red.",
+    "useStandard": "Use standard numbers",
+    "save": "Save ranges"
   }
 }

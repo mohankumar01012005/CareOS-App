@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { SYMPTOM_CATEGORIES, type SymptomCategory, type SymptomSeverity } from '@/api/health.api';
@@ -92,8 +92,11 @@ export default function RecordReadingScreen() {
         })),
       },
       {
-        onSuccess: (reading) => {
-          if (reading) {
+        onSuccess: ({ queued, reading }) => {
+          if (queued) {
+            setToast({ message: t('outbox.saved'), icon: 'check' });
+            if (result.level === 'critical') Alert.alert(t('outbox.notToldTitle'), t('outbox.notToldReading'));
+          } else if (reading) {
             const style = severityStyle(reading.alertSeverity, directionFromReasons(reading.abnormalReasons));
             setToast({
               message: t('health.savedReading', {

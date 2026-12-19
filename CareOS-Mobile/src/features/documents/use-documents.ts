@@ -62,7 +62,7 @@ export function useUploadDocument(circleId: string) {
 export function useUpdateDocument(circleId: string) {
   const invalidate = useInvalidateDocs(circleId);
   return useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Partial<DocMeta> }) => updateDocument(circleId, id, patch),
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<DocMeta> & { editVersion?: number } }) => updateDocument(circleId, id, patch),
     onSuccess: invalidate,
   });
 }

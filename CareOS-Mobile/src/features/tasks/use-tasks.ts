@@ -3,18 +3,21 @@ import { useCallback } from 'react';
 
 import { getCircle } from '@/api/circles.api';
 import {
-  createTask,
   deleteTask,
   getTask,
   listTasks,
-  setTaskStatus,
   updateTask,
+  type TaskDetail,
   type TaskFilters,
   type TaskInput,
   type TaskStatus,
 } from '@/api/tasks.api';
 import { circleKeys } from '@/features/circles/use-circles';
+import { saveEntry } from '@/features/outbox/outbox';
+import { withTaskStatus } from '@/features/outbox/overlay';
+import { useMyEntries } from '@/features/outbox/store';
 import { todayKeys } from '@/features/today/use-today';
+import { useSessionStore } from '@/store/session-store';
 
 /** Task lists sit under ['today', circleId] so marking a task done also refreshes Home. */
 export const taskKeys = {
@@ -23,20 +26,31 @@ export const taskKeys = {
   detail: (circleId: string, id: string) => ['today', circleId, 'task', id] as const,
 };
 
+/** Adds "done" marks that are still on this phone. */
+function useShowMarks(circleId: string) {
+  const entries = useMyEntries(circleId);
+  const me = useSessionStore((s) => s.user);
+  return useCallback((task: TaskDetail) => withTaskStatus(task, entries, me), [entries, me]);
+}
+
 export function useTaskList(circleId: string, filters: TaskFilters) {
+  const mark = useShowMarks(circleId);
   return useQuery({
     queryKey: taskKeys.list(circleId, filters),
     queryFn: () => listTasks(circleId, filters),
     enabled: !!circleId,
     placeholderData: (prev) => prev, // keep the old list on screen while a new filter loads
+    select: useCallback((d: TaskDetail[]) => d.map(mark), [mark]),
   });
 }
 
 export function useTask(circleId: string, id: string) {
+  const mark = useShowMarks(circleId);
   return useQuery({
     queryKey: taskKeys.detail(circleId, id),
     queryFn: () => getTask(circleId, id),
     enabled: !!circleId && !!id,
+    select: mark,
   });
 }
 
@@ -56,17 +70,19 @@ function useInvalidate(circleId: string) {
 }
 
 export function useSetTaskStatus(circleId: string) {
-  const invalidate = useInvalidate(circleId);
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: TaskStatus }) => setTaskStatus(circleId, id, status),
-    onSettled: invalidate,
+    mutationFn: ({ id, title, status }: { id: string; title: string; status: TaskStatus }) =>
+      saveEntry(circleId, 'taskStatus', { taskId: id, title, status }),
   });
 }
 
 export function useSaveTask(circleId: string, taskId?: string) {
   const invalidate = useInvalidate(circleId);
   return useMutation({
-    mutationFn: (input: TaskInput) => (taskId ? updateTask(circleId, taskId, input) : createTask(circleId, input)),
+    mutationFn: async (input: TaskInput) => {
+      if (taskId) await updateTask(circleId, taskId, input);
+      else await saveEntry(circleId, 'task', input);
+    },
     onSuccess: invalidate,
   });
 }

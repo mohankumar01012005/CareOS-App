@@ -1,0 +1,69 @@
+appId: host.exp.exponent
+name: Notes - helper marks the handover seen, adds and edits a note, filters urgent
+tags: [notes]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Notes"
+- assertVisible: "Duty Notes / .*"
+# The urgent handover from Asha: mark it seen.
+- assertVisible: ".*Felt dizzy after lunch.*"
+- tapOn: "Seen ✓"
+- assertVisible: "Marked as seen ✓"
+- assertVisible: "You've seen this ✓"
+# Add a note with quick chips and a line of text.
+- tapOn: "Add note"
+- assertVisible: "Add Note / .*"
+- tapOn: "General"
+- scrollUntilVisible:
+    element: "Good"
+- tapOn: "Good"
+- scrollUntilVisible:
+    element: "Calm"
+- tapOn: "Calm"
+- scrollUntilVisible:
+    element: "e.g., Ate half bowl of khichdi and rested well."
+- tapOn: "e.g., Ate half bowl of khichdi and rested well."
+- inputText: "Ate full lunch and slept well"
+- hideKeyboard
+- tapOn: "Save note"
+- extendedWaitUntil:
+    visible: "Duty Notes / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ate full lunch and slept well.*"
+# Change it: the form opens filled in, and everybody can see that it was edited.
+- tapOn: ".*Ate full lunch and slept well.*"
+- tapOn: "Edit note"
+- assertVisible: "Save changes"
+- scrollUntilVisible:
+    element: "Ate full lunch and slept well"
+- tapOn: "Ate full lunch and slept well"
+- eraseText: 60
+- inputText: "Ate half lunch only"
+- hideKeyboard
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Duty Notes / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Edited by Meena.*"
+- assertVisible: ".*Ate half lunch only.*"
+- assertNotVisible: ".*Ate full lunch and slept well.*"
+# Urgent filter: the dizzy note stays, the normal note goes.
+- scrollUntilVisible:
+    element: "Urgent"
+    direction: UP
+# The filter chip ("Urgent" is also the count at the top and the note label).
+- tapOn:
+    text: "Urgent"
+    below: "You.ve seen this ✓"
+- assertNotVisible: ".*Ate half lunch only.*"
+- assertVisible: ".*Felt dizzy after lunch.*"

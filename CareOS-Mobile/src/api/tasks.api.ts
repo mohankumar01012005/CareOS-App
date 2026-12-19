@@ -10,6 +10,8 @@ export type TaskStatus = CareTask['status'];
 export type TaskTab = 'today' | 'upcoming' | 'completed';
 
 export type TaskDetail = CareTask & {
+  /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
+  editVersion?: number;
   description?: string | null;
   location?: string | null;
   completedBy?: PersonRef;
@@ -56,9 +58,10 @@ export type TaskInput = {
   exactTime?: string | null;
   location?: string | null;
   assignedTo?: string | null;
+  editVersion?: number;
 };
 
-export async function createTask(circleId: string, body: TaskInput) {
+export async function createTask(circleId: string, body: TaskInput & { id?: string }) {
   const data = await apiRequest<{ task: TaskDetail }>(`/api/care-circles/${circleId}/tasks`, { method: 'POST', body });
   return data.task;
 }
@@ -71,10 +74,10 @@ export async function updateTask(circleId: string, taskId: string, body: Partial
   return data.task;
 }
 
-export async function setTaskStatus(circleId: string, taskId: string, status: TaskStatus) {
+export async function setTaskStatus(circleId: string, taskId: string, status: TaskStatus, completedAt?: string) {
   const data = await apiRequest<{ task: TaskDetail }>(`/api/care-circles/${circleId}/tasks/${taskId}/status`, {
     method: 'PATCH',
-    body: { status },
+    body: { status, completedAt },
   });
   return data.task;
 }

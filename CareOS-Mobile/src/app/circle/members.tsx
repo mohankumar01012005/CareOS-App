@@ -11,6 +11,8 @@ import { Avatar } from '@/components/home/TodayCards';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
 import { ROLE_ICONS, type Role } from '@/constants/roles';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { indianMobile, showMobile } from '@/features/auth/schemas';
+import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import {
   inviteLink,
@@ -50,10 +52,10 @@ export default function MembersScreen() {
         onError: (e) => setToast(t(getErrorMessageKey(e))),
       });
     if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('members.cancelConfirm', { email: inv.email }))) run();
+      if (globalThis.confirm?.(t('members.cancelConfirm', { email: invitedName(inv) }))) run();
       return;
     }
-    Alert.alert(t('members.cancelInvite'), t('members.cancelConfirm', { email: inv.email }), [
+    Alert.alert(t('members.cancelInvite'), t('members.cancelConfirm', { email: invitedName(inv) }), [
       { text: t('common.back'), style: 'cancel' },
       { text: t('members.cancelInvite'), style: 'destructive', onPress: run },
     ]);
@@ -117,11 +119,11 @@ export default function MembersScreen() {
                 return (
                   <View key={inv.id} style={[styles.row, i > 0 && styles.divider]}>
                     <View style={styles.pendingIcon}>
-                      <Icon name="email" size={22} color="onAccentSoft" />
+                      <Icon name={inv.phone ? 'call' : 'email'} size={22} color="onAccentSoft" />
                     </View>
                     <View style={styles.flex}>
                       <AppText variant="label" numberOfLines={1}>
-                        {inv.email}
+                        {invitedName(inv)}
                       </AppText>
                       <AppText variant="small" color="textSecondary">
                         {t(`roles.${inv.role}`)} • {t('members.expiresIn', { count: days })}
@@ -130,7 +132,7 @@ export default function MembersScreen() {
                     <Pressable
                       onPress={() => confirmRevoke(inv)}
                       accessibilityRole="button"
-                      accessibilityLabel={t('members.cancelInviteFor', { email: inv.email })}
+                      accessibilityLabel={t('members.cancelInviteFor', { email: invitedName(inv) })}
                       style={styles.iconBtn}>
                       <Icon name="close" size={22} color="textSecondary" />
                     </Pressable>
@@ -167,6 +169,11 @@ export default function MembersScreen() {
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl * 3} />
     </View>
   );
+}
+
+/** Who the invite is for: an email or a phone number. */
+function invitedName(invite: CircleInvitation) {
+  return invite.phone ? showMobile(invite.phone) : invite.email;
 }
 
 function MemberRow({
@@ -339,6 +346,10 @@ function InviteSheet({
 }) {
   const { t } = useTranslation();
   const create = useCreateInvitation(circleId);
+  const phoneLogin = usePhoneLoginAvailable();
+  const [by, setBy] = useState<'email' | 'phone'>('email');
+  const byPhone = phoneLogin && by === 'phone';
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<InviteRole>('FAMILY_MEMBER');
   const [submitted, setSubmitted] = useState(false);
@@ -348,6 +359,8 @@ function InviteSheet({
   const close = () => {
     onClose();
     setEmail('');
+    setPhone('');
+    setBy('email');
     setRole('FAMILY_MEMBER');
     setSubmitted(false);
     setCreated(null);
@@ -362,7 +375,7 @@ function InviteSheet({
       role: t(`roles.${c.invitation.role}`),
       link: inviteLink(c.token),
       code: c.token,
-      email: c.invitation.email,
+      email: invitedName(c.invitation),
     });
 
   const share = async (c: CreatedInvitation) => {
@@ -373,12 +386,13 @@ function InviteSheet({
     }
   };
 
+  const mobile = indianMobile(phone);
   const emailError = !EMAIL.test(email.trim()) ? t('members.emailInvalid') : undefined;
   const submit = () => {
     setSubmitted(true);
-    if (emailError) return;
+    if (byPhone ? !mobile : emailError) return;
     create.mutate(
-      { email: email.trim().toLowerCase(), role },
+      byPhone && mobile ? { phone: mobile, role } : { email: email.trim().toLowerCase(), role },
       {
         onSuccess: (c) => {
           setCreated(c);
@@ -397,7 +411,7 @@ function InviteSheet({
             <Icon name="check" size={28} color="success" />
             <AppText style={styles.flex}>
               {t(created.emailSent ? 'members.inviteEmailedMessage' : 'members.inviteReadyMessage', {
-                email: created.invitation.email,
+                email: invitedName(created.invitation),
               })}
             </AppText>
           </View>
@@ -420,18 +434,36 @@ function InviteSheet({
         </>
       ) : (
         <>
-          <AppText color="textSecondary">{t('members.inviteHelp')}</AppText>
-          <Input
-            label={t('members.emailLabel')}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t('members.emailPlaceholder')}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            error={submitted ? emailError : undefined}
-          />
+          {phoneLogin ? (
+            <View style={styles.chips}>
+              <Chip icon="email" label={t('members.byEmail')} selected={!byPhone} onPress={() => setBy('email')} />
+              <Chip icon="call" label={t('members.byPhone')} selected={byPhone} onPress={() => setBy('phone')} />
+            </View>
+          ) : null}
+          <AppText color="textSecondary">{t(byPhone ? 'members.invitePhoneHelp' : 'members.inviteHelp')}</AppText>
+          {byPhone ? (
+            <Input
+              label={t('members.phoneLabel')}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder={t('phoneLogin.numberPlaceholder')}
+              keyboardType="phone-pad"
+              maxLength={18}
+              error={submitted && !mobile ? t('phoneLogin.numberInvalid') : undefined}
+            />
+          ) : (
+            <Input
+              label={t('members.emailLabel')}
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t('members.emailPlaceholder')}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              error={submitted ? emailError : undefined}
+            />
+          )}
           <AppText variant="label">{t('members.roleLabel')}</AppText>
           <View style={styles.chips}>
             {INVITE_ROLES.map((r) => (

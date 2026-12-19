@@ -12,8 +12,8 @@ import { SpeakButton } from '@/components/speech/SpeakButton';
 import { medicinesSpeech } from '@/features/speech/scripts';
 import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { doseKey, useInvalidateToday, useSchedule, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
-import type { DueDose } from '@/features/today/use-today';
+import { doseKey, useInvalidateToday, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
+import { useSchedule, type DueDose } from '@/features/today/use-today';
 import { useSessionStore } from '@/store/session-store';
 
 const SLOTS: MedSlot[] = ['morning', 'afternoon', 'evening', 'night', 'as_needed'];
@@ -43,8 +43,9 @@ export default function MedicinesTab() {
   const closeToast = useCallback(() => setToast(null), []);
 
   const onResult = useCallback(
-    ({ ok, error }: { ok: boolean; action: DoseAction; error?: unknown }) => {
+    ({ ok, action, queued, error }: { ok: boolean; action: DoseAction; queued?: boolean; error?: unknown }) => {
       if (!ok) setToast({ message: t(getErrorMessageKey(error)), icon: 'error', undo: false });
+      else if (queued) setToast({ message: t('outbox.doseSaved', { name: action.dose.name }), icon: 'check', undo: false });
     },
     [t],
   );

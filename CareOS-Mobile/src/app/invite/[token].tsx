@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -10,9 +10,12 @@ import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { acceptAndRegister, acceptInvitation, extractInviteToken, getInvitation } from '@/api/invitations.api';
 import { RoleBadge } from '@/components/circle/RoleBadge';
 import { FormInput } from '@/components/form/FormInput';
+import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
+import { TermsConsent } from '@/components/legal/TermsConsent';
 import { AppText, Button, ErrorState, Input, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { cleanPhone, inviteRegisterSchema, type InviteRegisterForm } from '@/features/auth/schemas';
+import { cleanPhone, showMobile, inviteRegisterSchema, type InviteRegisterForm } from '@/features/auth/schemas';
+import { LEGAL_VERSION } from '@/features/legal/sections';
 import { circleKeys } from '@/features/circles/use-circles';
 import { useSessionStore } from '@/store/session-store';
 
@@ -28,16 +31,13 @@ export default function InviteScreen() {
 
   const status = useSessionStore((s) => s.status);
   const user = useSessionStore((s) => s.user);
-  const pendingInvite = useSessionStore((s) => s.pendingInviteToken);
   const { signIn, signOut, setActiveCircle, setPendingInvite } = useSessionStore.getState();
   const signedIn = status === 'signedIn';
 
   const [mode, setMode] = useState<'choose' | 'register'>('choose');
-
-  // The saved "finish this invite after login" is used up once we're back here logged in.
-  useEffect(() => {
-    if (signedIn && pendingInvite) setPendingInvite(null);
-  }, [signedIn, pendingInvite, setPendingInvite]);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [showAgreeError, setShowAgreeError] = useState(false);
 
   const invite = useQuery({
     queryKey: ['invitation', token],
@@ -48,7 +48,10 @@ export default function InviteScreen() {
     networkMode: 'always',
   });
 
+  // "Finish this invite after login" is used up when the person joins or leaves, not at login: this screen
+  // is still open under the login screen then, and the start screen needs it to come back here.
   const openCircle = async (circleId: string | null) => {
+    setPendingInvite(null);
     await queryClient.invalidateQueries({ queryKey: circleKeys.all });
     if (circleId) setActiveCircle(String(circleId));
     router.replace('/home');
@@ -66,14 +69,18 @@ export default function InviteScreen() {
 
   const register = useMutation({
     mutationFn: (v: InviteRegisterForm) =>
-      acceptAndRegister(token!, { name: v.name.trim(), password: v.password, phone: cleanPhone(v.phone) }),
+      acceptAndRegister(token!, { name: v.name.trim(), password: v.password, phone: cleanPhone(v.phone), termsVersion: LEGAL_VERSION }),
     onSuccess: async (res) => {
       await signIn(res);
       await openCircle(res.careCircleId);
     },
   });
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const goBack = () => {
+    setPendingInvite(null);
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
 
   if (!token) {
     return (
@@ -106,12 +113,16 @@ export default function InviteScreen() {
   }
 
   const data = invite.data;
-  const emailMatches = !!user && user.email.toLowerCase() === data.email.toLowerCase();
+  /** Set when the invite is for a phone number instead of an email. */
+  const invitePhone = data.phone || null;
+  const isForMe = invitePhone
+    ? user?.loginPhone === invitePhone
+    : !!user?.email && user.email.toLowerCase() === data.email.toLowerCase();
   const alreadyMember = accept.error instanceof ApiError && accept.error.code === 'MEMBERSHIP_ALREADY_EXISTS';
 
   // ---- Footer: the one main action for the current situation ----
   let footer: React.ReactNode = null;
-  if (signedIn && emailMatches) {
+  if (signedIn && isForMe) {
     footer = alreadyMember ? (
       <Button title={t('invite.openApp')} icon="home" onPress={() => openCircle(null)} />
     ) : (
@@ -119,11 +130,23 @@ export default function InviteScreen() {
     );
   } else if (signedIn) {
     footer = (
+      <>
+        {invitePhone ? (
+          <Button title={t('invite.phoneIsMine')} icon="call" onPress={() => setLinkOpen(true)} />
+        ) : null}
+        <Button title={t('invite.logoutAndContinue')} icon="logout" variant="secondary" onPress={() => signOut()} />
+      </>
+    );
+  } else if (invitePhone) {
+    // Works for new people too: a new number is asked for a name.
+    footer = (
       <Button
-        title={t('invite.logoutAndContinue')}
-        icon="logout"
-        variant="secondary"
-        onPress={() => signOut()}
+        title={t('phoneLogin.title')}
+        icon="call"
+        onPress={() => {
+          setPendingInvite(token);
+          router.push({ pathname: '/phone-login', params: { phone: invitePhone, fixed: '1' } });
+        }}
       />
     );
   } else if (mode === 'register') {
@@ -133,7 +156,7 @@ export default function InviteScreen() {
           title={t('invite.createAndJoin')}
           icon="check"
           loading={register.isPending}
-          onPress={() => void registerForm.handleSubmit((v) => register.mutate(v))()}
+          onPress={() => void registerForm.handleSubmit((v) => (agreed ? register.mutate(v) : setShowAgreeError(true)))()}
         />
         <Button title={t('common.back')} variant="ghost" onPress={() => setMode('choose')} />
       </>
@@ -181,16 +204,20 @@ export default function InviteScreen() {
             <AppText variant="labelSm" color="textSecondary">
               {t('invite.inviteFor')}
             </AppText>
-            <AppText variant="titleMd">{data.email}</AppText>
+            <AppText variant="titleMd">{invitePhone ? showMobile(invitePhone) : data.email}</AppText>
           </View>
           <RoleBadge role={data.role} />
         </View>
       </View>
 
-      {signedIn && !emailMatches ? (
+      {signedIn && !isForMe ? (
         <Notice
           tone="warning"
-          message={t('invite.wrongAccount', { inviteEmail: data.email, userEmail: user?.email ?? '' })}
+          message={
+            invitePhone
+              ? t('invite.wrongPhone', { phone: showMobile(invitePhone) })
+              : t('invite.wrongAccount', { inviteEmail: data.email, userEmail: user?.email ?? user?.name ?? '' })
+          }
         />
       ) : null}
 
@@ -228,8 +255,23 @@ export default function InviteScreen() {
             hint={t('auth.passwordHint')}
             autoComplete="new-password"
           />
+          <TermsConsent
+            checked={agreed}
+            onChange={(next) => {
+              setAgreed(next);
+              if (next) setShowAgreeError(false);
+            }}
+            error={showAgreeError}
+          />
         </View>
       ) : null}
+      <LinkPhoneSheet
+        visible={linkOpen}
+        phone={invitePhone ?? undefined}
+        fixed
+        onClose={() => setLinkOpen(false)}
+        onLinked={() => setLinkOpen(false)}
+      />
     </Screen>
   );
 }

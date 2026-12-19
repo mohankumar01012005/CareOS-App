@@ -1,0 +1,36 @@
+appId: host.exp.exponent
+name: Creating an account from an invite asks to agree to the terms first, then joins the family
+tags: [auth, legal]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/create-invite.js
+- openLink: exp://127.0.0.1:8081/--/invite/${output.inviteToken}
+- extendedWaitUntil:
+    visible: "Create account & join"
+    timeout: 60000
+- tapOn: "Create account & join"
+- scrollUntilVisible:
+    element: "Your full name"
+- tapOn: "Your full name"
+- inputText: "Sita Devi"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Make a password.*"
+- tapOn:
+    below: "Make a password.*"
+- inputText: "Test1234"
+- hideKeyboard
+# Not agreed yet: nothing is created, the form says why.
+- tapOn: "Create account & join"
+- scrollUntilVisible:
+    element: "Please agree to continue."
+- tapOn: "I agree to the Terms & Privacy Policy"
+- assertNotVisible: "Please agree to continue."
+- tapOn: "Create account & join"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runScript:
+    file: subflows/check-consent.js
+    env:
+      EMAIL: sita@e2e.test

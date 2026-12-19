@@ -13,14 +13,15 @@ import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
+import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { useActiveCircle } from "@/features/circles/use-circles";
 import { useCircleMembers } from "@/features/circles/use-members";
 import { doseAmount, foodLabel } from "@/features/medicines/labels";
-import { useInvalidateToday, useSchedule } from "@/features/medicines/use-medicines";
+import { useInvalidateToday } from "@/features/medicines/use-medicines";
 import { medicinesSpeech } from "@/features/speech/scripts";
-import { useGiveDose } from "@/features/today/use-today";
+import { useGiveDose, useSchedule } from "@/features/today/use-today";
 import { LANGUAGES, type LanguageCode } from "@/i18n";
 import { useSessionStore } from "@/store/session-store";
 import { useSettingsStore } from "@/store/settings-store";
@@ -99,6 +100,9 @@ export default function SimpleModeScreen() {
           </AppText>
         </View>
 
+        <SosBanner circleId={circleId} />
+        <SosButton />
+
         <TurnOnCard />
 
         {/* Today's medicines */}
@@ -130,7 +134,8 @@ export default function SimpleModeScreen() {
               key={`${item.medicationId}_${item.slot}`}
               item={item}
               slot={item.slot}
-              canGive={can.recordDose}
+              // The patient may mark their own medicine here (the rest of their view is read-only).
+              canGive={can.recordDose || isPatient}
               busy={
                 give.isPending &&
                 give.variables?.medicationId === item.medicationId &&
@@ -138,8 +143,8 @@ export default function SimpleModeScreen() {
               }
               onGive={() =>
                 give.mutate(item, {
-                  onSuccess: () =>
-                    setToast(t("simple.saved", { name: item.name })),
+                  onSuccess: ({ queued }) =>
+                    setToast(t(queued ? "outbox.doseSaved" : "simple.saved", { name: item.name })),
                   onError: (error) =>
                     setToast(
                       t(
@@ -214,6 +219,19 @@ export default function SimpleModeScreen() {
             />
             <AppText variant="label" color="textSecondary">
               {isPatient ? t("auth.logout") : t("simple.exit")}
+            </AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/terms")}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.smallButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Icon name="documents" size={24} color="textSecondary" />
+            <AppText variant="label" color="textSecondary">
+              {t("legal.title")}
             </AppText>
           </Pressable>
         </View>
@@ -423,6 +441,7 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     gap: Spacing.md,
   },

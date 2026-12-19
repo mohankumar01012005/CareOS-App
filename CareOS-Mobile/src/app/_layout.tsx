@@ -7,9 +7,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { OfflineBanner } from '@/components/ui';
+import { StatusBanner } from '@/components/outbox/StatusBanner';
 import { Colors } from '@/constants/theme';
+import { LiveUpdates } from '@/features/live/LiveUpdates';
 import { NotificationsManager } from '@/features/notifications/NotificationsManager';
+import { OutboxManager } from '@/features/outbox/OutboxManager';
 import { useAppReady } from '@/hooks/use-settings-hydrated';
 import { AppProviders } from '@/providers/AppProviders';
 import { useSessionStore } from '@/store/session-store';
@@ -45,8 +47,10 @@ export default function RootLayout() {
     <AppProviders>
       <StatusBar style="dark" />
       <View style={styles.root}>
-        <OfflineBanner />
+        <StatusBanner />
         <NotificationsManager />
+        <OutboxManager />
+        <LiveUpdates />
         <Stack
           screenOptions={{
             headerShown: false,
@@ -56,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="language" />
           <Stack.Screen name="intro" />
+          <Stack.Screen name="terms" />
           <Stack.Screen name="invite/index" />
           <Stack.Screen name="invite/[token]" />
 
@@ -63,6 +68,7 @@ export default function RootLayout() {
           <Stack.Protected guard={!signedIn}>
             <Stack.Screen name="welcome" />
             <Stack.Screen name="login" />
+            <Stack.Screen name="phone-login" />
             <Stack.Screen name="register" />
             <Stack.Screen name="forgot-password" />
           </Stack.Protected>
@@ -82,15 +88,19 @@ export default function RootLayout() {
             <Stack.Screen name="health/trends" />
             <Stack.Screen name="health/brief" />
             <Stack.Screen name="health/alerts" />
+            <Stack.Screen name="health/ranges" />
             <Stack.Screen name="documents" />
             <Stack.Screen name="documents/add" />
             <Stack.Screen name="documents/emergency" />
             <Stack.Screen name="circle/members" />
             <Stack.Screen name="circle/edit" />
             <Stack.Screen name="notifications" />
+            <Stack.Screen name="waiting" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="help" />
             <Stack.Screen name="simple" />
+            <Stack.Screen name="sos" />
+            <Stack.Screen name="sos/[id]" />
           </Stack.Protected>
         </Stack>
       </View>

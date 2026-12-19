@@ -1,17 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import {
   getBaseline,
   getDoctorsBrief,
   getTrends,
   listVitals,
-  recordSymptom,
-  recordVital,
+  saveBaseline,
+  type Baseline,
   type Measurements,
   type SymptomInput,
+  type VitalReading,
 } from '@/api/health.api';
 import { getAlerts, type VitalType } from '@/api/today.api';
-import { todayKeys } from '@/features/today/use-today';
+import { saveEntry } from '@/features/outbox/outbox';
+import { withReadings } from '@/features/outbox/overlay';
+import { useMyEntries } from '@/features/outbox/store';
+import { useSessionStore } from '@/store/session-store';
 
 /** Under ['today', circleId] so a new reading also refreshes the Home alert banner. */
 export const healthKeys = {
@@ -31,6 +36,17 @@ export function useBaseline(circleId: string) {
   });
 }
 
+export function useSaveBaseline(circleId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ranges: Partial<Baseline>) => saveBaseline(circleId, ranges),
+    onSuccess: (baseline) => {
+      queryClient.setQueryData(healthKeys.baseline(circleId), baseline);
+      void queryClient.invalidateQueries({ queryKey: ['today', circleId] });
+    },
+  });
+}
+
 export function useTrends(circleId: string, type: VitalType, days: number) {
   return useQuery({
     queryKey: healthKeys.trends(circleId, type, days),
@@ -41,10 +57,14 @@ export function useTrends(circleId: string, type: VitalType, days: number) {
 }
 
 export function useRecentVitals(circleId: string, type: VitalType) {
+  const entries = useMyEntries(circleId);
+  const me = useSessionStore((s) => s.user);
+  const baseline = useBaseline(circleId).data;
   return useQuery({
     queryKey: healthKeys.recent(circleId, type),
     queryFn: () => listVitals(circleId, { vitalType: type, limit: 10 }),
     enabled: !!circleId,
+    select: useCallback((d: VitalReading[]) => withReadings(d, entries, type, me, baseline), [entries, type, me, baseline]),
   });
 }
 
@@ -67,7 +87,6 @@ export function useAlerts(circleId: string) {
 
 /** Save one reading and/or the symptoms ticked with it. */
 export function useRecordHealth(circleId: string) {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
       vital,
@@ -76,10 +95,11 @@ export function useRecordHealth(circleId: string) {
       vital?: { vitalType: VitalType; measurements: Measurements };
       symptoms: SymptomInput[];
     }) => {
-      const reading = vital ? await recordVital(circleId, vital) : null;
-      await Promise.all(symptoms.map((s) => recordSymptom(circleId, s)));
-      return reading;
+      const saved = await Promise.all([
+        ...(vital ? [saveEntry(circleId, 'vital', vital)] : []),
+        ...symptoms.map((s) => saveEntry(circleId, 'symptom', s)),
+      ]);
+      return { queued: saved.some((r) => r.queued), reading: saved[0]?.reading };
     },
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: todayKeys.all(circleId) }),
   });
 }

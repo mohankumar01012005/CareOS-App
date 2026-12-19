@@ -98,6 +98,9 @@ export default function HealthTrendsScreen() {
           <Stat label={t('health.avg')} value={stats.avg} divider />
           <Stat label={t('health.max')} value={stats.max} danger={stats.maxAbnormal} />
         </View>
+        {band && can.editBaseline ? (
+          <Button title={t('ranges.change')} icon="edit" variant="secondary" onPress={() => router.push('/health/ranges')} />
+        ) : null}
       </View>
     );
   }

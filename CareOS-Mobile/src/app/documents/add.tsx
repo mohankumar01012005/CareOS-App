@@ -13,8 +13,7 @@ import {
   type DocMeta,
   type PickedFile,
 } from '@/api/documents.api';
-import { getErrorMessageKey } from '@/api/errors';
-import { AppText, Button, Checkbox, Chip, EmptyState, Icon, Input, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Checkbox, Chip, EmptyState, Icon, Input, Notice, SaveError, Screen, TopBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS, fileSize, fromIsoDate, maskDate, toIsoDate } from '@/features/documents/labels';
@@ -89,7 +88,7 @@ export default function AddDocumentScreen() {
       expiryDate: expiryIso || undefined,
     };
     const done = { onSuccess: () => goBack() };
-    if (existing) update.mutate({ id: existing.id, patch: meta }, done);
+    if (existing) update.mutate({ id: existing.id, patch: { ...meta, editVersion: existing.editVersion } }, done);
     else if (file) upload.mutate({ file, meta }, done);
   };
 
@@ -110,7 +109,13 @@ export default function AddDocumentScreen() {
       header={<TopBar title={existing ? t('docs.editTitle') : t('docs.addTitle')} onBack={goBack} />}
       footer={
         <View style={styles.footer}>
-          {error ? <Notice tone="danger" message={t(getErrorMessageKey(error))} /> : null}
+          <SaveError
+            error={error}
+            onReload={async () => {
+              await qc.refetchQueries({ queryKey: ['docs', circleId] });
+              goBack(); // the list shows the new version
+            }}
+          />
           <Button title={saving && !existing ? t('docs.uploading') : t('docs.save')} icon="check" loading={saving} onPress={save} />
         </View>
       }>

@@ -5,14 +5,11 @@ import type { Note } from '@/api/notes.api';
 import { AppText, Button, Icon, Pill } from '@/components/ui';
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, vitalsLine } from '@/features/notes/labels';
+import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, isAutoText, vitalsLine } from '@/features/notes/labels';
 import { dayTime } from '@/utils/date-labels';
 import { formatTimeOfDay } from '@/utils/time';
 
 const firstName = (name?: string) => (name ?? '').split(' ')[0];
-
-/** Notes saved with only quick chips get their text built from the chips — don't show it twice. */
-export const isAutoText = (content: string, chips: string[]) => chips.length > 0 && content.trim() === chips.join(' • ');
 
 /** One duty note in the feed (kit screen 6). */
 export function NoteCard({ note, onPress }: { note: Note; onPress: () => void }) {
@@ -37,6 +34,7 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
           {note.shift && note.shift !== 'none' ? <Pill tone="muted" label={t(`slots.${note.shift}`)} /> : null}
         </View>
         {note.isPinned ? <Icon name="pin" size={18} color="primary" /> : null}
+        {note.waiting ? <Pill tone="warning" icon="time" label={t('outbox.waiting')} iconSize={14} /> : null}
       </View>
 
       {showText ? <AppText>{note.content}</AppText> : null}
@@ -60,7 +58,22 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
       <AppText variant="small" color="textSecondary">
         {author ? t('notes.byWhen', { name: author, when }) : when}
       </AppText>
+      <EditedLine note={note} />
     </Pressable>
+  );
+}
+
+/** "Edited by Asha • 5 min ago", so a changed record is never silent. */
+export function EditedLine({ note, color = 'textSecondary' }: { note: Note; color?: 'textSecondary' | 'onAccentSoft' }) {
+  const { t } = useTranslation();
+  if (!note.editedAt) return null;
+  return (
+    <View style={styles.row}>
+      <Icon name="edit" size={14} color={color} />
+      <AppText variant="small" color={color} style={styles.shrink}>
+        {t('notes.editedBy', { name: firstName(note.editedBy?.name), when: dayTime(t, note.editedAt) })}
+      </AppText>
+    </View>
   );
 }
 
@@ -123,6 +136,7 @@ export function HandoverPinned({
             {vitals}
           </AppText>
         ) : null}
+        <EditedLine note={note} color="onAccentSoft" />
       </Pressable>
 
       <SpeakButton

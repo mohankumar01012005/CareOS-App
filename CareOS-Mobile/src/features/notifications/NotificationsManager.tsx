@@ -7,6 +7,8 @@ import { AppState } from 'react-native';
 
 import { getTodaySchedule, listMedications } from '@/api/today.api';
 import { useCircles } from '@/features/circles/use-circles';
+import { withDoses } from '@/features/outbox/overlay';
+import { useMyEntries } from '@/features/outbox/store';
 import { todayKeys } from '@/features/today/use-today';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore } from '@/store/settings-store';
@@ -68,6 +70,7 @@ function useMedicineReminders(active: boolean) {
   const onTime = usePermissionStore((s) => s.onTime);
   const circles = useCircles();
   const today = useToday();
+  const entries = useMyEntries();
 
   const mine = (circles.data ?? []).filter((c) => active && (setting ?? remindsByDefault(c.role)));
   const medications = useQueries({
@@ -84,7 +87,8 @@ function useMedicineReminders(active: boolean) {
         circleId: c.id,
         patientName: c.careRecipient?.fullName ?? c.name,
         medications: medications[i].data ?? [],
-        today: schedules[i].data,
+        // A dose marked without internet must not ring either.
+        today: schedules[i].data && withDoses(schedules[i].data, entries.filter((e) => e.circleId === c.id), null),
       }))
     : null;
   // Compare by content: the query hooks return new arrays on every render.

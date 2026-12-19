@@ -19,4 +19,6 @@ export const Env = {
   requestTimeoutMs: Number(process.env.EXPO_PUBLIC_REQUEST_TIMEOUT_MS ?? 20000),
   /** Optional web app address (no trailing slash). When set, invite links shared on WhatsApp open the web page. */
   webUrl: (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, ''),
+  /** Optional address shown as "Write to us" on the Terms & Privacy screen. Hidden when empty. */
+  supportEmail: (process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '').trim(),
 } as const;

@@ -10,6 +10,8 @@ export const MED_FORMS = ['tablet', 'capsule', 'syrup', 'injection', 'drops', 'o
 export type MedForm = (typeof MED_FORMS)[number] | 'other';
 
 export type MedicationDetail = Medication & {
+  /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
+  editVersion?: number;
   id: string;
   genericName?: string | null;
   form?: MedForm;
@@ -53,7 +55,11 @@ export function getAdherence(circleId: string) {
 }
 
 /** Change a recorded dose, e.g. a skipped dose that was given later ("Give now"). */
-export function updateDoseLog(circleId: string, doseLogId: string, body: { status?: 'TAKEN' | 'SKIPPED'; skipReason?: string | null }) {
+export function updateDoseLog(
+  circleId: string,
+  doseLogId: string,
+  body: { status?: 'TAKEN' | 'SKIPPED'; skipReason?: string | null; administeredAt?: string },
+) {
   return apiRequest<{ doseLog: DoseLog }>(`/api/care-circles/${circleId}/medications/doses/${doseLogId}`, {
     method: 'PATCH',
     body,
@@ -89,6 +95,7 @@ export type MedicationUpdate = Partial<Omit<NewMedication, 'stock' | 'prescribed
   stock?: { tracked: boolean; currentQuantity?: number; lowStockThreshold?: number };
   prescribedBy?: { doctorName?: string | null };
   status?: 'ACTIVE' | 'PAUSED' | 'DISCONTINUED';
+  editVersion?: number;
 };
 
 export function updateMedication(circleId: string, medicationId: string, body: MedicationUpdate) {
