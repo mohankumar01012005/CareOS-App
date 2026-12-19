@@ -1,7 +1,7 @@
 # CareOS Mobile — Product & Build Plan
 
 > The single source of context for the CareOS mobile app. Read this first.
-> Last updated: 2026-12-18 (all 10 "must have before real users" items built; see the end of the Progress log)
+> Last updated: 2026-12-19 (all 10 "must have before real users" items built and in APK 5, except WhatsApp reminders; see the end of the Progress log)
 
 ---
 
@@ -10,7 +10,7 @@
 | Part | Location | Status |
 |---|---|---|
 | Backend (Node + Express 5 + MongoDB/Mongoose) | `Desktop/CareOs/server` (GitHub: `mohankumar01012005/CareOs`, public) | Core modules done |
-| Web app (React 19 + Vite + Tailwind 4) | `Desktop/CareOs/client` | All pages done (Health, Notifications, Settings built 2026-12-18, not deployed yet) |
+| Web app (React 19 + Vite + Tailwind 4) | `Desktop/CareOs/client` | All pages done (Health, Notifications, Settings built 2026-12-18, live 2026-12-19) |
 | Backend API guide for mobile | `Desktop/CareOs/docs/MOBILE_BACKEND_INTEGRATION_GUIDE.md` | Full endpoint list, token rules, error codes |
 | **Mobile app (Expo SDK 58 + Expo Router)** | `Desktop/CareOS-App/CareOS-Mobile` | **M0–M5 done (auth, Home, Medicines, Tasks, Notes, Health, Documents, Family, Profile, Simple Mode, polish). Notifications done and tested on a real phone. Waiting on: Hindi review, real-user test — see Progress log** |
 
@@ -247,3 +247,4 @@ Update this as sprints finish.
 | 2026-12-18 | **SMS when a medicine is missed (built; needs an MSG91 template)** | People who turn it on (Notifications screen; website Settings) get an SMS when a medicine is still not marked 1½ hours late, half an hour after the app's alert. Their number is checked with a code first. No medicine names in the text. Limits: 1 per medicine time, 6 a day per person, `SMS_REMINDER_DAILY_LIMIT` (300) for the server. Off and hidden until `MSG91_REMINDER_TEMPLATE_ID` is set (second DLT template, with `##patient##` and `##time##`). WhatsApp is not built: it needs a WhatsApp Business account and approved templates. `test-sms-reminders.js` 17/17, `.maestro/sms-reminders.yaml`. |
 | 2026-12-18 | **Live updates and no overwriting (built, not in an APK yet)** | What others do shows by itself within about 15 seconds (app and website): the app asks for one tiny record and loads only the parts that changed. If two people edit the same task, medicine, note, document, patient details or normal ranges, the second one sees "Someone else changed this" and can look at the new version first; before, the first person's edit was lost silently. Editing a medicine no longer resets the stock when a dose was given meanwhile. `test-live-changes.js` 22/22, `live.test.ts`, `.maestro/live-updates.yaml`. |
 | 2026-12-18 | **Invite lost after login (fixed, not in an APK yet)** | Opening an invite, then logging in or signing up, could land on an empty Home instead of the invite. Found by the new screen tests; covered by `.maestro/invite-login.yaml` and `.maestro/phone-login.yaml`. |
+| 2026-12-19 | **Everything live + APK 5 (tested on real phones)** | Backend (commit 450535a) and website deployed; app commit 8714515. Rows above that say "not in an APK yet" or "not deployed" are now in APK 5 / live. All 23 backend suites pass (657 checks), website tests + lint + build, 93 app logic tests, GitHub check; Maestro flows not rerun. EAS build bce437bd (versionCode 5, production profile, APK, 109 MB): https://expo.dev/artifacts/eas/_kKA9GRU9obWb-5EBOfEVXZuUUHGSpBquo6aOKxwzSk.apk (Expo deletes it on 2027-01-18). Version, location permission and signing key (matches the website invite links) checked. Phone login and SMS reminders stay hidden until the MSG91 settings are added. The user tested APK 5 on real phones and the tests passed. "Get it" button points to APK 5: before 2027-01-18, update `VITE_APP_DOWNLOAD_URL` in Vercel (careos-web) and redeploy. **Next:** MSG91 account + DLT templates, lawyer review of the Terms, Hindi review, try with 2–3 families. |
