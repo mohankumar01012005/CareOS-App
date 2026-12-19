@@ -115,7 +115,9 @@
     "smsNotSent": "Could not send the SMS. Please try again later, or log in with email.",
     "invitePhoneMismatch": "This invite is for another phone number. Log in with that number.",
     "sosNotFound": "This SOS is no longer there.",
-    "editConflict": "Not saved. Someone else changed this while you were typing. Look at the new version, then make your change again."
+    "editConflict": "Not saved. Someone else changed this while you were typing. Look at the new version, then make your change again.",
+    "tooManyFiles": "This note is full. Please write a new note for more photos or voice messages.",
+    "fileGone": "This photo or voice message was deleted."
   },
   "dev": {
     "componentsTitle": "Design preview",
@@ -725,7 +727,12 @@
     "simpleModeOn": "Turn on simple mode",
     "simpleModeTitle": "Turn on simple mode?",
     "simpleModeConfirm": "This phone will show one simple screen. To come back, press and hold \"Exit simple mode\" at the bottom.",
-    "patientDetails": "Patient details"
+    "patientDetails": "Patient details",
+    "theme": "Light or dark screen",
+    "themeAuto": "Auto",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeHelp": "Auto follows your phone. Dark is easier on the eyes at night."
   },
   "notes": {
     "title": "Duty Notes / नोट्स",
@@ -837,14 +844,39 @@
       "urgency": "Urgency",
       "text": "Write anything else",
       "textPlaceholder": "e.g., Ate half bowl of khichdi and rested well.",
-      "voice": "Voice (coming soon)",
-      "photo": "Photo (coming soon)",
-      "empty": "Tap a quick chip, add a reading, or write something."
+      "empty": "Tap a quick chip, add a reading, a photo or a voice message, or write something."
     },
     "edit": "Edit note",
     "editTitle": "Edit note",
     "saveChanges": "Save changes",
-    "editedBy": "Edited by {{name}} • {{when}}"
+    "editedBy": "Edited by {{name}} • {{when}}",
+    "files": {
+      "title": "Photos and voice",
+      "speak": "Record a voice message",
+      "takePhoto": "Take photo",
+      "choosePhoto": "Gallery",
+      "photo": "Photo",
+      "voice": "Voice message",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "voiceLength": "Voice {{time}}",
+      "openPhoto": "Open photo {{number}}",
+      "closePhoto": "Close photo",
+      "tapToRetry": "Tap to try again",
+      "play": "Play",
+      "pause": "Pause",
+      "removePhoto": "Remove photo",
+      "removeVoice": "Remove voice message",
+      "full": "A note can have up to {{count}} photos and voice messages.",
+      "recordTitle": "Speak now",
+      "recordHint": "Recording. It stops by itself after {{minutes}} minutes.",
+      "stop": "Done",
+      "problem": {
+        "camera": "CareOS cannot use the camera. Allow it in the phone's settings.",
+        "mic": "CareOS cannot use the microphone. Allow it in the phone's settings.",
+        "photo": "This photo could not be opened. Please try another one."
+      }
+    }
   },
   "health": {
     "pad": {
@@ -960,7 +992,8 @@
     "lastDays": "Last {{count}} days",
     "recent": "Recent readings",
     "whenBy": "{{when}} • By {{name}}",
-    "chartLegend": "Green area = normal. Red dot = not normal."
+    "chartLegend": "Green area = normal. Red dot = not normal.",
+    "touchChart": "Touch the chart to see each reading."
   },
   "brief": {
     "title": "Doctor's Brief / डॉक्टर रिपोर्ट",
@@ -984,7 +1017,8 @@
     "generated": "Made on {{when}}",
     "sharedFrom": "Shared from CareOS",
     "pdf": "PDF",
-    "pdfFailed": "Could not make the PDF. Please try again."
+    "pdfFailed": "Could not make the PDF. Please try again.",
+    "doses": "{{taken}} taken, {{skipped}} skipped, {{missed}} missed"
   },
   "docs": {
     "title": "Documents / कागज़ात",
@@ -1192,7 +1226,9 @@
     "byEmail": "Email",
     "byPhone": "Phone number",
     "invitePhoneHelp": "Enter their mobile number, then send them the invite on WhatsApp. They join with a code by SMS, no password.",
-    "phoneLabel": "Their mobile number"
+    "phoneLabel": "Their mobile number",
+    "activeNow": "Using the app now",
+    "lastActive": "Last opened: {{when}}"
   },
   "profile": {
     "title": "Profile / प्रोफ़ाइल",
@@ -1204,7 +1240,16 @@
     "save": "Save changes",
     "saved": "Saved ✓",
     "nameInvalid": "Please enter your name (at least 2 letters)",
-    "emailFixed": "Email cannot be changed. You log in with it."
+    "emailFixed": "Email cannot be changed. You log in with it.",
+    "photo": {
+      "add": "Add photo",
+      "change": "Change photo",
+      "title": "My photo",
+      "who": "The people in your families will see it.",
+      "remove": "Remove photo",
+      "saved": "Photo saved ✓",
+      "removed": "Photo removed"
+    }
   },
   "help": {
     "title": "Help / सहायता",
@@ -1216,7 +1261,8 @@
       "reading": "How do I record BP or sugar?",
       "invite": "How do I add a family member?",
       "documents": "How do I save a prescription or report?",
-      "offline": "What if there is no internet?"
+      "offline": "What if there is no internet?",
+      "widget": "How do I see the next medicine on my home screen?"
     },
     "a": {
       "medicine": "Open the Medicines tab. Find the medicine for this time (Morning, Afternoon…) and tap \"Give ✓\". Made a mistake? Tap UNDO within 5 seconds.",
@@ -1224,7 +1270,8 @@
       "reading": "On the Today tab tap \"BP / Sugar\". Choose the type, type the numbers on the big keypad and tap \"Save reading\". The app tells you if it is normal.",
       "invite": "Go to More → Family & Caretakers → \"Invite someone\". Enter their email and choose how they help. We email them the invite, and you can also send it on WhatsApp.",
       "documents": "Go to More → Documents. Tap \"Take photo\" or \"Choose file\", pick the type and tap \"Save document\". Turn on \"Show in Emergency\" for Aadhaar and insurance.",
-      "offline": "You can still see the last saved information. A message at the top tells you when you are offline. Try saving again when the internet is back."
+      "offline": "You can still see the last saved information. A message at the top tells you when you are offline. Try saving again when the internet is back.",
+      "widget": "Press and hold an empty place on your phone's home screen, tap \"Widgets\", find CareOS, and drag \"Next medicine\" or \"Next work\" to the screen. Tap it to open CareOS. Open CareOS once a day to keep it right. Anyone who can see your phone's home screen can read it."
     }
   },
   "alerts": {
@@ -1344,7 +1391,24 @@
     "smsOn": "SMS on",
     "smsOff": "SMS off",
     "smsHelp": "If a medicine is still not marked 1½ hours late, we send you an SMS. Works without internet. Free for you.",
-    "smsTo": "We send the SMS to {{phone}} when a medicine is still not marked 1½ hours late."
+    "smsTo": "We send the SMS to {{phone}} when a medicine is still not marked 1½ hours late.",
+    "sound": "Reminder sound",
+    "sounds": {
+      "phone": "Phone's own",
+      "bell": "Bell",
+      "chime": "Soft tune",
+      "long": "Long and loud"
+    },
+    "soundHelp": "Tap to listen. The sound is as loud as the notification volume of this phone.",
+    "actionGiven": "Given ✓",
+    "actionNote": "Add note",
+    "tooOldTitle": "This reminder is old",
+    "tooOld": "Nothing was marked. Please check the list and mark the medicine there.",
+    "notSavedTitle": "Medicine not marked",
+    "weekly": "Weekly email",
+    "weeklyOn": "Email on",
+    "weeklyOff": "Email off",
+    "weeklyHelp": "Every Sunday: medicines given, work done, readings and notes of the week, as numbers only. Sent to {{email}}."
   },
   "account": {
     "title": "Delete account",
@@ -1448,15 +1512,15 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, email and phone number (if you give it). The patient's details, medicines, tasks, notes, health readings, symptoms and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, the photos and voice messages in notes, and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days."
       },
       "why": {
         "title": "Why we save it",
-        "text": "To show it to the patient's care group, to send reminders, alerts and emails, and to keep accounts safe. We do not sell your information or show ads."
+        "text": "To show it to the patient's care group, to send reminders, alerts and emails, and to keep accounts safe. We do not sell your information or show ads. If you turn on the weekly email, it only has numbers, no names of medicines and no notes."
       },
       "see": {
         "title": "Who can see it",
-        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it."
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. They can also see when you last opened the app."
       },
       "companies": {
         "title": "Companies that help us run the app",
@@ -1471,8 +1535,8 @@
         "text": "The app keeps a copy of recent information so it works without internet. It is cleared when you log out. Log out if you share or sell this phone."
       },
       "permissions": {
-        "title": "Camera, files and notifications",
-        "text": "The app uses the camera and files only when you add a paper. Notifications are used for medicine reminders and family alerts. You can turn them off."
+        "title": "Camera, microphone and notifications",
+        "text": "The app uses the camera, microphone and files only when you add a photo, a voice message or a paper. Notifications are used for medicine reminders and family alerts. You can turn them off."
       },
       "keep": {
         "title": "How long we keep it",
@@ -1543,5 +1607,53 @@
     "check": "Please check the numbers marked in red.",
     "useStandard": "Use standard numbers",
     "save": "Save ranges"
+  },
+  "widget": {
+    "medicine": "💊 Next medicine",
+    "task": "✅ Next work",
+    "now": "Now",
+    "updated": "Updated {{time}}",
+    "noMedicine": "No medicines to give",
+    "noTask": "No work left to do",
+    "logIn": "Log in to CareOS to see this"
+  },
+  "summary": {
+    "title": "Care summary / देखभाल सारांश",
+    "intro": "Choose what to include. Useful for a hospital, a new helper or a relative.",
+    "pickOne": "Choose at least one part above",
+    "asPdf": "PDF",
+    "asText": "Message",
+    "medicine": "Medicine",
+    "notNormal": "not normal",
+    "callFirst": "Call first: {{who}}",
+    "part": {
+      "emergency": "Emergency details",
+      "medicines": "Medicine timetable",
+      "readings": "Health readings",
+      "tasks": "Work to do",
+      "notes": "Care notes"
+    },
+    "empty": {
+      "emergency": "No emergency details saved yet.",
+      "medicines": "No active medicines.",
+      "readings": "No readings in the last 30 days.",
+      "tasks": "No work left to do.",
+      "notes": "No notes yet."
+    }
+  },
+  "search": {
+    "title": "Search / खोजें",
+    "label": "What are you looking for?",
+    "placeholder": "Medicine, note or paper",
+    "clear": "Clear",
+    "startTitle": "Search everything in one place",
+    "startMessage": "Type at least 2 letters of a medicine, a note or a document.",
+    "searching": "Searching…",
+    "noneTitle": "Nothing found",
+    "noneMessage": "Try a shorter word, or check the spelling.",
+    "medicines": "Medicines",
+    "documents": "Documents",
+    "notes": "Notes",
+    "stopped": "Stopped"
   }
 }

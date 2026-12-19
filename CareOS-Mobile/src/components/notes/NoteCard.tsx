@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Note } from '@/api/notes.api';
 import { AppText, Button, Icon, Pill } from '@/components/ui';
+import { FilePills } from '@/components/notes/NoteFiles';
 import { SpeakButton } from '@/components/speech/SpeakButton';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, isAutoText, vitalsLine } from '@/features/notes/labels';
 import { dayTime } from '@/utils/date-labels';
 import { formatTimeOfDay } from '@/utils/time';
@@ -13,6 +15,7 @@ const firstName = (name?: string) => (name ?? '').split(' ')[0];
 
 /** One duty note in the feed (kit screen 6). */
 export function NoteCard({ note, onPress }: { note: Note; onPress: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const urgency = URGENCY_STYLE[note.urgency] ?? URGENCY_STYLE.NORMAL;
   const vitals = vitalsLine(t, note.vitalsSnapshot);
@@ -30,7 +33,7 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
       <View style={styles.top}>
         <View style={styles.pills}>
           <Pill tone={urgency.tone} icon={urgency.icon} label={t(`notes.urgency.${note.urgency}`)} iconSize={14} />
-          <Pill tone={note.category === 'MEDICATION_OBSERVATION' ? 'primary' : 'muted'} icon={CATEGORY_ICONS[note.category]} label={t(`notes.categories.${note.category}`)} iconSize={14} />
+          <Pill tone="primary" icon={CATEGORY_ICONS[note.category]} label={t(`notes.categories.${note.category}`)} iconSize={14} />
           {note.shift && note.shift !== 'none' ? <Pill tone="muted" label={t(`slots.${note.shift}`)} /> : null}
         </View>
         {note.isPinned ? <Icon name="pin" size={18} color="primary" /> : null}
@@ -55,6 +58,8 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
         </View>
       ) : null}
 
+      <FilePills files={note.files} />
+
       <AppText variant="small" color="textSecondary">
         {author ? t('notes.byWhen', { name: author, when }) : when}
       </AppText>
@@ -65,6 +70,7 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
 
 /** "Edited by Asha • 5 min ago", so a changed record is never silent. */
 export function EditedLine({ note, color = 'textSecondary' }: { note: Note; color?: 'textSecondary' | 'onAccentSoft' }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   if (!note.editedAt) return null;
   return (
@@ -95,6 +101,7 @@ export function HandoverPinned({
   onSeen: () => void;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const shift = note.shift && note.shift !== 'none' ? t(`notes.shiftLabel.${note.shift}`) : t('notes.categories.HANDOVER');
   const author = firstName(note.author?.name);
@@ -136,6 +143,7 @@ export function HandoverPinned({
             {vitals}
           </AppText>
         ) : null}
+        <FilePills files={note.files} />
         <EditedLine note={note} color="onAccentSoft" />
       </Pressable>
 
@@ -168,17 +176,14 @@ export function HandoverPinned({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.sm,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   top: {
     flexDirection: 'row',
@@ -213,9 +218,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   handover: {
-    backgroundColor: Colors.accentSoft,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: 'rgba(224,138,30,0.4)',
+    borderColor: colors.accentBorder,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     gap: Spacing.md,
@@ -232,4 +237,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));

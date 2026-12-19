@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Spacing, TouchTarget } from '@/constants/theme';
+import { Spacing, TouchTarget } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 import { useMyEntries } from '@/features/outbox/store';
 import { useIsOffline } from '@/hooks/use-network';
 import { useSessionStore } from '@/store/session-store';
@@ -14,6 +15,7 @@ import { useSessionStore } from '@/store/session-store';
  * refused. Tap to see the entries.
  */
 export function StatusBanner() {
+  const colors = useColors();
   const { t } = useTranslation();
   const offline = useIsOffline();
   const insets = useSafeAreaInsets();
@@ -40,7 +42,11 @@ export function StatusBanner() {
       onPress={() => router.push('/waiting')}
       style={[
         styles.banner,
-        { paddingTop: insets.top + Spacing.sm, backgroundColor: failed ? Colors.dangerSoft : Colors.warningSoft },
+        {
+          paddingTop: insets.top + Spacing.sm,
+          backgroundColor: failed ? colors.dangerSoft : colors.warningSoft,
+          borderBottomColor: failed ? colors.dangerBorder : colors.warningBorder,
+        },
       ]}
       accessibilityRole={canOpen ? 'button' : 'alert'}
       accessibilityLiveRegion="polite">
@@ -71,7 +77,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(217,138,0,0.3)',
   },
   text: {
     flex: 1,

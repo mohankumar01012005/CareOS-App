@@ -2,11 +2,12 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { extractInviteToken } from '@/api/invitations.api';
 import { AppText, Button, Icon, Input, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 type Mode = 'link' | 'code';
 
@@ -15,6 +16,7 @@ type Mode = 'link' | 'code';
  * Note: backend invite codes are the long code at the end of the link (not 6 digits yet).
  */
 export default function EnterInviteScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('link');
   const [text, setText] = useState('');
@@ -116,15 +118,15 @@ export default function EnterInviteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   segment: {
     flexDirection: 'row',
     gap: Spacing.xs,
     padding: Spacing.xs,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   segmentOption: {
     flex: 1,
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentSelected: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   pasteButton: {
     width: TouchTarget.min,
@@ -142,4 +144,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

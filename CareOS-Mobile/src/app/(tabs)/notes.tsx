@@ -1,23 +1,23 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
 import { TabScreen } from '@/components/navigation/TabScreen';
-import { EditedLine, HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
-import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, ShowMore, Toast } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
+import { NoteSheet } from '@/components/notes/NoteSheet';
+import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { formatReading } from '@/features/health/labels';
 import { useRecentVitals } from '@/features/health/use-health';
-import { CATEGORY_ICONS, URGENCY_STYLE, dietMoodLabels, isAutoText, vitalsLine } from '@/features/notes/labels';
 import { useAcknowledgeNote, useDeleteNote, useNoteSummary, useNotesFeed, usePinNote } from '@/features/notes/use-notes';
 import { useToday } from '@/features/today/use-today';
 import { useShowMore } from '@/hooks/use-show-more';
 import { useSessionStore } from '@/store/session-store';
-import { dayTime } from '@/utils/date-labels';
 import { localDateString } from '@/utils/time';
 
 type Filter = 'all' | 'urgent' | 'handover';
@@ -30,6 +30,7 @@ const FILTER_QUERY: Record<Filter, { category?: NoteCategory; urgency?: NoteUrge
 
 /** Duty notes: today's summary, latest handover with "Seen ✓", and the notes feed (kit screen 6). */
 export default function NotesTab() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can, role } = useActiveCircle();
@@ -134,6 +135,7 @@ export default function NotesTab() {
           ) : null}
           <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg + 64} />
           <NoteSheet
+            circleId={circleId}
             note={open}
             onClose={() => setOpen(null)}
             canPin={can.pinNote && !open?.waiting}
@@ -228,6 +230,7 @@ function Stat({
   divider?: boolean;
   onPress?: () => void;
 }) {
+  const styles = useStyles();
   const content = (
     <>
       <AppText variant="titleMd" color={color} align="center" style={styles.num}>
@@ -247,79 +250,10 @@ function Stat({
   );
 }
 
-/** Full note with Edit / Pin / Delete (only for people allowed to). */
-function NoteSheet({
-  note,
-  onClose,
-  canPin,
-  canChange,
-  pinBusy,
-  onEdit,
-  onPin,
-  onDelete,
-}: {
-  note: Note | null;
-  onClose: () => void;
-  canPin: boolean;
-  canChange: boolean;
-  pinBusy: boolean;
-  onEdit: (n: Note) => void;
-  onPin: (n: Note) => void;
-  onDelete: (n: Note) => void;
-}) {
-  const { t } = useTranslation();
-  if (!note) return <BottomSheet visible={false} title="" onClose={onClose}>{null}</BottomSheet>;
-  const urgency = URGENCY_STYLE[note.urgency] ?? URGENCY_STYLE.NORMAL;
-  const chips = dietMoodLabels(t, note);
-  const vitals = vitalsLine(t, note.vitalsSnapshot);
-  return (
-    <BottomSheet visible title={t(`notes.categories.${note.category}`)} onClose={onClose}>
-      <View style={styles.sheet}>
-        <View style={styles.pills}>
-          <Pill tone={urgency.tone} icon={urgency.icon} label={t(`notes.urgency.${note.urgency}`)} />
-          <Pill tone="muted" icon={CATEGORY_ICONS[note.category]} label={t(`notes.categories.${note.category}`)} />
-          {note.shift && note.shift !== 'none' ? <Pill tone="muted" label={t(`slots.${note.shift}`)} /> : null}
-        </View>
-        {isAutoText(note.content, chips) ? null : <AppText>{note.content}</AppText>}
-        {chips.length ? (
-          <View style={styles.pills}>
-            {chips.map((c) => (
-              <Pill key={c} tone="muted" label={c} />
-            ))}
-          </View>
-        ) : null}
-        {vitals ? (
-          <AppText variant="small" color="textSecondary">
-            {vitals}
-          </AppText>
-        ) : null}
-        <AppText variant="small" color="textSecondary">
-          {t('notes.byWhen', { name: note.author?.name ?? '', when: dayTime(t, note.createdAt) })}
-        </AppText>
-        <EditedLine note={note} />
-        {canChange ? <Button title={t('notes.edit')} icon="edit" variant="secondary" onPress={() => onEdit(note)} /> : null}
-        {canPin ? (
-          <Button
-            title={t(note.isPinned ? 'notes.unpin' : 'notes.pin')}
-            icon="pin"
-            variant="secondary"
-            loading={pinBusy}
-            onPress={() => onPin(note)}
-          />
-        ) : null}
-        {canChange ? <Button title={t('notes.delete')} icon="delete" variant="dangerSoft" onPress={() => onDelete(note)} /> : null}
-      </View>
-    </BottomSheet>
-  );
-}
-
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   strip: {
+    ...cardSurface(colors),
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
     paddingVertical: Spacing.md,
   },
   stat: {
@@ -332,7 +266,7 @@ const styles = StyleSheet.create({
   statDivider: {
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   num: {
     fontVariant: ['tabular-nums'],
@@ -345,13 +279,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   filterOn: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   fab: {
     position: 'absolute',
@@ -363,7 +297,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.xl,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     elevation: 6,
     shadowColor: '#000',
     shadowOpacity: 0.2,
@@ -371,14 +305,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
   },
   fabPressed: {
-    backgroundColor: Colors.primaryPressed,
+    backgroundColor: colors.primaryPressed,
   },
-  sheet: {
-    gap: Spacing.md,
-  },
-  pills: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.xs,
-  },
-});
+}));

@@ -1,8 +1,9 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
-import { Colors, MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import { MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -17,6 +18,8 @@ type InputProps = ComponentProps<typeof TextInput> & {
 
 /** Labelled text field (kit: label-md label, 48dp white field, 1dp sand border, red border + message on error). */
 export function Input({ label, hint, error, style, ref, trailing, ...rest }: InputProps) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.wrapper}>
       <AppText variant="labelMd">{label}</AppText>
@@ -25,7 +28,7 @@ export function Input({ label, hint, error, style, ref, trailing, ...rest }: Inp
           ref={ref}
           accessibilityLabel={label}
           maxFontSizeMultiplier={MaxFontScale}
-          placeholderTextColor={Colors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           style={[styles.input, style]}
           {...rest}
         />
@@ -38,6 +41,7 @@ export function Input({ label, hint, error, style, ref, trailing, ...rest }: Inp
 
 /** Friendly inline error: red icon + plain sentence. */
 export function FieldError({ message }: { message: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Icon name="error" size={18} color="danger" />
@@ -49,6 +53,7 @@ export function FieldError({ message }: { message: string }) {
 }
 
 function FieldHint({ message }: { message: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Icon name="info" size={16} color="textSecondary" />
@@ -61,6 +66,7 @@ function FieldHint({ message }: { message: string }) {
 
 /** Password field with an eye button to show/hide what was typed. */
 export function PasswordInput(props: Omit<InputProps, 'secureTextEntry' | 'trailing'>) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   return (
@@ -82,7 +88,7 @@ export function PasswordInput(props: Omit<InputProps, 'secureTextEntry' | 'trail
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: {
     gap: Spacing.xs,
   },
@@ -91,12 +97,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: TouchTarget.min,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   fieldError: {
-    borderColor: Colors.danger,
+    borderColor: colors.danger,
   },
   input: {
     ...Typography.body,
@@ -104,7 +110,7 @@ const styles = StyleSheet.create({
     minHeight: TouchTarget.min - 2,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    color: Colors.text,
+    color: colors.text,
   },
   trailingButton: {
     width: TouchTarget.min,
@@ -120,4 +126,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+}));

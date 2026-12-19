@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskInput, type TaskPriority } from '@/api/tasks.api';
 import type { TaskCategory, TaskSlot } from '@/api/today.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, BottomSheet, Button, FieldError, Icon, Input } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { slotForTime, TASK_ICONS } from '@/features/tasks/labels';
 import { dayLabel } from '@/utils/date-labels';
 import { addDays, formatClock } from '@/utils/time';
@@ -69,6 +70,7 @@ export function TaskForm({
   saving: boolean;
   onSubmit: (values: TaskFormValues) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [v, setV] = useState(initial);
   const [tried, setTried] = useState(false);
@@ -230,6 +232,7 @@ function TimeSheet({
   onClose: () => void;
   onPick: (time: string | null) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [hour, setHour] = useState<number | null>(value ? Number(value.split(':')[0]) : null);
   const [minute, setMinute] = useState(value ? value.split(':')[1] : '00');
@@ -283,6 +286,7 @@ function TimeSheet({
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <AppText variant="labelMd">{label}</AppText>
@@ -292,6 +296,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function TypeChip({ icon, label, selected, onPress }: { icon: Parameters<typeof Icon>[0]['name']; label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -307,6 +312,7 @@ function TypeChip({ icon, label, selected, onPress }: { icon: Parameters<typeof 
 }
 
 function SmallChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -320,7 +326,7 @@ function SmallChip({ label, selected, onPress }: { label: string; selected: bool
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   form: {
     gap: Spacing.lg,
   },
@@ -343,19 +349,19 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   on: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   off: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   urgent: {
-    backgroundColor: Colors.dangerSoft,
-    borderColor: 'rgba(192,57,43,0.3)',
+    backgroundColor: colors.dangerSoft,
+    borderColor: colors.dangerBorder,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   typeChip: {
     minHeight: 40,
@@ -382,15 +388,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   timeField: {
+    ...cardSurface(colors),
     minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
   },
   person: {
     minHeight: TouchTarget.min,
@@ -418,4 +421,4 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
   },
-});
+}));

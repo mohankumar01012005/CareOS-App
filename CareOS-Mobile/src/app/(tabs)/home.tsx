@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getErrorMessageKey } from '@/api/errors';
@@ -21,7 +21,8 @@ import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Icon, Toast } from '@/components/ui';
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { lowStockMedicines, pendingDoses, useGiveDose, useToday } from '@/features/today/use-today';
 import { timeAgo } from '@/utils/time';
@@ -40,6 +41,8 @@ export default function HomeScreen() {
 
 /** Home "Today" for caretakers (kit screen 1). */
 function CaretakerHome() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const [toast, setToast] = useState<string | null>(null);
@@ -83,8 +86,8 @@ function CaretakerHome() {
           <RefreshControl
             refreshing={today.isRefetching}
             onRefresh={() => void today.refetchAll()}
-            colors={[Colors.primary]}
-            tintColor={Colors.primary}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }>
         <View style={styles.content}>
@@ -147,10 +150,10 @@ function CaretakerHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   safe: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scroll: {
     flexGrow: 1,
@@ -170,4 +173,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.xs,
   },
-});
+}));

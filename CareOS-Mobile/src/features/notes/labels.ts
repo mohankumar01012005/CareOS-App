@@ -53,7 +53,11 @@ export const isAutoText = (content: string, chips: string[]) => chips.length > 0
  * is left out (it is made again on save), also when it was made in another language.
  */
 export function typedText(note: Pick<Note, 'content' | 'dietMood'>, languages: TFunction[]) {
-  const made = languages.some((t) => isAutoText(note.content, dietMoodLabels(t, note)) || note.content === t('notes.readingsOnly'));
+  const made = languages.some(
+    (t) =>
+      isAutoText(note.content, dietMoodLabels(t, note)) ||
+      [t('notes.readingsOnly'), t('notes.files.voice'), t('notes.files.photo')].includes(note.content),
+  );
   return made ? '' : note.content;
 }
 

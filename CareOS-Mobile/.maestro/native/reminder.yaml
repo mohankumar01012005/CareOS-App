@@ -1,0 +1,80 @@
+# Medicine reminder with its own sound and buttons. Needs the app itself, not Expo Go (see TESTING.md):
+# npm run e2e:native -- reminder
+appId: com.careos.app
+name: Medicine reminder - pick a sound, mark as given and add a note from the notification
+tags: [native]
+---
+- runScript: ../subflows/reset-data.js
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 180000
+- tapOn: "English"
+# The first tap can get lost while the app is still loading.
+- tapOn:
+    text: "Continue"
+    retryTapIfNoChange: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today.*"
+    timeout: 60000
+- runFlow: ../subflows/dismiss-popups.yaml
+- openLink: careosmobile:///notifications
+- scrollUntilVisible:
+    element: "Long and loud"
+    centerElement: true
+- tapOn: "Bell"
+- assertVisible:
+    text: "Bell"
+    selected: true
+- takeScreenshot: reminder-sounds
+# Asha adds a medicine on another phone. This phone hears about it and plans the reminder by itself.
+- runScript:
+    file: ../subflows/as-other-phone.js
+    env:
+      ACTION: addMedicine
+- openLink: careosmobile:///medicine/all
+- extendedWaitUntil:
+    visible: ".*Telmisartan.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: ".*Atorvastatin.*"
+    timeout: 60000
+# Wait in the notification list: the box at the top of the screen goes away after a few seconds.
+- pressKey: Home
+- swipe:
+    start: 50%,0%
+    end: 50%,70%
+- extendedWaitUntil:
+    visible: ".*Telmisartan 40mg.*"
+    timeout: 200000
+- assertVisible: "Add note"
+- takeScreenshot: reminder-buttons
+- tapOn: "Given ✓"
+- extendedWaitUntil:
+    visible: "Given by Meena.*"
+    timeout: 60000
+- takeScreenshot: reminder-given
+# The next one, a minute later: "Add note" opens the note form as a note about medicines.
+- pressKey: Home
+- swipe:
+    start: 50%,0%
+    end: 50%,70%
+- extendedWaitUntil:
+    visible: ".*Atorvastatin 40mg.*"
+    timeout: 150000
+- assertNotVisible: ".*Telmisartan.*"
+- tapOn: "Add note"
+- extendedWaitUntil:
+    visible:
+      text: "Medicine.*"
+      selected: true
+    timeout: 60000
+- takeScreenshot: reminder-note

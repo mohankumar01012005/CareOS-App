@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, RefreshControl, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedicationDetail } from '@/api/medicines.api';
 import type { DoseLog } from '@/api/today.api';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { doseAmount, foodLabel, skipReasonLabel } from '@/features/medicines/labels';
 import { useMedicationDetail, useMedicationDoses, useRefill, useStopMedication } from '@/features/medicines/use-medicines';
@@ -16,6 +17,8 @@ import { addDays, formatClockShort } from '@/utils/time';
 
 /** Medicine detail (kit screen 3): overview, stock, 7-day adherence, dose history. */
 export default function MedicineDetailScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { circle, can } = useActiveCircle();
@@ -69,7 +72,7 @@ export default function MedicineDetailScreen() {
           <RefreshControl
             refreshing={detail.isRefetching}
             onRefresh={() => void Promise.all([detail.refetch(), doses.refetch()])}
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }>
         {!can.manageMedicines ? (
@@ -140,6 +143,7 @@ export default function MedicineDetailScreen() {
 // ---------------------------------------------------------------------------
 
 function Overview({ med }: { med: MedicationDetail }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const schedule = med.schedule ?? [];
   const qty = schedule[0]?.doseQuantity ?? 1;
@@ -181,6 +185,7 @@ function Overview({ med }: { med: MedicationDetail }) {
 }
 
 function Fact({ label, value, plain, full }: { label: string; value: string; plain?: boolean; full?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.fact, full && styles.factFull]}>
       <AppText variant="small" color="textSecondary">
@@ -204,6 +209,7 @@ function StockCard({
   canRefill: boolean;
   onRefill: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const tracked = med.stock?.tracked !== false && med.stock?.currentQuantity != null;
   const qty = med.stock?.currentQuantity ?? 0;
@@ -256,6 +262,8 @@ function useWeek(med: MedicationDetail, doses?: DoseLog[]) {
 }
 
 function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?: DoseLog[]; loading: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { week, percent, streak } = useWeek(med, doses);
 
@@ -263,7 +271,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
     <View style={styles.card}>
       <AppText variant="titleMd">{t('medDetail.adherence')}</AppText>
       <View style={styles.tiles}>
-        <View style={[styles.tile, { backgroundColor: Colors.successSoft }]}>
+        <View style={[styles.tile, { backgroundColor: colors.successSoft }]}>
           <AppText variant="title" color="onSuccessSoft">
             {loading || percent === null ? '—' : `${percent}%`}
           </AppText>
@@ -271,7 +279,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
             {t('medDetail.dosesGiven')}
           </AppText>
         </View>
-        <View style={[styles.tile, { backgroundColor: Colors.accentSoft }]}>
+        <View style={[styles.tile, { backgroundColor: colors.accentSoft }]}>
           <AppText variant="title" color="onAccentSoft">
             {loading ? '—' : t('medDetail.days', { count: streak })}
           </AppText>
@@ -287,7 +295,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
           return (
             <View key={d.date} style={styles.barCol}>
               <View style={styles.barTrack}>
-                <View style={[styles.bar, { height, backgroundColor: Colors[color] }]} />
+                <View style={[styles.bar, { height, backgroundColor: colors[color] }]} />
               </View>
               <AppText variant="labelSm" color="textSecondary">
                 {weekdayLetter(t, d.date)}
@@ -301,6 +309,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
 }
 
 function HistoryRow({ dose, divider }: { dose: DoseLog; divider: boolean }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const name = dose.administeredBy?.name ?? t('today.tasks.anyone');
   const when = dayTime(t, dose.administeredAt ?? dose.createdAt);
@@ -346,6 +355,7 @@ function RefillSheet({
   onClose: () => void;
   onDone: (qty: number) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const refill = useRefill(circleId, med.id);
   const [qty, setQty] = useState('');
@@ -386,7 +396,7 @@ function RefillSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   actions: {
     gap: Spacing.sm,
   },
@@ -399,16 +409,13 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.md,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -424,7 +431,7 @@ const styles = StyleSheet.create({
     rowGap: Spacing.md,
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   fact: {
     width: '50%',
@@ -437,7 +444,7 @@ const styles = StyleSheet.create({
   divided: {
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   tiles: {
     flexDirection: 'row',
@@ -471,10 +478,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   list: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
   },
   historyRow: {
     flexDirection: 'row',
@@ -485,11 +489,11 @@ const styles = StyleSheet.create({
   },
   historyDivider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));

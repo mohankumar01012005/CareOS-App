@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, Pressable, RefreshControl, Share, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, RefreshControl, Share, View } from 'react-native';
 
 import { ASSIGNABLE_ROLES, type CircleMember } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
@@ -10,9 +10,11 @@ import { INVITE_ROLES, type CircleInvitation, type CreatedInvitation, type Invit
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
 import { ROLE_ICONS, type Role } from '@/constants/roles';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { indianMobile, showMobile } from '@/features/auth/schemas';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
+import { lastActive } from '@/features/circles/last-active';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import {
   inviteLink,
@@ -31,6 +33,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Everyone looking after the patient, plus invites (main caretaker). */
 export default function MembersScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
@@ -104,7 +108,7 @@ export default function MembersScreen() {
               void members.refetch();
               if (can.manageMembers) void invites.refetch();
             }}
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }>
         <AppText color="textSecondary">{t('members.subtitle', { name: circle?.careRecipient?.fullName ?? '' })}</AppText>
@@ -187,9 +191,11 @@ function MemberRow({
   divider: boolean;
   onManage?: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const name = member.user?.name ?? t('members.unknown');
   const phone = member.user?.phone;
+  const active = isMe ? null : lastActive(t, member.user?.lastActiveAt);
   return (
     <Pressable
       onPress={onManage}
@@ -203,8 +209,16 @@ function MemberRow({
           {isMe ? t('members.you', { name }) : name}
         </AppText>
         <View style={styles.roleRow}>
-          <Pill tone={member.role === 'MAIN_CARETAKER' ? 'primary' : 'muted'} icon={ROLE_ICONS[member.role]} label={t(`roles.${member.role}`)} />
+          <Pill tone="primary" icon={ROLE_ICONS[member.role]} label={t(`roles.${member.role}`)} />
         </View>
+        {active ? (
+          <View style={styles.activeRow}>
+            {active.online ? <View style={styles.activeDot} /> : null}
+            <AppText variant="small" color={active.online ? 'onSuccessSoft' : 'textSecondary'} style={styles.flex}>
+              {active.label}
+            </AppText>
+          </View>
+        ) : null}
       </View>
       {phone && !isMe ? (
         <Pressable
@@ -234,6 +248,7 @@ function ManageSheet({
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const changeRole = useChangeMemberRole(circleId);
   const remove = useRemoveMember(circleId);
@@ -344,6 +359,7 @@ function InviteSheet({
   patient: string;
   inviter: string;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const create = useCreateInvitation(circleId);
   const phoneLogin = usePhoneLoginAvailable();
@@ -481,15 +497,12 @@ function InviteSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     overflow: 'hidden',
   },
   row: {
@@ -502,7 +515,18 @@ const styles = StyleSheet.create({
   },
   divider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
+  },
+  activeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  activeDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.success,
   },
   roleRow: {
     flexDirection: 'row',
@@ -516,16 +540,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   callBtn: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   pendingIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.accentSoft,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -540,6 +564,6 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
   },
-});
+}));

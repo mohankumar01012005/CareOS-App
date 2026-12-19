@@ -13,10 +13,11 @@ import {
   ErrorState,
   Input,
   LoadingState,
+  Pill,
   Screen,
-  StatusBadge,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { Illustration, ILLUSTRATIONS } from '@/components/illustrations/Illustration';
 import { WelcomeIllustration } from '@/components/welcome/WelcomeIllustration';
 
 type Slot = 'morning' | 'afternoon' | 'night';
@@ -33,6 +34,12 @@ export default function ComponentsPreview() {
   return (
     <Screen footer={<Button title={t('common.close')} icon="back" variant="secondary" onPress={() => router.back()} />}>
       <AppText variant="title">{t('dev.componentsTitle')}</AppText>
+
+      <View style={styles.wrap}>
+        {ILLUSTRATIONS.map((art) => (
+          <Illustration key={art} name={art} width={150} />
+        ))}
+      </View>
 
       <WelcomeIllustration />
 
@@ -56,10 +63,10 @@ export default function ComponentsPreview() {
 
       <Card>
         <View style={styles.wrap}>
-          <StatusBadge status="done" label={t('status.done')} />
-          <StatusBadge status="due" label={t('status.due')} />
-          <StatusBadge status="missed" label={t('status.missed')} />
-          <StatusBadge status="info" label={t('status.info')} />
+          <Pill tone="success" icon="check" label={t('status.done')} />
+          <Pill tone="warning" icon="time" label={t('status.due')} />
+          <Pill tone="danger" icon="error" label={t('status.missed')} />
+          <Pill tone="primary" icon="info" label={t('status.info')} />
         </View>
       </Card>
 

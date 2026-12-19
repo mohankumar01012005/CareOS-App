@@ -1,0 +1,45 @@
+appId: host.exp.exponent
+name: Profile photo - add one from the gallery, the family gets it, remove it
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/landing.jpg
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/profile
+- extendedWaitUntil:
+    visible: "Add photo"
+    timeout: 30000
+- tapOn: "Add photo"
+- tapOn: "Gallery"
+- extendedWaitUntil:
+    visible: "(?i).*photo taken on.*"
+    timeout: 30000
+- tapOn:
+    text: "(?i).*photo taken on.*"
+    index: 0
+- runFlow:
+    when:
+      visible: "Done"
+    commands:
+      - tapOn: "Done"
+# The crop screen.
+- extendedWaitUntil:
+    visible: "(?i)crop"
+    timeout: 30000
+- tapOn: "(?i)crop"
+- extendedWaitUntil:
+    visible: "Change photo"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: photo-profile
+- runScript: subflows/check-photo.js
+- tapOn: "Change photo"
+- tapOn: "Remove photo"
+- extendedWaitUntil:
+    visible: "Add photo"
+    timeout: 30000

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from 'react-native';
 
 import {
   DOC_CATEGORIES,
@@ -7,7 +7,8 @@ import {
   type DocCategory,
 } from "@/api/documents.api";
 import { AppText, Icon, Pill } from "@/components/ui";
-import { Colors, Radius, Spacing, TouchTarget } from "@/constants/theme";
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import {
   CATEGORY_ICONS,
   EXPIRY_TONE,
@@ -24,6 +25,8 @@ export function DocCard({
   doc: CareDocument;
   onPress: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const expiry = expiryState(doc);
   const sub = [
@@ -80,8 +83,8 @@ export function DocCard({
             {
               backgroundColor:
                 expiry.kind === "expired"
-                  ? Colors.dangerSoft
-                  : Colors.warningSoft,
+                  ? colors.dangerSoft
+                  : colors.warningSoft,
             },
           ]}
         >
@@ -142,6 +145,7 @@ function DateCell({
   value: string;
   tone?: "danger" | "warning" | string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.dateCell}>
       <AppText variant="labelSm" color="textSecondary">
@@ -173,6 +177,7 @@ export function CategoryGrid({
   onSelect: (c: DocCategory | null) => void;
   counts?: Partial<Record<DocCategory, number>>;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.grid} accessibilityRole="radiogroup">
@@ -222,17 +227,14 @@ export function CategoryGrid({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   top: {
     flexDirection: "row",
@@ -243,7 +245,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: Radius.md,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
     paddingTop: Spacing.md,
   },
   dateCell: {
@@ -284,6 +286,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xs / 2,
   },
   tile: {
+    ...cardSurface(colors),
     flex: 1,
     minHeight: TouchTarget.min + 40,
     alignItems: "center",
@@ -291,26 +294,22 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     paddingVertical: Spacing.sm,
     paddingHorizontal: 2,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
   },
   tileOn: {
-    borderColor: Colors.primary,
+    borderColor: colors.primary,
     borderWidth: 2,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   tileIcon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   tileIconOn: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   badge: {
     position: "absolute",
@@ -320,8 +319,8 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     paddingHorizontal: 4,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-});
+}));

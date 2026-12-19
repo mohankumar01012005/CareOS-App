@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { TaskDetail } from '@/api/tasks.api';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
 import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
 import { useAssignableMembers } from '@/features/tasks/use-assignable';
@@ -32,6 +33,7 @@ function toForm(task: TaskDetail): TaskFormValues {
 
 /** Task detail: edit (caretakers / creator) or read-only view, plus Mark done and Delete. */
 export default function TaskDetailScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useSessionStore((s) => s.user);
@@ -136,6 +138,7 @@ export default function TaskDetailScreen() {
 }
 
 function ReadOnly({ task }: { task: TaskDetail }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
   const rows: [string, string][] = [
@@ -163,7 +166,7 @@ function ReadOnly({ task }: { task: TaskDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -176,18 +179,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusDone: {
-    backgroundColor: Colors.successSoft,
-    borderColor: 'rgba(46,125,79,0.3)',
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
   },
   statusOpen: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -196,4 +196,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.xs,
   },
-});
+}));

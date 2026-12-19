@@ -1,14 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { SYMPTOM_CATEGORIES, type SymptomCategory, type SymptomSeverity } from '@/api/health.api';
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
 import { AppText, Button, Chip, Icon, type IconName, Notice, Screen, Toast, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import {
   FIELDS,
@@ -29,6 +30,7 @@ import { useBaseline, useRecordHealth } from '@/features/health/use-health';
 
 /** Record BP / sugar / oxygen / temperature / weight with a big number pad, plus symptoms (kit screen 8). */
 export default function RecordReadingScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ type?: string }>();
   const { circle, can } = useActiveCircle();
@@ -238,10 +240,12 @@ export default function RecordReadingScreen() {
 
 /** Instant colour feedback while typing — green normal, orange high/low, red critical. */
 function ResultBanner({ level, direction, type, patient }: { level: Level; direction: 'high' | 'low' | null; type: VitalTab; patient: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   if (level === 'none') {
     return (
-      <View style={[styles.banner, { backgroundColor: Colors.surfaceMuted }]} accessibilityLiveRegion="polite">
+      <View style={[styles.banner, { backgroundColor: colors.surfaceMuted }]} accessibilityLiveRegion="polite">
         <Icon name="info" size={22} color="textSecondary" />
         <AppText variant="small" color="textSecondary" style={styles.flex}>
           {t('health.typeHint')}
@@ -269,7 +273,7 @@ function ResultBanner({ level, direction, type, patient }: { level: Level; direc
   };
   const l = look[level];
   return (
-    <View style={[styles.banner, { backgroundColor: Colors[l.bg] }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <View style={[styles.banner, { backgroundColor: colors[l.bg] }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Icon name={l.icon} size={24} color={l.fg} />
       <View style={styles.flex}>
         <AppText variant="label" color={l.fg}>
@@ -283,7 +287,7 @@ function ResultBanner({ level, direction, type, patient }: { level: Level; direc
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flex: 1,
   },
@@ -311,10 +315,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -322,6 +323,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
-});
+}));

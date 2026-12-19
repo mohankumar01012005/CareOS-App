@@ -1,0 +1,52 @@
+appId: host.exp.exponent
+name: Dark mode - switch to dark, look at the main screens, it is remembered after a restart
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Light or dark screen"
+    centerElement: true
+- tapOn: "Dark"
+- assertVisible:
+    text: "Dark"
+    selected: true
+- takeScreenshot: dark-more
+- tapOn: "Medicines"
+- takeScreenshot: dark-medicines
+- tapOn: "Tasks"
+- takeScreenshot: dark-tasks
+- tapOn: "Notes"
+- takeScreenshot: dark-notes
+- tapOn: "Today"
+- takeScreenshot: dark-home
+# Same phone, app closed and opened again: nothing is cleared.
+- launchApp:
+    clearState: false
+    stopApp: true
+# Expo Go loses a link that arrives while it is still starting.
+- extendedWaitUntil:
+    visible: "Recent history"
+    timeout: 60000
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "More"
+    timeout: 120000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Light or dark screen"
+    centerElement: true
+- assertVisible:
+    text: "Dark"
+    selected: true
+- tapOn: "Light"
+- assertVisible:
+    text: "Light"
+    selected: true
+- takeScreenshot: light-more

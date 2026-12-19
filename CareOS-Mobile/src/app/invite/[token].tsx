@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { acceptAndRegister, acceptInvitation, extractInviteToken, getInvitation } from '@/api/invitations.api';
@@ -13,7 +13,8 @@ import { FormInput } from '@/components/form/FormInput';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { TermsConsent } from '@/components/legal/TermsConsent';
 import { AppText, Button, ErrorState, Input, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone, showMobile, inviteRegisterSchema, type InviteRegisterForm } from '@/features/auth/schemas';
 import { LEGAL_VERSION } from '@/features/legal/sections';
 import { circleKeys } from '@/features/circles/use-circles';
@@ -24,6 +25,7 @@ import { useSessionStore } from '@/store/session-store';
  * Shows who invited you, then lets you join — logging in or creating an account if needed.
  */
 export default function InviteScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ token: string }>();
   const token = extractInviteToken(params.token ?? '');
@@ -286,11 +288,11 @@ function initials(name?: string) {
     .join('');
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   preview: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: 'rgba(15,107,92,0.4)',
+    borderColor: colors.primaryBorder,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     gap: Spacing.md,
@@ -304,9 +306,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -314,9 +316,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
@@ -326,4 +328,4 @@ const styles = StyleSheet.create({
   form: {
     gap: Spacing.md,
   },
-});
+}));

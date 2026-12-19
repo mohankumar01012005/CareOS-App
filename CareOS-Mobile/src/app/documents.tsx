@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, RefreshControl, View } from 'react-native';
 
 import { uploaderId, type CareDocument, type DocCategory } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { CategoryGrid, DocCard } from '@/components/documents/DocCard';
 import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, Toast, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS, PRIVACY_ICONS, fileSize } from '@/features/documents/labels';
 import { chooseFile, takePhoto, type PickResult } from '@/features/documents/pick';
@@ -19,6 +20,8 @@ import { fullDate } from '@/utils/date-labels';
 
 /** Document vault: upload by camera or file, category grid, list with expiry warnings (kit screen 11). */
 export default function DocumentsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
@@ -154,7 +157,7 @@ export default function DocumentsScreen() {
               void all.refetch();
               void expiring.refetch();
             }}
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }>
         {can.uploadDocument ? (
@@ -215,6 +218,7 @@ export default function DocumentsScreen() {
 }
 
 function UploadButton({ icon, label, onPress }: { icon: 'camera' | 'uploadFile'; label: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -249,6 +253,7 @@ function DocSheet({
   onDelete?: () => void;
   deleting: boolean;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   if (!doc) return <BottomSheet visible={false} title="" onClose={onClose}>{null}</BottomSheet>;
   const by = typeof doc.uploadedBy === 'object' && doc.uploadedBy?.name ? doc.uploadedBy.name : null;
@@ -286,7 +291,7 @@ function DocSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -297,7 +302,7 @@ const styles = StyleSheet.create({
     minHeight: TouchTarget.min,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
   sosPressed: {
     opacity: 0.85,
@@ -314,17 +319,17 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   uploadPressed: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   uploadIcon: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -334,9 +339,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: Colors.warning,
+    borderColor: colors.warning,
   },
   listHead: {
     flexDirection: 'row',
@@ -359,4 +364,4 @@ const styles = StyleSheet.create({
   factKey: {
     width: 110,
   },
-});
+}));

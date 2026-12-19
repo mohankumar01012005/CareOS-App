@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getErrorMessageKey } from '@/api/errors';
@@ -10,7 +10,8 @@ import { PatientSummary, QuickActions, type QuickAction } from '@/components/hom
 import { SosBanner } from '@/components/sos/SosParts';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { AppText, Button, ErrorState, Icon, type IconName, LoadingState, Pill } from '@/components/ui';
-import { Colors, MaxContentWidth, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { adherencePercent, medLine, VITAL_ORDER } from '@/features/health/brief-format';
 import { formatReading, isVitalTab, UNITS } from '@/features/health/labels';
@@ -29,6 +30,8 @@ const MAX_NOTES = 3;
  * medicines, symptoms and recent notes, and the Doctor's Brief. Built from GET …/health/doctors-brief.
  */
 export function DoctorHome() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const me = useSessionStore((s) => s.user);
@@ -223,8 +226,8 @@ export function DoctorHome() {
           <RefreshControl
             refreshing={brief.isRefetching}
             onRefresh={() => void brief.refetch()}
-            colors={[Colors.primary]}
-            tintColor={Colors.primary}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }>
         <View style={styles.content}>
@@ -262,6 +265,8 @@ function Stat({
   tone: keyof typeof STAT_COLORS;
   onPress?: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const c = STAT_COLORS[tone];
   return (
     <Pressable
@@ -269,7 +274,7 @@ function Stat({
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={`${label}: ${value}`}
-      style={({ pressed }) => [styles.stat, { backgroundColor: Colors[c.bg] }, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.stat, { backgroundColor: colors[c.bg] }, pressed && styles.pressed]}>
       <Icon name={icon} size={22} color={c.icon} />
       <AppText variant="title" color={c.fg}>
         {value}
@@ -292,6 +297,7 @@ function Section({
   onSeeAll: () => void;
   children: ReactNode;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
@@ -311,8 +317,8 @@ function Section({
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
+const useStyles = makeStyles((colors) => ({
+  safe: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   content: {
     width: '100%',
@@ -324,10 +330,7 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -335,7 +338,7 @@ const styles = StyleSheet.create({
   seeAll: { minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.xs },
   flex: { flex: 1, flexShrink: 1 },
   factRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  allergy: { backgroundColor: Colors.dangerSoft, borderRadius: Radius.sm, padding: Spacing.md },
+  allergy: { backgroundColor: colors.dangerSoft, borderRadius: Radius.sm, padding: Spacing.md },
   stats: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   stat: {
     flex: 1,
@@ -350,5 +353,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 48 },
   note: { gap: Spacing.xs },
   noteMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
-  divider: { borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: Spacing.md },
-});
+  divider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.md },
+}));

@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { SosCalls } from '@/components/sos/SosParts';
 import { AppText, Button, ErrorState, Icon, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { mapUrl } from '@/features/sos/contacts';
 import { useAnswerSos, useSos } from '@/features/sos/use-sos';
@@ -14,6 +15,7 @@ import { formatTimeOfDay } from '@/utils/time';
 
 /** One SOS: the sender sees who is coming; the family sees who, where, and can call or say "I am coming". */
 export default function SosAlertScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { circle } = useActiveCircle();
@@ -126,7 +128,7 @@ export default function SosAlertScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -135,17 +137,17 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: Spacing.xl,
     borderRadius: Radius.lg,
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
   coming: {
     gap: Spacing.sm,
     padding: Spacing.lg,
     borderRadius: Radius.md,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
   },
-});
+}));

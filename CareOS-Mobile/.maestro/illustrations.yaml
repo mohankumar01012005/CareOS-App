@@ -1,0 +1,63 @@
+appId: host.exp.exponent
+name: Drawings - welcome slides and empty screens, light and dark
+tags: [more]
+---
+- runScript: subflows/reset-data.js
+- launchApp:
+    clearState: true
+    stopApp: true
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "Choose your language|This is the developer menu.*"
+    timeout: 180000
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - back
+- extendedWaitUntil:
+    notVisible: "Go home"
+    timeout: 10000
+- tapOn: "English"
+- tapOn: "Continue"
+- assertVisible: "Step 1 of 3"
+- takeScreenshot: art-slide1
+- tapOn: "Next"
+- assertVisible: "Step 2 of 3"
+- takeScreenshot: art-slide2
+- tapOn: "Next"
+- assertVisible: "Step 3 of 3"
+- takeScreenshot: art-slide3
+- tapOn: "Get started"
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+# Every drawing at once, then a real empty screen in both looks.
+- openLink: exp://127.0.0.1:8081/--/dev/components
+- waitForAnimationToEnd
+- takeScreenshot: art-gallery-light
+- openLink: exp://127.0.0.1:8081/--/documents
+- extendedWaitUntil:
+    visible: "No documents yet"
+    timeout: 20000
+- takeScreenshot: art-empty-light
+- openLink: exp://127.0.0.1:8081/--/more
+- scrollUntilVisible:
+    element: "Light or dark screen"
+    centerElement: true
+- tapOn: "Dark"
+- openLink: exp://127.0.0.1:8081/--/dev/components
+- waitForAnimationToEnd
+- takeScreenshot: art-gallery-dark
+- openLink: exp://127.0.0.1:8081/--/documents
+- extendedWaitUntil:
+    visible: "No documents yet"
+    timeout: 20000
+- takeScreenshot: art-empty-dark

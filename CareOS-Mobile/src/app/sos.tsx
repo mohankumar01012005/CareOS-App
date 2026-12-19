@@ -2,13 +2,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
 import { ApiError } from '@/api/errors';
 import { sendSos, sendSosLocation, type SosLocation } from '@/api/sos.api';
 import { SosCalls } from '@/components/sos/SosParts';
 import { AppText, Button, LoadingState, Notice, Screen } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { mapUrl, smsUrl } from '@/features/sos/contacts';
 import { findLocation } from '@/features/sos/location';
@@ -20,6 +21,7 @@ const RETRY_MS = 5_000;
 
 /** SOS: counts down (a wrong tap can be cancelled), tells the family, keeps trying while there is no internet. */
 export default function SosScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { circle } = useActiveCircle();
@@ -117,7 +119,7 @@ export default function SosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   center: {
     alignItems: 'center',
     gap: Spacing.xl,
@@ -129,11 +131,11 @@ const styles = StyleSheet.create({
     borderRadius: 90,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
   number: {
     fontFamily: 'NotoSans_700Bold',
     fontSize: 88,
     lineHeight: 116,
   },
-});
+}));

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   DOC_CATEGORIES,
@@ -14,7 +14,8 @@ import {
   type PickedFile,
 } from '@/api/documents.api';
 import { AppText, Button, Checkbox, Chip, EmptyState, Icon, Input, Notice, SaveError, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS, fileSize, fromIsoDate, maskDate, toIsoDate } from '@/features/documents/labels';
 import { useUpdateDocument, useUploadDocument } from '@/features/documents/use-documents';
@@ -23,6 +24,7 @@ type Privacy = DocMeta['privacyLevel'];
 
 /** Save a new document (after camera / file pick) or edit an existing one's details. */
 export default function AddDocumentScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string; uri?: string; name?: string; mime?: string; size?: string; category?: string }>();
   const { circle } = useActiveCircle();
@@ -225,7 +227,7 @@ export default function AddDocumentScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   footer: {
     gap: Spacing.sm,
   },
@@ -233,25 +235,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fileCard: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.md,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
   },
   thumb: {
     width: 72,
     height: 72,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   thumbIcon: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   section: {
     gap: Spacing.sm,
@@ -266,8 +265,8 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.danger,
-    backgroundColor: Colors.dangerSoft,
+    borderColor: colors.danger,
+    backgroundColor: colors.dangerSoft,
   },
   disabled: {
     opacity: 0.6,
@@ -276,4 +275,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.md,
   },
-});
+}));

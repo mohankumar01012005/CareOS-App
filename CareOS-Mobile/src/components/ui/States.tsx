@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Illustration, type IllustrationName } from '@/components/illustrations/Illustration';
+import { Spacing } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useIsOffline } from '@/hooks/use-network';
 
 import { AppText } from './AppText';
@@ -11,6 +13,8 @@ import { Icon, type IconName } from './Icon';
 /** Shared loading / empty / error states so every screen handles them the same way. */
 
 export function LoadingState({ message }: { message?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const offline = useIsOffline();
   // Offline with nothing saved yet: say so instead of spinning forever.
@@ -20,13 +24,28 @@ export function LoadingState({ message }: { message?: string }) {
   }
   return (
     <View style={styles.center} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="large" color={Colors.primary} />
+      <ActivityIndicator size="large" color={colors.primary} />
       <AppText color="textSecondary" align="center">
         {message ?? t('common.loading')}
       </AppText>
     </View>
   );
 }
+
+/** The drawing for each icon; icons without one keep the simple circle. */
+const ART: Partial<Record<IconName, IllustrationName>> = {
+  medicine: 'medicines',
+  family: 'family',
+  notes: 'notes',
+  tasks: 'tasks',
+  check: 'allDone',
+  doneAll: 'allDone',
+  folder: 'documents',
+  bell: 'bell',
+  search: 'search',
+  trend: 'trend',
+  wifiOff: 'offline',
+};
 
 type EmptyStateProps = {
   icon?: IconName;
@@ -37,11 +56,17 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ icon = 'info', title, message, actionLabel, onAction }: EmptyStateProps) {
+  const styles = useStyles();
+  const art = ART[icon];
   return (
     <View style={styles.center}>
-      <View style={styles.iconCircle}>
-        <Icon name={icon} size={40} color="primary" />
-      </View>
+      {art ? (
+        <Illustration name={art} width={180} />
+      ) : (
+        <View style={styles.iconCircle}>
+          <Icon name={icon} size={40} color="primary" />
+        </View>
+      )}
       <AppText variant="heading" align="center">
         {title}
       </AppText>
@@ -62,10 +87,12 @@ type ErrorStateProps = {
 };
 
 export function ErrorState({ message, onRetry, retrying }: ErrorStateProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.center} accessibilityLiveRegion="polite">
-      <View style={[styles.iconCircle, { backgroundColor: Colors.dangerSoft }]}>
+      <View style={[styles.iconCircle, { backgroundColor: colors.dangerSoft }]}>
         <Icon name="error" size={40} color="danger" />
       </View>
       <AppText variant="heading" align="center">
@@ -81,7 +108,7 @@ export function ErrorState({ message, onRetry, retrying }: ErrorStateProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   center: {
     flexGrow: 1,
     alignItems: 'center',
@@ -93,8 +120,8 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

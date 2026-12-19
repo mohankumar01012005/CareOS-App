@@ -1,40 +1,45 @@
-import { File, Paths } from "expo-file-system";
 import { router } from "expo-router";
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, Share, StyleSheet, View } from "react-native";
+import { RefreshControl, Share, View } from 'react-native';
 
 import { getErrorMessageKey } from "@/api/errors";
+import { Sparkline } from "@/components/health/Sparkline";
 import { Avatar } from "@/components/home/TodayCards";
 import {
   AppText,
   Button,
   ErrorState,
   LoadingState,
+  ProgressBar,
   Screen,
   Toast,
   TopBar,
 } from "@/components/ui";
-import { Colors, Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
 import {
   VITAL_ORDER,
   adherencePercent,
+  briefChart,
   briefHtml,
   briefText,
+  dosesLine,
   medLine,
   patientFacts,
   readingLine,
 } from "@/features/health/brief-format";
 import { useDoctorsBrief } from "@/features/health/use-health";
 import { dayTime, shortDate } from "@/utils/date-labels";
+import { pdfName, sharePdf } from "@/utils/share-pdf";
 
 const DAYS = 30;
 
 /** One-page summary for the doctor: readings, alerts, medicines, symptoms, notes (kit screen 10). */
 export default function DoctorsBriefScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle } = useActiveCircle();
   const brief = useDoctorsBrief(circle?.id ?? "", DAYS);
@@ -44,33 +49,11 @@ export default function DoctorsBriefScreen() {
   const [making, setMaking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  /**
-   * Builds the PDF on the phone (works offline) and opens the share sheet. The PDF is written into
-   * the app's own cache folder first: the share sheet may not read the print module's temp file.
-   */
-  const sharePdf = async () => {
+  const makePdf = async () => {
     if (!b) return;
     setMaking(true);
     try {
-      const { base64 } = await Print.printToFileAsync({
-        html: briefHtml(t, b),
-        base64: true,
-      });
-      if (!base64) throw new Error("No PDF data");
-      const name = `Doctors-Brief-${b.careRecipient.fullName.replace(/[^A-Za-z0-9]+/g, "-")}-${b.generatedAt.slice(0, 10)}.pdf`;
-      const file = new File(Paths.cache, name);
-      if (file.exists) file.delete();
-      file.create();
-      file.write(base64, { encoding: "base64" });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(file.uri, {
-          mimeType: "application/pdf",
-          UTI: "com.adobe.pdf",
-          dialogTitle: t("brief.title"),
-        });
-      } else {
-        await Print.printAsync({ uri: file.uri });
-      }
+      await sharePdf(briefHtml(t, b), pdfName("Doctors-Brief", b.careRecipient.fullName, b.generatedAt.slice(0, 10)), t("brief.title"));
     } catch {
       setToast(t("brief.pdfFailed"));
     } finally {
@@ -102,6 +85,7 @@ export default function DoctorsBriefScreen() {
     const r = b.careRecipient;
     const facts = patientFacts(t, r);
     const adherence = adherencePercent(b.medications);
+    const doses = dosesLine(t, b.medications);
     const alerts = b.abnormalAlerts.length;
     const vitals = VITAL_ORDER.filter((v) => b.vitalSummary[v]?.count);
 
@@ -138,7 +122,7 @@ export default function DoctorsBriefScreen() {
 
         <View style={styles.metrics}>
           <View
-            style={[styles.metric, { backgroundColor: Colors.successSoft }]}
+            style={[styles.metric, { backgroundColor: colors.successSoft }]}
           >
             <AppText variant="heading" color="onSuccessSoft" style={styles.num}>
               {adherence !== null ? `${adherence}%` : "--"}
@@ -152,8 +136,8 @@ export default function DoctorsBriefScreen() {
               styles.metric,
               {
                 backgroundColor: alerts
-                  ? Colors.dangerSoft
-                  : Colors.successSoft,
+                  ? colors.dangerSoft
+                  : colors.successSoft,
               },
             ]}
           >
@@ -173,15 +157,28 @@ export default function DoctorsBriefScreen() {
           </View>
         </View>
 
+        {doses && adherence !== null ? (
+          <View style={styles.section}>
+            <ProgressBar value={adherence} max={100} color="success" />
+            <AppText variant="small" color="textSecondary">
+              {doses}
+            </AppText>
+          </View>
+        ) : null}
+
         <Section title={t("brief.readings", { days: b.timeframeDays })}>
           {vitals.length ? (
             <View style={styles.inset}>
               {vitals.map((v) => {
                 const s = b.vitalSummary[v]!;
+                const chart = briefChart(b, v);
                 return (
-                  <AppText key={v} style={styles.num}>
-                    {readingLine(t, v, s)}
-                  </AppText>
+                  <View key={v} style={styles.reading}>
+                    <AppText style={[styles.num, styles.flex]}>
+                      {readingLine(t, v, s)}
+                    </AppText>
+                    {chart ? <Sparkline {...chart} /> : null}
+                  </View>
                 );
               })}
             </View>
@@ -246,7 +243,7 @@ export default function DoctorsBriefScreen() {
           <RefreshControl
             refreshing={brief.isRefetching}
             onRefresh={() => void brief.refetch()}
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }
       >
@@ -266,7 +263,7 @@ export default function DoctorsBriefScreen() {
               variant="secondary"
               disabled={!b}
               loading={making}
-              onPress={() => void sharePdf()}
+              onPress={() => void makePdf()}
             />
           </View>
         </View>
@@ -291,6 +288,7 @@ function Section({
   children: React.ReactNode;
   divider?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <View style={[styles.section, divider && styles.divider]}>
       <AppText variant="titleMd" accessibilityRole="header">
@@ -302,6 +300,7 @@ function Section({
 }
 
 function Bullet({ text }: { text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.bullet}>
       <AppText variant="small">•</AppText>
@@ -312,7 +311,7 @@ function Bullet({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -322,10 +321,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   sheet: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.xl,
   },
@@ -335,7 +331,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   metrics: {
     flexDirection: "row",
@@ -356,18 +352,24 @@ const styles = StyleSheet.create({
   divider: {
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   inset: {
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.sm,
     padding: Spacing.md,
     gap: Spacing.xs,
+  },
+  reading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    minHeight: 36,
   },
   bullet: {
     flexDirection: "row",
     gap: Spacing.sm,
   },
-});
+}));

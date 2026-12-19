@@ -2,10 +2,11 @@ import type { ParseKeys, TFunction } from 'i18next';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { AppText, Button, EmptyState, Icon, type IconName, Pill, Screen, Toast, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
 import { UNITS, formatReading } from '@/features/health/labels';
 import { retryEntry, sendWaiting } from '@/features/outbox/outbox';
@@ -14,6 +15,7 @@ import { dayTime } from '@/utils/date-labels';
 
 /** Entries saved on this phone that the family cannot see yet. */
 export default function WaitingScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const circles = useCircles();
   const entries = useMyEntries().filter((e) => e.state !== 'sent');
@@ -104,6 +106,8 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
       return { icon: 'medicine', text: t(e.body.status === 'TAKEN' ? 'outbox.given' : 'outbox.skipped', { name: e.body.name }) };
     case 'note':
       return { icon: 'notes', text: e.body.content };
+    case 'noteFile':
+      return { icon: e.body.kind === 'PHOTO' ? 'photo' : 'mic', text: t(e.body.kind === 'PHOTO' ? 'notes.files.photo' : 'notes.files.voice') };
     case 'vital':
       return {
         icon: 'health',
@@ -120,7 +124,7 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
   }
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flex: 1,
   },
@@ -128,19 +132,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
+    ...cardSurface(colors),
     gap: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   failed: {
-    borderColor: Colors.danger,
+    borderColor: colors.danger,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
   },
-});
+}));

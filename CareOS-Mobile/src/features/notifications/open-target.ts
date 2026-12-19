@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import type { NotificationType } from '@/api/notifications.api';
 import { useSessionStore } from '@/store/session-store';
 
-export type NotificationTarget = { type?: NotificationType | 'MEDICINE'; circleId?: string; taskId?: string | null; sosId?: string | null };
+export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE'; circleId?: string; taskId?: string | null; sosId?: string | null };
 
 /** Open the screen a notification is about, switching to that patient first. */
 export function openTarget({ type, circleId, taskId, sosId }: NotificationTarget, myCircleIds: string[]) {
@@ -18,6 +18,9 @@ export function openTarget({ type, circleId, taskId, sosId }: NotificationTarget
     case 'MEDICINE':
     case 'DOSE_MISSED':
       router.navigate('/medicines');
+      break;
+    case 'MEDICINE_NOTE':
+      router.push({ pathname: '/note/add', params: { category: 'MEDICATION_OBSERVATION' } });
       break;
     case 'TASK_ASSIGNED':
       if (taskId) router.push({ pathname: '/task/[id]', params: { id: taskId } });

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { AppText, Button, Icon } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { EMERGENCY_NUMBER } from '@/features/sos/contacts';
 import { useOpenSos, useSosContacts } from '@/features/sos/use-sos';
 import { useSessionStore } from '@/store/session-store';
@@ -11,6 +12,7 @@ import { formatTimeOfDay } from '@/utils/time';
 
 /** Big red button. Opens a countdown first, so a wrong tap can be stopped. */
 export function SosButton() {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Pressable
@@ -31,6 +33,7 @@ export function SosButton() {
 
 /** Shown on Home while somebody in this family needs help. */
 export function SosBanner({ circleId }: { circleId: string }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const myId = useSessionStore((s) => s.user?.id);
   const { data } = useOpenSos(circleId);
@@ -59,6 +62,7 @@ export function SosBanner({ circleId }: { circleId: string }) {
 
 /** 112 first, then the family. Phone calls work without internet. */
 export function SosCalls() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const contacts = useSosContacts();
   const call = (phone: string) => void Linking.openURL(`tel:${phone}`);
@@ -78,7 +82,7 @@ export function SosCalls() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -88,12 +92,12 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     padding: Spacing.lg,
     borderRadius: Radius.lg,
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
   pressed: {
-    backgroundColor: Colors.onDangerSoft,
+    backgroundColor: colors.onDangerSoft,
   },
   calls: {
     gap: Spacing.sm,
   },
-});
+}));

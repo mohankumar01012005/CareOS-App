@@ -7,10 +7,12 @@ import type { CircleSummary } from '@/api/circles.api';
 import type { CareNote, CareTask, TodaySchedule, TodayTasks, VitalAlert } from '@/api/today.api';
 import { AppText, Button, Icon, type IconName, Pill, ProgressBar } from '@/components/ui';
 import { ROLE_ICONS } from '@/constants/roles';
-import { Colors, Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { ageFromDob } from '@/features/circles/use-circles';
 import { TASK_ICONS } from '@/features/tasks/labels';
 import type { DueDose } from '@/features/today/use-today';
+import { photoUri } from '@/utils/photo';
 import { clockToMinutes, formatClock, formatTimeOfDay, nowMinutes, timeAgo } from '@/utils/time';
 
 // ---------------------------------------------------------------------------
@@ -27,21 +29,22 @@ export function initials(name?: string | null) {
     .join('');
 }
 
+/** Round photo of a person. The initials stay underneath: seen while it loads, without internet, or without a photo. */
 export function Avatar({ name, photo, size }: { name?: string | null; photo?: string | null; size: number }) {
+  const styles = useStyles();
+  const uri = photoUri(photo);
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
-      {photo ? (
-        <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" />
-      ) : (
-        <AppText variant={size >= 56 ? 'heading' : 'labelMd'} color="onPrimarySoft">
-          {initials(name)}
-        </AppText>
-      )}
+      <AppText variant={size >= 56 ? 'heading' : 'labelMd'} color="onPrimarySoft">
+        {initials(name)}
+      </AppText>
+      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}
     </View>
   );
 }
 
 function CardShell({ children, onPress, label }: { children: ReactNode; onPress?: () => void; label?: string }) {
+  const styles = useStyles();
   if (onPress) {
     return (
       <Pressable
@@ -57,8 +60,10 @@ function CardShell({ children, onPress, label }: { children: ReactNode; onPress?
 }
 
 function CardMessage({ loading, error, text }: { loading?: boolean; error?: boolean; text?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
-  if (loading) return <ActivityIndicator color={Colors.primary} style={styles.spinner} />;
+  if (loading) return <ActivityIndicator color={colors.primary} style={styles.spinner} />;
   return (
     <AppText variant="small" color="textSecondary">
       {error ? t('today.loadError') : text}
@@ -71,6 +76,7 @@ function CardMessage({ loading, error, text }: { loading?: boolean; error?: bool
 // ---------------------------------------------------------------------------
 
 export function PatientSummary({ circle }: { circle: CircleSummary }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const r = circle.careRecipient;
   const name = r?.fullName ?? circle.name;
@@ -92,7 +98,7 @@ export function PatientSummary({ circle }: { circle: CircleSummary }) {
         ) : null}
         {/* Under the name (not beside it) so long names and big text never break mid-word. */}
         <View style={styles.patientRole}>
-          <Pill tone="success" icon={ROLE_ICONS[circle.role]} label={t(`roles.${circle.role}`)} />
+          <Pill tone="primary" icon={ROLE_ICONS[circle.role]} label={t(`roles.${circle.role}`)} />
         </View>
       </View>
     </View>
@@ -133,6 +139,8 @@ export function alertDirection(a: VitalAlert): 'high' | 'low' | 'check' {
 }
 
 export function AlertBanner({ alert, onPress }: { alert: VitalAlert; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const critical = alert.alertSeverity === 'CRITICAL';
   const fg: ColorName = critical ? 'onDangerSoft' : 'onWarningSoft';
@@ -147,8 +155,8 @@ export function AlertBanner({ alert, onPress }: { alert: VitalAlert; onPress: ()
       style={[
         styles.banner,
         critical
-          ? { backgroundColor: Colors.dangerSoft, borderColor: 'rgba(192,57,43,0.3)' }
-          : { backgroundColor: Colors.warningSoft, borderColor: 'rgba(217,138,0,0.3)' },
+          ? { backgroundColor: colors.dangerSoft, borderColor: colors.dangerBorder }
+          : { backgroundColor: colors.warningSoft, borderColor: colors.warningBorder },
       ]}>
       <View style={styles.bannerText}>
         <Icon name={critical ? 'error' : 'warning'} size={24} color={fg} />
@@ -171,6 +179,7 @@ export function AlertBanner({ alert, onPress }: { alert: VitalAlert; onPress: ()
 // ---------------------------------------------------------------------------
 
 export function LowStockChip({ name, daysLeft, onPress }: { name: string; daysLeft: number | null; onPress: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const text = daysLeft === null ? t('today.lowStock', { name }) : t('today.daysLeft', { name, count: daysLeft });
   return (
@@ -190,6 +199,8 @@ export function LowStockChip({ name, daysLeft, onPress }: { name: string; daysLe
 export type QuickAction = { key: string; icon: IconName; label: string; tone: 'primary' | 'accent'; onPress: () => void };
 
 export function QuickActions({ title, actions }: { title: string; actions: QuickAction[] }) {
+  const colors = useColors();
+  const styles = useStyles();
   if (!actions.length) return null;
   return (
     <View style={styles.section}>
@@ -203,7 +214,7 @@ export function QuickActions({ title, actions }: { title: string; actions: Quick
             accessibilityLabel={a.label}
             style={({ pressed }) => [styles.actionTile, pressed && styles.pressed]}>
             <View
-              style={[styles.actionIcon, { backgroundColor: a.tone === 'accent' ? Colors.accentSoft : Colors.primarySoft }]}>
+              style={[styles.actionIcon, { backgroundColor: a.tone === 'accent' ? colors.accentSoft : colors.primarySoft }]}>
               <Icon name={a.icon} size={22} color={a.tone === 'accent' ? 'onAccentSoft' : 'onPrimarySoft'} />
             </View>
             <AppText variant="labelSm" align="center" numberOfLines={2}>
@@ -244,6 +255,7 @@ export function MedicinesCard({
   onGive: (dose: DueDose) => void;
   onOpen: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const total = schedule?.summary.totalScheduledCount ?? 0;
   const given = schedule?.summary.totalCompletedCount ?? 0;
@@ -345,6 +357,7 @@ export function TasksCard({
   error: boolean;
   onSeeAll: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const total = (tasks?.summary.totalCount ?? 0) - (tasks?.summary.cancelledCount ?? 0);
   const done = tasks?.summary.completedCount ?? 0;
@@ -417,6 +430,7 @@ export function TasksCard({
 // ---------------------------------------------------------------------------
 
 export function HandoverCard({ note, onPress }: { note: CareNote; onPress: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const shift = note.shift && note.shift !== 'none' ? t(`today.note.shift.${note.shift}`) : t('today.note.latest');
   const time = formatTimeOfDay(note.createdAt);
@@ -433,17 +447,14 @@ export function HandoverCard({ note, onPress }: { note: CareNote; onPress: () =>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   flex: {
     flex: 1,
@@ -455,9 +466,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   avatar: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -494,9 +505,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: 'rgba(217,138,0,0.3)',
+    borderColor: colors.warningBorder,
   },
   section: {
     gap: Spacing.sm,
@@ -506,16 +517,13 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   actionTile: {
+    ...cardSurface(colors),
     flex: 1,
     minHeight: 84,
     padding: Spacing.sm,
     gap: Spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
   },
   actionIcon: {
     width: 40,
@@ -539,9 +547,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.sm,
   },
   doneRow: {
@@ -550,7 +558,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: Spacing.md,
     minHeight: TouchTarget.min,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
     borderRadius: Radius.sm,
   },
   taskRow: {
@@ -561,6 +569,6 @@ const styles = StyleSheet.create({
   },
   taskDivider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
-});
+}));

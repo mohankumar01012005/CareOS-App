@@ -1,5 +1,5 @@
 import type { Baseline, VitalReading } from '@/api/health.api';
-import type { Note, NoteCategory, NoteUrgency } from '@/api/notes.api';
+import type { Note, NoteCategory, NoteFile, NoteUrgency } from '@/api/notes.api';
 import type { CareTask, PersonRef, ScheduleItem, TodaySchedule, TodayTasks, VitalType } from '@/api/today.api';
 import { classify, isVitalTab } from '@/features/health/labels';
 
@@ -99,7 +99,18 @@ export function withNotes(
     )
     .map(({ id, at, body, state }): Note => ({ ...body, id, createdAt: at, author: person(me), waiting: state !== 'sent' }))
     .reverse();
-  return mine.length ? { notes: [...mine, ...feed.notes], total: feed.total + mine.length } : feed;
+  const files = only(entries, 'noteFile');
+  if (!mine.length && !files.length) return feed;
+  return { notes: [...mine, ...feed.notes].map((n) => withFiles(n, files)), total: feed.total + mine.length };
+}
+
+/** Photos and voice messages of this note that are still being sent. */
+function withFiles(note: Note, entries: Entry<'noteFile'>[]): Note {
+  const saved = new Set((note.files ?? []).map((f) => f.id));
+  const mine = entries
+    .filter((e) => e.body.noteId === note.id && !saved.has(e.id))
+    .map(({ id, body }): NoteFile => ({ id, kind: body.kind, mimeType: body.mimeType, durationSeconds: body.durationSeconds, localName: body.fileName }));
+  return mine.length ? { ...note, files: [...(note.files ?? []), ...mine] } : note;
 }
 
 export function withReadings(

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useSpeaker } from '@/features/speech/use-speaker';
 import { useSettingsStore } from '@/store/settings-store';
 
@@ -15,6 +16,7 @@ type Props = {
 
 /** 🔊 "Listen" — reads the screen's key text aloud. Hidden when Read aloud is off in More. */
 export function SpeakButton({ text, large }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const enabled = useSettingsStore((s) => s.readAloud);
   const { speaking, toggle } = useSpeaker();
@@ -37,7 +39,7 @@ export function SpeakButton({ text, large }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   button: {
     minHeight: TouchTarget.min,
     flexDirection: 'row',
@@ -47,8 +49,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   large: {
     minHeight: 64,
@@ -56,9 +58,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   on: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   pressed: {
     opacity: 0.8,
   },
-});
+}));

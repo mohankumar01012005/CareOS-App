@@ -5,12 +5,14 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import { PatientCard } from '@/components/circle/PatientCard';
 import { AppText, Button, ErrorState, LoadingState, Screen, ScreenHeader } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
 import { useSessionStore } from '@/store/session-store';
 
 /** "Whose care do you want to see?" — shown when the user belongs to more than one circle. */
 export default function ChooseCircleScreen() {
+  const colors = useColors();
   const { t } = useTranslation();
   const circles = useCircles();
   const activeCircleId = useSessionStore((s) => s.activeCircleId);
@@ -26,7 +28,7 @@ export default function ChooseCircleScreen() {
   return (
     <Screen
       refreshControl={
-        <RefreshControl refreshing={circles.isRefetching} onRefresh={() => void circles.refetch()} colors={[Colors.primary]} />
+        <RefreshControl refreshing={circles.isRefetching} onRefresh={() => void circles.refetch()} colors={[colors.primary]} />
       }
       footer={
         <>

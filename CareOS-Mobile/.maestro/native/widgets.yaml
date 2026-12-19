@@ -1,0 +1,74 @@
+# Home screen widgets. They do not exist in Expo Go: this flow needs the app itself on the emulator
+# (a debug build, see TESTING.md). Run it with: npm run e2e:native -- widgets
+appId: com.careos.app
+name: Home screen widgets - next medicine and next work, tap opens the app, empty after logout
+tags: [native]
+---
+- runScript: ../subflows/reset-data.js
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 180000
+- tapOn: "English"
+# The first tap can get lost while the app is still loading.
+- tapOn:
+    text: "Continue"
+    retryTapIfNoChange: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: ../subflows/dismiss-popups.yaml
+# Put "Next medicine" on the home screen (Pixel launcher), unless an earlier run already did.
+- pressKey: Home
+- runFlow:
+    when:
+      notVisible: ".*Next medicine.*"
+    commands:
+      - longPressOn:
+          point: 50%,42%
+      - tapOn: "Widgets"
+      - tapOn: "Search"
+      - inputText: "CareOS"
+      - tapOn: "Next medicine • .*Next work.*"
+      - tapOn:
+          text: "3 × 2"
+          index: 0
+      - tapOn: "Add"
+      - pressKey: Home
+- extendedWaitUntil:
+    visible: ".*Metformin 500mg.*"
+    timeout: 60000
+- assertVisible: "Now • .*"
+- takeScreenshot: widget-due
+# A tap opens the Medicines tab. After giving it, the widget moves on to the night medicine.
+- tapOn: ".*Metformin 500mg.*"
+- extendedWaitUntil:
+    visible: "Mark Metformin as given"
+    timeout: 60000
+- tapOn: "Mark Metformin as given"
+- extendedWaitUntil:
+    notVisible: "UNDO"
+    timeout: 20000
+- pressKey: Home
+- extendedWaitUntil:
+    visible: ".*Amlodipine 5mg.*"
+    timeout: 60000
+- assertVisible: "Today • 11:45 PM"
+- takeScreenshot: widget-next
+# Logging out takes everything about the patient off the home screen.
+- launchApp:
+    stopApp: false
+- runFlow: ../subflows/logout.yaml
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "Log in to CareOS to see this"
+    timeout: 60000
+- assertNotVisible: ".*Amlodipine.*"

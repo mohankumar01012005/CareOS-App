@@ -1,22 +1,25 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { AppText, Button, Icon, Screen, type IconName } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { Illustration, type IllustrationName } from '@/components/illustrations/Illustration';
+import { AppText, Button, Icon, Screen } from '@/components/ui';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings-store';
 
-type Slide = { key: 'meds' | 'family' | 'health'; icon: IconName; badge: IconName; bg: ColorName; fg: ColorName };
+type Slide = { key: 'meds' | 'family' | 'health'; art: IllustrationName };
 
 const SLIDES: Slide[] = [
-  { key: 'meds', icon: 'medicine', badge: 'check', bg: 'successSoft', fg: 'onSuccessSoft' },
-  { key: 'family', icon: 'family', badge: 'notes', bg: 'primarySoft', fg: 'primary' },
-  { key: 'health', icon: 'health', badge: 'folder', bg: 'accentSoft', fg: 'onAccentSoft' },
+  { key: 'meds', art: 'medicines' },
+  { key: 'family', art: 'family' },
+  { key: 'health', art: 'health' },
 ];
 
 /** 3 simple welcome slides after choosing the language (fresh install only). Skippable. */
 export default function IntroScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const setSeenIntro = useSettingsStore((s) => s.setSeenIntro);
   const [index, setIndex] = useState(0);
@@ -53,11 +56,8 @@ export default function IntroScreen() {
       </View>
 
       <View style={styles.body} accessibilityLiveRegion="polite">
-        <View style={[styles.art, { backgroundColor: Colors[slide.bg] }]}>
-          <Icon name={slide.icon} size={88} color={slide.fg} />
-          <View style={styles.badge}>
-            <Icon name={slide.badge} size={30} color="primary" />
-          </View>
+        <View style={styles.art}>
+          <Illustration name={slide.art} width={280} />
         </View>
         <AppText variant="title" align="center" accessibilityRole="header">
           {t(`intro.${slide.key}.title`)}
@@ -76,7 +76,7 @@ export default function IntroScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   top: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -101,25 +101,7 @@ const styles = StyleSheet.create({
   },
   art: {
     alignSelf: 'center',
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: Spacing.md,
-  },
-  badge: {
-    position: 'absolute',
-    right: 14,
-    bottom: 14,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   dots: {
     flexDirection: 'row',
@@ -131,10 +113,10 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   dotOn: {
     width: 28,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
-});
+}));

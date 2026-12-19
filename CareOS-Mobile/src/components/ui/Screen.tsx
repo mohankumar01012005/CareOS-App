@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import { ScrollView, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 type ScreenProps = {
   children: ReactNode;
@@ -28,6 +29,7 @@ export function Screen({
   edges = ['top', 'left', 'right', 'bottom'],
   gap = Spacing.lg,
 }: ScreenProps) {
+  const styles = useStyles();
   const content = <View style={[styles.content, { gap }]}>{children}</View>;
 
   return (
@@ -48,10 +50,10 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   safe: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.lg,
     gap: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.background,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
   },
-});
+}));

@@ -1,9 +1,10 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
-import { Colors, Spacing, TouchTarget } from '@/constants/theme';
+import { Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 export const TAB_ICONS: Record<string, IconName> = {
   home: 'today',
@@ -15,6 +16,7 @@ export const TAB_ICONS: Record<string, IconName> = {
 
 /** Bottom navigation (kit): white bar, sand line on top, 5 equal tabs, active tab in teal. */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -49,12 +51,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
     paddingHorizontal: Spacing.xs,
     paddingTop: Spacing.xs,
   },
@@ -65,4 +67,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.xs,
   },
-});
+}));

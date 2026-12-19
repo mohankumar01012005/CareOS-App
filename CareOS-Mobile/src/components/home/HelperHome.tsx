@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getErrorMessageKey } from '@/api/errors';
@@ -20,7 +20,8 @@ import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Icon, Pill, Toast } from '@/components/ui';
-import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
 import { TASK_ICONS } from '@/features/tasks/labels';
@@ -46,6 +47,8 @@ function doseDueNow(dose: DueDose) {
  * medicines to give, the work given to them, write a note, record BP / sugar, call the family.
  */
 export function HelperHome() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const me = useSessionStore((s) => s.user);
@@ -106,8 +109,8 @@ export function HelperHome() {
           <RefreshControl
             refreshing={today.isRefetching}
             onRefresh={() => void today.refetchAll()}
-            colors={[Colors.primary]}
-            tintColor={Colors.primary}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }>
         <View style={styles.content}>
@@ -279,6 +282,7 @@ function SectionHeader({
   subtitle?: string;
   onSeeAll: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.header}>
@@ -301,6 +305,7 @@ function SectionHeader({
 }
 
 function AllDone({ text }: { text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.allDone}>
       <Icon name="check" size={22} color="success" />
@@ -311,8 +316,8 @@ function AllDone({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
+const useStyles = makeStyles((colors) => ({
+  safe: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   content: {
     width: '100%',
@@ -324,10 +329,7 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -335,14 +337,14 @@ const styles = StyleSheet.create({
   seeAll: { minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.xs },
   flex: { flex: 1, flexShrink: 1 },
   row: { gap: Spacing.sm },
-  divider: { borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: Spacing.md },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.md },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   allDone: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
-});
+}));

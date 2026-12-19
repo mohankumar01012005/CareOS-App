@@ -108,8 +108,20 @@ export type DoctorsBrief = {
     allergies?: string[];
   };
   vitalSummary: Partial<
-    Record<VitalType, { count: number; latest: Measurements; latestRecordedAt: string; abnormalCount: number }>
+    Record<
+      VitalType,
+      {
+        count: number;
+        latest: Measurements;
+        latestRecordedAt: string;
+        abnormalCount: number;
+        /** The last readings, oldest first, for the mini chart. Missing on older servers. */
+        points?: { recordedAt: string; measurements: Measurements; isAbnormal: boolean }[];
+      }
+    >
   >;
+  /** The patient's normal ranges (shown behind the mini charts). */
+  baseline?: Baseline;
   abnormalAlerts: (TrendPoint & { vitalType: VitalType; abnormalReasons?: string[] })[];
   symptoms: {
     activeCount: number;

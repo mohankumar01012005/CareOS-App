@@ -3,7 +3,7 @@ import type { PersonRef } from './today.api';
 
 /**
  * Duty notes / shift handover (`server/src/controllers/careNote.controller.js`).
- * Notes have no photo field on the backend yet, so photos are not sent.
+ * Photos and voice messages are added after the note, one request each (`noteFile.controller.js`).
  */
 
 export const NOTE_CATEGORIES = [
@@ -39,6 +39,17 @@ export type VitalsSnapshot = {
 
 export type DietMood = { appetite?: Appetite | null; mood?: Mood | null; bowelMovement?: Bowel | null };
 
+export type NoteFileKind = 'PHOTO' | 'VOICE';
+
+export type NoteFile = {
+  id: string;
+  kind: NoteFileKind;
+  mimeType: string;
+  durationSeconds?: number | null;
+  /** Still on this phone, under this name (features/notes/files.ts). */
+  localName?: string;
+};
+
 export type Note = {
   /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
   editVersion?: number;
@@ -57,6 +68,7 @@ export type Note = {
   createdAt: string;
   editedAt?: string | null;
   editedBy?: PersonRef;
+  files?: NoteFile[];
   /** Still on this phone, not on the server yet (features/outbox). */
   waiting?: boolean;
 };
@@ -121,6 +133,34 @@ export async function pinNote(circleId: string, noteId: string, isPinned: boolea
 
 export function deleteNote(circleId: string, noteId: string) {
   return apiRequest<{ noteId: string }>(`${base(circleId)}/${noteId}`, { method: 'DELETE' });
+}
+
+/** Multipart upload; `id` is made by the phone, so sending twice saves the file once. */
+export async function addNoteFile(
+  circleId: string,
+  noteId: string,
+  file: { id: string; uri: string; name: string; mimeType: string; durationSeconds?: number },
+) {
+  const form = new FormData();
+  // React Native's FormData takes { uri, name, type } for files (sent via XHR in client.ts).
+  form.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+  form.append('id', file.id);
+  if (file.durationSeconds) form.append('durationSeconds', String(file.durationSeconds));
+  const data = await apiRequest<{ note: Note }>(`${base(circleId)}/${noteId}/files`, {
+    method: 'POST',
+    body: form,
+    timeoutMs: 120_000, // photos take a while on 2G/3G
+  });
+  return data.note;
+}
+
+/** A link that works for 15 minutes. */
+export function getNoteFileLink(circleId: string, noteId: string, fileId: string) {
+  return apiRequest<{ url: string; expiresAt: string }>(`${base(circleId)}/${noteId}/files/${fileId}`);
+}
+
+export function deleteNoteFile(circleId: string, noteId: string, fileId: string) {
+  return apiRequest<unknown>(`${base(circleId)}/${noteId}/files/${fileId}`, { method: 'DELETE' });
 }
 
 /** Has this person already tapped "Seen ✓" on the note? */

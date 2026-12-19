@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '/' | '.' | 'back';
 
@@ -11,6 +12,7 @@ export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' |
  * `special` is the bottom-left key: "/" (next box, for BP) or "." (decimals).
  */
 export function NumberPad({ onKey, special }: { onKey: (key: PadKey) => void; special: '/' | '.' | null }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const keys: (PadKey | null)[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', special, '0', 'back'];
   return (
@@ -39,34 +41,31 @@ export function NumberPad({ onKey, special }: { onKey: (key: PadKey) => void; sp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
   key: {
+    ...cardSurface(colors),
     flexBasis: '31%',
     flexGrow: 1,
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
   },
   empty: {
     borderWidth: 0,
     backgroundColor: 'transparent',
   },
   muted: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   pressed: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   digit: {
     fontVariant: ['tabular-nums'],
   },
-});
+}));

@@ -1,21 +1,24 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { usePathname } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
+import { getErrorMessageKey } from '@/api/errors';
 import { getTodaySchedule, listMedications } from '@/api/today.api';
 import { useCircles } from '@/features/circles/use-circles';
 import { withDoses } from '@/features/outbox/overlay';
 import { useMyEntries } from '@/features/outbox/store';
 import { todayKeys } from '@/features/today/use-today';
+import { useLocalDay } from '@/hooks/use-local-day';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { localDateString } from '@/utils/time';
 
-import { clearAllNotifications, notificationsSupported, registerForPush, setupChannels, usePermissionStore } from './device';
+import { ADD_NOTE, GIVEN } from './actions';
+import { clearAllNotifications, notificationsSupported, registerForPush, setupChannels, setupQuickActions, usePermissionStore } from './device';
 import { openTarget, type NotificationTarget } from './open-target';
+import { canStillMark, markGiven, type ReminderData } from './quick-actions';
 import { planReminders, remindsByDefault, syncReminders } from './reminders';
 import { notificationKeys, useMarkRead } from './use-notifications';
 
@@ -37,6 +40,9 @@ function Manager() {
     // Without our channels Android uses a default one, so a failure here must not stop anything else.
     setupChannels(t).catch((error) => {
       if (__DEV__) console.log('[notifications] channels not created:', error);
+    });
+    setupQuickActions(t).catch((error) => {
+      if (__DEV__) console.log('[notifications] buttons not created:', error);
     });
   }, [t, i18n.language]);
 
@@ -67,9 +73,10 @@ function Manager() {
 function useMedicineReminders(active: boolean) {
   const { t, i18n } = useTranslation();
   const setting = useSettingsStore((s) => s.medicineReminders);
+  const sound = useSettingsStore((s) => s.reminderSound);
   const onTime = usePermissionStore((s) => s.onTime);
   const circles = useCircles();
-  const today = useToday();
+  const today = useLocalDay();
   const entries = useMyEntries();
 
   const mine = (circles.data ?? []).filter((c) => active && (setting ?? remindsByDefault(c.role)));
@@ -87,6 +94,7 @@ function useMedicineReminders(active: boolean) {
         circleId: c.id,
         patientName: c.careRecipient?.fullName ?? c.name,
         medications: medications[i].data ?? [],
+        role: c.role,
         // A dose marked without internet must not ring either.
         today: schedules[i].data && withDoses(schedules[i].data, entries.filter((e) => e.circleId === c.id), null),
       }))
@@ -95,24 +103,13 @@ function useMedicineReminders(active: boolean) {
   const signature = sources ? JSON.stringify(sources) : null;
 
   useEffect(() => {
-    if (signature && onTime !== null) void syncReminders(planReminders(JSON.parse(signature)), t, onTime);
-  }, [signature, today, t, i18n.language, onTime]);
-}
-
-/** Today's date, updated when the app is opened again on another day. */
-function useToday() {
-  const [today, setToday] = useState(() => localDateString());
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') setToday(localDateString());
-    });
-    return () => sub.remove();
-  }, []);
-  return today;
+    if (signature && onTime !== null) void syncReminders(planReminders(JSON.parse(signature)), t, onTime, sound);
+  }, [signature, today, t, i18n.language, onTime, sound]);
 }
 
 /** A notification arrived while the app is open, or the user tapped one. */
 function useIncoming(signedIn: boolean) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const circles = useCircles();
   const circleIds = useMemo(() => circles.data?.map((c) => c.id), [circles.data]);
@@ -135,7 +132,8 @@ function useIncoming(signedIn: boolean) {
   const ready = signedIn && !!circleIds && pathname !== '/';
   useEffect(() => {
     if (!ready || !circleIds || !response) return;
-    const key = `${response.notification.request.identifier}|${response.notification.date}`;
+    const { identifier } = response.notification.request;
+    const key = `${identifier}|${response.notification.date}|${response.actionIdentifier}`;
     if (handled.current === key) return;
     handled.current = key;
 
@@ -145,7 +143,24 @@ function useIncoming(signedIn: boolean) {
       const { circleId } = data;
       void queryClient.invalidateQueries({ predicate: (q) => q.queryKey.includes(circleId) });
     }
-    openTarget(data, circleIds);
     Notifications.clearLastNotificationResponse();
-  }, [ready, circleIds, response, markRead, queryClient]);
+
+    // The buttons under a medicine reminder. Unlike a tap on the text, they do not remove it.
+    const action = response.actionIdentifier;
+    if (action === GIVEN || action === ADD_NOTE) void Notifications.dismissNotificationAsync(identifier);
+    if (action === ADD_NOTE) {
+      openTarget({ ...data, type: 'MEDICINE_NOTE' }, circleIds);
+      return;
+    }
+    openTarget(data, circleIds);
+    if (action !== GIVEN) return;
+    const reminder = data as ReminderData;
+    if (!canStillMark(reminder.at)) {
+      Alert.alert(t('notif.tooOldTitle'), t('notif.tooOld'));
+      return;
+    }
+    void markGiven(reminder).then((error) => {
+      if (error) Alert.alert(t('notif.notSavedTitle'), t(getErrorMessageKey(error)));
+    });
+  }, [ready, circleIds, response, markRead, queryClient, t]);
 }

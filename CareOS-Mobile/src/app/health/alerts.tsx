@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { VitalAlert } from '@/api/today.api';
 import { alertDirection, alertValue } from '@/components/home/TodayCards';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useAlerts } from '@/features/health/use-health';
 import { useShowMore } from '@/hooks/use-show-more';
@@ -17,6 +18,8 @@ type Filter = 'all' | 'CRITICAL';
 
 /** Health alerts: every abnormal reading, newest first. Tap one to see its trend. */
 export default function HealthAlertsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const alerts = useAlerts(circle?.id ?? '');
@@ -50,7 +53,7 @@ export default function HealthAlertsScreen() {
     <Screen
       header={header}
       footer={can.recordVitals ? <Button title={t('alerts.record')} icon="add" onPress={() => router.push('/health/record')} /> : undefined}
-      refreshControl={<RefreshControl refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[Colors.primary]} />}>
+      refreshControl={<RefreshControl refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[colors.primary]} />}>
       <AppText color="textSecondary">{t('alerts.intro')}</AppText>
 
       {all.length ? (
@@ -81,6 +84,8 @@ export default function HealthAlertsScreen() {
 }
 
 function AlertRow({ alert }: { alert: VitalAlert }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const critical = alert.alertSeverity === 'CRITICAL';
   const title = t(`today.alert.${alertDirection(alert)}`, { vital: t(`vitals.${alert.vitalType}`) });
@@ -92,7 +97,7 @@ function AlertRow({ alert }: { alert: VitalAlert }) {
       accessibilityRole="button"
       accessibilityLabel={[title, value, dayTime(t, alert.recordedAt)].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.card, critical ? styles.critical : styles.warning, pressed && styles.pressed]}>
-      <View style={[styles.iconBox, { backgroundColor: critical ? Colors.dangerSoft : Colors.warningSoft }]}>
+      <View style={[styles.iconBox, { backgroundColor: critical ? colors.dangerSoft : colors.warningSoft }]}>
         <Icon name={critical ? 'error' : 'warning'} size={26} color={critical ? 'onDangerSoft' : 'onWarningSoft'} />
       </View>
       <View style={styles.flex}>
@@ -110,7 +115,7 @@ function AlertRow({ alert }: { alert: VitalAlert }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -120,24 +125,21 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   card: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
     borderLeftWidth: 5,
   },
   critical: {
-    borderLeftColor: Colors.danger,
+    borderLeftColor: colors.danger,
   },
   warning: {
-    borderLeftColor: Colors.warning,
+    borderLeftColor: colors.warning,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   iconBox: {
     width: 48,
@@ -153,4 +155,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+}));

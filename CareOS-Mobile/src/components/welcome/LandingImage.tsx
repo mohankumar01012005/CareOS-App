@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Colors } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { WelcomeIllustration } from './WelcomeIllustration';
 
@@ -17,6 +17,8 @@ import { WelcomeIllustration } from './WelcomeIllustration';
 const LANDING_PHOTO: number | null = require('@/../assets/images/landing.jpg');
 
 export function LandingHero({ alt, height, children }: { alt: string; height: number; children?: ReactNode }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={[styles.hero, { height }]}>
       {LANDING_PHOTO ? (
@@ -44,12 +46,12 @@ export function LandingHero({ alt, height, children }: { alt: string; height: nu
         pointerEvents="none">
         <Defs>
           <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={Colors.background} stopOpacity={0.55} />
-            <Stop offset="0.18" stopColor={Colors.background} stopOpacity={0} />
-            <Stop offset="0.55" stopColor={Colors.background} stopOpacity={0} />
-            <Stop offset="0.78" stopColor={Colors.background} stopOpacity={0.7} />
-            <Stop offset="0.95" stopColor={Colors.background} stopOpacity={1} />
-            <Stop offset="1" stopColor={Colors.background} stopOpacity={1} />
+            <Stop offset="0" stopColor={colors.background} stopOpacity={0.55} />
+            <Stop offset="0.18" stopColor={colors.background} stopOpacity={0} />
+            <Stop offset="0.55" stopColor={colors.background} stopOpacity={0} />
+            <Stop offset="0.78" stopColor={colors.background} stopOpacity={0.7} />
+            <Stop offset="0.95" stopColor={colors.background} stopOpacity={1} />
+            <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height={height} fill="url(#fade)" />
@@ -60,11 +62,11 @@ export function LandingHero({ alt, height, children }: { alt: string; height: nu
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   hero: {
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   // Stops 2px short of the bottom so no thin line of photo shows under the fade.
   photo: {
@@ -86,4 +88,4 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingBottom: 32,
   },
-});
+}));

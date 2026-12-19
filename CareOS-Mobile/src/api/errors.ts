@@ -74,6 +74,8 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   HAND_OVER_FIRST: 'account.handOverFirst',
   ACCOUNT_DELETE_FAILED: 'account.deleteFailed',
   FILE_TOO_LARGE: 'docs.tooBig',
+  TOO_MANY_FILES: 'errors.tooManyFiles',
+  FILE_NOT_FOUND: 'errors.fileGone',
   UNSUPPORTED_FILE_TYPE: 'errors.fileType',
   DANGEROUS_FILE_TYPE: 'errors.fileType',
   CORRUPTED_OR_DISGUISED_FILE: 'errors.fileType',

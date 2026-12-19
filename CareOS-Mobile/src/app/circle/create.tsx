@@ -2,12 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { createCircle, type BloodGroup, type CreateCircleInput, type Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Button, Chip, Input, Notice, Screen, ScreenHeader } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone } from '@/features/auth/schemas';
 import {
   BLOOD_GROUP_OPTIONS,
@@ -25,6 +26,7 @@ const STEPS = 3;
 
 /** "Add a patient": 3 short steps. Only the patient's name is required. */
 export default function CreateCircleScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
@@ -289,7 +291,7 @@ export default function CreateCircleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   progressRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -298,10 +300,10 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   progressBarActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   section: {
     gap: Spacing.md,
@@ -311,4 +313,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));
