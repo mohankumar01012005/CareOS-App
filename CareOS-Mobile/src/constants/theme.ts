@@ -8,7 +8,7 @@
  * - Noto Sans everywhere (crisp Latin; Android falls back to Noto Devanagari for Hindi).
  */
 
-export const Colors = {
+export const LightColors = {
   // Brand
   primary: '#0F6B5C',
   primaryPressed: '#0A4F44', // "primary-dark"
@@ -47,9 +47,68 @@ export const Colors = {
   onDangerSoft: '#8F251B',
   info: '#1D4ED8',
   infoSoft: '#E6EEFF',
+
+  // Thin borders around the matching soft background
+  primaryBorder: '#A4CAC3',
+  accentBorder: '#F1C894',
+  successBorder: '#B0D0BD',
+  warningBorder: '#F2D49C',
+  dangerBorder: '#E9B5B0',
+
+  // Messages that pop up over the page (toast)
+  inverse: '#1F2A2E',
+  onInverse: '#FFFFFF',
 } as const;
 
-export type ColorName = keyof typeof Colors;
+export type ColorName = keyof typeof LightColors;
+export type Palette = Readonly<Record<ColorName, string>>;
+
+/**
+ * The same names for dark mode. Strong colours are lighter here, so what is written on them
+ * (`onPrimary`) is dark. Components never pick a palette themselves: use `hooks/use-theme.ts`.
+ */
+export const DarkColors: Palette = {
+  primary: '#63C7B4',
+  primaryPressed: '#4FB3A0',
+  primarySoft: '#17352F',
+  onPrimarySoft: '#A5E3D6',
+  onPrimary: '#06231E',
+
+  accent: '#EBA451',
+  accentSoft: '#3A2A14',
+  onAccent: '#1F2A2E',
+  onAccentSoft: '#F6CB94',
+
+  background: '#11181A',
+  surface: '#1B2426',
+  surfaceMuted: '#253033',
+  border: '#364346',
+
+  text: '#ECEFEE',
+  textSecondary: '#A9B6B8',
+  textDisabled: '#76858A',
+
+  success: '#6CC592',
+  successSoft: '#183224',
+  onSuccessSoft: '#A8E3BF',
+  warning: '#EDAE3F',
+  warningSoft: '#38290F',
+  onWarningSoft: '#F5CF8E',
+  danger: '#F08A7E',
+  dangerSoft: '#40201D',
+  onDangerSoft: '#F9BDB5',
+  info: '#8FB0FF',
+  infoSoft: '#1D2A4A',
+
+  primaryBorder: '#326860',
+  accentBorder: '#785529',
+  successBorder: '#35654A',
+  warningBorder: '#775720',
+  dangerBorder: '#7E453F',
+
+  inverse: '#37464A',
+  onInverse: '#FFFFFF',
+};
 
 /** Noto Sans faces, loaded in the root layout. Use these instead of fontWeight (Android needs real faces). */
 export const Fonts = {
@@ -74,6 +133,14 @@ export const Radius = {
   lg: 16,
   pill: 999,
 } as const;
+
+/** The look of every card: white (or dark) surface, thin border, 12 dp corners. Padding is up to the card. */
+export const cardSurface = (colors: Palette) => ({
+  backgroundColor: colors.surface,
+  borderRadius: Radius.md,
+  borderWidth: 1,
+  borderColor: colors.border,
+});
 
 /**
  * Type scale from the design system (sizes in sp). Names map to the kit's tokens:

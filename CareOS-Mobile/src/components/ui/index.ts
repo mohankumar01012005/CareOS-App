@@ -1,4 +1,5 @@
 export { AppText } from './AppText';
+export { AppVersion } from './AppVersion';
 export { BottomSheet } from './BottomSheet';
 export { Button } from './Button';
 export { Card } from './Card';
@@ -9,7 +10,6 @@ export { FieldError, Input, PasswordInput } from './Input';
 export { SaveError, useFormReload } from './SaveError';
 export { Screen } from './Screen';
 export { EmptyState, ErrorState, LoadingState } from './States';
-export { StatusBadge, type Status } from './StatusBadge';
 export { Notice } from './Notice';
 export { ScreenHeader, TopBar } from './ScreenHeader';
 export { ShowMore } from './ShowMore';

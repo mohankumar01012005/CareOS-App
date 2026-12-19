@@ -5,11 +5,12 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { StatusBanner } from '@/components/outbox/StatusBanner';
-import { Colors } from '@/constants/theme';
+import { makeStyles, useColors, useIsDark } from '@/hooks/use-theme';
 import { LiveUpdates } from '@/features/live/LiveUpdates';
+import { HomeWidgets } from '@/features/widgets/HomeWidgets';
 import { NotificationsManager } from '@/features/notifications/NotificationsManager';
 import { OutboxManager } from '@/features/outbox/OutboxManager';
 import { useAppReady } from '@/hooks/use-settings-hydrated';
@@ -30,6 +31,9 @@ const FONTS = {
 };
 
 export default function RootLayout() {
+  const colors = useColors();
+  const styles = useStyles();
+  const dark = useIsDark();
   const ready = useAppReady();
   // If a font fails to load we still open the app with the system font rather than hang on the splash.
   const [fontsLoaded, fontError] = useFonts(FONTS);
@@ -45,16 +49,17 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <View style={styles.root}>
         <StatusBanner />
         <NotificationsManager />
         <OutboxManager />
         <LiveUpdates />
+        <HomeWidgets />
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: Colors.background },
+            contentStyle: { backgroundColor: colors.background },
           }}>
           {/* Open to everyone */}
           <Stack.Screen name="index" />
@@ -98,6 +103,9 @@ export default function RootLayout() {
             <Stack.Screen name="waiting" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="help" />
+            <Stack.Screen name="search" />
+            <Stack.Screen name="summary" />
+            <Stack.Screen name="open" />
             <Stack.Screen name="simple" />
             <Stack.Screen name="sos" />
             <Stack.Screen name="sos/[id]" />
@@ -108,9 +116,9 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
-});
+}));

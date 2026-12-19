@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, EmptyState, type IconName, Screen } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 /** Placeholder for a tab whose screens arrive in a later sprint. */
 export function ComingSoonTab({ title, icon, message }: { title: string; icon: IconName; message: string }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Screen
@@ -22,13 +24,13 @@ export function ComingSoonTab({ title, icon, message }: { title: string; icon: I
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: {
     minHeight: 48 + Spacing.md * 2,
     justifyContent: 'center',
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.background,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.background,
   },
-});
+}));

@@ -1,0 +1,24 @@
+appId: host.exp.exponent
+name: Last active - the family sees who uses the app now
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+# The helper uses the app first...
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- runFlow: subflows/logout.yaml
+# ...then Asha looks at the family list.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/circle/members
+- extendedWaitUntil:
+    visible: ".*Meena Kumari.*"
+    timeout: 20000
+- assertVisible: "Using the app now"
+- takeScreenshot: last-active

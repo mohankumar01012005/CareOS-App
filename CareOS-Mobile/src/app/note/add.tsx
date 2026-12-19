@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import {
@@ -20,10 +20,14 @@ import {
 } from '@/api/notes.api';
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
+import { AddFiles } from '@/components/notes/AddFiles';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
-import { Colors, Fonts, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift, typedText, vitalsLine } from '@/features/notes/labels';
+import { dropFile, type LocalNoteFile } from '@/features/notes/files';
+import { sendNoteFiles, useDeleteNoteFiles } from '@/features/notes/use-note-files';
 import { useCreateNote, useNote, useUpdateNote } from '@/features/notes/use-notes';
 import { localDateString } from '@/utils/time';
 
@@ -31,7 +35,7 @@ type ReadingKind = 'bp' | 'sugar' | 'spo2';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
 
-/** Add a duty note, or change one (`?id=`). */
+/** Add a duty note (`?category=` picks the kind), or change one (`?id=`). */
 export default function NoteScreen() {
   const { t } = useTranslation();
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
@@ -53,14 +57,17 @@ export default function NoteScreen() {
 
 /** Mostly taps, typing is optional (kit screen 7). */
 function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<void> }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const { circle, can } = useActiveCircle();
+  const { category: asked } = useLocalSearchParams<{ category?: string }>();
   const create = useCreateNote(circle?.id ?? '');
   const update = useUpdateNote(circle?.id ?? '');
   const [editVersion] = useState(note?.editVersion);
   const title = t(note ? 'notes.editTitle' : 'notes.addTitle');
 
-  const [category, setCategory] = useState<NoteCategory>(note?.category ?? 'HANDOVER');
+  const [category, setCategory] = useState<NoteCategory>(note?.category ?? ADD_CATEGORIES.find((c) => c === asked) ?? 'HANDOVER');
   const [shift, setShift] = useState<NoteShift>(note ? (note.shift ?? 'none') : currentShift());
   const [urgency, setUrgency] = useState<NoteUrgency>(note?.urgency ?? 'NORMAL');
   const [appetite, setAppetite] = useState<Appetite | null>(note?.dietMood?.appetite ?? null);
@@ -70,6 +77,20 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   const [text, setText] = useState(() => (note ? typedText(note, ['en', 'hi'].map((l) => i18n.getFixedT(l))) : ''));
   const [reading, setReading] = useState<ReadingKind | null>(null);
   const [tried, setTried] = useState(false);
+  const [files, setFiles] = useState<LocalNoteFile[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const removeFiles = useDeleteNoteFiles(circle?.id ?? '');
+
+  // Leaving without saving: the picked photos and recordings are not needed.
+  const unsaved = useRef<LocalNoteFile[]>([]);
+  useEffect(() => {
+    unsaved.current = files;
+  }, [files]);
+  useEffect(() => () => unsaved.current.forEach((f) => dropFile(f.fileName)), []);
+  const sendFiles = (noteId: string) => {
+    unsaved.current = [];
+    sendNoteFiles(circle?.id ?? '', noteId, files);
+  };
 
   const toggle = <T,>(cur: T | null, v: T, set: (x: T | null) => void) => set(cur === v ? null : v);
 
@@ -81,8 +102,10 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   ]
     .filter(Boolean)
     .join(' • ');
+  const kinds = [...files, ...(note?.files ?? []).filter((f) => !removed.includes(f.id))].map((f) => f.kind);
+  const fileText = kinds.includes('VOICE') ? t('notes.files.voice') : kinds.length ? t('notes.files.photo') : '';
   const hasVitals = !!(vitals.bpSystolic || vitals.bloodSugar || vitals.spO2);
-  const content = text.trim() || autoText || (hasVitals ? t('notes.readingsOnly') : '');
+  const content = text.trim() || autoText || (hasVitals ? t('notes.readingsOnly') : '') || fileText;
   const empty = content.length < 2;
 
   const save = () => {
@@ -91,7 +114,14 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
     if (note) {
       update.mutate(
         { id: note.id, editVersion, content, category, shift, urgency, dietMood: { appetite, mood, bowelMovement: bowel } },
-        { onSuccess: goBack },
+        {
+          onSuccess: () => {
+            sendFiles(note.id);
+            setFiles([]);
+            if (!removed.length) return goBack();
+            removeFiles.mutate({ noteId: note.id, fileIds: removed }, { onSuccess: goBack });
+          },
+        },
       );
       return;
     }
@@ -106,7 +136,8 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
         vitalsSnapshot: hasVitals ? vitals : undefined,
       },
       {
-        onSuccess: ({ queued }) => {
+        onSuccess: ({ queued, id }) => {
+          sendFiles(id);
           goBack();
           if (queued && urgency === 'URGENT') Alert.alert(t('outbox.notToldTitle'), t('outbox.notToldNote'));
         },
@@ -126,7 +157,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
     <Screen
       header={<TopBar title={title} onBack={goBack} />}
       gap={Spacing.xl}
-      footer={<Button title={t(note ? 'notes.saveChanges' : 'notes.save')} icon="check" loading={create.isPending || update.isPending} onPress={save} />}>
+      footer={<Button title={t(note ? 'notes.saveChanges' : 'notes.save')} icon="check" loading={create.isPending || update.isPending || removeFiles.isPending} onPress={save} />}>
       <Field label={t('notes.form.type')}>
         {ADD_CATEGORIES.map((c) => (
           <Chip key={c} label={t(`notes.categories.${c}`)} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
@@ -197,23 +228,24 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
           value={text}
           onChangeText={setText}
           placeholder={t('notes.form.textPlaceholder')}
-          placeholderTextColor={Colors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           multiline
           maxLength={3000}
           textAlignVertical="top"
           style={styles.textarea}
           accessibilityLabel={t('notes.form.text')}
         />
-        {note ? null : (
-          <View style={styles.twoCol}>
-            <SoonButton icon="mic" label={t('notes.form.voice')} />
-            <SoonButton icon="camera" label={t('notes.form.photo')} />
-          </View>
-        )}
       </View>
 
+      <AddFiles
+        files={files}
+        onChange={setFiles}
+        saved={(note?.files ?? []).filter((f) => !f.localName && !removed.includes(f.id))}
+        onRemoveSaved={(f) => setRemoved((ids) => [...ids, f.id])}
+      />
+
       {tried && empty ? <Notice tone="warning" message={t('notes.form.empty')} /> : null}
-      <SaveError error={create.error ?? update.error} onReload={onReload} />
+      <SaveError error={create.error ?? update.error ?? removeFiles.error} onReload={onReload} />
 
       <ReadingSheet
         kind={reading}
@@ -232,6 +264,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <AppText variant="labelMd">{label}</AppText>
@@ -241,6 +274,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function QuickRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.quickRow} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <AppText variant="labelMd" color="textSecondary">
@@ -252,8 +286,10 @@ function QuickRow({ label, children }: { label: string; children: React.ReactNod
 }
 
 function UrgencyChip({ label, tone, selected, onPress }: { label: string; tone: 'success' | 'danger'; selected: boolean; onPress: () => void }) {
-  const soft = tone === 'success' ? Colors.successSoft : Colors.dangerSoft;
-  const strong = tone === 'success' ? Colors.success : Colors.danger;
+  const colors = useColors();
+  const styles = useStyles();
+  const soft = tone === 'success' ? colors.successSoft : colors.dangerSoft;
+  const strong = tone === 'success' ? colors.success : colors.danger;
   return (
     <Pressable
       onPress={onPress}
@@ -269,6 +305,7 @@ function UrgencyChip({ label, tone, selected, onPress }: { label: string; tone: 
 }
 
 function Tile({ label, value, onPress }: { label: string; value: string | null; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -282,17 +319,6 @@ function Tile({ label, value, onPress }: { label: string; value: string | null; 
         {value ?? '--'}
       </AppText>
     </Pressable>
-  );
-}
-
-function SoonButton({ icon, label }: { icon: 'mic' | 'camera'; label: string }) {
-  return (
-    <View style={styles.soon} accessible accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityLabel={label}>
-      <Icon name={icon} size={20} color="textSecondary" />
-      <AppText variant="labelSm" color="textSecondary" style={styles.shrink}>
-        {label}
-      </AppText>
-    </View>
   );
 }
 
@@ -315,6 +341,7 @@ function ReadingSheet({
 }
 
 function ReadingPad({ kind, onDone }: { kind: ReadingKind; onDone: (m: Record<string, number | undefined>) => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const fields: PadField[] = useMemo(
     () =>
@@ -341,12 +368,9 @@ function ReadingPad({ kind, onDone }: { kind: ReadingKind; onDone: (m: Record<st
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
-  },
-  shrink: {
-    flexShrink: 1,
   },
   field: {
     gap: Spacing.sm,
@@ -357,10 +381,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.lg,
   },
@@ -396,44 +417,24 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.background,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
   },
   tilePressed: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   num: {
     fontVariant: ['tabular-nums'],
   },
   textarea: {
+    ...cardSurface(colors),
     minHeight: 96,
     padding: Spacing.md,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
     fontSize: 16,
     fontFamily: Fonts.regular,
-    color: Colors.text,
-  },
-  twoCol: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  soon: {
-    flex: 1,
-    minHeight: TouchTarget.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceMuted,
+    color: colors.text,
   },
   sheet: {
     gap: Spacing.md,
   },
-});
+}));

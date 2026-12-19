@@ -2,13 +2,13 @@
   "expo": {
     "name": "CareOS",
     "slug": "CareOS-Mobile",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "careosmobile",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.careos.app"
     },
     "android": {
@@ -33,9 +33,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F6B5C",
+          "backgroundColor": "#1F3B73",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 140,
+          "dark": {
+            "backgroundColor": "#14213D",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-secure-store",
@@ -43,9 +47,16 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "CareOS uses the camera to take photos of medical documents like prescriptions and reports.",
-          "photosPermission": "CareOS lets you pick photos of medical documents to save for your family.",
-          "microphonePermission": false
+          "cameraPermission": "CareOS uses the camera to take photos of medical papers and for care notes.",
+          "photosPermission": "CareOS lets you pick photos to save for your family.",
+          "microphonePermission": "CareOS uses the microphone only while you record a voice message for a care note."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "CareOS uses the microphone only while you record a voice message for a care note.",
+          "enableBackgroundPlayback": false
         }
       ],
       "expo-sharing",
@@ -54,7 +65,12 @@
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#0F6B5C",
-          "defaultChannel": "family"
+          "defaultChannel": "family",
+          "sounds": [
+            "./assets/sounds/reminder_bell.wav",
+            "./assets/sounds/reminder_chime.wav",
+            "./assets/sounds/reminder_long.wav"
+          ]
         }
       ],
       [
@@ -62,7 +78,38 @@
         {
           "locationWhenInUsePermission": "CareOS sends your location to your family only when you press SOS."
         }
-      ]
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "NextMedicine",
+              "displayName": "Next medicine • अगली दवा",
+              "description": "The next medicine to give. अगली दवा कब देनी है।",
+              "ios": null,
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/features/widgets/widgets.tsx"
+              }
+            },
+            {
+              "name": "NextTask",
+              "displayName": "Next work • अगला काम",
+              "description": "Your next work for the patient. मरीज़ के लिए आपका अगला काम।",
+              "ios": null,
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/features/widgets/widgets.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      "./plugins/with-widget-refresh.js"
     ],
     "experiments": {
       "typedRoutes": true,

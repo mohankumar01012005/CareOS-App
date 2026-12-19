@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText, BottomSheet, Button, Chip, Icon, Pill } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { doseLine, SKIP_REASONS, skipReasonLabel, type SkipReasonKey } from '@/features/medicines/labels';
 import type { DueDose } from '@/features/today/use-today';
 import { formatTimeOfDay } from '@/utils/time';
@@ -32,6 +33,7 @@ export function DoseCard({
   onSkip: () => void;
   onGiveNow: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const title = [dose.name, dose.dosage].filter(Boolean).join(' ');
 
@@ -50,8 +52,8 @@ export function DoseCard({
       {view.state === 'given' ? (
         <>
           <View style={styles.givenButton} accessibilityRole="text" accessibilityLabel={t('meds.given')}>
-            <Icon name="check" size={20} color="onAccent" />
-            <AppText variant="label" color="onAccent">
+            <Icon name="check" size={20} color="onSuccessSoft" />
+            <AppText variant="label" color="onSuccessSoft">
               {t('meds.given')}
             </AppText>
           </View>
@@ -132,6 +134,7 @@ export function SkipSheet({
   onClose: () => void;
   onConfirm: (reason: string) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [reason, setReason] = useState<SkipReasonKey | null>(null);
   const close = () => {
@@ -162,12 +165,9 @@ export function SkipSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -198,7 +198,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.xs,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent,
+    // Green = done. Orange is only for "due now".
+    borderWidth: 1,
+    borderColor: colors.successBorder,
+    backgroundColor: colors.successSoft,
   },
   giveButton: {
     flex: 1,
@@ -210,11 +213,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   givePressed: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   skipButton: {
     minHeight: TouchTarget.min,
@@ -224,7 +227,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   skipPressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   giveNow: {
     minHeight: TouchTarget.min,
@@ -236,4 +239,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));

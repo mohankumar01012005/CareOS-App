@@ -3,12 +3,15 @@ import type { TFunction } from 'i18next';
 import { Platform } from 'react-native';
 
 import type { Medication, MedSlot, TodaySchedule } from '@/api/today.api';
-import type { Role } from '@/constants/roles';
+import { getPermissions, type Role } from '@/constants/roles';
 import { useCircles } from '@/features/circles/use-circles';
 import { useSettingsStore } from '@/store/settings-store';
 import { formatClock, localDateString, toLocalDate } from '@/utils/time';
 
-import { CHANNELS } from './device';
+import { setupMedicineChannel } from './device';
+import { CATEGORIES } from './actions';
+import type { ReminderData, ReminderDose } from './quick-actions';
+import { medicineChannel, soundFile, type ReminderSound } from './sounds';
 
 /**
  * Medicine reminders, scheduled on the phone itself so they ring without internet.
@@ -47,17 +50,35 @@ export type ReminderSource = {
   circleId: string;
   patientName: string;
   medications: Medication[];
+  /** Decides which buttons the reminder has. */
+  role?: Role;
   /** Today's schedule, to leave out doses already given or skipped. */
   today?: TodaySchedule;
 };
 
-export type Reminder = { circleId: string; patientName: string; at: Date; time: string; medicines: string[] };
+export type Reminder = {
+  circleId: string;
+  patientName: string;
+  at: Date;
+  time: string;
+  medicines: string[];
+  /** For the "Given ✓" button. */
+  doses: ReminderDose[];
+  category: string | null;
+};
+
+/** Patients may mark their own medicine (Simple Mode), but do not write notes. */
+export function reminderCategory(role?: Role) {
+  const can = getPermissions(role ?? null);
+  if (can.recordDose) return can.addNote ? CATEGORIES.giveAndNote : CATEGORIES.give;
+  return role === 'CARE_RECEIVER' ? CATEGORIES.give : null;
+}
 
 export function planReminders(sources: ReminderSource[], now = new Date()): Reminder[] {
   const byMoment = new Map<string, Reminder>();
   const todayString = localDateString(now);
 
-  for (const { circleId, patientName, medications, today } of sources) {
+  for (const { circleId, patientName, medications, role, today } of sources) {
     const doneToday = new Set(
       today?.date === todayString
         ? Object.values(today.timeline).flatMap((s) =>
@@ -72,7 +93,7 @@ export function planReminders(sources: ReminderSource[], now = new Date()): Remi
       const firstDay = med.startDate ? localDateString(toLocalDate(med.startDate)) : null;
       const lastDay = med.endDate ? localDateString(toLocalDate(med.endDate)) : null;
 
-      for (const { slot, time: exactTime } of med.schedule ?? []) {
+      for (const { slot, time: exactTime, doseQuantity } of med.schedule ?? []) {
         const time = exactTime ?? SLOT_TIMES[slot];
         const match = /^(\d{1,2}):(\d{2})/.exec(time ?? '');
         if (slot === 'as_needed' || !time || !match) continue;
@@ -91,8 +112,9 @@ export function planReminders(sources: ReminderSource[], now = new Date()): Remi
           if (day === 0 && doneToday.has(`${id}|${slot}`)) continue;
 
           const key = `${circleId}|${at.getTime()}`;
-          const reminder = byMoment.get(key) ?? { circleId, patientName, at, time, medicines: [] };
+          const reminder = byMoment.get(key) ?? { circleId, patientName, at, time, medicines: [], doses: [], category: reminderCategory(role) };
           reminder.medicines.push([med.name, med.dosage].filter(Boolean).join(' '));
+          if (id) reminder.doses.push({ medicationId: id, name: med.name, slot, quantity: doseQuantity ?? 1 });
           byMoment.set(key, reminder);
         }
       }
@@ -102,14 +124,16 @@ export function planReminders(sources: ReminderSource[], now = new Date()): Remi
   return [...byMoment.values()].sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REMINDERS);
 }
 
-async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean) {
+async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean, sound: ReminderSound) {
+  if (plan.length) await setupMedicineChannel(t, sound);
   const wanted = new Map<string, { r: Reminder; title: string; body: string }>(
     plan.map((r) => {
       const title = t('notif.medicineTitle', { time: formatClock(r.time) });
       const body = t('notif.medicineBody', { name: r.patientName, medicines: r.medicines.join(', ') });
-      // Everything that matters is in the id, so a renamed medicine, a new language or a newly allowed
-      // exact alarm replaces the old reminder.
-      return [`${ID_PREFIX}${onTime ? 'exact' : 'about'}|${r.circleId}|${r.at.getTime()}|${title}|${body}`, { r, title, body }] as const;
+      // Everything that matters is in the id, so a renamed medicine, a new language, another sound or a
+      // newly allowed exact alarm replaces the old reminder.
+      const about = [onTime ? 'exact' : 'about', sound, r.category, r.circleId, r.at.getTime(), r.doses.map((d) => d.medicationId), title, body];
+      return [ID_PREFIX + about.join('|'), { r, title, body }] as const;
     }),
   );
 
@@ -125,11 +149,17 @@ async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean) {
     if (kept.has(identifier)) continue;
     await Notifications.scheduleNotificationAsync({
       identifier,
-      content: { title, body, sound: true, data: { type: 'MEDICINE', circleId: r.circleId } },
+      content: {
+        title,
+        body,
+        sound: soundFile(sound) ?? true,
+        data: { type: 'MEDICINE', circleId: r.circleId, at: r.at.getTime(), doses: r.doses } satisfies ReminderData,
+        ...(r.category && r.doses.length ? { categoryIdentifier: r.category } : null),
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: r.at,
-        channelId: CHANNELS.medicine,
+        channelId: medicineChannel(sound),
         // Rings at the exact minute, also on phones that delay other apps to save battery.
         // Without the "Alarms & reminders" permission Android only rings around that time.
         delivery: 'alarmClock',
@@ -141,9 +171,9 @@ async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean) {
 let queue: Promise<void> = Promise.resolve();
 
 /** Make the phone's scheduled reminders match the plan. Runs one at a time, in order. */
-export function syncReminders(plan: Reminder[], t: TFunction, onTime = false) {
+export function syncReminders(plan: Reminder[], t: TFunction, onTime = false, sound: ReminderSound = 'phone') {
   queue = queue
-    .then(() => applyPlan(plan, t, onTime))
+    .then(() => applyPlan(plan, t, onTime, sound))
     .catch((error) => {
       if (__DEV__) console.warn('[reminders] could not schedule:', error);
     });

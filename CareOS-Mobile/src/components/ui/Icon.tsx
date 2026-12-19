@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
 
-import { Colors, type ColorName } from '@/constants/theme';
+import { type ColorName } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 
 type SymbolName = Exclude<ComponentProps<typeof SymbolView>['name'], string>;
 
@@ -87,6 +88,9 @@ const ICONS = {
   doneAll: { ios: 'checklist.checked', android: 'done_all', web: 'done_all' },
   remove: { ios: 'minus', android: 'remove', web: 'remove' },
   mic: { ios: 'mic.fill', android: 'mic', web: 'mic' },
+  theme: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
+  play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
+  pause: { ios: 'pause.fill', android: 'pause', web: 'pause' },
   camera: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' },
   backspace: { ios: 'delete.left', android: 'backspace', web: 'backspace' },
   share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
@@ -117,5 +121,6 @@ type IconProps = {
 };
 
 export function Icon({ name, size = 24, color = 'text' }: IconProps) {
-  return <SymbolView name={ICONS[name]} size={size} tintColor={Colors[color]} />;
+  const colors = useColors();
+  return <SymbolView name={ICONS[name]} size={size} tintColor={colors[color]} />;
 }

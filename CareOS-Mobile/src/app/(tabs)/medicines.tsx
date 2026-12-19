@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedSlot, ScheduleItem } from '@/api/today.api';
@@ -10,7 +10,8 @@ import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Toast } from '@/components/ui';
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { medicinesSpeech } from '@/features/speech/scripts';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { doseKey, useInvalidateToday, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
 import { useSchedule, type DueDose } from '@/features/today/use-today';
@@ -31,6 +32,7 @@ type ToastState = { message: string; icon: 'check' | 'cancel' | 'error'; undo: b
 
 /** Medicines tab: today's schedule by time of day (kit screen 2). */
 export default function MedicinesTab() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can } = useActiveCircle();
@@ -241,7 +243,7 @@ export default function MedicinesTab() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -264,12 +266,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   slotTabOn: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   slotTabOff: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   count: {
     minWidth: 20,
@@ -278,9 +280,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: colors.warningSoft,
   },
   countOn: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
-});
+}));

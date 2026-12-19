@@ -1,0 +1,60 @@
+appId: host.exp.exponent
+name: Care summary - pick the parts, see them, share as a PDF and as a message
+tags: [health]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Care summary.*"
+    centerElement: true
+- tapOn: "Care summary.*"
+# Emergency details and medicines are picked at the start, private notes are not.
+- extendedWaitUntil:
+    visible: ".*Metformin 500mg.*"
+    timeout: 20000
+- assertVisible: ".*Amlodipine 5mg.*Night 11:45 PM.*"
+- assertNotVisible: ".*Felt dizzy.*"
+- takeScreenshot: summary-start
+- tapOn: "PDF"
+# Android's share sheet shows the file.
+- extendedWaitUntil:
+    visible: ".*Care-Summary-Ramesh-Kumar.*"
+    timeout: 60000
+- takeScreenshot: summary-pdf
+- back
+- extendedWaitUntil:
+    visible: "Choose what to include.*"
+    timeout: 10000
+# Swap the medicines for tasks and notes.
+- tapOn: "Medicine timetable"
+- tapOn: "Work to do"
+- tapOn: "Care notes"
+- scrollUntilVisible:
+    element: ".*Evening walk.*"
+- scrollUntilVisible:
+    element: ".*Felt dizzy after lunch.*"
+- assertNotVisible: ".*Metformin.*"
+- takeScreenshot: summary-notes
+- tapOn: "Message"
+- extendedWaitUntil:
+    visible: ".*Care summary.*Ramesh Kumar.*"
+    timeout: 20000
+- takeScreenshot: summary-message
+- back
+# The Doctor's Brief still makes its own PDF.
+- openLink: exp://127.0.0.1:8081/--/health/brief
+- extendedWaitUntil:
+    visible: "Ramesh Kumar"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "PDF"
+    centerElement: true
+- tapOn: "PDF"
+- extendedWaitUntil:
+    visible: ".*Doctors-Brief-Ramesh-Kumar.*"
+    timeout: 60000

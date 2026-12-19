@@ -13,7 +13,11 @@ export type User = {
   hasPassword?: boolean;
   /** Text me when a medicine stays unmarked. */
   smsReminders?: boolean;
+  /** Sunday's email with the numbers of the week. */
+  weeklyEmail?: boolean;
   profilePhoto?: string | null;
+  /** When they last opened the app (only in the family list). */
+  lastActiveAt?: string | null;
   accountStatus?: 'active' | 'suspended' | 'pending';
 };
 
@@ -71,9 +75,24 @@ export async function getMe() {
   return data.user;
 }
 
-/** PATCH /api/auth/me — change my name, phone ("" clears it) or SMS reminders. */
-export async function updateProfile(input: { name?: string; phone?: string; smsReminders?: boolean }) {
+/** PATCH /api/auth/me — change my name, phone ("" clears it), SMS reminders or weekly email. */
+export async function updateProfile(input: { name?: string; phone?: string; smsReminders?: boolean; weeklyEmail?: boolean }) {
   const data = await apiRequest<{ user: User }>('/api/auth/me', { method: 'PATCH', body: input });
+  return data.user;
+}
+
+/** POST /api/auth/me/photo — a small JPEG; the people in my families see it. */
+export async function saveProfilePhoto(uri: string) {
+  const form = new FormData();
+  // React Native's FormData takes { uri, name, type } for files (sent via XHR in client.ts).
+  form.append('file', { uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
+  const data = await apiRequest<{ user: User }>('/api/auth/me/photo', { method: 'POST', body: form, timeoutMs: 60_000 });
+  return data.user;
+}
+
+/** DELETE /api/auth/me/photo */
+export async function removeProfilePhoto() {
+  const data = await apiRequest<{ user: User }>('/api/auth/me/photo', { method: 'DELETE' });
   return data.user;
 }
 

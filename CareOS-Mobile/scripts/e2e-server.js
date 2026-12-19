@@ -34,9 +34,15 @@ url.pathname = '/careos_e2e';
 Object.assign(process.env, {
   MONGO_URI: url.href,
   EXPO_PUSH_URL: 'http://127.0.0.1:9',
-  WEB_APP_URL: '',
+  // Enough to make the server offer emails. Nothing listens there, so none is ever sent.
+  WEB_APP_URL: 'http://localhost:5173',
   USE_MOCK_S3: 'true',
-  SMTP_HOST: '',
+  // Uploaded files stay in this program's memory and are served from here, so photos and voice messages really open.
+  MOCK_S3_URL: 'http://localhost:5000/mock-files',
+  SMTP_HOST: '127.0.0.1',
+  SMTP_PORT: '9',
+  SMTP_USER: 'test',
+  SMTP_PASS: 'test',
   // Phone login: texts are not sent, the last one can be read at GET http://localhost:5001/sms
   MSG91_AUTH_KEY: 'e2e',
   MSG91_OTP_TEMPLATE_ID: 'e2e',
@@ -110,6 +116,8 @@ async function seed() {
   await call('POST', `${health}/vitals`, main, { vitalType: 'BLOOD_PRESSURE', measurements: { systolic: 128, diastolic: 82 }, recordedAt: new Date(Date.now() - 2 * 864e5).toISOString() });
   await call('POST', `${health}/vitals`, main, { vitalType: 'BLOOD_PRESSURE', measurements: { systolic: 172, diastolic: 104 } });
   await call('POST', `${health}/vitals`, main, { vitalType: 'OXYGEN_SATURATION', measurements: { spO2: 97 } });
+  for (const [days, sugarLevel] of [[6, 118], [5, 126], [4, 112], [2, 134], [1, 121], [0, 116]])
+    await call('POST', `${health}/vitals`, main, { vitalType: 'BLOOD_SUGAR', measurements: { sugarLevel, mealContext: 'RANDOM' }, recordedAt: new Date(Date.now() - days * 864e5 - 36e5).toISOString() });
   await call('POST', `${health}/symptoms`, main, { symptomCategory: 'DIZZINESS', symptomName: 'Dizziness', severity: 'MODERATE', onsetTime: new Date(Date.now() - 3 * 36e5).toISOString() });
   await call('POST', `/care-circles/${circle}/notes`, main, { content: 'Felt dizzy after lunch, rested for an hour.', category: 'HANDOVER', shift: 'evening', urgency: 'URGENT' });
 }
@@ -143,6 +151,11 @@ async function connect() {
           console.log(new Date().toISOString(), request.method, request.url, response.writableFinished ? response.statusCode : 'cancelled', ms + ' ms');
         }
       });
+      if (request.url.startsWith('/mock-files/')) {
+        const file = req('./src/utils/s3.util').mockFiles.get(request.url.slice('/mock-files/'.length));
+        if (!file) return response.writeHead(404).end();
+        return response.writeHead(200, { 'Content-Type': file.contentType, 'Content-Length': file.buffer.length }).end(file.buffer);
+      }
       app(request, response);
     }).listen(PORT, () => resolve(l));
     for (const event of ['disconnected', 'reconnected', 'error']) {

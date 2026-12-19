@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { doseAmount } from '@/features/medicines/labels';
 import { useMedicationList } from '@/features/medicines/use-medicines';
@@ -13,6 +14,8 @@ import { formatClockShort } from '@/utils/time';
 
 /** Every active medicine for this patient, with stock warnings. */
 export default function AllMedicinesScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const list = useMedicationList(circle?.id ?? '');
@@ -22,7 +25,7 @@ export default function AllMedicinesScreen() {
   return (
     <Screen
       header={<TopBar title={t('meds.allTitle')} onBack={goBack} />}
-      refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[Colors.primary]} />}
+      refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}
       footer={
         can.manageMedicines ? <Button title={t('meds.add')} icon="add" onPress={() => router.push('/medicine/add')} /> : undefined
       }>
@@ -71,18 +74,15 @@ export default function AllMedicinesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.sm,
     alignItems: 'flex-start',
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   row: {
     flexDirection: 'row',
@@ -93,4 +93,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+}));

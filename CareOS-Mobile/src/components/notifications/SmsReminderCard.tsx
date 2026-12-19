@@ -1,13 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { updateProfile } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { AppText, Chip, Icon, Notice } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { showMobile } from '@/features/auth/schemas';
 import { useSmsRemindersAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -15,6 +16,7 @@ import { useSessionStore } from '@/store/session-store';
 
 /** "Text me if a medicine is missed": on / off. Needs a checked phone number first. */
 export function SmsReminderCard() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const available = useSmsRemindersAvailable();
   const { role } = useActiveCircle();
@@ -55,17 +57,14 @@ export function SmsReminderCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   card: {
+    ...cardSurface(colors),
     gap: Spacing.sm,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   head: {
     flexDirection: 'row',
@@ -76,4 +75,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.sm,
   },
-});
+}));

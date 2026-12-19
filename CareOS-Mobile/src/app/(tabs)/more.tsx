@@ -1,28 +1,32 @@
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
 import { TabScreen } from '@/components/navigation/TabScreen';
-import { AppText, Button, Icon, type IconName } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { AppText, AppVersion, Button, Icon, type IconName } from '@/components/ui';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
 import { useMyEntries } from '@/features/outbox/store';
 import { LANGUAGES, type LanguageCode } from '@/i18n';
 import { useSessionStore } from '@/store/session-store';
-import { useSettingsStore, type TextSize } from '@/store/settings-store';
+import { useSettingsStore, type TextSize, type ThemeChoice } from '@/store/settings-store';
 
 const MEMBER_PREVIEW = 3;
 
 /** More tab: language, text size, family, documents, reports, profile, help, log out (kit screen 13). */
 export default function MoreTab() {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const textSize = useSettingsStore((s) => s.textSize);
   const setTextSize = useSettingsStore((s) => s.setTextSize);
+  const theme = useSettingsStore((s) => s.theme);
+  const setTheme = useSettingsStore((s) => s.setTheme);
   const readAloud = useSettingsStore((s) => s.readAloud);
   const setReadAloud = useSettingsStore((s) => s.setReadAloud);
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
@@ -95,6 +99,21 @@ export default function MoreTab() {
           label={t('more.textSize')}
         />
         <View style={styles.sep} />
+        <SettingHead icon="theme" label={t('more.theme')} />
+        <Segmented
+          value={theme}
+          options={[
+            { value: 'auto', label: t('more.themeAuto') },
+            { value: 'light', label: t('more.themeLight') },
+            { value: 'dark', label: t('more.themeDark') },
+          ]}
+          onChange={(v) => setTheme(v as ThemeChoice)}
+          label={t('more.theme')}
+        />
+        <AppText variant="small" color="textSecondary">
+          {t('more.themeHelp')}
+        </AppText>
+        <View style={styles.sep} />
         <SettingHead icon="speaker" label={t('more.readAloud')} />
         <Segmented
           value={readAloud ? 'on' : 'off'}
@@ -157,9 +176,11 @@ export default function MoreTab() {
 
       {/* Records */}
       <View style={[styles.card, styles.list]}>
-        <Row icon="folder" label={t('more.documents')} onPress={go('/documents')} />
+        <Row icon="search" label={t('search.title')} onPress={go('/search')} />
+        <Row icon="folder" label={t('more.documents')} onPress={go('/documents')} divider />
         <Row icon="emergency" label={t('more.emergency')} onPress={go('/documents/emergency')} divider danger />
         <Row icon="summarize" label={t('more.doctorsBrief')} onPress={go('/health/brief')} divider />
+        <Row icon="share" label={t('summary.title')} onPress={go('/summary')} divider />
         <Row icon="trend" label={t('more.healthTrends')} onPress={go('/health/trends')} divider />
         <Row icon="warning" label={t('more.healthAlerts')} onPress={go('/health/alerts')} divider />
         {can.editBaseline ? <Row icon="verified" label={t('ranges.title')} onPress={go('/health/ranges')} divider /> : null}
@@ -180,11 +201,13 @@ export default function MoreTab() {
       <View style={[styles.card, styles.list]}>
         <Row icon="logout" label={t('auth.logout')} onPress={confirmLogout} danger />
       </View>
+      <AppVersion />
     </TabScreen>
   );
 }
 
 function SettingHead({ icon, label }: { icon: IconName; label: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.settingHead}>
       <Icon name={icon} size={22} color="primary" />
@@ -207,6 +230,7 @@ function Segmented({
   onChange: (value: string) => void;
   label: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => {
@@ -242,13 +266,15 @@ function Row({
   danger?: boolean;
   divider?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}>
-      <View style={[styles.rowIcon, { backgroundColor: danger ? Colors.dangerSoft : Colors.primarySoft }]}>
+      <View style={[styles.rowIcon, { backgroundColor: danger ? colors.dangerSoft : colors.primarySoft }]}>
         <Icon name={icon} size={22} color={danger ? 'onDangerSoft' : 'onPrimarySoft'} />
       </View>
       <AppText variant="label" color={danger ? 'danger' : 'text'} style={styles.flex}>
@@ -259,12 +285,9 @@ function Row({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
   },
   padded: {
     padding: Spacing.lg,
@@ -275,7 +298,7 @@ const styles = StyleSheet.create({
   },
   sep: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginVertical: Spacing.sm,
   },
   headRow: {
@@ -299,7 +322,7 @@ const styles = StyleSheet.create({
     padding: 4,
     gap: 4,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   segmentItem: {
     flex: 1,
@@ -311,7 +334,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   segmentOn: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   familyHead: {
     flexDirection: 'row',
@@ -333,10 +356,10 @@ const styles = StyleSheet.create({
   },
   divider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   rowIcon: {
     width: 40,
@@ -348,4 +371,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+}));

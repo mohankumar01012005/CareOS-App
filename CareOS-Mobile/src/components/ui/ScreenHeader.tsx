@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -19,6 +20,7 @@ type ScreenHeaderProps = {
 
 /** Round back button + title. Used inside a page, or as the fixed top bar via `TopBar`. */
 export function ScreenHeader({ title, onBack, showBack = true, right }: ScreenHeaderProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
 
@@ -46,6 +48,7 @@ export function ScreenHeader({ title, onBack, showBack = true, right }: ScreenHe
 
 /** Fixed top bar (kit): cream background, thin sand line underneath. Pass to `<Screen header>`. */
 export function TopBar(props: ScreenHeaderProps) {
+  const styles = useStyles();
   return (
     <View style={styles.bar}>
       <ScreenHeader {...props} />
@@ -53,7 +56,7 @@ export function TopBar(props: ScreenHeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -63,9 +66,9 @@ const styles = StyleSheet.create({
   bar: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   back: {
     width: TouchTarget.min,
@@ -73,14 +76,14 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   title: {
     flex: 1,
   },
-});
+}));

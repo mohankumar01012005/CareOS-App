@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { TaskDetail } from '@/api/tasks.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Button, Icon, Pill } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
 import { dayTime } from '@/utils/date-labels';
 
@@ -29,6 +30,7 @@ export function TaskCard({
   onDone: () => void;
   onReopen: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
   const who = task.assignedTo?.name;
@@ -92,17 +94,14 @@ export function TaskCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
   cardDone: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   top: {
     flexDirection: 'row',
@@ -121,7 +120,7 @@ const styles = StyleSheet.create({
   },
   doneTitle: {
     textDecorationLine: 'line-through',
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   who: {
     alignItems: 'center',
@@ -137,9 +136,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   doneRow: {
     flexDirection: 'row',
@@ -155,4 +154,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   },
-});
+}));

@@ -9,11 +9,14 @@ import { create } from 'zustand';
 import { registerDevice, removeDevice } from '@/api/notifications.api';
 import type { LanguageCode } from '@/i18n';
 
+import { ADD_NOTE, CATEGORIES, GIVEN } from './actions';
+import { medicineChannel, soundFile, type ReminderSound } from './sounds';
+
 /** Phone side of notifications: permission, Android channels and the push address of this phone. */
 
 export const notificationsSupported = Platform.OS !== 'web';
 
-export const CHANNELS = { medicine: 'medicine', family: 'family', sos: 'sos' } as const;
+export const CHANNELS = { family: 'family', sos: 'sos' } as const;
 
 const PUSH_TOKEN_KEY = 'careos-push-token';
 
@@ -67,14 +70,31 @@ export const usePermissionStore = create<{
   },
 }));
 
+/** The channel of the chosen reminder sound. Others are only made when somebody picks them. */
+export async function setupMedicineChannel(t: TFunction, sound: ReminderSound) {
+  if (Platform.OS !== 'android') return;
+  const file = soundFile(sound);
+  await Notifications.setNotificationChannelAsync(medicineChannel(sound), {
+    name: file ? `${t('notif.channelMedicine')} (${t(`notif.sounds.${sound}`)})` : t('notif.channelMedicine'),
+    importance: AndroidImportance.HIGH,
+    vibrationPattern: [0, 400, 200, 400],
+    ...(file && { sound: file }),
+  });
+}
+
+/** The buttons under a medicine reminder. They open the app, which does the work (also after it was closed). */
+export async function setupQuickActions(t: TFunction) {
+  if (!notificationsSupported) return;
+  const options = { opensAppToForeground: true };
+  const given = { identifier: GIVEN, buttonTitle: t('notif.actionGiven'), options };
+  const note = { identifier: ADD_NOTE, buttonTitle: t('notif.actionNote'), options };
+  await Notifications.setNotificationCategoryAsync(CATEGORIES.giveAndNote, [given, note]);
+  await Notifications.setNotificationCategoryAsync(CATEGORIES.give, [given]);
+}
+
 /** Android needs channels before it shows anything. Calling again only updates the names (language change). */
 export async function setupChannels(t: TFunction) {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(CHANNELS.medicine, {
-    name: t('notif.channelMedicine'),
-    importance: AndroidImportance.HIGH,
-    vibrationPattern: [0, 400, 200, 400],
-  });
   await Notifications.setNotificationChannelAsync(CHANNELS.family, {
     name: t('notif.channelFamily'),
     importance: AndroidImportance.HIGH,

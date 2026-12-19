@@ -1,0 +1,61 @@
+appId: host.exp.exponent
+name: Weekly email and reminder sound - turn them on, still on after a restart
+tags: [notifications]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/notifications
+- scrollUntilVisible:
+    element: "Every Sunday:.*ravi@e2e.test.*"
+    centerElement: true
+- assertVisible:
+    text: "Email off"
+    selected: true
+- tapOn: "Email on"
+- extendedWaitUntil:
+    visible:
+      text: "Email on"
+      selected: true
+    timeout: 20000
+- takeScreenshot: weekly-email
+# Family members get no medicine reminders until they turn them on; then they can choose the sound.
+- scrollUntilVisible:
+    element: "Medicine reminders on this phone"
+    direction: UP
+    centerElement: true
+- assertNotVisible: "Soft tune"
+- tapOn: "On"
+- scrollUntilVisible:
+    element: "Soft tune"
+- tapOn: "Soft tune"
+- assertVisible:
+    text: "Soft tune"
+    selected: true
+- takeScreenshot: reminder-sound
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Recent history"
+    timeout: 60000
+- openLink: exp://127.0.0.1:8081/--/notifications
+- extendedWaitUntil:
+    visible: "Medicine reminders on this phone"
+    timeout: 120000
+- scrollUntilVisible:
+    element: "Soft tune"
+- assertVisible:
+    text: "Soft tune"
+    selected: true
+- scrollUntilVisible:
+    element: "Email on"
+- assertVisible:
+    text: "Email on"
+    selected: true

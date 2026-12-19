@@ -1,13 +1,7 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Linking,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Linking, Pressable, RefreshControl, View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
@@ -15,7 +9,8 @@ import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
-import { Colors, Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
 import { useCircleMembers } from "@/features/circles/use-members";
 import { doseAmount, foodLabel } from "@/features/medicines/labels";
@@ -34,6 +29,8 @@ const SLOTS: MedSlot[] = ["morning", "afternoon", "evening", "night"];
  * family. Shown instead of tabs for the patient's own account, or when turned on from More.
  */
 export default function SimpleModeScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const { circle, role, can } = useActiveCircle();
   const circleId = circle?.id ?? "";
@@ -87,7 +84,7 @@ export default function SimpleModeScreen() {
               refreshAll();
               void members.refetch();
             }}
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }
       >
@@ -260,6 +257,7 @@ function DoseRow({
   busy: boolean;
   onGive: () => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const taken = item.logStatus === "TAKEN";
   const skipped = item.logStatus === "SKIPPED" || item.logStatus === "MISSED";
@@ -343,6 +341,7 @@ function CallButton({
   who: string;
   phone: string;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Pressable
@@ -364,7 +363,7 @@ function CallButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -379,10 +378,10 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.md,
     padding: Spacing.lg,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   cardHead: {
     flexDirection: "row",
@@ -396,16 +395,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   doseDue: {
-    borderColor: Colors.warning,
-    backgroundColor: Colors.warningSoft,
+    borderColor: colors.warning,
+    backgroundColor: colors.warningSoft,
   },
   doseDone: {
-    borderColor: Colors.success,
-    backgroundColor: Colors.successSoft,
+    borderColor: colors.success,
+    backgroundColor: colors.successSoft,
   },
   doseSkipped: {
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceMuted,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceMuted,
   },
   doseTop: {
     flexDirection: "row",
@@ -418,7 +417,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: Spacing.sm,
     borderRadius: Radius.md,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   call: {
     minHeight: 88,
@@ -428,14 +427,14 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 2,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   callIcon: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -453,10 +452,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   pressed: {
     opacity: 0.7,
   },
-});
+}));

@@ -5,9 +5,9 @@ import { ApiError } from './errors';
 /** Log in with a phone number and an SMS code. `phone` is always "+91XXXXXXXXXX" (see indianMobile()). */
 
 /** GET /api/auth/options — older servers do not know this address: then there is no phone login. */
-export async function getAuthOptions(): Promise<{ phoneLogin: boolean; smsReminders?: boolean }> {
+export async function getAuthOptions(): Promise<{ phoneLogin: boolean; smsReminders?: boolean; weeklyEmail?: boolean }> {
   try {
-    return await apiRequest<{ phoneLogin: boolean; smsReminders?: boolean }>('/api/auth/options', { auth: false });
+    return await apiRequest<{ phoneLogin: boolean; smsReminders?: boolean; weeklyEmail?: boolean }>('/api/auth/options', { auth: false });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return { phoneLogin: false };
     throw error;

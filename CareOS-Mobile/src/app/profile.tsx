@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { deleteAccount, updateProfile, type HandOverCircle } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
@@ -10,9 +10,11 @@ import { unlinkPhone } from '@/api/phone.api';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { PhoneCode } from '@/components/auth/PhoneCode';
 import { Avatar } from '@/components/home/TodayCards';
+import { PhotoSheet } from '@/components/profile/PhotoSheet';
 import { AppText, BottomSheet, Button, Input, Notice, PasswordInput, Pill, Screen, Toast, TopBar } from '@/components/ui';
 import { ROLE_ICONS } from '@/constants/roles';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone, showMobile } from '@/features/auth/schemas';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -24,6 +26,7 @@ const PHONE = /^\+?[0-9][0-9\s-]{8,15}$/;
 
 /** My profile (kit screen 14): change name and phone, and delete my account. */
 export default function ProfileScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const setUser = useSessionStore((s) => s.setUser);
@@ -36,6 +39,7 @@ export default function ProfileScreen() {
   const [toast, setToast] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const phoneLogin = usePhoneLoginAvailable();
 
   const unlink = useMutation({
@@ -87,6 +91,12 @@ export default function ProfileScreen() {
           <View style={styles.avatarRing}>
             <Avatar name={cleanName || user?.name} photo={user?.profilePhoto} size={112} />
           </View>
+          <Button
+            title={t(user?.profilePhoto ? 'profile.photo.change' : 'profile.photo.add')}
+            icon="camera"
+            variant="secondary"
+            onPress={() => setPhotoOpen(true)}
+          />
           {role ? (
             <View style={styles.center}>
               <Pill tone="primary" icon={ROLE_ICONS[role]} label={t(`roles.${role}`)} />
@@ -166,6 +176,7 @@ export default function ProfileScreen() {
           setToast(t('phoneLogin.turnedOn'));
         }}
       />
+      <PhotoSheet visible={photoOpen} onClose={() => setPhotoOpen(false)} onSaved={setToast} />
       <DeleteAccountSheet visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
       <Toast
         message={toast ?? ''}
@@ -181,6 +192,7 @@ export default function ProfileScreen() {
 
 /** Explains what happens, asks for the password (or an SMS code when there is none), and handles "hand over first". */
 function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const signOut = useSessionStore((s) => s.signOut);
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
@@ -295,7 +307,7 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -308,7 +320,7 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 64,
     borderWidth: 2,
-    borderColor: Colors.primary,
+    borderColor: colors.primary,
   },
   center: {
     alignItems: 'center',
@@ -318,9 +330,9 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
     paddingTop: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   points: {
     gap: Spacing.xs,
   },
-});
+}));

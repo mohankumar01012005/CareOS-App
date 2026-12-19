@@ -72,6 +72,7 @@ export type Medication = {
   name: string;
   dosage?: string;
   form?: string;
+  foodTiming?: FoodTiming | null;
   status: 'ACTIVE' | 'PAUSED' | 'DISCONTINUED';
   schedule?: { slot: MedSlot; time?: string | null; doseQuantity?: number }[];
   startDate?: string | null;

@@ -1,0 +1,49 @@
+appId: host.exp.exponent
+name: Search - one place for medicines, notes and documents
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Search.*"
+- extendedWaitUntil:
+    visible: "Search everything in one place"
+    timeout: 20000
+- inputText: "metfor"
+- extendedWaitUntil:
+    visible: "Medicines \\(1\\)"
+    timeout: 20000
+- hideKeyboard
+- takeScreenshot: search-medicine
+- tapOn: "Metformin 500mg"
+- extendedWaitUntil:
+    visible: ".*30 tablets.*|.*Stock.*"
+    timeout: 20000
+- back
+# A note, with words in another order.
+- tapOn: "Clear"
+- tapOn: "What are you looking for?"
+- inputText: "lunch dizzy"
+- extendedWaitUntil:
+    visible: "Notes \\(1\\)"
+    timeout: 20000
+- hideKeyboard
+- takeScreenshot: search-note
+- tapOn: ".*Felt dizzy after lunch.*"
+- extendedWaitUntil:
+    visible: ".*Asha Devi.*"
+    timeout: 10000
+# Read-only here: changing a note is done on the Notes tab.
+- assertNotVisible: "Delete.*"
+- back
+- tapOn: "Clear"
+- tapOn: "What are you looking for?"
+- inputText: "(banana"
+- extendedWaitUntil:
+    visible: "Nothing found"
+    timeout: 20000
+- hideKeyboard
+- takeScreenshot: search-none

@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -14,6 +15,7 @@ type ChipProps = {
 
 /** Tappable choice — used instead of typing wherever possible. */
 export function Chip({ label, selected = false, icon, onPress }: ChipProps) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -37,7 +39,7 @@ export function Chip({ label, selected = false, icon, onPress }: ChipProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   chip: {
     minHeight: TouchTarget.min,
     flexDirection: 'row',
@@ -49,14 +51,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   unselected: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   selected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
-});
+}));

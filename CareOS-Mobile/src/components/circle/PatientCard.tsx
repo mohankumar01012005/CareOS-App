@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { CircleSummary } from '@/api/circles.api';
 import { AppText, Card, Icon } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { ageFromDob } from '@/features/circles/use-circles';
 
 import { RoleBadge } from './RoleBadge';
@@ -18,6 +19,7 @@ type PatientCardProps = {
 
 /** Patient name, age, gender, blood group and my role for this patient. */
 export function PatientCard({ circle, onPress, selected, detailed }: PatientCardProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const r = circle.careRecipient;
   const name = r?.fullName ?? circle.name;
@@ -54,7 +56,7 @@ export function PatientCard({ circle, onPress, selected, detailed }: PatientCard
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -64,7 +66,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   selected: {
-    borderColor: Colors.primary,
+    borderColor: colors.primary,
     borderWidth: 2,
   },
-});
+}));

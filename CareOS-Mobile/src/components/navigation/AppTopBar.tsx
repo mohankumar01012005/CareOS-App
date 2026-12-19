@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useNotifications } from '@/features/notifications/use-notifications';
 import { useSessionStore } from '@/store/session-store';
 
 /** Kit top bar on the main tabs: "Papa ▾" patient switcher, bell, my avatar. */
 export function AppTopBar() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const { circle } = useActiveCircle();
@@ -29,6 +31,9 @@ export function AppTopBar() {
         </AppText>
       </Pressable>
       <View style={styles.actions}>
+        <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel={t('search.title')} style={styles.iconButton}>
+          <Icon name="search" size={24} />
+        </Pressable>
         <Pressable
           onPress={() => router.push('/notifications')}
           accessibilityRole="button"
@@ -60,7 +65,7 @@ function shortName(name: string) {
   return first.length > 14 ? `${first.slice(0, 13)}…` : first;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -68,9 +73,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   patientChip: {
     flexShrink: 1,
@@ -78,9 +83,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: 'rgba(15,107,92,0.2)',
+    borderColor: colors.primaryBorder,
   },
   actions: {
     flexDirection: 'row',
@@ -93,9 +98,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   badge: {
     position: 'absolute',
@@ -107,11 +112,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
   badgeText: {
     fontSize: 12,
     lineHeight: 16,
     fontFamily: 'NotoSans_700Bold',
   },
-});
+}));

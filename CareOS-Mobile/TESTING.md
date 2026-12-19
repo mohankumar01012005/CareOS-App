@@ -5,7 +5,8 @@ Two kinds of automatic tests. Run both before every APK.
 | | What it checks | Tool | Time | Needs |
 |---|---|---|---|---|
 | **Logic tests** | Rules and calculations: who may do what, normal / high / critical readings, medicines still due, running-low warning, "medicines taken %", error messages, Hindi has every English text with the same `{{placeholders}}` | Jest (`jest-expo`) | ~5 s | Nothing |
-| **Screen tests** | The real app on an Android emulator: login mistakes + log out, Home for main caretaker / helper / doctor, family cannot add medicines, give / undo / skip / give now, refill stock, add a medicine, tasks (search, done + undo, add, delete), notes (seen, add with chips, urgent filter), Simple Mode (patient takes a medicine, call family, hold to exit; caretaker turns it on), editing a note, Terms & Privacy (before sign-up, from More, from Simple Mode), create account (agreement saved), account from an invite, saving without internet and sending later, changing normal ranges, phone login with an SMS code | Maestro | ~35 min | Emulator, Metro, local test server |
+| **Screen tests** | The real app on an Android emulator: login mistakes + log out, Home for main caretaker / helper / doctor, family cannot add medicines, give / undo / skip / give now, refill stock, add a medicine, tasks (search, done + undo, add, delete), notes (seen, add with chips, urgent filter), Simple Mode (patient takes a medicine, call family, hold to exit; caretaker turns it on), editing a note, Terms & Privacy (before sign-up, from More, from Simple Mode), create account (agreement saved), account from an invite, saving without internet and sending later, changing normal ranges, phone login with an SMS code, photo and voice in notes, dark mode, charts, profile photo, drawings, care summary (PDF and message), search, last active, weekly email and reminder sound | Maestro | ~60 min | Emulator, Metro, local test server |
+| **Native screen tests** | What Expo Go does not have: home screen widgets, reminder sounds and the buttons on a reminder | Maestro (`.maestro/native`) | ~8 min | The same, plus a debug build of CareOS on the emulator |
 
 GitHub runs typecheck, lint and the logic tests on every push (`.github/workflows/mobile-checks.yml`).
 
@@ -47,6 +48,27 @@ Texts (SMS) are never sent by the test server: the last one can be read at `GET 
 
 The test server prints requests that took over 5 seconds, failed or were cancelled, and lost database connections. If a flow fails once, look there first: it may have been the internet connection.
 
+### Native screen tests
+
+Widgets, notification channels and notification buttons are not in Expo Go, so these flows use the real app:
+
+```bash
+npm run e2e:native -- widgets
+npm run e2e:native -- reminder
+```
+
+They delete CareOS's data on the emulator first. The debug build has to be made again only when `app.json`, an
+Expo package, the icon, the splash or a sound changes. On this PC:
+
+- The project's path is too long for Android's C++ build, so build from a copy with a short path (`C:\cb`:
+  `package.json`, `node_modules`, `src`, `assets`, `plugins`, `app.json`, `app.config.js`, `tsconfig.json`, `.env`). Never run
+  `expo prebuild` in the project itself: it adds an `android` folder.
+- `npx expo prebuild --platform android --no-install`, write `sdk.dir` in `android/local.properties`, then
+  `gradlew.bat :app:assembleDebug -PreactNativeArchitectures=x86_64 --max-workers=2` (more workers run out of memory).
+- `adb -s emulator-5556 install -r android/app/build/outputs/apk/debug/app-debug.apk`, and Metro from the same copy with
+  `npx expo start --localhost`.
+- If the emulator is slow after the laptop slept, restart it: Maestro cannot start on an overloaded emulator.
+
 ### If the laptop crashes during screen tests
 
 On 2026-12-18 the laptop restarted by itself during a run (Windows error 0x116: the NVIDIA graphics driver
@@ -80,7 +102,8 @@ cd ../../CareOs/server && node test-phone-login.js
 
 Server tests that make their own throwaway database and need only `server/.env`: `test-account`, `test-dose-race`,
 `test-invitation-email`, `test-missed-doses`, `test-normal-ranges`, `test-note-edit`, `test-notifications`,
-`test-password-reset`, `test-phone-entries`, `test-phone-login`. Run them one at a time: some use the same port.
+`test-password-reset`, `test-phone-entries`, `test-phone-login`, `test-note-files`, `test-profile-photo`,
+`test-search`, `test-last-active`, `test-weekly-email`. Run them one at a time: some use the same port.
 The older tests (`test-auth`, `test-care-tasks`, …) use the database in `MONGO_URI`, so never run them against the real one.
 
 ### Later

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getErrorMessageKey } from '@/api/errors';
 import { TabBar } from '@/components/navigation/TabBar';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Screen } from '@/components/ui';
-import { Colors } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore } from '@/store/settings-store';
@@ -16,6 +16,7 @@ import { useSettingsStore } from '@/store/settings-store';
  * one patient → picked automatically; several → "choose patient"; none → add patient / join.
  */
 export default function TabsLayout() {
+  const colors = useColors();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const activeCircleId = useSessionStore((s) => s.activeCircleId);
@@ -88,7 +89,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: Colors.background } }}>
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
       <Tabs.Screen name="home" options={{ title: t('tabs.today') }} />
       <Tabs.Screen name="medicines" options={{ title: t('tabs.medicines') }} />
       <Tabs.Screen name="tasks" options={{ title: t('tabs.tasks') }} />

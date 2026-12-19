@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskDetail, type TaskPriority, type TaskTab } from '@/api/tasks.api';
@@ -9,7 +9,8 @@ import type { TaskCategory } from '@/api/today.api';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { TaskCard } from '@/components/tasks/TaskCard';
 import { AppText, BottomSheet, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
-import { Colors, Fonts, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { TASK_ICONS, TASK_SLOTS } from '@/features/tasks/labels';
 import { useMembers, useSetTaskStatus, useTaskList } from '@/features/tasks/use-tasks';
@@ -27,6 +28,8 @@ const byTime = (a: TaskDetail, b: TaskDetail) =>
 
 /** Tasks tab: Today / Upcoming / Done, search + filters, grouped by time (kit screen 4). */
 export default function TasksTab() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can } = useActiveCircle();
@@ -248,7 +251,7 @@ export default function TasksTab() {
           value={searchText}
           onChangeText={setSearchText}
           placeholder={t('tasks.search')}
-          placeholderTextColor={Colors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           style={styles.searchInput}
           returnKeyType="search"
           accessibilityLabel={t('tasks.search')}
@@ -271,6 +274,7 @@ export default function TasksTab() {
 }
 
 function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -306,6 +310,7 @@ function FilterSheet({
   onCategory: (v?: TaskCategory) => void;
   onPriority: (v?: TaskPriority) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const pick = <T,>(set: (v?: T) => void, value?: T) => {
     set(value);
@@ -345,7 +350,7 @@ function FilterSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -362,15 +367,15 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   segment: {
     flexDirection: 'row',
     gap: Spacing.xs,
     padding: Spacing.xs,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.md,
   },
   segmentItem: {
@@ -381,24 +386,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   segmentOn: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   searchBox: {
+    ...cardSurface(colors),
     minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
   },
   searchInput: {
     flex: 1,
     minHeight: TouchTarget.min,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
     fontFamily: Fonts.regular,
   },
   filters: {
@@ -410,13 +412,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   filterChipOn: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: 'rgba(15,107,92,0.3)',
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primaryBorder,
   },
   group: {
     gap: Spacing.sm,
@@ -426,4 +428,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));

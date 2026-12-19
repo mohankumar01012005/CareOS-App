@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Baseline } from '@/api/health.api';
 import { AppText, Button, ErrorState, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { RANGE_GROUPS, rangeTexts, readRanges, type RangeError, type RangeKey } from '@/features/health/ranges';
 import { useBaseline, useSaveBaseline } from '@/features/health/use-health';
@@ -36,6 +37,7 @@ export default function NormalRangesScreen() {
 }
 
 function RangesForm({ circleId, baseline, onReload }: { circleId: string; baseline: Baseline; onReload: () => Promise<void> }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const save = useSaveBaseline(circleId);
   const [editVersion] = useState(baseline.editVersion);
@@ -108,17 +110,14 @@ function RangesForm({ circleId, baseline, onReload }: { circleId: string; baseli
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   card: {
+    ...cardSurface(colors),
     gap: Spacing.sm,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   row: {
     flexDirection: 'row',
@@ -127,4 +126,4 @@ const styles = StyleSheet.create({
   number: {
     fontVariant: ['tabular-nums'],
   },
-});
+}));

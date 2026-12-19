@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { MED_FORMS, type MedicationDetail, type NewMedication } from '@/api/medicines.api';
 import type { FoodTiming, MedSlot } from '@/api/today.api';
 import { AppText, Button, Chip, ErrorState, FieldError, Icon, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCreateMedication, useMedicationDetail, useUpdateMedication } from '@/features/medicines/use-medicines';
 import { formatClock } from '@/utils/time';
@@ -56,6 +57,7 @@ export default function AddMedicineScreen() {
 }
 
 function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDetail; onReload?: () => Promise<void> }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
@@ -233,6 +235,7 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <AppText variant="labelMd">{label}</AppText>
@@ -242,6 +245,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function StepButton({ icon, label, onPress, disabled }: { icon: 'add' | 'remove'; label: string; onPress: () => void; disabled?: boolean }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -255,7 +259,7 @@ function StepButton({ icon, label, onPress, disabled }: { icon: 'add' | 'remove'
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   field: {
     gap: Spacing.sm,
   },
@@ -265,14 +269,11 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   stepper: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.sm,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
   },
   stepButton: {
     width: TouchTarget.min,
@@ -281,10 +282,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Colors.primary,
+    borderColor: colors.primary,
   },
   stepPressed: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   stepDisabled: {
     opacity: 0.4,
@@ -293,4 +294,4 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
   },
-});
+}));

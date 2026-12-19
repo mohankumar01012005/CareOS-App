@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, View } from 'react-native';
 
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, Toast, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { ageFromDob, useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS } from '@/features/documents/labels';
 import { useEmergencyDocuments, useOpenDocument } from '@/features/documents/use-documents';
@@ -16,6 +17,8 @@ import { fullDate } from '@/utils/date-labels';
 
 /** Hospital-reception view: patient basics, blood group, emergency contact and key documents (kit screen 12). */
 export default function EmergencyScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
@@ -85,7 +88,7 @@ export default function EmergencyScreen() {
     <View style={styles.flex}>
       <Screen
         header={<TopBar title={t('emergency.title')} onBack={goBack} />}
-        refreshControl={<RefreshControl refreshing={docs.isRefetching} onRefresh={() => void docs.refetch()} colors={[Colors.primary]} />}>
+        refreshControl={<RefreshControl refreshing={docs.isRefetching} onRefresh={() => void docs.refetch()} colors={[colors.primary]} />}>
         {circle ? <SosBanner circleId={circle.id} /> : null}
         <SosButton />
         <View style={styles.hero} accessible accessibilityLabel={[t('emergency.showAt'), r?.fullName, ...facts, blood ? t('today.bloodGroup', { group: blood }) : null].filter(Boolean).join('. ')}>
@@ -159,7 +162,7 @@ export default function EmergencyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -167,7 +170,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: Spacing.lg,
     borderRadius: Radius.lg,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   heroLabel: {
     textTransform: 'uppercase',
@@ -184,7 +187,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   allergy: {
     flexDirection: 'row',
@@ -192,38 +195,32 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.dangerSoft,
+    backgroundColor: colors.dangerSoft,
   },
   contact: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.lg,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
   },
   doc: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     minHeight: TouchTarget.min + Spacing.xl,
     padding: Spacing.md,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   docIcon: {
     width: 52,
     height: 52,
     borderRadius: Radius.md,
-    backgroundColor: Colors.dangerSoft,
+    backgroundColor: colors.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

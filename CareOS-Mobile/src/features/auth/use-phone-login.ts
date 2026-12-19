@@ -11,3 +11,6 @@ export const usePhoneLoginAvailable = () => useAuthOptions()?.phoneLogin ?? fals
 
 /** True when the server can text people about a missed medicine. */
 export const useSmsRemindersAvailable = () => useAuthOptions()?.smsReminders ?? false;
+
+/** True when the server can send the weekly email. */
+export const useWeeklyEmailAvailable = () => useAuthOptions()?.weeklyEmail ?? false;

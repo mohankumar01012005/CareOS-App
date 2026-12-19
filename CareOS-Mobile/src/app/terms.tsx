@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
 
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { AppText, Button, Icon, Screen, TopBar } from '@/components/ui';
 import { Env } from '@/config/env';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { LEGAL_UPDATED, type LegalTab, legalSections, legalSpeech } from '@/features/legal/sections';
 import { fullDate } from '@/utils/date-labels';
 
@@ -17,6 +18,7 @@ const TABS: { key: LegalTab; label: 'legal.tabTerms' | 'legal.tabPrivacy' }[] = 
 
 /** Terms & Privacy in simple words. Open to everyone: every role, and before creating an account. */
 export default function TermsScreen() {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<LegalTab>('terms');
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -77,13 +79,13 @@ export default function TermsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   tabs: {
     flexDirection: 'row',
     padding: 4,
     gap: 4,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   tab: {
     flex: 1,
@@ -95,13 +97,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   tabOn: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
   },
   section: {
     flexDirection: 'row',
@@ -110,13 +109,13 @@ const styles = StyleSheet.create({
   },
   divider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   icon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -124,4 +123,4 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.xs,
   },
-});
+}));

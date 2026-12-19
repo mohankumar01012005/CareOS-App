@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { Colors, Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -40,6 +41,7 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
+  const colors = useColors();
   const v = VARIANTS[variant];
   const isDisabled = disabled || loading;
 
@@ -55,14 +57,14 @@ export function Button({
         styles.base,
         fullWidth ? styles.fullWidth : styles.compact,
         {
-          backgroundColor: Colors[pressed ? v.pressed : v.bg],
-          borderColor: v.border ? Colors[v.border] : 'transparent',
+          backgroundColor: colors[pressed ? v.pressed : v.bg],
+          borderColor: v.border ? colors[v.border] : 'transparent',
           opacity: isDisabled ? 0.55 : 1,
         },
       ]}>
       <View style={styles.content}>
         {loading ? (
-          <ActivityIndicator color={Colors[v.fg]} />
+          <ActivityIndicator color={colors[v.fg]} />
         ) : (
           icon && <Icon name={icon} size={20} color={v.fg} />
         )}

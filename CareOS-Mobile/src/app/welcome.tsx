@@ -1,16 +1,18 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Icon } from '@/components/ui';
 import { LandingHero } from '@/components/welcome/LandingImage';
-import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { type LanguageCode } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 
 /** Landing (kit screen 17): family photo blending into the page, brand + tagline, three big buttons, trust line. */
 export default function WelcomeScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -78,6 +80,7 @@ const OPTIONS: { code: LanguageCode; label: string }[] = [
 
 /** EN | हिंदी switch in the top-right corner. */
 function LanguageToggle() {
+  const styles = useStyles();
   const { i18n } = useTranslation();
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const current = i18n.language;
@@ -104,10 +107,10 @@ function LanguageToggle() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scroll: {
     flexGrow: 1,
@@ -143,9 +146,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: Spacing.xs,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   toggleOption: {
     minHeight: 36,
@@ -154,6 +157,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   toggleSelected: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
-});
+}));

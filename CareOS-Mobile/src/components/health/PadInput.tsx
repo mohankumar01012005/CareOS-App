@@ -1,9 +1,10 @@
 import { useCallback, useReducer } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Measurements } from '@/api/health.api';
 import { AppText } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { VALID_RANGE, type PadKeyName } from '@/features/health/labels';
 
 import type { PadKey } from './NumberPad';
@@ -94,6 +95,7 @@ export function ValueBoxes({
   alertKeys?: string[];
   alertColor?: 'danger' | 'warning';
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.boxes}>
       {fields.map((f, i) => {
@@ -124,12 +126,12 @@ export function ValueBoxes({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   boxes: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     gap: Spacing.xs,
@@ -144,10 +146,10 @@ const styles = StyleSheet.create({
   },
   boxDivider: {},
   boxActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   num: {
     fontVariant: ['tabular-nums'],
   },
-});
+}));

@@ -3,9 +3,10 @@ import { onlineManager } from '@tanstack/react-query';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { recordSymptom, recordVital, type VitalReading } from '@/api/health.api';
 import { updateDoseLog } from '@/api/medicines.api';
-import { createNote } from '@/api/notes.api';
+import { addNoteFile, createNote } from '@/api/notes.api';
 import { createTask, setTaskStatus } from '@/api/tasks.api';
 import { recordDose } from '@/api/today.api';
+import { localUri } from '@/features/notes/files';
 import { queryClient } from '@/lib/query-client';
 import { useSessionStore } from '@/store/session-store';
 
@@ -17,6 +18,8 @@ const REFRESH_MAX_MS = 8000;
 export type SaveResult = {
   /** True: kept on this phone, will be sent when the internet is back. */
   queued: boolean;
+  /** Id of the saved record (made on the phone). */
+  id: string;
   /** The saved reading, when a reading reached the server. */
   reading?: VitalReading;
 };
@@ -45,6 +48,11 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
     case 'note':
       await createNote(circleId, { ...job.body, id, writtenAt: at });
       return undefined;
+    case 'noteFile': {
+      const { noteId, fileName, mimeType, durationSeconds } = job.body;
+      await addNoteFile(circleId, noteId, { id, uri: localUri(fileName), name: fileName, mimeType, durationSeconds });
+      return undefined;
+    }
     case 'vital':
       return recordVital(circleId, { ...job.body, id, recordedAt: at });
     case 'symptom':
@@ -94,7 +102,7 @@ export function saveEntry<K extends JobKind>(circleId: string, kind: K, body: Jo
     state: online ? 'sending' : 'waiting',
   } as OutboxEntry;
   useOutbox.getState().add(entry);
-  if (!online) return Promise.resolve({ queued: true });
+  if (!online) return Promise.resolve({ queued: true, id: entry.id });
 
   const result = turn.then(() => firstTry(entry));
   turn = result.catch(() => {});
@@ -105,7 +113,7 @@ async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
   const { update, remove } = useOutbox.getState();
   const keep = () => {
     update(entry.id, { state: 'waiting' });
-    return { queued: true };
+    return { queued: true, id: entry.id };
   };
   if (Date.now() - downAt < DOWN_MS) return keep();
   // Older entries go first.
@@ -118,13 +126,15 @@ async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
     const reading = await send(entry);
     update(entry.id, { state: 'sent' });
     void finish([entry]);
-    return { queued: false, reading };
+    return { queued: false, id: entry.id, reading };
   } catch (error) {
     if (isTemporary(error)) {
       downAt = Date.now();
       return keep();
     }
-    remove([entry.id]);
+    // Nobody is looking at the form any more while a file uploads: keep it and say so, do not lose it.
+    if (entry.kind === 'noteFile') update(entry.id, { state: 'failed', reason: getErrorMessageKey(error) });
+    else remove([entry.id]);
     void refresh(entry.circleId);
     throw error;
   }

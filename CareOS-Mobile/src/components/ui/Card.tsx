@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { Pressable, View, type ViewProps } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 type CardProps = ViewProps & {
   onPress?: () => void;
@@ -9,6 +10,7 @@ type CardProps = ViewProps & {
 
 /** White rounded container. Becomes tappable when `onPress` is given. */
 export function Card({ onPress, style, children, accessibilityLabel, ...rest }: CardProps) {
+  const styles = useStyles();
   if (onPress) {
     return (
       <Pressable
@@ -27,16 +29,13 @@ export function Card({ onPress, style, children, accessibilityLabel, ...rest }: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.sm,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
-});
+}));

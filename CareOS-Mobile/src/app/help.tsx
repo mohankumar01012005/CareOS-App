@@ -1,23 +1,25 @@
-import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
-import { AppText, Icon, type IconName, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { AppText, AppVersion, Icon, type IconName, Screen, TopBar } from '@/components/ui';
+import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
-const TOPICS: { key: 'medicine' | 'note' | 'reading' | 'invite' | 'documents' | 'offline'; icon: IconName }[] = [
+const TOPICS: { key: 'medicine' | 'note' | 'reading' | 'invite' | 'documents' | 'offline' | 'widget'; icon: IconName }[] = [
   { key: 'medicine', icon: 'medicine' },
   { key: 'note', icon: 'editNote' },
   { key: 'reading', icon: 'health' },
   { key: 'invite', icon: 'personAdd' },
   { key: 'documents', icon: 'folder' },
   { key: 'offline', icon: 'wifiOff' },
+  ...(Platform.OS === 'android' ? [{ key: 'widget' as const, icon: 'home' as const }] : []),
 ];
 
 /** Short "how do I…" answers in simple words. Tap a question to open it. */
 export default function HelpScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(TOPICS[0].key);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
@@ -52,24 +54,19 @@ export default function HelpScreen() {
           );
         })}
       </View>
-      <AppText variant="small" color="textSecondary" align="center">
-        {t('help.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
-      </AppText>
+      <AppVersion />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     overflow: 'hidden',
   },
   divider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   q: {
     flexDirection: 'row',
@@ -79,13 +76,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   qIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -97,4 +94,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+}));

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Colors, Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -12,19 +13,26 @@ import { Icon, type IconName } from './Icon';
 
 export type PillTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'muted';
 
-const PILL: Record<PillTone, { bg: ColorName; fg: ColorName }> = {
-  primary: { bg: 'primarySoft', fg: 'onPrimarySoft' },
-  accent: { bg: 'accentSoft', fg: 'onAccentSoft' },
-  success: { bg: 'successSoft', fg: 'onSuccessSoft' },
-  warning: { bg: 'warningSoft', fg: 'onWarningSoft' },
-  danger: { bg: 'dangerSoft', fg: 'onDangerSoft' },
-  muted: { bg: 'surfaceMuted', fg: 'textSecondary' },
+/**
+ * What each colour means, the same on every screen:
+ * green = done / normal, orange = due / needs a look, red = missed / urgent / critical,
+ * teal = what or who it is (role, type of task or note, photo), saffron = handover, grey = other facts.
+ */
+const PILL: Record<PillTone, { bg: ColorName; fg: ColorName; border: ColorName }> = {
+  primary: { bg: 'primarySoft', fg: 'onPrimarySoft', border: 'primaryBorder' },
+  accent: { bg: 'accentSoft', fg: 'onAccentSoft', border: 'accentBorder' },
+  success: { bg: 'successSoft', fg: 'onSuccessSoft', border: 'successBorder' },
+  warning: { bg: 'warningSoft', fg: 'onWarningSoft', border: 'warningBorder' },
+  danger: { bg: 'dangerSoft', fg: 'onDangerSoft', border: 'dangerBorder' },
+  muted: { bg: 'surfaceMuted', fg: 'textSecondary', border: 'border' },
 };
 
 export function Pill({ tone, icon, label, iconSize = 16 }: { tone: PillTone; icon?: IconName; label: string; iconSize?: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const p = PILL[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: Colors[p.bg] }]}>
+    <View style={[styles.pill, { backgroundColor: colors[p.bg], borderColor: colors[p.border] }]}>
       {icon ? <Icon name={icon} size={iconSize} color={p.fg} /> : null}
       <AppText variant="labelSm" color={p.fg}>
         {label}
@@ -38,13 +46,15 @@ export function Pill({ tone, icon, label, iconSize = 16 }: { tone: PillTone; ico
 // ---------------------------------------------------------------------------
 
 export function ProgressBar({ value, max, color = 'primary' }: { value: number; max: number; color?: ColorName }) {
+  const colors = useColors();
+  const styles = useStyles();
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
     <View
       style={styles.track}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max, now: value }}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: Colors[color] }]} />
+      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: colors[color] }]} />
     </View>
   );
 }
@@ -54,6 +64,7 @@ export function ProgressBar({ value, max, color = 'primary' }: { value: number; 
 // ---------------------------------------------------------------------------
 
 export function OrDivider({ label }: { label: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.dividerRow}>
       <View style={styles.line} />
@@ -80,6 +91,8 @@ export function Checkbox({
   label: string;
   error?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => onChange(!checked)}
@@ -91,7 +104,7 @@ export function Checkbox({
         style={[
           styles.box,
           checked && styles.boxChecked,
-          error && !checked && { borderColor: Colors.danger },
+          error && !checked && { borderColor: colors.danger },
         ]}>
         {checked ? <Icon name="check" size={18} color="onPrimary" /> : null}
       </View>
@@ -128,6 +141,7 @@ export function Toast({
   onAction?: () => void;
   duration?: number;
 }) {
+  const styles = useStyles();
   useEffect(() => {
     if (!visible) return;
     const timer = setTimeout(onClose, duration);
@@ -139,7 +153,7 @@ export function Toast({
     <View style={[styles.toast, { bottom }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <View style={styles.toastText}>
         <Icon name={icon} size={20} color="accent" />
-        <AppText variant="small" color="surface" style={styles.flex}>
+        <AppText variant="small" color="onInverse" style={styles.flex}>
           {message}
         </AppText>
       </View>
@@ -156,21 +170,22 @@ export function Toast({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: Spacing.xs,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.xs - 1,
+    borderWidth: 1,
     borderRadius: Radius.pill,
   },
   track: {
     width: '100%',
     height: 10,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
   },
   fill: {
@@ -185,7 +200,7 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   checkRow: {
     flexDirection: 'row',
@@ -199,14 +214,14 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: Colors.textSecondary,
-    backgroundColor: Colors.surface,
+    borderColor: colors.textSecondary,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   boxChecked: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   flex: {
     flex: 1,
@@ -223,7 +238,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
-    backgroundColor: Colors.text,
+    backgroundColor: colors.inverse,
     // Floating element: the only place the design allows a shadow.
     elevation: 6,
     shadowColor: '#000',
@@ -242,4 +257,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   },
-});
+}));

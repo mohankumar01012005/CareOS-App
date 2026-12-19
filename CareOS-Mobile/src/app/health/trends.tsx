@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Measurements, TrendPoint } from '@/api/health.api';
 import { TrendChart } from '@/components/health/TrendChart';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Pill, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import {
   UNITS,
@@ -22,12 +23,14 @@ import {
 } from '@/features/health/labels';
 import { useBaseline, useRecentVitals, useTrends } from '@/features/health/use-health';
 import { dayLabel, dayTime, shortDate } from '@/utils/date-labels';
-import { localDateString } from '@/utils/time';
+import { formatTimeOfDay, localDateString } from '@/utils/time';
 
 const RANGES = [7, 30] as const;
 
 /** Trend chart with the patient's normal range, min / average / max and recent readings (kit screen 9). */
 export default function HealthTrendsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ type?: string }>();
   const { circle, can } = useActiveCircle();
@@ -76,11 +79,21 @@ export default function HealthTrendsScreen() {
           {band ? <Pill tone="success" icon="verified" label={t('health.normalRange', { range: `${band[0]}–${band[1]}` })} iconSize={14} /> : null}
         </View>
         <TrendChart
-          points={points.map((p) => ({
-            value: mainValue(type, p.measurements)!,
-            value2: type === 'BLOOD_PRESSURE' ? (p.measurements.diastolic ?? null) : null,
-            abnormal: p.isAbnormal,
-          }))}
+          key={`${circleId}-${type}-${days}`}
+          points={points.map((p) => {
+            const value = mainValue(type, p.measurements)!;
+            const status = severityStyle(p.alertSeverity, band && value < band[0] ? 'low' : 'high');
+            const reading = formatReading(type, p.measurements);
+            return {
+              at: new Date(p.recordedAt).getTime(),
+              value,
+              value2: type === 'BLOOD_PRESSURE' ? (p.measurements.diastolic ?? null) : null,
+              abnormal: p.isAbnormal,
+              reading: unit ? `${reading} ${unit}` : reading,
+              when: dayTime(t, p.recordedAt),
+              status: { tone: status.tone, icon: status.icon, label: t(`health.status.${status.key}`) },
+            };
+          })}
           band={band}
           xLabels={xLabels(t, points)}
           accessibilityLabel={t('health.chartA11y', {
@@ -113,7 +126,7 @@ export default function HealthTrendsScreen() {
         <RefreshControl
           refreshing={trends.isRefetching || recent.isRefetching}
           onRefresh={() => void Promise.all([trends.refetch(), recent.refetch()])}
-          colors={[Colors.primary]}
+          colors={[colors.primary]}
         />
       }
       footer={
@@ -196,6 +209,7 @@ export default function HealthTrendsScreen() {
 }
 
 function Stat({ label, value, divider, danger }: { label: string; value: string; divider?: boolean; danger?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.stat, divider && styles.statDivider]}>
       <AppText variant="small" color="textSecondary" align="center">
@@ -208,14 +222,15 @@ function Stat({ label, value, divider, danger }: { label: string; value: string;
   );
 }
 
-/** First, middle and last date under the chart ("9 Dec … Today"). */
+/** Start, middle and end of the chart ("9 Dec … Today"), or clock times when it is all one day. */
 function xLabels(t: Parameters<typeof dayLabel>[0], points: TrendPoint[]) {
-  const label = (iso: string) => {
-    const d = localDateString(new Date(iso));
-    return d === localDateString() ? t('dates.today') : shortDate(t, d);
-  };
-  if (points.length <= 2) return points.map((p) => label(p.recordedAt));
-  return [points[0], points[Math.floor(points.length / 2)], points[points.length - 1]].map((p) => label(p.recordedAt));
+  const times = points.map((p) => new Date(p.recordedAt).getTime());
+  const first = Math.min(...times);
+  const last = Math.max(...times);
+  const day = (ms: number) => localDateString(new Date(ms));
+  if (day(first) === day(last)) return [...new Set([first, last].map((ms) => formatTimeOfDay(new Date(ms).toISOString()) ?? ''))];
+  const label = (ms: number) => (day(ms) === localDateString() ? t('dates.today') : shortDate(t, day(ms)));
+  return [...new Set([first, (first + last) / 2, last].map(label))];
 }
 
 function statsFor(type: VitalTab, points: TrendPoint[]) {
@@ -238,7 +253,7 @@ function statsFor(type: VitalTab, points: TrendPoint[]) {
   return { min: fmt(a.min) + suffix, avg: fmt(a.avg) + suffix, max: fmt(a.max) + suffix, maxAbnormal };
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
@@ -256,20 +271,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   tabOn: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   segment: {
     flexDirection: 'row',
     gap: Spacing.xs,
     padding: Spacing.xs,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radius.md,
   },
   segmentItem: {
@@ -280,10 +295,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -297,7 +309,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   stat: {
     flex: 1,
@@ -306,7 +318,7 @@ const styles = StyleSheet.create({
   statDivider: {
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   num: {
     fontVariant: ['tabular-nums'],
@@ -315,10 +327,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   list: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
+    ...cardSurface(colors),
   },
   row: {
     flexDirection: 'row',
@@ -329,6 +338,6 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
-});
+}));

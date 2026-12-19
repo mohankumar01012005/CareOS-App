@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Colors, MaxContentWidth, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -17,6 +18,7 @@ type BottomSheetProps = {
 
 /** Simple slide-up panel for quick actions (e.g. "Mark medicine given"). */
 export function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -44,7 +46,7 @@ export function BottomSheet({ visible, title, onClose, children }: BottomSheetPr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -56,7 +58,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
     paddingHorizontal: Spacing.lg,
@@ -81,4 +83,4 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingBottom: Spacing.lg,
   },
-});
+}));

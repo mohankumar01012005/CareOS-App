@@ -38,7 +38,8 @@ tags: [auth]
 # Log out from More (asks first).
 - tapOn: "More"
 - scrollUntilVisible:
-    element: "Log out"
+    element: "CareOS version 1\\..*"
+- takeScreenshot: app-version
 - tapOn: "Log out"
 - assertVisible: "Log out\\?"
 - tapOn: "Log out|LOG OUT"

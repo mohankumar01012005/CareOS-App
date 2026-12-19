@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { AppNotification, NotificationType } from '@/api/notifications.api';
+import { SoundPicker } from '@/components/notifications/SoundPicker';
 import { SmsReminderCard } from '@/components/notifications/SmsReminderCard';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
+import { WeeklyEmailCard } from '@/components/notifications/WeeklyEmailCard';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, TopBar } from '@/components/ui';
-import { Colors, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { notificationsSupported } from '@/features/notifications/device';
 import { openTarget } from '@/features/notifications/open-target';
@@ -30,6 +33,8 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
 
 /** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
 export default function NotificationsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const list = useNotifications();
   const markRead = useMarkRead();
@@ -46,7 +51,7 @@ export default function NotificationsScreen() {
     <Screen
       header={<TopBar title={t('notif.title')} onBack={goBack} />}
       refreshControl={
-        <RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[Colors.primary]} />
+        <RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />
       }>
       {notificationsSupported ? (
         <>
@@ -55,6 +60,7 @@ export default function NotificationsScreen() {
         </>
       ) : null}
       <SmsReminderCard />
+      <WeeklyEmailCard />
 
       {list.data ? (
         <>
@@ -87,6 +93,7 @@ export default function NotificationsScreen() {
 
 /** Medicine reminders on this phone: on / off. */
 function ReminderSwitch() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const on = useRemindersOn();
   const setSetting = useSettingsStore((s) => s.setMedicineReminders);
@@ -106,6 +113,7 @@ function ReminderSwitch() {
       <AppText variant="small" color="textSecondary">
         {t('notif.remindersHelp')}
       </AppText>
+      {on ? <SoundPicker /> : null}
     </View>
   );
 }
@@ -134,6 +142,8 @@ function describe(t: TFunction, { type, data }: AppNotification) {
 }
 
 function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const look = LOOK[item.type];
   const { title, detail } = describe(t, item);
@@ -146,7 +156,7 @@ function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) 
       accessibilityRole="button"
       accessibilityLabel={[unread ? t('notif.new') : null, title, detail, when].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, unread && styles.unread, pressed && styles.pressed]}>
-      <View style={[styles.iconBox, { backgroundColor: Colors[look.bg] }]}>
+      <View style={[styles.iconBox, { backgroundColor: colors[look.bg] }]}>
         <Icon name={look.icon} size={26} color={look.fg} />
       </View>
       <View style={styles.flex}>
@@ -162,17 +172,14 @@ function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   card: {
+    ...cardSurface(colors),
     gap: Spacing.sm,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   cardHead: {
     flexDirection: 'row',
@@ -187,20 +194,17 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   row: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   unread: {
-    borderColor: Colors.primary,
+    borderColor: colors.primary,
   },
   pressed: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
   iconBox: {
     width: 48,
@@ -213,6 +217,6 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.danger,
+    backgroundColor: colors.danger,
   },
-});
+}));

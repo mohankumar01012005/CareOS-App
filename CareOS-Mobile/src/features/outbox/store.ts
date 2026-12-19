@@ -7,6 +7,7 @@ import type { Measurements, SymptomInput } from '@/api/health.api';
 import type { NoteInput } from '@/api/notes.api';
 import type { TaskInput, TaskStatus } from '@/api/tasks.api';
 import type { MedSlot, VitalType } from '@/api/today.api';
+import { dropFile, type LocalNoteFile } from '@/features/notes/files';
 import { useSessionStore } from '@/store/session-store';
 
 /** What can be saved without internet. */
@@ -23,6 +24,8 @@ export type Jobs = {
     doseLogId?: string;
   };
   note: NoteInput;
+  /** A photo or voice message; the file itself stays in the app's folder until it is sent. */
+  noteFile: { noteId: string } & LocalNoteFile;
   vital: { vitalType: VitalType; measurements: Measurements };
   symptom: SymptomInput;
   task: TaskInput;
@@ -47,6 +50,9 @@ export type OutboxEntry = {
   };
 }[JobKind];
 
+/** The files of these entries are not needed any more. */
+const dropFiles = (entries: OutboxEntry[]) => entries.forEach((e) => e.kind === 'noteFile' && dropFile(e.body.fileName));
+
 type OutboxState = {
   entries: OutboxEntry[];
   add: (entry: OutboxEntry) => void;
@@ -61,12 +67,18 @@ type OutboxState = {
  */
 export const useOutbox = create<OutboxState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       entries: [],
       add: (entry) => set((s) => ({ entries: [...s.entries, entry] })),
       update: (id, change) => set((s) => ({ entries: s.entries.map((e) => (e.id === id ? { ...e, ...change } : e)) })),
-      remove: (ids) => set((s) => ({ entries: s.entries.filter((e) => !ids.includes(e.id)) })),
-      removeUser: (userId) => set((s) => ({ entries: s.entries.filter((e) => e.userId !== userId) })),
+      remove: (ids) => {
+        dropFiles(get().entries.filter((e) => ids.includes(e.id)));
+        set((s) => ({ entries: s.entries.filter((e) => !ids.includes(e.id)) }));
+      },
+      removeUser: (userId) => {
+        dropFiles(get().entries.filter((e) => e.userId === userId));
+        set((s) => ({ entries: s.entries.filter((e) => e.userId !== userId) }));
+      },
     }),
     {
       name: 'careos-outbox',

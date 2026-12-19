@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { BloodGroup, CareRecipient, Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
 import type { IconName } from '@/components/ui/Icon';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Spacing, cardSurface } from '@/constants/theme';
+import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone } from '@/features/auth/schemas';
 import {
   ALLERGY_OPTIONS,
@@ -86,6 +87,7 @@ function EditForm({
   onDone: () => void;
   onReload: () => Promise<void>;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const update = useUpdateCircle(circleId);
   // As it was when the form opened: the live copy may change while typing.
@@ -311,6 +313,7 @@ function EditForm({
 }
 
 function Section({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -324,17 +327,14 @@ function Section({ icon, title, children }: { icon: IconName; title: string; chi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   card: {
+    ...cardSurface(colors),
     gap: Spacing.md,
     padding: Spacing.lg,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
   },
   head: {
     flexDirection: 'row',
@@ -346,4 +346,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-});
+}));

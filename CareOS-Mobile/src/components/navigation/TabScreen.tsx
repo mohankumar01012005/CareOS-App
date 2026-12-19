@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppTopBar } from './AppTopBar';
 
@@ -23,6 +24,8 @@ export function TabScreen({
   overlay?: ReactNode;
   gap?: number;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
@@ -30,7 +33,7 @@ export function TabScreen({
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} tintColor={Colors.primary} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />
         }>
         <View style={[styles.content, { gap }]}>{children}</View>
       </ScrollView>
@@ -39,10 +42,10 @@ export function TabScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   safe: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scroll: {
     flexGrow: 1,
@@ -56,4 +59,4 @@ const styles = StyleSheet.create({
     // Room so the last card is not hidden behind the UNDO toast.
     paddingBottom: 96,
   },
-});
+}));

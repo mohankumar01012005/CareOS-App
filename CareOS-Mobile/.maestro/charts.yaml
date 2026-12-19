@@ -1,0 +1,44 @@
+appId: host.exp.exponent
+name: Charts - touch a reading on Health Trends, see the mini charts in the Doctor's Brief
+tags: [health]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Health Trends.*"
+    centerElement: true
+- tapOn: "Health Trends.*"
+# Starts on the newest reading.
+- extendedWaitUntil:
+    visible: "Blood pressure chart: 2 readings.*"
+    timeout: 20000
+- takeScreenshot: chart-bp
+# The left edge is the oldest reading.
+- tapOn:
+    text: "Blood pressure chart: 2 readings.*"
+    point: "12%,55%"
+- takeScreenshot: chart-bp-first
+- tapOn: "Sugar"
+- extendedWaitUntil:
+    visible: "Sugar chart: 6 readings.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: chart-sugar
+- tapOn: "Last 30 days"
+- extendedWaitUntil:
+    visible: "Sugar chart: 6 readings in 30 days.*"
+    timeout: 20000
+# By link: the button at the top right sits under Expo Go's floating Tools button.
+- openLink: exp://127.0.0.1:8081/--/health/brief
+- extendedWaitUntil:
+    visible: "Ramesh Kumar"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Sugar.*"
+    centerElement: true
+- takeScreenshot: brief-charts

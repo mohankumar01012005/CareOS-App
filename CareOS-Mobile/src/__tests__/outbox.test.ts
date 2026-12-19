@@ -4,8 +4,9 @@ import { onlineManager } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { recordVital } from '@/api/health.api';
 import { updateDoseLog } from '@/api/medicines.api';
-import { createNote } from '@/api/notes.api';
+import { addNoteFile, createNote } from '@/api/notes.api';
 import { recordDose, type TodaySchedule, type TodayTasks } from '@/api/today.api';
+import { dropFile } from '@/features/notes/files';
 import { newEntryId, retryEntry, saveEntry, sendWaiting } from '@/features/outbox/outbox';
 import { withDoses, withNotes, withReadings, withTodayTasks } from '@/features/outbox/overlay';
 import { useOutbox, type Jobs, type OutboxEntry } from '@/features/outbox/store';
@@ -14,12 +15,13 @@ import { useSessionStore } from '@/store/session-store';
 
 jest.mock('@/api/today.api', () => ({ ...jest.requireActual('@/api/today.api'), recordDose: jest.fn() }));
 jest.mock('@/api/medicines.api', () => ({ ...jest.requireActual('@/api/medicines.api'), updateDoseLog: jest.fn() }));
-jest.mock('@/api/notes.api', () => ({ ...jest.requireActual('@/api/notes.api'), createNote: jest.fn() }));
+jest.mock('@/api/notes.api', () => ({ ...jest.requireActual('@/api/notes.api'), createNote: jest.fn(), addNoteFile: jest.fn() }));
 jest.mock('@/api/health.api', () => ({ ...jest.requireActual('@/api/health.api'), recordVital: jest.fn() }));
 
 const sendDose = jest.mocked(recordDose);
 const changeDose = jest.mocked(updateDoseLog);
 const sendNote = jest.mocked(createNote);
+const sendFile = jest.mocked(addNoteFile);
 const sendVital = jest.mocked(recordVital);
 
 const me = { id: 'asha', name: 'Asha' };
@@ -35,7 +37,7 @@ const settle = () => new Promise<void>((resolve) => setImmediate(() => resolve()
 let clock = Date.parse('2026-12-18T09:00:00Z');
 
 beforeEach(() => {
-  [sendDose, changeDose, sendNote, sendVital].forEach((m) => m.mockReset());
+  [sendDose, changeDose, sendNote, sendFile, sendVital, jest.mocked(dropFile)].forEach((m) => m.mockReset());
   // Each test starts an hour later, so a failed try in one test does not hold back the next.
   clock += 3600_000;
   jest.spyOn(Date, 'now').mockImplementation(() => clock);
@@ -43,6 +45,47 @@ beforeEach(() => {
   useOutbox.setState({ entries: [] });
   onlineManager.setOnline(true);
   login('asha');
+});
+
+describe('photos and voice messages of a note', () => {
+  const voice = { kind: 'VOICE' as const, fileName: '1.m4a', mimeType: 'audio/mp4', durationSeconds: 5 };
+
+  it('go after their note, and leave the phone once they are sent', async () => {
+    const order: string[] = [];
+    sendNote.mockImplementation(async () => order.push('note') as never);
+    sendFile.mockImplementation(async () => order.push('file') as never);
+    const { id } = await saveEntry('c1', 'note', note);
+    await saveEntry('c1', 'noteFile', { noteId: id, ...voice });
+    expect(order).toEqual(['note', 'file']);
+    expect(sendFile).toHaveBeenCalledWith('c1', id, expect.objectContaining({ uri: 'file:///notes/1.m4a', durationSeconds: 5, id: expect.stringMatching(/^[0-9a-f]{24}$/) }));
+    await settle();
+    expect(entries()).toEqual([]);
+    expect(dropFile).toHaveBeenCalledWith('1.m4a');
+  });
+
+  it('wait on the phone without internet, shown on their note', async () => {
+    onlineManager.setOnline(false);
+    const { id } = await saveEntry('c1', 'note', note);
+    await saveEntry('c1', 'noteFile', { noteId: id, ...voice });
+    expect(dropFile).not.toHaveBeenCalled();
+    const shown = withNotes({ notes: [], total: 0 }, entries(), {}, me).notes;
+    expect(shown).toHaveLength(1);
+    expect(shown[0].files).toEqual([expect.objectContaining({ kind: 'VOICE', localName: '1.m4a' })]);
+  });
+
+  it('are kept and reported when the server refuses them', async () => {
+    sendFile.mockRejectedValue(new ApiError(409, 'TOO_MANY_FILES', 'x'));
+    await expect(saveEntry('c1', 'noteFile', { noteId: 'n1', ...voice })).rejects.toMatchObject({ code: 'TOO_MANY_FILES' });
+    expect(entries()).toEqual([expect.objectContaining({ state: 'failed', reason: 'errors.tooManyFiles' })]);
+    expect(dropFile).not.toHaveBeenCalled();
+  });
+
+  it('are not shown twice when the server already has them', async () => {
+    onlineManager.setOnline(false);
+    const { id } = await saveEntry('c1', 'noteFile', { noteId: 'n1', ...voice });
+    const saved = { id: 'n1', ...note, createdAt: day, files: [{ id, kind: 'VOICE', mimeType: 'audio/mp4' }] } as never;
+    expect(withNotes({ notes: [saved], total: 1 }, entries(), {}, me).notes[0].files).toHaveLength(1);
+  });
 });
 
 describe('saving with internet', () => {
@@ -57,7 +100,7 @@ describe('saving with internet', () => {
   it('gives the saved reading back', async () => {
     sendVital.mockResolvedValue({ id: 'v1' } as never);
     const body: Jobs['vital'] = { vitalType: 'OXYGEN_SATURATION', measurements: { spO2: 97 } };
-    await expect(saveEntry('c1', 'vital', body)).resolves.toEqual({ queued: false, reading: { id: 'v1' } });
+    await expect(saveEntry('c1', 'vital', body)).resolves.toMatchObject({ queued: false, reading: { id: 'v1' } });
   });
 
   it('tells the user when the server refuses, and keeps nothing', async () => {
@@ -81,7 +124,7 @@ describe('saving with internet', () => {
 describe('saving without internet', () => {
   it('keeps the entry without trying, then sends it with the same id and the real time', async () => {
     onlineManager.setOnline(false);
-    await expect(saveEntry('c1', 'note', note)).resolves.toEqual({ queued: true });
+    await expect(saveEntry('c1', 'note', note)).resolves.toMatchObject({ queued: true });
     expect(sendNote).not.toHaveBeenCalled();
     const [{ id, at }] = entries();
 
@@ -95,7 +138,7 @@ describe('saving without internet', () => {
 
   it('keeps it after a lost reply and repeats the same id', async () => {
     sendNote.mockRejectedValueOnce(new ApiError(0, 'TIMEOUT', 'x'));
-    await expect(saveEntry('c1', 'note', note)).resolves.toEqual({ queued: true });
+    await expect(saveEntry('c1', 'note', note)).resolves.toMatchObject({ queued: true });
     await sendWaiting();
     expect(sendNote.mock.calls[0]).toEqual(sendNote.mock.calls[1]);
   });
