@@ -38,6 +38,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.24",
     "expo-web-browser": "~58.1.0",
     "expo-widgets": "~58.0.34",
     "i18next": "^27.2.10",
@@ -81,7 +82,8 @@
     "test:watch": "jest --watch",
     "e2e:server": "node scripts/e2e-server.js",
     "e2e": "maestro test .maestro",
-    "e2e:native": "node scripts/e2e-native.js"
+    "e2e:native": "node scripts/e2e-native.js",
+    "update:app": "eas update --channel production --environment production"
   },
   "private": true,
   "jest": {
