@@ -1,16 +1,21 @@
+import { useMutation } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
-import { MED_FORMS, type MedicationDetail, type NewMedication } from '@/api/medicines.api';
+import { MED_FORMS, saveMedicinePhoto, type MedicationDetail, type NewMedication } from '@/api/medicines.api';
 import type { FoodTiming, MedSlot } from '@/api/today.api';
 import { AppText, Button, Chip, ErrorState, FieldError, Icon, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
+import { MEDICINE_PHOTO_PX } from '@/components/medicines/MedicinePhoto';
+import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { useCreateMedication, useMedicationDetail, useUpdateMedication } from '@/features/medicines/use-medicines';
+import { SLOT_ICONS } from '@/features/medicines/labels';
+import { useCreateMedication, useInvalidateToday, useMedicationDetail, useUpdateMedication } from '@/features/medicines/use-medicines';
 import { formatClock } from '@/utils/time';
 
 /** Usual times for each part of the day (same as the backend's defaults). */
@@ -66,6 +71,11 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
   const create = useCreateMedication(circleId);
   const update = useUpdateMedication(circleId, existing?.id ?? '');
   const saving = existing ? update : create;
+  const refresh = useInvalidateToday(circleId);
+  const addPhoto = useMutation({
+    mutationFn: ({ id, uri }: { id: string; uri: string }) => saveMedicinePhoto(circleId, id, uri),
+    onSuccess: refresh,
+  });
 
   const startForm = existing?.form && (MED_FORMS as readonly string[]).includes(existing.form) ? (existing.form as Form) : 'tablet';
   const startSlots = existing?.schedule?.length ? [...new Set(existing.schedule.map((x) => x.slot))].sort((a, b) => SLOTS.indexOf(a) - SLOTS.indexOf(b)) : ['morning' as MedSlot];
@@ -81,6 +91,8 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
   const [stock, setStock] = useState(savedStock);
   const [doctor, setDoctor] = useState(existing?.prescribedBy?.doctorName ?? '');
   const [tried, setTried] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/medicines'));
   const title = existing ? t('addMed.editTitle') : t('addMed.title');
@@ -133,7 +145,19 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
       prescribedBy: doctor.trim() ? { doctorName: doctor.trim() } : undefined,
       stock: hasStock ? { tracked: true, currentQuantity: stockQty, lowStockThreshold: threshold } : { tracked: false, currentQuantity: 0 },
     };
-    create.mutate(body, { onSuccess: () => goBack() });
+    create.mutate(body, {
+      onSuccess: ({ medication }) => {
+        if (!photo) return goBack();
+        addPhoto.mutate(
+          { id: medication.id, uri: photo },
+          {
+            onSuccess: () => goBack(),
+            // The medicine itself is saved: open it, so only the photo is added again.
+            onError: () => router.replace({ pathname: '/medicine/[id]', params: { id: medication.id, photoFailed: '1' } }),
+          },
+        );
+      },
+    });
   };
 
   if (!can.manageMedicines) {
@@ -147,7 +171,7 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
   return (
     <Screen
       header={<TopBar title={title} onBack={goBack} />}
-      footer={<Button title={existing ? t('addMed.saveChanges') : t('addMed.save')} icon="check" loading={saving.isPending} onPress={save} />}>
+      footer={<Button title={existing ? t('addMed.saveChanges') : t('addMed.save')} icon="check" loading={saving.isPending || addPhoto.isPending} onPress={save} />}>
       <Input
         label={t('addMed.name')}
         value={name}
@@ -167,6 +191,33 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
         error={tried ? errors.dosage : undefined}
       />
 
+      {existing ? null : (
+        <Field label={t('medPhoto.optional')}>
+          {photo ? <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" accessibilityLabel={t('medPhoto.title')} /> : null}
+          <Button title={t(photo ? 'medPhoto.change' : 'medPhoto.add')} icon="camera" variant="secondary" onPress={() => setPhotoOpen(true)} />
+          <PhotoPickSheet
+            visible={photoOpen}
+            title={t('medPhoto.title')}
+            help={t('medPhoto.help')}
+            maxPx={MEDICINE_PHOTO_PX}
+            removeLabel={t('medPhoto.remove')}
+            onPicked={(uri) => {
+              setPhoto(uri);
+              setPhotoOpen(false);
+            }}
+            onRemove={
+              photo
+                ? () => {
+                    setPhoto(null);
+                    setPhotoOpen(false);
+                  }
+                : undefined
+            }
+            onClose={() => setPhotoOpen(false)}
+          />
+        </Field>
+      )}
+
       <Field label={t('addMed.form')}>
         <View style={styles.chips}>
           {MED_FORMS.map((f) => (
@@ -180,6 +231,7 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
           {SLOTS.map((s) => (
             <Chip
               key={s}
+              icon={SLOT_ICONS[s]}
               label={slotTime(s) ? `${t(`slots.${s}`)} · ${formatClock(slotTime(s))}` : t(`slots.${s}`)}
               selected={slots.includes(s)}
               onPress={() => toggleSlot(s)}
@@ -262,6 +314,11 @@ function StepButton({ icon, label, onPress, disabled }: { icon: 'add' | 'remove'
 const useStyles = makeStyles((colors) => ({
   field: {
     gap: Spacing.sm,
+  },
+  photo: {
+    width: 120,
+    height: 120,
+    borderRadius: Radius.md,
   },
   chips: {
     flexDirection: 'row',

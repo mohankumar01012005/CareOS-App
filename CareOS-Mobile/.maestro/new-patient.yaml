@@ -1,0 +1,73 @@
+appId: host.exp.exponent
+name: Add a patient - three steps, only the name is needed, then switch between patients
+tags: [circle]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Add a patient"
+- tapOn: "Add a patient"
+- extendedWaitUntil:
+    visible: "Who are you caring for\\?"
+    timeout: 20000
+- tapOn: "Next"
+- assertVisible: "Please enter a name"
+- tapOn: "Example: Ram Prasad"
+- inputText: "Savitri Devi"
+- tapOn: "Example: 72"
+- inputText: "130"
+- hideKeyboard
+- tapOn: "Next"
+- assertVisible: "Please enter age in years.*"
+- tapOn: "Age in years \\(optional\\)"
+- eraseText: 5
+- inputText: "68"
+- hideKeyboard
+- tapOn: "Female"
+- tapOn: "Next"
+- assertVisible: "Health details"
+- tapOn: "O\\+"
+- tapOn: "Thyroid"
+- tapOn: "Next"
+- assertVisible: "Who should we call in an emergency.*"
+- tapOn: "Example: Suresh Kumar"
+- inputText: "Suresh Devi"
+- hideKeyboard
+- tapOn: "\\+91 98XXX XXXXX"
+- inputText: "123"
+- hideKeyboard
+- tapOn: "Save patient"
+- assertVisible: "This mobile number does not look right"
+- tapOn: "Contact mobile number"
+- eraseText: 5
+- inputText: "9811122233"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Son"
+- tapOn: "Son"
+- tapOn: "Save patient"
+# The app opens the new patient.
+- extendedWaitUntil:
+    visible: "Savitri Devi"
+    timeout: 30000
+- assertVisible: "68 yrs • Blood Group O\\+"
+- assertNotVisible: "Ramesh Kumar"
+- takeScreenshot: new-patient-home
+- runFlow: subflows/dismiss-popups.yaml
+# And back to the first one.
+- tapOn: "Patient: Savitri Devi. Tap to switch patient"
+- extendedWaitUntil:
+    visible: "Choose patient"
+    timeout: 20000
+- tapOn: ".*Ramesh Kumar.*"
+- extendedWaitUntil:
+    visible: "74 yrs • Blood Group B\\+"
+    timeout: 30000

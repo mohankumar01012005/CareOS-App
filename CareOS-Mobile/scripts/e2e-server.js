@@ -34,13 +34,13 @@ url.pathname = '/careos_e2e';
 Object.assign(process.env, {
   MONGO_URI: url.href,
   EXPO_PUSH_URL: 'http://127.0.0.1:9',
-  // Enough to make the server offer emails. Nothing listens there, so none is ever sent.
+  // Emails go to the small mail server below and no further. The last one can be read at GET http://localhost:5001/mail
   WEB_APP_URL: 'http://localhost:5173',
   USE_MOCK_S3: 'true',
   // Uploaded files stay in this program's memory and are served from here, so photos and voice messages really open.
   MOCK_S3_URL: 'http://localhost:5000/mock-files',
   SMTP_HOST: '127.0.0.1',
-  SMTP_PORT: '9',
+  SMTP_PORT: '5002',
   SMTP_USER: 'test',
   SMTP_PASS: 'test',
   // Phone login: texts are not sent, the last one can be read at GET http://localhost:5001/sms
@@ -65,6 +65,47 @@ async function call(method, route, token, body) {
   const json = await res.json();
   if (!res.ok) throw new Error(`${method} ${route}: ${JSON.stringify(json)}`);
   return json.data;
+}
+
+/** Takes every email the backend sends and keeps who it was for and the 6-digit code in it, if any. */
+let lastMail = { to: null, code: null };
+const mailServer = require('net').createServer((socket) => {
+  let buffer = '';
+  let inData = false;
+  let to = null;
+  const reply = (line) => socket.write(line + '\r\n');
+  socket.on('error', () => {});
+  reply('220 test');
+  socket.on('data', (chunk) => {
+    buffer += chunk;
+    for (;;) {
+      const end = buffer.indexOf(inData ? '\r\n.\r\n' : '\r\n');
+      if (end < 0) return;
+      const part = buffer.slice(0, end);
+      buffer = buffer.slice(end + (inData ? 5 : 2));
+      if (inData) {
+        inData = false;
+        lastMail = { to, code: mailCode(part) };
+        reply('250 ok');
+      } else if (/^EHLO/i.test(part)) socket.write('250-test\r\n250 AUTH PLAIN\r\n');
+      else if (/^AUTH/i.test(part)) reply('235 ok');
+      else if (/^RCPT/i.test(part)) {
+        to = /<(.+)>/.exec(part)?.[1] ?? null;
+        reply('250 ok');
+      } else if (/^DATA/i.test(part)) {
+        inData = true;
+        reply('354 go');
+      } else if (/^QUIT/i.test(part)) socket.end('221 bye\r\n');
+      else reply('250 ok');
+    }
+  });
+});
+/** The code stands alone on a line of the plain text, which is the first part of the email. */
+function mailCode(mail) {
+  const [, encoding, body] = /Content-Transfer-Encoding: (\S+)[\s\S]*?\r\n\r\n([\s\S]*?)(?=\r\n--|$)/.exec(mail) ?? [];
+  if (!body) return null;
+  const text = /base64/i.test(encoding) ? Buffer.from(body, 'base64').toString('utf8') : body.replace(/=\r\n/g, '');
+  return /^\d{6}(?=\r?$)/m.exec(text)?.[0] ?? null;
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -162,6 +203,7 @@ async function connect() {
       mongoose.connection.on(event, () => console.log(new Date().toISOString(), 'database', event));
     }
   });
+  await new Promise((resolve, reject) => mailServer.on('error', reject).listen(5002, '127.0.0.1', resolve));
   await mongoose.connection.dropDatabase();
   await seed();
 
@@ -178,6 +220,10 @@ async function connect() {
         lastSms = JSON.stringify(JSON.parse(text).recipients[0]);
         answer('{"type":"success"}');
       });
+      return;
+    }
+    if (request.method === 'GET' && request.url === '/mail') {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(lastMail));
       return;
     }
     if (request.method !== 'POST' || request.url !== '/reset') {
@@ -201,6 +247,7 @@ async function connect() {
     stopping = true;
     listener.close();
     resetServer.close();
+    mailServer.close();
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
     process.exit(0);

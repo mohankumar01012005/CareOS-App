@@ -105,6 +105,22 @@ export function updateMedication(circleId: string, medicationId: string, body: M
   });
 }
 
+/** POST …/photo — a JPEG of the strip or bottle, replaces the old one. */
+export function saveMedicinePhoto(circleId: string, medicationId: string, uri: string) {
+  const form = new FormData();
+  // React Native's FormData takes { uri, name, type } for files (sent via XHR in client.ts).
+  form.append('file', { uri, name: 'medicine.jpg', type: 'image/jpeg' } as unknown as Blob);
+  return apiRequest<{ medication: MedicationDetail }>(`/api/care-circles/${circleId}/medications/${medicationId}/photo`, {
+    method: 'POST',
+    body: form,
+    timeoutMs: 60_000,
+  });
+}
+
+export function removeMedicinePhoto(circleId: string, medicationId: string) {
+  return apiRequest<{ medication: MedicationDetail }>(`/api/care-circles/${circleId}/medications/${medicationId}/photo`, { method: 'DELETE' });
+}
+
 /** Stops a medicine (backend marks it DISCONTINUED; its dose history is kept). */
 export function stopMedication(circleId: string, medicationId: string) {
   return apiRequest<unknown>(`/api/care-circles/${circleId}/medications/${medicationId}`, { method: 'DELETE' });

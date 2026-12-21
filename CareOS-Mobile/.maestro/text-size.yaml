@@ -1,0 +1,65 @@
+appId: host.exp.exponent
+name: Text size - Large in More makes the text bigger and is remembered after a restart; Normal brings it back
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Text size"
+    centerElement: true
+- assertVisible:
+    text: "Normal"
+    selected: true
+- tapOn: "Large"
+- assertVisible:
+    text: "Large"
+    selected: true
+- assertVisible:
+    text: "Normal"
+    selected: false
+- takeScreenshot: large-more
+# The main screens still show their content with big text.
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 20000
+- assertVisible: "Ramesh Kumar"
+- takeScreenshot: large-home
+- tapOn: "Medicines"
+- extendedWaitUntil:
+    visible: "Metformin.*"
+    timeout: 20000
+- assertVisible: "Given ✓|Give ✓"
+- takeScreenshot: large-medicines
+# Same phone, app closed and opened again: still Large.
+- launchApp:
+    clearState: false
+    stopApp: true
+# Expo Go loses a link that arrives while it is still starting.
+- extendedWaitUntil:
+    visible: "Recent history"
+    timeout: 60000
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "More"
+    timeout: 120000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Text size"
+    centerElement: true
+- assertVisible:
+    text: "Large"
+    selected: true
+- tapOn: "Normal"
+- assertVisible:
+    text: "Normal"
+    selected: true

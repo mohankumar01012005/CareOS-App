@@ -1,0 +1,60 @@
+appId: host.exp.exponent
+name: Help - open from More, one answer open at a time, Hindi, version line, back to More
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Help / सहायता"
+- tapOn: "Help / सहायता"
+- extendedWaitUntil:
+    visible: "Tap a question to see the answer."
+    timeout: 20000
+# The first answer is open.
+- assertVisible: "How do I mark a medicine as given\\?"
+- assertVisible: "Open the Medicines tab.*"
+# Another question: its answer opens, the first one closes.
+- tapOn: "How do I record BP or sugar\\?"
+- assertVisible: "On the Today tab tap \"BP / Sugar\".*"
+- assertNotVisible: "Open the Medicines tab.*"
+# Tap again to close it.
+- tapOn: "How do I record BP or sugar\\?"
+- assertNotVisible: "On the Today tab tap \"BP / Sugar\".*"
+- scrollUntilVisible:
+    element: "What if there is no internet\\?"
+- tapOn: "What if there is no internet\\?"
+- assertVisible: "You can still see the last saved information.*"
+# Android only: how to put CareOS on the home screen.
+- scrollUntilVisible:
+    element: "How do I see the next medicine on my home screen\\?"
+- assertVisible: "How do I add a family member\\?"
+- assertVisible: "How do I save a prescription or report\\?"
+- assertVisible: "How do I write a duty note\\?"
+- scrollUntilVisible:
+    element: "CareOS version .*"
+- back
+- extendedWaitUntil:
+    visible: "Help / सहायता"
+    timeout: 20000
+# In Hindi.
+- scrollUntilVisible:
+    element: "Language / भाषा"
+    direction: UP
+- tapOn: "हिन्दी"
+- scrollUntilVisible:
+    element: "सहायता"
+- tapOn: "सहायता"
+- extendedWaitUntil:
+    visible: "सहायता / Help"
+    timeout: 20000
+- assertVisible: "जवाब देखने के लिए सवाल पर टैप करें।"
+- assertVisible: "दवा दी गई, यह कैसे लिखूँ\\?"
+- assertNotVisible: "Tap a question to see the answer."

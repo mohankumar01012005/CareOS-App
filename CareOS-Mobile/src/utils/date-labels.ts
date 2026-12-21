@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import { daysFromToday, formatTimeOfDay, toLocalDate } from './time';
+import { daysFromToday, formatTimeOfDay, localDateString, toLocalDate } from './time';
 
 type Month = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11';
 type Weekday = '0' | '1' | '2' | '3' | '4' | '5' | '6';
@@ -9,6 +9,19 @@ type Weekday = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export function shortDate(t: TFunction, value: string | Date) {
   const d = typeof value === 'string' ? toLocalDate(value) : value;
   return `${d.getDate()} ${t(`dates.months.${String(d.getMonth()) as Month}`)}`;
+}
+
+export function monthName(t: TFunction, month: number) {
+  return t(`dates.months.${String(month) as Month}`);
+}
+
+/** The days of one month as squares of a calendar, Sunday first: null before the 1st. */
+export function monthDays(year: number, month: number): (string | null)[] {
+  const days = new Date(year, month + 1, 0).getDate();
+  return [
+    ...Array.from({ length: new Date(year, month, 1).getDay() }, () => null),
+    ...Array.from({ length: days }, (_, i) => localDateString(new Date(year, month, i + 1))),
+  ];
 }
 
 /** Single-letter weekday for charts: "M", "T"… */

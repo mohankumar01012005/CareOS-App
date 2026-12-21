@@ -7,6 +7,7 @@ import { getErrorMessageKey } from '@/api/errors';
 import type { MedicationDetail } from '@/api/medicines.api';
 import type { DoseLog } from '@/api/today.api';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { MedicinePhotoSheet, MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -20,13 +21,14 @@ export default function MedicineDetailScreen() {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, photoFailed } = useLocalSearchParams<{ id: string; photoFailed?: string }>();
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const detail = useMedicationDetail(circleId, id ?? '');
   const doses = useMedicationDoses(circleId, id ?? '');
   const [refillOpen, setRefillOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(photoFailed ? t('medPhoto.notSaved') : null);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const stop = useStopMedication(circleId, id ?? '');
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/medicines'));
@@ -84,7 +86,7 @@ export default function MedicineDetailScreen() {
           </View>
         ) : null}
 
-        <Overview med={med} />
+        <Overview med={med} onPhoto={canChange ? () => setPhotoOpen(true) : undefined} />
 
         <StockCard
           med={med}
@@ -123,6 +125,14 @@ export default function MedicineDetailScreen() {
           </View>
         ) : null}
 
+        <MedicinePhotoSheet
+          circleId={circleId}
+          medicationId={med.id}
+          hasPhoto={!!med.photo}
+          visible={photoOpen}
+          onClose={() => setPhotoOpen(false)}
+          onSaved={setToast}
+        />
         <RefillSheet
           visible={refillOpen}
           circleId={circleId}
@@ -142,7 +152,7 @@ export default function MedicineDetailScreen() {
 
 // ---------------------------------------------------------------------------
 
-function Overview({ med }: { med: MedicationDetail }) {
+function Overview({ med, onPhoto }: { med: MedicationDetail; onPhoto?: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const schedule = med.schedule ?? [];
@@ -161,6 +171,7 @@ function Overview({ med }: { med: MedicationDetail }) {
   return (
     <View style={styles.card}>
       <View style={styles.headRow}>
+        <MedicineThumb name={med.name} photo={med.photo} size={88} zoom />
         <View style={styles.flex}>
           <AppText variant="title">{[med.name, med.dosage].filter(Boolean).join(' ')}</AppText>
           <AppText variant="small" color="textSecondary">
@@ -173,6 +184,9 @@ function Overview({ med }: { med: MedicationDetail }) {
           label={t(`medDetail.status.${status}`)}
         />
       </View>
+      {onPhoto ? (
+        <Button title={t(med.photo ? 'medPhoto.change' : 'medPhoto.add')} icon="camera" variant="secondary" onPress={onPhoto} />
+      ) : null}
       <View style={styles.grid}>
         <Fact label={t('medDetail.dosage')} value={doseAmount(t, med.form, qty)} />
         <Fact label={t('medDetail.food')} value={foodLabel(t, med.foodTiming) ?? t('medDetail.anyTime')} />

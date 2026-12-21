@@ -36,6 +36,8 @@ export type ScheduleItem = {
   name: string;
   dosage?: string;
   form?: string;
+  /** Address of the photo of the strip or bottle. */
+  photo?: string | null;
   doseQuantity?: number;
   scheduledTime?: string | null;
   instructions?: string | null;
@@ -71,7 +73,9 @@ export type Medication = {
   _id?: string;
   name: string;
   dosage?: string;
+  frequency?: string;
   form?: string;
+  photo?: string | null;
   foodTiming?: FoodTiming | null;
   status: 'ACTIVE' | 'PAUSED' | 'DISCONTINUED';
   schedule?: { slot: MedSlot; time?: string | null; doseQuantity?: number }[];

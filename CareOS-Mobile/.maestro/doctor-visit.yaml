@@ -1,0 +1,155 @@
+appId: host.exp.exponent
+name: Doctor visit - plan it, pack and ask, write the result with a prescription photo, next visit
+tags: [visits]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/landing.jpg
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Doctor visits"
+- tapOn: "Doctor visits"
+- extendedWaitUntil:
+    visible: "No doctor visits yet"
+    timeout: 20000
+- takeScreenshot: visits-empty
+- tapOn: "Plan a visit"
+# The name is the only thing that must be typed.
+- scrollUntilVisible:
+    element: "Save visit"
+- tapOn: "Save visit"
+- scrollUntilVisible:
+    element: "Please write the name.*"
+    direction: UP
+- tapOn: "Doctor or hospital"
+- inputText: "Dr. Verma"
+- hideKeyboard
+# Today, so the part "after the visit" shows as well.
+- tapOn: "Day: Tomorrow"
+- assertVisible: "Next month"
+- takeScreenshot: visit-calendar
+- tapOn: "Close"
+- scrollUntilVisible:
+    element: "Place \\(optional\\)"
+- tapOn: "Place \\(optional\\)"
+- inputText: "City Hospital"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Ravi"
+    centerElement: true
+- tapOn: "Ravi"
+- scrollUntilVisible:
+    element: "Aadhaar card"
+    centerElement: true
+- tapOn: "Aadhaar card"
+- scrollUntilVisible:
+    element: "When should we come again\\?"
+    centerElement: true
+- tapOn: "When should we come again\\?"
+- assertVisible: "Remove: When should we come again\\?"
+- scrollUntilVisible:
+    element: "Save visit"
+- tapOn: "Save visit"
+- extendedWaitUntil:
+    visible: "Ravi Kumar goes along"
+    timeout: 20000
+- assertVisible: "Tomorrow"
+- takeScreenshot: visit-detail
+# Pack and ask.
+- scrollUntilVisible:
+    element: "Test reports"
+    centerElement: true
+- tapOn: "Test reports"
+- scrollUntilVisible:
+    element: "Write a question"
+    centerElement: true
+- tapOn: "Write a question"
+- inputText: "Is rice allowed?"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Add"
+- tapOn: "Add"
+- extendedWaitUntil:
+    visible:
+      text: "Is rice allowed\\?"
+    timeout: 20000
+# Home shows the visit and what is still to pack.
+- back
+- assertVisible: ".*Dr. Verma, City Hospital"
+- back
+- tapOn: "Today"
+- scrollUntilVisible:
+    element: "3 things to pack"
+- takeScreenshot: visit-home
+- tapOn: "Doctor visit, Tomorrow.*"
+# The family member who goes along writes down the result.
+- scrollUntilVisible:
+    element: "Change visit"
+- tapOn: "Change visit"
+- extendedWaitUntil:
+    visible: "Day: Tomorrow"
+    timeout: 20000
+- tapOn: "Day: Tomorrow"
+- runScript: subflows/today.js
+- runFlow:
+    when:
+      notVisible: ${output.today}
+    commands:
+      - tapOn: "Previous month"
+- tapOn: ${output.today}
+- assertVisible: "Day: Today"
+- scrollUntilVisible:
+    element: "Save changes"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "After the visit|What the doctor said"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "What the doctor said"
+    centerElement: true
+- tapOn: "What the doctor said"
+- inputText: "Walk every day"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Photo of the new prescription"
+    centerElement: true
+- tapOn: "Photo of the new prescription"
+- tapOn: "Gallery"
+- runFlow: subflows/pick-photo.yaml
+- extendedWaitUntil:
+    visible: "Prescription, Dr. Verma.*"
+    timeout: 40000
+- scrollUntilVisible:
+    element: "Visit is done"
+- tapOn: "Visit is done"
+- assertVisible: "Saved ✓"
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 20000
+- takeScreenshot: visit-done
+- scrollUntilVisible:
+    element: "Plan the next visit"
+    centerElement: true
+- tapOn: "Plan the next visit"
+- extendedWaitUntil:
+    visible: "Dr. Verma"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Remove: Is rice allowed\\?"
+- back
+# The prescription is in Documents too.
+- back
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Documents / .*"
+- tapOn: "Documents / .*"
+- scrollUntilVisible:
+    element: "Prescription, Dr. Verma.*"

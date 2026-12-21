@@ -2,7 +2,17 @@ import type { TFunction } from 'i18next';
 
 import { MED_FORMS, type MedForm } from '@/api/medicines.api';
 import type { FoodTiming, MedSlot } from '@/api/today.api';
+import type { IconName } from '@/components/ui/Icon';
 import { formatClock } from '@/utils/time';
+
+/** Sun and moon signs for the parts of the day. */
+export const SLOT_ICONS = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  night: 'night',
+  as_needed: 'time',
+} as const satisfies Record<MedSlot, IconName>;
 
 export function formKey(form?: string | null): MedForm {
   return (MED_FORMS as readonly string[]).includes(form ?? '') ? (form as MedForm) : 'other';

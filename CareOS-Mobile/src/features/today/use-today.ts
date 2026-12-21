@@ -100,15 +100,20 @@ export function useGiveDose(circleId: string) {
   });
 }
 
+/** How many are used in a day on average; 0 when it is only taken as needed. Same as the server's stock alert. */
+export function usedPerDay({ schedule, frequency }: Medication) {
+  if (frequency === 'as_needed') return 0;
+  const each = (schedule ?? []).filter((s) => s.slot !== 'as_needed').reduce((sum, s) => sum + (s.doseQuantity ?? 1), 0);
+  return frequency === 'every_other_day' ? each / 2 : frequency === 'weekly' ? each / 7 : each;
+}
+
 /** Medicines that are running out, with how many days are left (lowest first). */
 export function lowStockMedicines(medications?: Medication[]) {
   if (!medications) return [];
   return medications
     .filter((m) => m.status === 'ACTIVE' && m.stock && m.stock.tracked !== false && m.stock.currentQuantity != null)
     .map((m) => {
-      const perDay = (m.schedule ?? [])
-        .filter((s) => s.slot !== 'as_needed')
-        .reduce((sum, s) => sum + (s.doseQuantity ?? 1), 0);
+      const perDay = usedPerDay(m);
       const qty = m.stock?.currentQuantity ?? 0;
       const daysLeft = perDay > 0 ? Math.floor(qty / perDay) : null;
       const threshold = m.stock?.lowStockThreshold ?? 0;

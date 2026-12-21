@@ -5,7 +5,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskInput, type TaskPriority } from '@/api/tasks.api';
 import type { TaskCategory, TaskSlot } from '@/api/today.api';
 import { Avatar } from '@/components/home/TodayCards';
-import { AppText, BottomSheet, Button, FieldError, Icon, Input } from '@/components/ui';
+import { TimeSheet } from '@/components/form/TimeSheet';
+import { AppText, Button, FieldError, Icon, Input } from '@/components/ui';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { slotForTime, TASK_ICONS } from '@/features/tasks/labels';
@@ -53,8 +54,6 @@ export function toTaskInput(v: TaskFormValues): TaskInput {
 /** Kit types in kit order; "Other" (GENERAL) last. */
 const TYPES: TaskCategory[] = [...TASK_CATEGORIES.filter((c) => c !== 'GENERAL'), 'GENERAL'];
 const SLOTS: TaskSlot[] = ['morning', 'afternoon', 'evening', 'night', 'anytime'];
-const HOURS = Array.from({ length: 18 }, (_, i) => i + 5); // 5 AM … 10 PM
-const MINUTES = ['00', '15', '30', '45'];
 
 /** Add / edit task form (kit screen 5): chips for everything, typing only for the title and place. */
 export function TaskForm({
@@ -221,70 +220,6 @@ export function TaskForm({
   );
 }
 
-function TimeSheet({
-  visible,
-  value,
-  onClose,
-  onPick,
-}: {
-  visible: boolean;
-  value: string | null;
-  onClose: () => void;
-  onPick: (time: string | null) => void;
-}) {
-  const styles = useStyles();
-  const { t } = useTranslation();
-  const [hour, setHour] = useState<number | null>(value ? Number(value.split(':')[0]) : null);
-  const [minute, setMinute] = useState(value ? value.split(':')[1] : '00');
-  const time = hour === null ? null : `${String(hour).padStart(2, '0')}:${minute}`;
-
-  return (
-    <BottomSheet visible={visible} title={t('taskForm.pickTime')} onClose={onClose}>
-      <AppText variant="labelMd">{t('taskForm.hour')}</AppText>
-      <View style={styles.hours}>
-        {HOURS.map((h) => {
-          const label = formatClock(`${h}:00`)?.replace(':00', '') ?? '';
-          const selected = hour === h;
-          return (
-            <Pressable
-              key={h}
-              onPress={() => setHour(h)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[styles.hour, selected ? styles.on : styles.off]}>
-              <AppText variant="labelMd" color={selected ? 'onPrimary' : 'text'}>
-                {label}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
-      <AppText variant="labelMd">{t('taskForm.minute')}</AppText>
-      <View style={styles.grid4}>
-        {MINUTES.map((m) => (
-          <Pressable
-            key={m}
-            onPress={() => setMinute(m)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: minute === m }}
-            style={[styles.prio, minute === m ? styles.on : styles.off]}>
-            <AppText variant="labelMd" color={minute === m ? 'onPrimary' : 'text'}>
-              :{m}
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
-      <Button
-        title={time ? t('taskForm.setTime', { time: formatClock(time) }) : t('taskForm.pickHour')}
-        icon="check"
-        disabled={!time}
-        onPress={() => onPick(time)}
-      />
-      <Button title={t('taskForm.clearTime')} variant="ghost" onPress={() => onPick(null)} />
-    </BottomSheet>
-  );
-}
-
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const styles = useStyles();
   return (
@@ -406,19 +341,5 @@ const useStyles = makeStyles((colors) => ({
   },
   personWithAvatar: {
     paddingLeft: Spacing.xs,
-  },
-  hours: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  hour: {
-    width: '22%',
-    flexGrow: 1,
-    minHeight: TouchTarget.min,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.md,
-    borderWidth: 1,
   },
 }));

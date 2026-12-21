@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { AppText, BottomSheet, Button, Chip, Icon, Pill } from '@/components/ui';
+import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { doseLine, SKIP_REASONS, skipReasonLabel, type SkipReasonKey } from '@/features/medicines/labels';
@@ -40,6 +41,7 @@ export function DoseCard({
   return (
     <View style={[styles.card, view.state === 'skipped' || view.state === 'missed' ? styles.tight : null]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={title} style={styles.header}>
+        <MedicineThumb name={dose.name} photo={dose.photo} size={64} />
         <View style={styles.flex}>
           <AppText variant="titleMd">{title}</AppText>
           <AppText variant="small" color="textSecondary">

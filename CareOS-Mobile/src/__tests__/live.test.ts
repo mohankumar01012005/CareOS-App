@@ -19,6 +19,8 @@ describe('what is loaded again', () => {
     expect(isAffected(['today', c, 'alerts'], c, ['health'])).toBe(true);
     expect(isAffected(['docs', c, 'list', ''], c, ['documents'])).toBe(true);
     expect(isAffected(['sos', c, 'open'], c, ['sos'])).toBe(true);
+    expect(isAffected(['visits', c], c, ['visits'])).toBe(true);
+    expect(isAffected(['visits', c], c, ['documents'])).toBe(false);
     expect(isAffected(['circles'], c, ['circle'])).toBe(true);
   });
 

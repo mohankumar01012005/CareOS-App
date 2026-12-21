@@ -1,0 +1,63 @@
+appId: host.exp.exponent
+name: Read aloud - Listen reads the medicines and notes, Stop stops, turning it off in More hides the buttons
+tags: [more, medicines]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# Medicines: Listen turns into Stop while the phone speaks; Stop stops it.
+- tapOn: "Medicines"
+- extendedWaitUntil:
+    visible: "Metformin.*"
+    timeout: 20000
+- tapOn: "Listen"
+- assertVisible: "Stop"
+- tapOn: "Stop"
+- assertVisible: "Listen"
+- assertNotVisible: "Stop"
+# The pinned handover note has its own Listen button.
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: ".*Felt dizzy after lunch.*"
+    timeout: 20000
+- assertVisible: "Listen"
+# Off in More: no Listen button anywhere.
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Read aloud / बोलकर सुनाएँ"
+    centerElement: true
+- tapOn:
+    text: "Off"
+    below: "Read aloud / बोलकर सुनाएँ"
+- assertVisible:
+    text: "Off"
+    below: "Read aloud / बोलकर सुनाएँ"
+    selected: true
+- tapOn: "Medicines"
+- extendedWaitUntil:
+    visible: "Metformin.*"
+    timeout: 20000
+- assertNotVisible: "Listen"
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: ".*Felt dizzy after lunch.*"
+    timeout: 20000
+- assertNotVisible: "Listen"
+# On again: the button is back.
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Read aloud / बोलकर सुनाएँ"
+    centerElement: true
+- tapOn:
+    text: "On"
+    below: "Read aloud / बोलकर सुनाएँ"
+- tapOn: "Medicines"
+- extendedWaitUntil:
+    visible: "Listen"
+    timeout: 20000

@@ -27,6 +27,8 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   VITAL_ABNORMAL: { icon: 'health', fg: 'onWarningSoft', bg: 'warningSoft' },
   MEMBER_JOINED: { icon: 'groupAdd', fg: 'onSuccessSoft', bg: 'successSoft' },
   DOSE_MISSED: { icon: 'medicine', fg: 'onDangerSoft', bg: 'dangerSoft' },
+  STOCK_LOW: { icon: 'errand', fg: 'onWarningSoft', bg: 'warningSoft' },
+  VISIT_SOON: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
   SOS: { icon: 'emergency', fg: 'onDangerSoft', bg: 'dangerSoft' },
   SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
 };
@@ -44,7 +46,7 @@ export default function NotificationsScreen() {
 
   const open = (n: AppNotification) => {
     if (!n.readAt) markRead.mutate([n.id]);
-    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId }, circleIds);
+    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId, visitId: n.data.visitId }, circleIds);
   };
 
   return (
@@ -136,6 +138,13 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       return { title: t('notif.sos', names), detail: data.patientName };
     case 'SOS_OVER':
       return { title: t('notif.sosOver', names), detail: data.patientName };
+    case 'VISIT_SOON':
+      return {
+        title: t(`notif.visit${data.when ?? 'TODAY'}`, names),
+        detail: [formatClock(data.time), data.actorName].filter(Boolean).join(' • '),
+      };
+    case 'STOCK_LOW':
+      return { title: t('notif.stock', names), detail: data.medicines };
     case 'DOSE_MISSED':
       return { title: t('notif.missed', { ...names, time: formatClock(data.time) ?? '' }), detail: data.medicines };
   }

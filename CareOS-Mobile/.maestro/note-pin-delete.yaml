@@ -1,0 +1,84 @@
+appId: host.exp.exponent
+name: Notes - caretaker pins a note to the top and unpins it, deletes a note (Cancel first); helper cannot pin or delete others' notes
+tags: [notes]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/add-notes.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Duty Notes / .*"
+    timeout: 20000
+# Newest first: dinner above the walk.
+- scrollUntilVisible:
+    element: ".*Went for a short morning walk.*"
+- assertVisible:
+    text: ".*Ate dinner well tonight.*"
+    above: ".*Went for a short morning walk.*"
+# Pin the older note: it moves to the top and is read out as Pinned.
+- tapOn: ".*Went for a short morning walk.*"
+- tapOn: "Pin to top"
+- assertVisible: "Note pinned to top"
+- scrollUntilVisible:
+    element: "Pinned, .*Went for a short morning walk.*"
+- assertVisible:
+    text: "Pinned, .*Went for a short morning walk.*"
+    above: ".*Ate dinner well tonight.*"
+# Unpin: back to newest first.
+- tapOn: "Pinned, .*Went for a short morning walk.*"
+- tapOn: "Unpin"
+- assertVisible: "Note unpinned"
+- scrollUntilVisible:
+    element: ".*Went for a short morning walk.*"
+- assertNotVisible: "Pinned, .*"
+- assertVisible:
+    text: ".*Ate dinner well tonight.*"
+    above: ".*Went for a short morning walk.*"
+# Pin it again, for the helper to see.
+- tapOn: ".*Went for a short morning walk.*"
+- tapOn: "Pin to top"
+- assertVisible: "Note pinned to top"
+# Delete asks first; Cancel keeps the note.
+- scrollUntilVisible:
+    element: ".*Ate dinner well tonight.*"
+- tapOn: ".*Ate dinner well tonight.*"
+- tapOn: "Delete note"
+- assertVisible: "Delete this note\\?"
+- assertVisible: "The note will be removed for everyone in the family."
+- tapOn: "Cancel|CANCEL"
+- tapOn: "Delete note"
+- tapOn: "Delete note|DELETE NOTE"
+- assertVisible: "Note deleted"
+- extendedWaitUntil:
+    notVisible: ".*Ate dinner well tonight.*"
+    timeout: 20000
+- runFlow: subflows/logout.yaml
+# Meena (helper) sees the pinned note on top, but has no Pin or Delete for Asha's note.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Duty Notes / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Pinned, .*Went for a short morning walk.*"
+- assertNotVisible: ".*Ate dinner well tonight.*"
+- tapOn: "Pinned, .*Went for a short morning walk.*"
+- assertVisible: "By Asha Devi.*"
+- assertNotVisible: "Pin to top"
+- assertNotVisible: "Unpin"
+- assertNotVisible: "Delete note"
+- assertNotVisible: "Edit note"

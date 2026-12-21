@@ -1,0 +1,67 @@
+appId: host.exp.exponent
+name: Join with invite - wrong text refused, paste the link with the Paste button, type the code, join with the code
+tags: [auth]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/create-invite.js
+- tapOn: "Join with invite"
+- extendedWaitUntil:
+    visible: "You've been invited"
+    timeout: 20000
+- assertVisible: "Invite links are valid for 48 hours."
+# Something that is not an invite.
+- tapOn: "https://careos.app/join/..."
+- inputText: "hello"
+- hideKeyboard
+- tapOn: "Check invite"
+- assertVisible: "This link or code is not correct. Please copy the full link again."
+# The link copied from WhatsApp, put in with the Paste button.
+- setClipboard: "Asha invited you to CareOS: http://localhost:5173/invite/${output.inviteToken}"
+- tapOn:
+    text: "Paste link"
+    below: "Invite link"
+- assertNotVisible: "This link or code is not correct.*"
+- tapOn: "Check invite"
+- extendedWaitUntil:
+    visible: "Asha Devi invited you.*"
+    timeout: 20000
+- assertVisible: "Papa care"
+- assertVisible: "Create account & join"
+- back
+# Enter code: a cut-off code is refused, the full code works.
+- tapOn: "Enter code"
+- tapOn: "Type the code"
+- inputText: "a1b2c3d4e5"
+- hideKeyboard
+- tapOn: "Check invite"
+- assertVisible: "This link or code is not correct. Please copy the full link again."
+- tapOn: "a1b2c3d4e5"
+- eraseText: 20
+- inputText: ${output.inviteToken}
+- hideKeyboard
+- tapOn: "Check invite"
+- extendedWaitUntil:
+    visible: "Asha Devi invited you.*"
+    timeout: 20000
+# Join the family from here.
+- tapOn: "Create account & join"
+- scrollUntilVisible:
+    element: "Your full name"
+- tapOn: "Your full name"
+- inputText: "Sita Devi"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Make a password.*"
+- tapOn:
+    below: "Make a password.*"
+- inputText: "Test1234"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "I agree to the Terms & Privacy Policy"
+- tapOn: "I agree to the Terms & Privacy Policy"
+- tapOn: "Create account & join"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Ramesh Kumar"

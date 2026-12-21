@@ -1,0 +1,51 @@
+appId: host.exp.exponent
+name: Medicines to buy - list from Home, change it, add what was bought to the stock
+tags: [medicines]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# Amlodipine has no stock left, Metformin has enough.
+- tapOn: "Amlodipine . runs out today"
+- extendedWaitUntil:
+    visible: "Medicines to buy"
+    timeout: 20000
+- assertVisible: "Finished"
+- assertVisible: "30 tablets"
+- tapOn: "More Amlodipine 5mg"
+- assertVisible: "40 tablets"
+- tapOn: "Metformin 500mg"
+- assertVisible: "30 tablets"
+- assertVisible: "Send to chemist on WhatsApp"
+- takeScreenshot: shopping-list
+# The phone's share sheet shows the message.
+- scrollUntilVisible:
+    element: "Send another way"
+- tapOn: "Send another way"
+- extendedWaitUntil:
+    visible: ".*I need these medicines.*"
+    timeout: 15000
+- takeScreenshot: shopping-message
+- back
+- tapOn: "I bought these"
+- assertVisible: "Amlodipine 5mg: 40 tablets"
+- assertVisible: "Metformin 500mg: 30 tablets"
+- tapOn: "Yes, add to stock"
+- extendedWaitUntil:
+    visible: "Added to stock ✓"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "There is enough of every medicine at home."
+    timeout: 20000
+- takeScreenshot: shopping-done
+- back
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 20000
+- assertNotVisible: "Amlodipine . runs out today"

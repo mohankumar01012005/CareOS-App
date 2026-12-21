@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { CircleSummary } from '@/api/circles.api';
 import type { CareNote, CareTask, TodaySchedule, TodayTasks, VitalAlert } from '@/api/today.api';
 import { AppText, Button, Icon, type IconName, Pill, ProgressBar } from '@/components/ui';
+import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { ROLE_ICONS } from '@/constants/roles';
 import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -188,6 +189,7 @@ export function LowStockChip({ name, daysLeft, onPress }: { name: string; daysLe
       <AppText variant="labelMd" color="onWarningSoft" style={styles.shrink}>
         {text}
       </AppText>
+      <Icon name="chevronRight" size={18} color="onWarningSoft" />
     </Pressable>
   );
 }
@@ -290,6 +292,7 @@ export function MedicinesCard({
           <ProgressBar value={given} max={total} color="primary" />
           {next ? (
             <View style={styles.innerRow}>
+              <MedicineThumb name={next.name} photo={next.photo} size={56} zoom />
               <View style={styles.flex}>
                 <AppText variant="label">{[next.name, next.dosage].filter(Boolean).join(' ')}</AppText>
                 <AppText variant="small" color="textSecondary">
@@ -501,7 +504,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: Spacing.xs,
-    minHeight: 40,
+    minHeight: TouchTarget.min,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,

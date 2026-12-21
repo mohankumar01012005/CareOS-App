@@ -27,5 +27,7 @@ adb('shell', 'cmd', 'appops', 'set', APP, 'SCHEDULE_EXACT_ALARM', 'allow');
 
 const flow = process.argv[2];
 const target = flow ? `.maestro/native/${flow}.yaml` : '.maestro/native';
-const run = spawnSync(`"${process.env.MAESTRO ?? 'maestro'}"`, ['--device', DEVICE, 'test', target], { stdio: 'inherit', shell: true });
+// Quotes only around a full path: Windows looks for Maestro's files in the wrong folder when the bare name is quoted.
+const maestro = process.env.MAESTRO ? `"${process.env.MAESTRO}"` : 'maestro';
+const run = spawnSync(maestro, ['--device', DEVICE, 'test', target], { stdio: 'inherit', shell: true });
 process.exit(run.status ?? 1);

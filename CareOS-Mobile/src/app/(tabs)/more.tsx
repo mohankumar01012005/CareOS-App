@@ -177,6 +177,7 @@ export default function MoreTab() {
       {/* Records */}
       <View style={[styles.card, styles.list]}>
         <Row icon="search" label={t('search.title')} onPress={go('/search')} />
+        <Row icon="doctor" label={t('visits.title')} onPress={go('/visits')} divider />
         <Row icon="folder" label={t('more.documents')} onPress={go('/documents')} divider />
         <Row icon="emergency" label={t('more.emergency')} onPress={go('/documents/emergency')} divider danger />
         <Row icon="summarize" label={t('more.doctorsBrief')} onPress={go('/health/brief')} divider />
