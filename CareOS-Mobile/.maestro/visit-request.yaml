@@ -1,0 +1,123 @@
+appId: host.exp.exponent
+name: Visit request - the family asks the doctor; the doctor accepts, reschedules with a reason and cancels with a note; the family sees it
+tags: [visits]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# The main caretaker plans a visit and asks Dr Priya, who is in the family.
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Doctor visits"
+- tapOn: "Doctor visits"
+- tapOn: "Plan a visit"
+- assertVisible: "Ask a doctor in CareOS \\(optional\\)"
+- tapOn: "Priya Sharma"
+- assertVisible: "The doctor gets a message.*"
+- scrollUntilVisible:
+    element: "Save visit"
+- tapOn: "Save visit"
+- extendedWaitUntil:
+    visible: "Waiting for doctor"
+    timeout: 20000
+- takeScreenshot: visit-request-family
+- openLink: exp://127.0.0.1:8081/--/more
+- extendedWaitUntil:
+    visible: "More"
+    timeout: 20000
+- runFlow: subflows/logout.yaml
+# The doctor sees the request on Home and in the bell list.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: doctor@e2e.test
+- extendedWaitUntil:
+    visible: "Visit requests"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- takeScreenshot: visit-request-doctor-home
+- tapOn:
+    text: "Tomorrow"
+    below: "Visit requests"
+- extendedWaitUntil:
+    visible: "Asha Devi asked you for this visit."
+    timeout: 20000
+- takeScreenshot: visit-request-answer
+- tapOn: "Accept"
+- extendedWaitUntil:
+    visible: "Visit accepted ✓.*"
+    timeout: 20000
+- tapOn: "OK"
+- assertVisible: "Doctor accepted ✓"
+# Reschedule to 5 PM with a reason.
+- tapOn: "Reschedule"
+- extendedWaitUntil:
+    visible: "Reschedule visit"
+    timeout: 20000
+- tapOn: "New time: .*"
+- tapOn: "5 PM"
+- tapOn: "Set .*"
+- tapOn: "Reason or note \\(optional\\)"
+- inputText: "I am in surgery that morning"
+- hideKeyboard
+- takeScreenshot: visit-request-reschedule
+- tapOn: "Send new time"
+- extendedWaitUntil:
+    visible: "Visit moved ✓.*"
+    timeout: 20000
+- tapOn: "OK"
+- assertVisible: "Moved by doctor"
+- assertVisible: "Tomorrow, 5:00 PM"
+- assertVisible: "Doctor's note: I am in surgery that morning"
+# Cancel with a note.
+- tapOn: "Cancel visit"
+- extendedWaitUntil:
+    visible: "Reason or note \\(optional\\)"
+    timeout: 20000
+- tapOn: "Reason or note \\(optional\\)"
+- inputText: "Please see the eye doctor first"
+- hideKeyboard
+- tapOn: "Cancel this visit"
+- assertVisible: "Cancel this visit\\? The family will be told."
+- tapOn: "CANCEL THIS VISIT|Cancel this visit"
+- extendedWaitUntil:
+    visible: "Visit cancelled. The family has been told."
+    timeout: 20000
+- tapOn: "OK"
+- assertVisible: "Cancelled by doctor"
+- assertVisible: "Doctor's note: Please see the eye doctor first"
+- assertNotVisible: "Accept"
+- openLink: exp://127.0.0.1:8081/--/more
+- extendedWaitUntil:
+    visible: "More"
+    timeout: 20000
+- runFlow: subflows/logout.yaml
+# The family gets the answer in the bell list, and it opens the visit.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/notifications
+- extendedWaitUntil:
+    visible: "Notifications"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Priya Sharma cancelled Ramesh Kumar's visit"
+    centerElement: true
+- assertVisible: "Priya Sharma moved Ramesh Kumar's visit"
+- takeScreenshot: visit-request-bell
+- tapOn: "Priya Sharma cancelled Ramesh Kumar's visit"
+- extendedWaitUntil:
+    visible: "Cancelled by doctor"
+    timeout: 20000
+- assertVisible: "Doctor's note: Please see the eye doctor first"

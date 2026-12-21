@@ -4,12 +4,14 @@ import { listDocuments, uploadDocument } from '@/api/documents.api';
 import { ApiError } from '@/api/errors';
 import {
   addVisitQuestion,
+  answerVisit,
   createVisit,
   deleteVisit,
   listVisits,
   tickVisitItem,
   updateVisit,
   type DoctorVisit,
+  type VisitAnswer,
   type VisitPatch,
   type VisitPlan,
 } from '@/api/visits.api';
@@ -41,6 +43,10 @@ export function useCreateVisit(circleId: string) {
 
 export function useUpdateVisit(circleId: string, id: string) {
   return useMutation({ mutationFn: (body: VisitPatch) => updateVisit(circleId, id, body), onSuccess: usePut(circleId) });
+}
+
+export function useAnswerVisit(circleId: string, id: string) {
+  return useMutation({ mutationFn: (body: VisitAnswer) => answerVisit(circleId, id, body), onSuccess: usePut(circleId) });
 }
 
 export function useAddQuestion(circleId: string, id: string) {

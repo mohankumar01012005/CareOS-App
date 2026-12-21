@@ -1413,7 +1413,14 @@
     "weeklyHelp": "Every Sunday: medicines given, work done, readings and notes of the week, as numbers only. Sent to {{email}}.",
     "stock": "{{patient}}: medicines to buy soon",
     "visitTODAY": "{{patient}}: doctor visit today",
-    "visitTOMORROW": "{{patient}}: doctor visit tomorrow"
+    "visitTOMORROW": "{{patient}}: doctor visit tomorrow",
+    "visitRequest": "{{actor}} asked for a doctor visit for {{patient}}",
+    "visitRequestCancelled": "{{actor}} cancelled {{patient}}'s visit",
+    "visitReply": {
+      "ACCEPTED": "{{actor}} accepted {{patient}}'s visit",
+      "RESCHEDULED": "{{actor}} moved {{patient}}'s visit",
+      "CANCELLED": "{{actor}} cancelled {{patient}}'s visit"
+    }
   },
   "account": {
     "title": "Delete account",
@@ -1782,7 +1789,42 @@
     "planAgain": "Plan again",
     "delete": "Delete visit",
     "deleteTitle": "Delete this visit?",
-    "deleteConfirm": "The questions and what the doctor said are deleted. Photos of prescriptions stay in Documents."
+    "deleteConfirm": "The questions and what the doctor said are deleted. Photos of prescriptions stay in Documents.",
+    "linkDoctor": "Ask a doctor in CareOS (optional)",
+    "linkNone": "No",
+    "linkHelp": "The doctor gets a message and can accept, move or cancel the visit.",
+    "request": {
+      "PENDING": "Waiting for doctor",
+      "ACCEPTED": "Doctor accepted ✓",
+      "RESCHEDULED": "Moved by doctor",
+      "CANCELLED": "Cancelled by doctor"
+    },
+    "requestNote": "Doctor's note: {{note}}",
+    "movedFrom": "Was {{when}}",
+    "answerTitle": "Visit request",
+    "answerHelp": "{{name}} asked you for this visit.",
+    "answerHelpAgain": "Please confirm this visit.",
+    "accept": "Accept",
+    "reschedule": "Reschedule",
+    "cancelVisit": "Cancel visit",
+    "acceptedToast": "Visit accepted ✓ The family has been told.",
+    "rescheduledToast": "Visit moved ✓ The family has been told.",
+    "cancelledToast": "Visit cancelled. The family has been told.",
+    "rescheduleTitle": "Reschedule visit",
+    "cancelVisitTitle": "Cancel visit",
+    "newDay": "New day",
+    "newTime": "New time",
+    "answerNote": "Reason or note (optional)",
+    "rescheduleNotePlaceholder": "For example: I am at a conference that day",
+    "cancelNotePlaceholder": "For example: Please see Dr Sen this week",
+    "sendReschedule": "Send new time",
+    "sendCancel": "Cancel this visit",
+    "cancelAsk": "Cancel this visit? The family will be told.",
+    "requestsTitle": "Visit requests",
+    "notPlanned": "This visit is already done or cancelled.",
+    "pastDay": "Choose today or a later day.",
+    "sameTime": "Choose a different day or time.",
+    "doctorNotMember": "This doctor is no longer in the family. Choose again."
   },
   "patientPhoto": {
     "title": "Patient's photo",

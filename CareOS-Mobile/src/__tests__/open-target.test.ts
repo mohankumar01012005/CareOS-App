@@ -30,6 +30,8 @@ describe('Tapping a notification opens the right screen', () => {
     ['MEDICINE_NOTE', {}, { pathname: '/note/add', params: { category: 'MEDICATION_OBSERVATION' } }],
     ['VISIT_SOON', { visitId: 'v1' }, { pathname: '/visit/[id]', params: { id: 'v1' } }],
     ['VISIT_SOON', {}, '/visits'],
+    ['VISIT_REQUEST', { visitId: 'v2' }, { pathname: '/visit/[id]', params: { id: 'v2' } }],
+    ['VISIT_REPLY', { visitId: 'v3' }, { pathname: '/visit/[id]', params: { id: 'v3' } }],
     ['SOS', { sosId: 's1' }, { pathname: '/sos/[id]', params: { id: 's1' } }],
     ['SOS_OVER', { sosId: 's1' }, { pathname: '/sos/[id]', params: { id: 's1' } }],
     ['SOS', {}, '/home'],

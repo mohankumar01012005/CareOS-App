@@ -8,6 +8,7 @@ import { getErrorMessageKey } from '@/api/errors';
 import type { VitalType } from '@/api/today.api';
 import { PatientSummary, QuickActions, type QuickAction } from '@/components/home/TodayCards';
 import { SosBanner } from '@/components/sos/SosParts';
+import { VisitRequests } from '@/components/visits/VisitCard';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { AppText, Button, ErrorState, Icon, type IconName, LoadingState, Pill } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
@@ -237,6 +238,7 @@ export function DoctorHome() {
           </View>
           <PatientSummary circle={circle} />
           <SosBanner circleId={circle.id} />
+          <VisitRequests circleId={circle.id} />
           {body}
           <QuickActions title={t('today.quick.title')} actions={actions} />
         </View>
