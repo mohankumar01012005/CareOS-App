@@ -1,0 +1,77 @@
+appId: host.exp.exponent
+name: Change a medicine, then stop it
+tags: [medicines]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Medicines"
+- assertVisible: "Medicines / .*"
+- tapOn: "View all medicines"
+- extendedWaitUntil:
+    visible: ".*Metformin 500mg.*"
+    timeout: 20000
+- tapOn: ".*Metformin 500mg.*"
+- scrollUntilVisible:
+    element: "Edit medicine"
+- tapOn: "Edit medicine"
+- extendedWaitUntil:
+    visible: "Save changes"
+    timeout: 20000
+# The form is filled in with what was saved. An empty strength is refused.
+- assertVisible: "500mg"
+- tapOn: "Strength"
+- eraseText: 8
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "Please write the strength \\(e.g. 500mg\\)."
+- tapOn: "Strength"
+- inputText: "850mg"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "More"
+    centerElement: true
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Before food"
+    centerElement: true
+- tapOn: "Before food"
+- scrollUntilVisible:
+    element: "Doctor name \\(optional\\)"
+- tapOn: "Example: Dr. Verma"
+- inputText: "Dr. Verma"
+- hideKeyboard
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Medicine Detail / .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Metformin 850mg.*|.*850mg.*"
+    direction: UP
+- assertVisible: "Before food"
+- assertVisible: "Dr. Verma"
+# Changing the medicine does not touch the stock: still the 30 tablets, now 20 days.
+- scrollUntilVisible:
+    element: "30 left.*"
+- takeScreenshot: medicine-edited
+# Stop: first "Cancel", then really.
+- scrollUntilVisible:
+    element: "Stop this medicine"
+- tapOn: "Stop this medicine"
+- assertVisible: "Metformin will be removed from today's list.*"
+- tapOn: "(?i)cancel"
+- tapOn: "Stop this medicine"
+- tapOn: "(?i)stop this medicine"
+- extendedWaitUntil:
+    notVisible: "Medicine Detail / .*"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: ".*Metformin.*"
+    timeout: 20000
+- assertVisible: ".*Amlodipine 5mg.*"

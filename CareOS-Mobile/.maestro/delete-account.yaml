@@ -1,0 +1,127 @@
+appId: host.exp.exponent
+name: Delete account - main caretaker must hand over first; family member deletes with a password, cannot log in again, family keeps going
+tags: [more, auth]
+---
+- runFlow: subflows/open-app.yaml
+# 1. Asha is the main caretaker of a family with other people: she is sent to hand over first.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "My profile"
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "Profile / प्रोफ़ाइल"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Delete my account"
+- tapOn: "Delete my account"
+- assertVisible: "If you delete your account:"
+# Nothing typed: the button is off.
+- assertVisible:
+    text: "Delete forever"
+    enabled: false
+- tapOn:
+    below: "Type your password to confirm"
+    index: 0
+- inputText: "Test1234"
+- hideKeyboard
+- tapOn: "Delete forever"
+- assertVisible: "Delete your account\\?"
+- tapOn: "Delete forever|DELETE FOREVER"
+- extendedWaitUntil:
+    visible: "You are the main caretaker for a family with other members.*"
+    timeout: 20000
+- assertVisible: "In Family, tap a person and choose \"Make main caretaker\".*"
+- tapOn: "Open Ramesh Kumar's family"
+- extendedWaitUntil:
+    visible: "Family / परिवार"
+    timeout: 20000
+- assertVisible: "Ravi Kumar"
+- back
+- back
+- runFlow: subflows/logout.yaml
+# 2. Ravi (family) deletes his account: wrong password first, then Back on the question, then for real.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "My profile"
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "Profile / प्रोफ़ाइल"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Delete my account"
+- tapOn: "Delete my account"
+- tapOn:
+    below: "Type your password to confirm"
+    index: 0
+- inputText: "Wrong999"
+- hideKeyboard
+- tapOn: "Delete forever"
+- tapOn: "Delete forever|DELETE FOREVER"
+- extendedWaitUntil:
+    visible: "The password is not correct."
+    timeout: 20000
+# Back on the question keeps the account. (The password shows as dots.)
+- tapOn:
+    below: "Type your password to confirm"
+    index: 0
+- eraseText: 20
+- inputText: "Test1234"
+- hideKeyboard
+- tapOn: "Delete forever"
+- tapOn: "Back|BACK"
+- assertVisible: "If you delete your account:"
+- tapOn: "Delete forever"
+- tapOn: "Delete forever|DELETE FOREVER"
+- extendedWaitUntil:
+    visible: "Your CareOS account has been deleted."
+    timeout: 20000
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
+# The old login does not work any more.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Email or password is wrong. Please try again."
+    timeout: 20000
+# 3. The family goes on without him: Asha no longer sees Ravi in Family.
+- tapOn: "ravi@e2e.test"
+- eraseText: 30
+- inputText: "asha@e2e.test"
+- tapOn:
+    below: "Password.*"
+    index: 0
+- eraseText: 20
+- inputText: "Test1234"
+- hideKeyboard
+- tapOn: "Log in"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Ramesh Kumar"
+- openLink: exp://127.0.0.1:8081/--/circle/members
+- extendedWaitUntil:
+    visible: "Family / परिवार"
+    timeout: 20000
+- assertVisible: "Meena Kumari"
+- assertNotVisible: "Ravi Kumar"

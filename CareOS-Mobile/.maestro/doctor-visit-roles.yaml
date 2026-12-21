@@ -1,0 +1,46 @@
+appId: host.exp.exponent
+name: Doctor visit - the patient sees it big, the helper can pack but not change it
+tags: [visits]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/add-visit.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Today's medicines.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: ".*Tomorrow, 11:00 AM.*"
+- takeScreenshot: visit-simple
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/add-visit.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Doctor visit, Tomorrow, 11:00 AM, Dr. Verma, City Hospital"
+    centerElement: true
+- takeScreenshot: visit-helper
+- tapOn: "Doctor visit, Tomorrow, 11:00 AM, Dr. Verma, City Hospital"
+- extendedWaitUntil:
+    visible: "Not decided who goes along"
+    timeout: 20000
+- tapOn: "Old X-ray"
+- assertVisible:
+    text: "Old X-ray"
+    checked: true
+- scrollUntilVisible:
+    element: "Send these details"
+- assertNotVisible: "Change visit"
+- assertNotVisible: "Delete visit"
+- back
+- scrollUntilVisible:
+    element: "1 thing to pack"

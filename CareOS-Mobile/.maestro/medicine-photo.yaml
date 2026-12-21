@@ -1,0 +1,72 @@
+appId: host.exp.exponent
+name: Medicine photo - add to a medicine, add with a new medicine, helper and patient see it
+tags: [medicines]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/landing.jpg
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+# An existing medicine.
+- tapOn: "Medicines"
+- tapOn: "Metformin 500mg"
+- extendedWaitUntil:
+    visible: "Add photo"
+    timeout: 20000
+- tapOn: "Add photo"
+- assertVisible: "Take photo"
+- tapOn: "Gallery"
+- runFlow: subflows/pick-photo.yaml
+- extendedWaitUntil:
+    visible: "Photo saved ✓"
+    timeout: 30000
+- assertVisible: "Change photo"
+- takeScreenshot: medicine-photo-detail
+- tapOn: "Photo of Metformin. Tap.*"
+- tapOn: "Close photo"
+- back
+# A new medicine with a photo.
+- tapOn: "Add"
+- tapOn: "Example: Metformin"
+- inputText: "Paracetamol"
+- tapOn: "500mg"
+- inputText: "650mg"
+- hideKeyboard
+- tapOn: "Add photo"
+- tapOn: "Gallery"
+- runFlow: subflows/pick-photo.yaml
+- extendedWaitUntil:
+    visible: "Change photo"
+    timeout: 20000
+- tapOn: "Save medicine"
+- extendedWaitUntil:
+    visible: "Medicines / .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: medicine-photo-list
+- scrollUntilVisible:
+    element: "View all medicines"
+- tapOn: "View all medicines"
+- extendedWaitUntil:
+    visible: "Photo of Paracetamol"
+    timeout: 20000
+- back
+# The patient sees the photos on the simple screen.
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Today's medicines.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Photo of Metformin. Tap.*"
+- takeScreenshot: medicine-photo-simple

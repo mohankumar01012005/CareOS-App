@@ -56,8 +56,9 @@ export default function CreateCircleScreen() {
   const mutation = useMutation({
     mutationFn: (input: CreateCircleInput) => createCircle(input),
     onSuccess: async (res) => {
-      setActiveCircle(res.careCircle.id);
+      // First the new list, then the choice: the tabs stay open below and drop a patient who is not in their list.
       await queryClient.invalidateQueries({ queryKey: circleKeys.all });
+      setActiveCircle(res.careCircle.id);
       router.replace('/home');
     },
   });

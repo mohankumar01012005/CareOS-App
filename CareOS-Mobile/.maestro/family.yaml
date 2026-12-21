@@ -1,0 +1,99 @@
+appId: host.exp.exponent
+name: Family - invite and cancel, change a role, remove a person, hand over main caretaker
+tags: [circle]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/circle/members
+- extendedWaitUntil:
+    visible: "Asha Devi \\(You\\)"
+    timeout: 30000
+# Invite
+- tapOn: "Invite someone"
+- tapOn: "name@example.com"
+- inputText: "sunita"
+- hideKeyboard
+- tapOn: "Send invite"
+- assertVisible: "Please type a correct email."
+- tapOn: "Their email"
+- inputText: "@e2e.test"
+- hideKeyboard
+- tapOn: "Helper"
+- tapOn: "Send invite"
+- extendedWaitUntil:
+    visible: "We emailed the invite to sunita@e2e.test.*"
+    timeout: 30000
+- assertVisible: "Share on WhatsApp"
+- takeScreenshot: family-invited
+- tapOn: "Done"
+- scrollUntilVisible:
+    element: "Invites waiting"
+- scrollUntilVisible:
+    element: "Cancel invite for sunita@e2e.test"
+- assertVisible: "Helper • ends in .*"
+- tapOn: "Cancel invite for sunita@e2e.test"
+- assertVisible: "The invite sent to sunita@e2e.test will stop working."
+- tapOn: "(?i)cancel invite"
+- extendedWaitUntil:
+    visible: "Invite cancelled"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Invites waiting"
+    timeout: 20000
+# Change a role
+- scrollUntilVisible:
+    element: "Meena Kumari, Helper.*"
+    direction: UP
+- tapOn: "Meena Kumari, Helper.*"
+- tapOn: "Second caretaker"
+- tapOn: "Save role"
+- extendedWaitUntil:
+    visible: "Meena Kumari is now Second caretaker"
+    timeout: 20000
+- assertVisible: "Meena Kumari, Second caretaker.*"
+# Remove a person
+- scrollUntilVisible:
+    element: "Priya Sharma, Doctor.*"
+- tapOn: "Priya Sharma, Doctor.*"
+- tapOn: "Remove from family"
+- assertVisible: "Remove Priya Sharma\\?"
+- tapOn: "(?i)remove from family"
+- extendedWaitUntil:
+    visible: "Priya Sharma removed from the family"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Priya Sharma, Doctor.*"
+    timeout: 20000
+# Hand over: Asha can no longer invite or change people.
+- scrollUntilVisible:
+    element: "Ravi Kumar, Family.*"
+- tapOn: "Ravi Kumar, Family.*"
+- tapOn: "Make main caretaker"
+- assertVisible: "Make Ravi Kumar the main caretaker\\?"
+- tapOn: "(?i)make main caretaker"
+- extendedWaitUntil:
+    visible: "Ravi Kumar is now the main caretaker"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Invite someone"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Only the main caretaker can invite people."
+- takeScreenshot: family-handed-over
+# The removed doctor cannot see the patient any more.
+- back
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: doctor@e2e.test
+- extendedWaitUntil:
+    visible: "No patient added yet"
+    timeout: 60000

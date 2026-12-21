@@ -1,0 +1,54 @@
+appId: host.exp.exponent
+name: Emergency page - blood group and allergy, add an emergency contact and call them
+tags: [documents]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Emergency documents"
+- tapOn: "Emergency documents"
+- extendedWaitUntil:
+    visible: "Show at hospital reception.*Ramesh Kumar.*B\\+.*"
+    timeout: 20000
+- assertVisible: ".*Penicillin.*"
+- scrollUntilVisible:
+    element: "No emergency documents yet"
+- scrollUntilVisible:
+    element: "Add emergency contact"
+    direction: UP
+- assertVisible: "No emergency contact saved.*"
+- tapOn: "Add emergency contact"
+- extendedWaitUntil:
+    visible: "Patient details"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Contact name"
+    centerElement: true
+- tapOn: "Example: Suresh Kumar"
+- inputText: "Suresh Kumar"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Contact mobile number"
+    centerElement: true
+- tapOn: "Contact mobile number"
+- inputText: "9811122233"
+- hideKeyboard
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Suresh Kumar.*"
+    timeout: 30000
+- assertVisible: "Change details"
+- takeScreenshot: emergency-page
+# Call opens the phone's dialler with the number; it does not call by itself.
+- tapOn: "Call"
+- extendedWaitUntil:
+    visible: ".*981.*112.?2233.*|.*98111.?22233.*"
+    timeout: 20000

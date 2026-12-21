@@ -109,6 +109,11 @@ const ICONS = {
   openInNew: { ios: 'arrow.up.right.square', android: 'open_in_new', web: 'open_in_new' },
   help: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' },
   textSize: { ios: 'textformat.size', android: 'format_size', web: 'format_size' },
+  // Parts of the day, so the time of a medicine is clear without reading.
+  morning: { ios: 'sunrise.fill', android: 'wb_twilight', web: 'wb_twilight' },
+  afternoon: { ios: 'sun.max.fill', android: 'sunny', web: 'sunny' },
+  evening: { ios: 'cloud.moon.fill', android: 'nights_stay', web: 'nights_stay' },
+  night: { ios: 'moon.stars.fill', android: 'bedtime', web: 'bedtime' },
   photo: { ios: 'photo.fill', android: 'image', web: 'image' },
 } satisfies Record<string, SymbolName>;
 

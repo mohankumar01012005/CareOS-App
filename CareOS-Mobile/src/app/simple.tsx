@@ -8,19 +8,23 @@ import type { ScheduleItem, MedSlot } from "@/api/today.api";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
+import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
 import { Radius, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
 import { useCircleMembers } from "@/features/circles/use-members";
-import { doseAmount, foodLabel } from "@/features/medicines/labels";
+import { doseAmount, foodLabel, SLOT_ICONS } from "@/features/medicines/labels";
 import { useInvalidateToday } from "@/features/medicines/use-medicines";
 import { medicinesSpeech } from "@/features/speech/scripts";
 import { useGiveDose, useSchedule } from "@/features/today/use-today";
+import { useVisits } from "@/features/visits/use-visits";
+import { homeVisit, visitWhen } from "@/features/visits/visits";
 import { LANGUAGES, type LanguageCode } from "@/i18n";
 import { useSessionStore } from "@/store/session-store";
 import { useSettingsStore } from "@/store/settings-store";
 import { fullDate } from "@/utils/date-labels";
+import { localDateString } from "@/utils/time";
 
 const SLOTS: MedSlot[] = ["morning", "afternoon", "evening", "night"];
 
@@ -43,6 +47,7 @@ export default function SimpleModeScreen() {
   const refreshAll = useInvalidateToday(circleId);
   const members = useCircleMembers(circleId);
   const give = useGiveDose(circleId);
+  const visits = useVisits(circleId);
   const [toast, setToast] = useState<string | null>(null);
 
   if (!circle) return <Redirect href="/home" />;
@@ -55,6 +60,8 @@ export default function SimpleModeScreen() {
   const items = SLOTS.flatMap((slot) =>
     (schedule.data?.timeline[slot]?.items ?? []).map((i) => ({ ...i, slot })),
   );
+  // Only what is coming: how an earlier visit went is for the family to write down.
+  const visit = homeVisit(visits.data?.filter((v) => v.date >= localDateString()));
   const left = items.filter((i) => !i.isLogged).length;
 
   const callable = (members.data?.members ?? []).filter(
@@ -155,6 +162,21 @@ export default function SimpleModeScreen() {
             />
           ))}
         </View>
+
+        {visit ? (
+          <View style={styles.card} accessible>
+            <View style={styles.cardHead}>
+              <Icon name="doctor" size={36} color="primary" />
+              <AppText variant="display" style={styles.flex}>
+                {t("visits.homeTitle")}
+              </AppText>
+            </View>
+            <AppText variant="display">{visitWhen(t, visit)}</AppText>
+            <AppText variant="heading" color="textSecondary">
+              {[visit.doctorName, visit.place].filter(Boolean).join(" • ")}
+            </AppText>
+          </View>
+        ) : null}
 
         {/* Call family */}
         {callable.length || emergency?.phone ? (
@@ -282,9 +304,12 @@ function DoseRow({
           color={taken ? "success" : skipped ? "textSecondary" : "warning"}
         />
         <View style={styles.flex}>
-          <AppText variant="label" color="primary">
-            {t(`slots.${slot}`)}
-          </AppText>
+          <View style={styles.slotRow}>
+            <Icon name={SLOT_ICONS[slot]} size={28} color="primary" />
+            <AppText variant="label" color="primary">
+              {t(`slots.${slot}`)}
+            </AppText>
+          </View>
           <AppText variant="title">
             {[item.name, item.dosage].filter(Boolean).join(" ")}
           </AppText>
@@ -310,6 +335,7 @@ function DoseRow({
                 : t("simple.notYet")}
           </AppText>
         </View>
+        <MedicineThumb name={item.name} photo={item.photo} size={96} zoom />
       </View>
       {!item.isLogged && canGive ? (
         <Pressable
@@ -405,6 +431,11 @@ const useStyles = makeStyles((colors) => ({
   doseSkipped: {
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
+  },
+  slotRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
   },
   doseTop: {
     flexDirection: "row",

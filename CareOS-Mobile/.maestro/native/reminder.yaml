@@ -55,6 +55,17 @@ tags: [native]
 - extendedWaitUntil:
     visible: ".*Telmisartan 40mg.*"
     timeout: 200000
+# If the list closed again, the reminder is only a box that goes away: open the list before tapping.
+- runFlow:
+    when:
+      visible: "Play Store"
+    commands:
+      - swipe:
+          start: 50%,0%
+          end: 50%,70%
+      - extendedWaitUntil:
+          notVisible: "Play Store"
+          timeout: 10000
 - assertVisible: "Add note"
 - takeScreenshot: reminder-buttons
 - tapOn: "Given ✓"
@@ -70,6 +81,17 @@ tags: [native]
 - extendedWaitUntil:
     visible: ".*Atorvastatin 40mg.*"
     timeout: 150000
+# If the list closed again, the reminder is only a box that goes away: open the list before tapping.
+- runFlow:
+    when:
+      visible: "Play Store"
+    commands:
+      - swipe:
+          start: 50%,0%
+          end: 50%,70%
+      - extendedWaitUntil:
+          notVisible: "Play Store"
+          timeout: 10000
 - assertNotVisible: ".*Telmisartan.*"
 - tapOn: "Add note"
 - extendedWaitUntil:

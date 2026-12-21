@@ -9,6 +9,8 @@ export const SHOW_MORE_STEP = 20;
  */
 export function useShowMore(total: number, resetKey: string) {
   const [state, setState] = useState({ key: resetKey, count: SHOW_MORE_STEP });
+  // Forget the old count as soon as the key changes, so going back to the first tab starts at 20 too.
+  if (state.key !== resetKey) setState({ key: resetKey, count: SHOW_MORE_STEP });
   const count = state.key === resetKey ? state.count : SHOW_MORE_STEP;
   return {
     count,

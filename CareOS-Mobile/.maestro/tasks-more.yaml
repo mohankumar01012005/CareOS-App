@@ -1,0 +1,157 @@
+appId: host.exp.exponent
+name: Tasks - Person / Type / Priority filters, Upcoming and Done tabs, edit a task, Not done (on the card and in the task)
+tags: [tasks]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/add-tasks.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Tasks"
+- extendedWaitUntil:
+    visible: "Give lunch"
+    timeout: 20000
+# Today: today's three tasks, nothing from later days.
+- scrollUntilVisible:
+    element: "Pay electricity bill"
+- assertVisible: "Evening walk"
+- assertNotVisible: "Doctor checkup"
+- assertNotVisible: "Buy fruits"
+- scrollUntilVisible:
+    element: "Person ▾"
+    direction: UP
+
+# Person: Meena's tasks only, then tasks for anyone.
+- tapOn: "Person ▾"
+- assertVisible: "Whose tasks\\?"
+- tapOn: "Meena Kumari"
+- assertVisible: "Meena ▾"
+- assertVisible: "Give lunch"
+- assertNotVisible: "Evening walk"
+- assertNotVisible: "Pay electricity bill"
+- tapOn: "Meena ▾"
+- tapOn: "Anyone"
+- assertVisible: "Evening walk"
+- assertNotVisible: "Give lunch"
+- assertNotVisible: "Pay electricity bill"
+- tapOn: "Anyone ▾"
+- tapOn: "All"
+- assertVisible: "Person ▾"
+
+# Type: errands only.
+- tapOn: "Type ▾"
+- assertVisible: "Type of task"
+- tapOn: "Errand"
+- assertVisible: "Errand ▾"
+- assertVisible: "Pay electricity bill"
+- assertNotVisible: "Give lunch"
+- assertNotVisible: "Evening walk"
+- tapOn: "Errand ▾"
+- tapOn: "All"
+
+# Priority: nothing High today, so the list says so.
+- tapOn: "Priority ▾"
+- tapOn: "High"
+- assertVisible: "No tasks match"
+- assertVisible: "Try another word or clear the filters."
+- tapOn: "High ▾"
+- tapOn: "All"
+- assertVisible: "Give lunch"
+
+# Upcoming: tomorrow's and later tasks, not today's.
+- tapOn: "Upcoming"
+- extendedWaitUntil:
+    visible: "Doctor checkup"
+    timeout: 20000
+- assertVisible: "Buy fruits"
+- assertNotVisible: "Give lunch"
+- assertVisible:
+    text: "Doctor checkup"
+    above: "Buy fruits"
+- tapOn: "Priority ▾"
+- tapOn: "Urgent"
+- assertVisible: "Doctor checkup"
+- assertNotVisible: "Buy fruits"
+- tapOn: "Urgent ▾"
+- tapOn: "All"
+
+# Edit a task: new title and priority, saved for everyone.
+- tapOn: "Doctor checkup"
+- extendedWaitUntil:
+    visible: "Task / काम"
+    timeout: 20000
+- assertVisible: "Not done yet"
+- tapOn: "Doctor checkup"
+- eraseText: 30
+- inputText: "Doctor checkup at clinic"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "High"
+- tapOn: "High"
+- scrollUntilVisible:
+    element: "Save changes"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Buy fruits"
+    timeout: 20000
+- assertVisible: "Doctor checkup at clinic"
+- tapOn: "Priority ▾"
+- tapOn: "High"
+- assertVisible: "Doctor checkup at clinic"
+- assertNotVisible: "Buy fruits"
+- tapOn: "High ▾"
+- tapOn: "All"
+
+# Done: empty at first.
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "No finished tasks yet"
+    timeout: 20000
+# Mark "Give lunch" done on Today; it moves to Done with who did it.
+- tapOn: "Today"
+- tapOn: "Search tasks..."
+- inputText: "lunch"
+- hideKeyboard
+- tapOn: "Mark done"
+- assertVisible: "\"Give lunch\" done ✓"
+- extendedWaitUntil:
+    notVisible: "UNDO"
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Give lunch"
+    timeout: 20000
+- assertVisible: "Done by Asha .*"
+- assertNotVisible: "Evening walk"
+# "Not done" on the card sends it back to Today.
+- tapOn: "Not done"
+- extendedWaitUntil:
+    visible: "No finished tasks yet"
+    timeout: 20000
+- tapOn: "Today"
+- tapOn: "Search tasks..."
+- inputText: "lunch"
+- hideKeyboard
+- assertVisible: "Mark done"
+# Inside the task: Mark done, then Not done.
+- tapOn: "Give lunch"
+- extendedWaitUntil:
+    visible: "Task / काम"
+    timeout: 20000
+- assertVisible: "Not done yet"
+- tapOn: "Mark done"
+- extendedWaitUntil:
+    visible: "By Asha Devi.*"
+    timeout: 20000
+- assertVisible: "Done ✓"
+- tapOn: "Not done"
+- extendedWaitUntil:
+    visible: "Not done yet"
+    timeout: 20000
+- assertNotVisible: "By Asha Devi.*"

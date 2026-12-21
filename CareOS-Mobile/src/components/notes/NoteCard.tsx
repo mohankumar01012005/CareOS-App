@@ -28,7 +28,7 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${t(`notes.urgency.${note.urgency}`)}, ${t(`notes.categories.${note.category}`)}. ${note.content}`}
+      accessibilityLabel={`${note.isPinned ? `${t('notes.pinned')}, ` : ''}${t(`notes.urgency.${note.urgency}`)}, ${t(`notes.categories.${note.category}`)}. ${note.content}`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.top}>
         <View style={styles.pills}>

@@ -84,6 +84,8 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   PHONE_CODE_INVALID: 'errors.resetCode',
   EDIT_CONFLICT: 'errors.editConflict',
   SOS_NOT_FOUND: 'errors.sosNotFound',
+  VISIT_NOT_FOUND: 'visits.gone',
+  TOO_MANY_QUESTIONS: 'visits.tooMany',
   PHONE_CODE_LIMIT: 'errors.phoneCodeLimit',
   PHONE_SIGNUP_EXPIRED: 'errors.phoneSignupExpired',
   PHONE_IN_USE: 'errors.phoneInUse',
@@ -99,6 +101,8 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
 const FIELD_MESSAGES: Record<string, ParseKeys> = {
   name: 'errors.field.name',
   fullName: 'errors.field.name',
+  doctorName: 'errors.field.name',
+  date: 'errors.field.date',
   email: 'errors.field.email',
   password: 'errors.field.password',
   phone: 'errors.field.phone',

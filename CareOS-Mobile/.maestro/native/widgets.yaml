@@ -41,7 +41,7 @@ tags: [native]
       - tapOn:
           text: "3 × 2"
           index: 0
-      - tapOn: "Add"
+      - tapOn: "Add|Add Next medicine.* widget"
       - pressKey: Home
 - extendedWaitUntil:
     visible: ".*Metformin 500mg.*"

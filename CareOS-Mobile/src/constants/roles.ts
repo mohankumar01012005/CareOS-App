@@ -22,6 +22,7 @@ export const ROLE_ICONS: Record<Role, IconName> = {
 };
 
 const CARETAKERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER'];
+const VISIT_PLANNERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER', 'FAMILY_MEMBER'];
 const MEDICINE_MANAGERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER', 'PAID_DOCTOR'];
 
 /**
@@ -51,6 +52,11 @@ export function getPermissions(role: Role | null | undefined) {
     manageDocuments: is(CARETAKERS),
     /** Any member except the patient can add documents. */
     uploadDocument: !!role && role !== 'CARE_RECEIVER',
+    /** Plan, change or cancel a doctor visit. */
+    planVisit: is(VISIT_PLANNERS),
+    /** Tick things off, add a question, write what the doctor said. */
+    helpVisit: !!role && role !== 'CARE_RECEIVER',
+    deleteAnyVisit: is(CARETAKERS),
     /** Elder / patient: simple read-only experience. */
     isReadOnly: role === 'CARE_RECEIVER',
   };

@@ -21,6 +21,7 @@ import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Icon, Toast } from '@/components/ui';
+import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -110,9 +111,11 @@ function CaretakerHome() {
             <LowStockChip
               name={lowStock.medication.name}
               daysLeft={lowStock.daysLeft}
-              onPress={() => router.navigate('/medicines')}
+              onPress={() => router.push('/medicine/shopping')}
             />
           ) : null}
+
+          <VisitReminder circleId={circleId} />
 
           <QuickActions title={t('today.quick.title')} actions={actions} />
 

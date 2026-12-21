@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View, type RefreshControlProps } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ScrollView, View, type RefreshControlProps, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -12,6 +12,8 @@ type ScreenProps = {
   /** Pinned to the bottom, within thumb reach — use for the screen's one main action. */
   footer?: ReactNode;
   scroll?: boolean;
+  /** To scroll from outside, e.g. to the top after saving. */
+  scrollRef?: Ref<ScrollViewInstance>;
   refreshControl?: React.ReactElement<RefreshControlProps>;
   /** Inside the bottom tab bar the tabs already handle the bottom safe area. */
   edges?: Edge[];
@@ -25,6 +27,7 @@ export function Screen({
   header,
   footer,
   scroll = true,
+  scrollRef,
   refreshControl,
   edges = ['top', 'left', 'right', 'bottom'],
   gap = Spacing.lg,
@@ -37,6 +40,7 @@ export function Screen({
       {header}
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}>

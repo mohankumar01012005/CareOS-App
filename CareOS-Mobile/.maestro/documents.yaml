@@ -1,0 +1,120 @@
+appId: host.exp.exponent
+name: Documents - save a file, open it, change it, find it on the Emergency page, delete it
+tags: [documents]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/landing.jpg
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- openLink: exp://127.0.0.1:8081/--/documents
+- extendedWaitUntil:
+    visible: "No documents yet"
+    timeout: 30000
+- tapOn: "Choose file"
+# Android's own file list, newest first. ("Preview the file landing.jpg" is a different button.)
+- extendedWaitUntil:
+    visible: "landing.*\\.jpg"
+    timeout: 30000
+- takeScreenshot: documents-picker
+- tapOn:
+    text: "landing.*\\.jpg"
+    index: 0
+- extendedWaitUntil:
+    visible: "What is this document\\?"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Save document"
+- tapOn: "Save document"
+- assertVisible: "Please choose a type."
+- tapOn: "Insurance"
+- scrollUntilVisible:
+    element: "Name"
+    centerElement: true
+- tapOn: "Name"
+- eraseText: 30
+- inputText: "Star Health policy"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Show in Emergency"
+    centerElement: true
+# Insurance is ticked for Emergency by itself.
+- assertVisible:
+    text: "Show in Emergency"
+    checked: true
+- scrollUntilVisible:
+    element: "Document number"
+    centerElement: true
+- tapOn: "e.g. policy or card number"
+- inputText: "SH-7788"
+- hideKeyboard
+- tapOn: "Save document"
+- extendedWaitUntil:
+    visible: "Star Health policy"
+    timeout: 60000
+- assertVisible: "1 document"
+- takeScreenshot: documents-list
+# Open: the phone's browser gets the real file.
+- tapOn: "Star Health policy"
+- assertVisible: ".*SH-7788.*"
+- tapOn: "Open document"
+- extendedWaitUntil:
+    notVisible: "Open document"
+    timeout: 30000
+# Chrome's own welcome page, only the first time.
+- tapOn:
+    text: "Stay signed out|Use without an account"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*localhost.*"
+    timeout: 30000
+- takeScreenshot: documents-opened
+- openLink: exp://127.0.0.1:8081/--/documents
+- extendedWaitUntil:
+    visible: "Star Health policy"
+    timeout: 30000
+# Change
+- runFlow:
+    when:
+      notVisible: "Edit details"
+    commands:
+      - tapOn: "Star Health policy"
+- tapOn: "Edit details"
+- extendedWaitUntil:
+    visible: "Edit Document"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Name"
+    centerElement: true
+- tapOn: "Name"
+- eraseText: 30
+- inputText: "Health card 2027"
+- hideKeyboard
+- tapOn: "Save document"
+- extendedWaitUntil:
+    visible: "Documents / .*"
+    timeout: 30000
+- assertVisible: "Health card 2027"
+- assertNotVisible: "Star Health policy"
+# It is on the Emergency page.
+- openLink: exp://127.0.0.1:8081/--/documents/emergency
+- scrollUntilVisible:
+    element: "Open Health card 2027"
+- back
+# Delete
+- extendedWaitUntil:
+    visible: "Health card 2027"
+    timeout: 20000
+- tapOn: "Health card 2027"
+- tapOn: "Delete document"
+- assertVisible: "\"Health card 2027\" will be removed for everyone in the family."
+- tapOn: "(?i)delete document"
+- extendedWaitUntil:
+    visible: "No documents yet"
+    timeout: 30000

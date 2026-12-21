@@ -1,0 +1,14 @@
+# After "Gallery" was tapped: chooses the newest photo in Android's photo picker.
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: "(?i).*photo taken on.*"
+    timeout: 30000
+- tapOn:
+    text: "(?i).*photo taken on.*"
+    index: 0
+- runFlow:
+    when:
+      visible: "Done"
+    commands:
+      - tapOn: "Done"

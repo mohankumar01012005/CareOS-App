@@ -1,0 +1,79 @@
+appId: host.exp.exponent
+name: Profile - change my name and phone (with mistakes first), email cannot change, saved on the server
+tags: [more]
+---
+# Meena (helper) has no phone number yet.
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "My profile"
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "Profile / प्रोफ़ाइल"
+    timeout: 20000
+- assertVisible: "Meena Kumari"
+- assertVisible: "Not added"
+# Nothing changed yet: Save is off.
+- assertVisible:
+    text: "Save changes"
+    enabled: false
+# The email is shown but cannot be typed in.
+- assertVisible:
+    text: "meena@e2e.test"
+    enabled: false
+- assertVisible: "Email cannot be changed. You log in with it."
+# An empty name is refused.
+- tapOn: "Meena Kumari"
+- eraseText: 30
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "Please enter your name (at least 2 letters)"
+- tapOn:
+    below: "Full name / पूरा नाम"
+    index: 0
+- inputText: "Meena Devi"
+- hideKeyboard
+# A phone number that is too short is refused.
+- tapOn: "Not added"
+- inputText: "12345"
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "This mobile number does not look right"
+- tapOn: "12345"
+- eraseText: 10
+- inputText: "9876511111"
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "Saved ✓"
+- assertVisible:
+    text: "Save changes"
+    enabled: false
+# Log out and in again: the server has the new name and phone.
+- back
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "My profile"
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "Profile / प्रोफ़ाइल"
+    timeout: 20000
+- assertVisible: "Meena Devi"
+- assertVisible: ".*98765.*11111.*"
+- assertNotVisible: "Meena Kumari"

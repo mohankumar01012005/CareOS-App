@@ -17,9 +17,11 @@ import {
   type QuickAction,
 } from '@/components/home/TodayCards';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
+import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Icon, Pill, Toast } from '@/components/ui';
+import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -128,6 +130,8 @@ export function HelperHome() {
 
           <SosButton />
 
+          <VisitReminder circleId={circleId} />
+
           {/* Medicines to give */}
           <View style={styles.card}>
             <SectionHeader
@@ -152,6 +156,7 @@ export function HelperHome() {
                 return (
                   <View key={`${dose.medicationId}_${dose.slot}`} style={[styles.row, i > 0 && styles.divider]}>
                     <View style={styles.rowTop}>
+                      <MedicineThumb name={dose.name} photo={dose.photo} size={56} zoom />
                       <View style={styles.flex}>
                         <AppText variant="label">{[dose.name, dose.dosage].filter(Boolean).join(' ')}</AppText>
                         <AppText variant="small" color="textSecondary">

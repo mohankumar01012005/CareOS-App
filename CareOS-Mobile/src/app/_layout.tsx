@@ -86,6 +86,10 @@ export default function RootLayout() {
             <Stack.Screen name="medicine/all" />
             <Stack.Screen name="medicine/[id]" />
             <Stack.Screen name="medicine/add" />
+            <Stack.Screen name="medicine/shopping" />
+            <Stack.Screen name="visits" />
+            <Stack.Screen name="visit/add" />
+            <Stack.Screen name="visit/[id]" />
             <Stack.Screen name="task/add" />
             <Stack.Screen name="task/[id]" />
             <Stack.Screen name="note/add" />

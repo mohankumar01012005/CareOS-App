@@ -1,0 +1,77 @@
+appId: host.exp.exponent
+name: Bell list - unread badge, tap a task / urgent note / reading to land on its screen, mark all as read
+tags: [notifications]
+---
+# Meena (helper) has 3 new: a task from Asha, an urgent note, a high BP reading.
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- extendedWaitUntil:
+    visible: "Notifications, 3 new"
+    timeout: 20000
+- tapOn: "Notifications, 3 new"
+# The list is below the reminder, SMS and email cards.
+- extendedWaitUntil:
+    visible: "Medicine reminders on this phone"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Mark all as read"
+- scrollUntilVisible:
+    element: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- assertVisible: "New, Asha Devi wrote an urgent note about Ramesh Kumar.*"
+- assertVisible: "New, Ramesh Kumar's new reading needs attention.*"
+# The task opens that task; the badge goes down by one.
+- tapOn: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- extendedWaitUntil:
+    visible: "Task / .*"
+    timeout: 20000
+- assertVisible: "Give lunch"
+- back
+# Back on the list (it keeps its place): the task is no longer new.
+- extendedWaitUntil:
+    visible: "Asha Devi gave you a task for Ramesh Kumar.*"
+    timeout: 20000
+- assertNotVisible: "New, Asha Devi gave you a task.*"
+- assertVisible: "New, Asha Devi wrote an urgent note about Ramesh Kumar.*"
+- back
+- extendedWaitUntil:
+    visible: "Notifications, 2 new"
+    timeout: 20000
+# Mark all as read: no "New" left, the button goes away, the bell has no number.
+- tapOn: "Notifications, 2 new"
+# The list is below the reminder, SMS and email cards.
+- extendedWaitUntil:
+    visible: "Medicine reminders on this phone"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Mark all as read"
+- tapOn: "Mark all as read"
+- extendedWaitUntil:
+    notVisible: "Mark all as read"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Ramesh Kumar's new reading needs attention.*"
+- assertNotVisible: "New, .*"
+# A read entry still opens its screen: the reading goes to Health alerts.
+- tapOn: "Ramesh Kumar's new reading needs attention.*"
+- extendedWaitUntil:
+    visible: "Health alerts"
+    timeout: 20000
+- assertVisible: "172/104"
+- back
+# The urgent note goes to the Notes tab.
+- scrollUntilVisible:
+    element: "Asha Devi wrote an urgent note about Ramesh Kumar.*"
+- tapOn: "Asha Devi wrote an urgent note about Ramesh Kumar.*"
+- extendedWaitUntil:
+    visible: "Duty Notes / .*"
+    timeout: 20000
+- assertVisible: ".*Felt dizzy after lunch.*"
+- assertVisible: "Notifications"
+- assertNotVisible: "Notifications, .* new"

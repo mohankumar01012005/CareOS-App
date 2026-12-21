@@ -13,6 +13,7 @@ import { medicinesSpeech } from '@/features/speech/scripts';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
+import { SLOT_ICONS } from '@/features/medicines/labels';
 import { doseKey, useInvalidateToday, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
 import { useSchedule, type DueDose } from '@/features/today/use-today';
 import { useSessionStore } from '@/store/session-store';
@@ -158,6 +159,7 @@ export default function MedicinesTab() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 style={[styles.slotTab, selected ? styles.slotTabOn : styles.slotTabOff]}>
+                <Icon name={SLOT_ICONS[s]} size={20} color={selected ? 'onPrimary' : 'primary'} />
                 <AppText variant="labelMd" color={selected ? 'onPrimary' : 'text'}>
                   {t(`slots.${s}`)}
                 </AppText>

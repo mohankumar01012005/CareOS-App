@@ -1,0 +1,106 @@
+appId: host.exp.exponent
+name: Hindi - choose Hindi on first open, EN / हिंदी on the start screen, log in in Hindi, switch in More, remembered after a restart
+tags: [more, auth]
+---
+# Like subflows/open-app.yaml, but chooses Hindi.
+- runScript: subflows/reset-data.js
+- launchApp:
+    clearState: true
+    stopApp: true
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "Choose your language|This is the developer menu.*"
+    timeout: 180000
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - back
+- extendedWaitUntil:
+    notVisible: "Go home"
+    timeout: 10000
+# The language screen turns Hindi at once, before Continue.
+- tapOn: "हिन्दी"
+- assertVisible: "अपनी भाषा चुनें"
+- assertNotVisible: "Choose your language"
+- tapOn: "आगे बढ़ें"
+# The welcome slides are in Hindi.
+- tapOn: "आगे"
+- tapOn: "आगे"
+- tapOn: "शुरू करें"
+# Start screen in Hindi.
+- extendedWaitUntil:
+    visible: "लॉगिन करें"
+    timeout: 20000
+- assertVisible: "खाता बनाएँ"
+- assertVisible:
+    text: "हिंदी"
+    selected: true
+# EN / हिंदी switch on the start screen.
+- tapOn: "EN"
+- assertVisible: "Log in"
+- assertVisible: "Create account"
+- assertNotVisible: "लॉगिन करें"
+# Expo Go's floating Tools button covers the middle of "हिंदी": tap its lower left edge (1080x2400 screen; whole percents only).
+- tapOn:
+    point: "86%,8%"
+- assertVisible: "लॉगिन करें"
+# Log in, all in Hindi.
+- tapOn: "लॉगिन करें"
+- tapOn: "अपना ईमेल लिखें"
+- inputText: "asha@e2e.test"
+- tapOn: "पासवर्ड लिखें"
+- inputText: "Test1234"
+- tapOn: "लॉगिन करें"
+- extendedWaitUntil:
+    visible: "आज की दवाइयाँ"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "अभी नहीं"
+    commands:
+      - tapOn: "अभी नहीं"
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Ramesh Kumar"
+- assertVisible: "दें ✓"
+- assertVisible: "दवाइयाँ"
+- assertVisible: "काम"
+- assertVisible: "नोट्स"
+# More: switch to English; the whole app changes.
+- tapOn: "और"
+- assertVisible: "भाषा / Language"
+- tapOn: "English"
+- assertVisible: "Language / भाषा"
+- assertVisible: "Text size"
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 20000
+- assertVisible: "Give ✓"
+# Back to Hindi; it stays after the app is closed and opened again.
+- tapOn: "More"
+- tapOn: "हिन्दी"
+- assertVisible: "भाषा / Language"
+- launchApp:
+    clearState: false
+    stopApp: true
+# Expo Go loses a link that arrives while it is still starting.
+- extendedWaitUntil:
+    visible: "Recent history"
+    timeout: 60000
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "आज की दवाइयाँ"
+    timeout: 120000
+- runFlow:
+    when:
+      visible: "अभी नहीं"
+    commands:
+      - tapOn: "अभी नहीं"
+- assertVisible: "और"
+- assertNotVisible: "Medicines today.*"

@@ -48,6 +48,8 @@ export type DocMeta = {
   documentNumber?: string;
   issuedDate?: string;
   expiryDate?: string;
+  /** The doctor visit this paper is from. */
+  visitId?: string;
 };
 
 /** A file picked from the camera or the phone's storage. */
@@ -66,8 +68,8 @@ export type DownloadLink = { downloadUrl: string; fileName?: string; contentType
 const base = (circleId: string) => `/api/care-circles/${circleId}/documents`;
 
 /** GET /documents — already filtered by the backend to what my role may see. */
-export async function listDocuments(circleId: string, category?: DocCategory) {
-  const data = await apiRequest<{ documents: CareDocument[] }>(base(circleId), { query: { category, limit: 100 } });
+export async function listDocuments(circleId: string, category?: DocCategory, visit?: string) {
+  const data = await apiRequest<{ documents: CareDocument[] }>(base(circleId), { query: { category, visit, limit: 100 } });
   return data.documents ?? [];
 }
 
@@ -94,6 +96,7 @@ export async function uploadDocument(circleId: string, file: PickedFile, meta: D
   if (meta.documentNumber) form.append('documentNumber', meta.documentNumber);
   if (meta.issuedDate) form.append('issuedDate', meta.issuedDate);
   if (meta.expiryDate) form.append('expiryDate', meta.expiryDate);
+  if (meta.visitId) form.append('visitId', meta.visitId);
   const data = await apiRequest<{ document: CareDocument }>(`${base(circleId)}/upload`, {
     method: 'POST',
     body: form,

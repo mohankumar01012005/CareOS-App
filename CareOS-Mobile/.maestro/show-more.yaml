@@ -1,0 +1,46 @@
+appId: host.exp.exponent
+name: Show more - a long Notes list draws 20 cards, "Show more (5 more)" draws the rest, a filter starts again at 20
+tags: [notes]
+---
+- runFlow: subflows/open-app.yaml
+- runScript: subflows/add-many-notes.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: ".*Round 25: checked on Papa.*"
+    timeout: 20000
+# 25 notes (the handover is pinned above them): the 20 newest are drawn, then the button.
+- scrollUntilVisible:
+    element: "Show more \\(5 more\\)"
+    timeout: 60000
+- assertVisible: ".*Round 06: checked on Papa.*"
+- assertNotVisible: ".*Round 05: checked on Papa.*"
+- assertNotVisible: ".*Round 01: checked on Papa.*"
+- tapOn: "Show more \\(5 more\\)"
+- scrollUntilVisible:
+    element: ".*Round 01: checked on Papa.*"
+- assertNotVisible: "Show more.*"
+# Another filter and back: the list starts again at 20.
+- scrollUntilVisible:
+    element: "Handover"
+    direction: UP
+    timeout: 60000
+- tapOn:
+    text: "Handover"
+    index: 0
+- tapOn:
+    text: "All"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Round 25: checked on Papa.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Show more \\(5 more\\)"
+    timeout: 60000

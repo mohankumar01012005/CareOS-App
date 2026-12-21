@@ -1,0 +1,106 @@
+appId: host.exp.exponent
+name: Record a reading - normal, critical, sugar after food, a wrong number, and a symptom
+tags: [health]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "BP / Sugar"
+- extendedWaitUntil:
+    visible: "Top \\(Sys\\): --"
+    timeout: 20000
+# Normal: the pad goes to the second number by itself.
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "0"
+- tapOn: "8"
+- tapOn: "0"
+- assertVisible: "Top \\(Sys\\): 120"
+- assertVisible: "Bottom \\(Dia\\): 80"
+- assertVisible: "Blood pressure is normal ✓"
+- tapOn: "Save reading"
+- extendedWaitUntil:
+    visible: "Saved ✓ 120/80 — Normal"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Saved ✓.*|Symptom saved.*"
+    timeout: 15000
+# Critical: the warning is there before saving. (No digit twice in a row: the box above then shows the same text as the key.)
+- tapOn: "1"
+- tapOn: "8"
+- tapOn: "5"
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "0"
+- assertVisible: "Critical — Blood pressure too high"
+- assertVisible: "Let Ramesh rest 10 min.*call the doctor."
+- takeScreenshot: reading-critical
+- tapOn: "Save reading"
+- extendedWaitUntil:
+    visible: "Saved ✓ 185/120 — Critical"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Saved ✓.*|Symptom saved.*"
+    timeout: 15000
+# Sugar: 160 is high on an empty stomach, but normal after food.
+- tapOn: "Sugar"
+- tapOn: "1"
+- tapOn: "6"
+- tapOn: "0"
+- assertVisible: "Sugar is high"
+- tapOn: "After food"
+- assertVisible: "Sugar is normal ✓"
+- tapOn: "Save reading"
+- extendedWaitUntil:
+    visible: "Saved ✓ 160 — Normal"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Saved ✓.*|Symptom saved.*"
+    timeout: 15000
+# An impossible number cannot be saved.
+- tapOn: "5"
+- assertVisible: "This number looks wrong. Please check it."
+- assertVisible:
+    text: "Save reading"
+    enabled: false
+- tapOn: "Delete"
+# Only a symptom, without a number.
+- scrollUntilVisible:
+    element: "Headache"
+    centerElement: true
+- tapOn: "Headache"
+- scrollUntilVisible:
+    element: "2\\+ days"
+- tapOn: "Severe"
+- tapOn: "Since morning"
+- tapOn: "Save reading"
+- extendedWaitUntil:
+    visible: "Symptom saved ✓"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "Saved ✓.*|Symptom saved.*"
+    timeout: 15000
+# The critical reading is in the list of alerts, and opens its trend.
+- back
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Health alerts"
+- tapOn: "Health alerts"
+- extendedWaitUntil:
+    visible: "Serious \\([1-9].*"
+    timeout: 20000
+- tapOn: "Serious \\([1-9].*"
+- tapOn: ".*185/120.*"
+- extendedWaitUntil:
+    visible: "BP trend.*"
+    timeout: 20000
+# The doctor sees the symptom.
+- openLink: exp://127.0.0.1:8081/--/health/brief
+- scrollUntilVisible:
+    element: "Headache \\(Severe\\).*"
