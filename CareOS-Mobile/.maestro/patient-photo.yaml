@@ -1,0 +1,49 @@
+appId: host.exp.exponent
+name: Patient photo - main caretaker adds it from Home, the family gets it, the patient changes and removes it
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/landing.jpg
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+# The patient's photo on Home has a camera badge for the main caretaker.
+- tapOn: "Add patient's photo"
+- assertVisible: "Everyone in the family will see it."
+- tapOn: "Gallery"
+- runFlow: subflows/pick-photo.yaml
+- extendedWaitUntil:
+    visible: "(?i)crop"
+    timeout: 30000
+- tapOn: "(?i)crop"
+- extendedWaitUntil:
+    visible: "Photo saved ✓"
+    timeout: 30000
+- tapOn: "OK"
+- assertVisible: "Change patient's photo"
+- takeScreenshot: patient-photo-home
+- runScript: subflows/check-patient-photo.js
+- runFlow: subflows/logout.yaml
+# The patient changes it from Simple Mode, then removes it.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- extendedWaitUntil:
+    visible: "Namaste, Ramesh"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Change my photo"
+- assertVisible: "My photo"
+- tapOn: "Remove photo"
+- extendedWaitUntil:
+    visible: "Photo removed"
+    timeout: 30000
+- tapOn: "OK"
+- assertVisible: "Add my photo"

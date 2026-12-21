@@ -135,3 +135,22 @@ export function makeMainCaretaker(circleId: string, memberId: string) {
 export function removeMember(circleId: string, memberId: string) {
   return apiRequest<{ memberId: string }>(`/api/care-circles/${circleId}/members/${memberId}`, { method: 'DELETE' });
 }
+
+/** POST /api/care-circles/:id/patient-photo — the patient's photo (main caretaker or the patient). */
+export async function savePatientPhoto(circleId: string, uri: string) {
+  const form = new FormData();
+  // React Native's FormData takes { uri, name, type } for files (sent via XHR in client.ts).
+  form.append('file', { uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
+  const data = await apiRequest<{ careRecipient: CareRecipient }>(`/api/care-circles/${circleId}/patient-photo`, {
+    method: 'POST',
+    body: form,
+    timeoutMs: 60_000,
+  });
+  return data.careRecipient;
+}
+
+/** DELETE /api/care-circles/:id/patient-photo */
+export async function removePatientPhoto(circleId: string) {
+  const data = await apiRequest<{ careRecipient: CareRecipient }>(`/api/care-circles/${circleId}/patient-photo`, { method: 'DELETE' });
+  return data.careRecipient;
+}

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import type { BloodGroup, CareRecipient, Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { PatientPhotoBlock } from '@/components/circle/PatientPhoto';
 import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
 import type { IconName } from '@/components/ui/Icon';
 import { Spacing, cardSurface } from '@/constants/theme';
@@ -89,6 +90,7 @@ function EditForm({
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const { circle, can } = useActiveCircle();
   const update = useUpdateCircle(circleId);
   // As it was when the form opened: the live copy may change while typing.
   const [recipient] = useState(latest);
@@ -186,6 +188,7 @@ function EditForm({
 
   return (
     <Screen header={<TopBar title={t('editPatient.title')} onBack={onDone} />} footer={footer}>
+      {can.changePatientPhoto && circle ? <PatientPhotoBlock circle={circle} /> : null}
       <Section icon="person" title={t('editPatient.sectionPatient')}>
         <Input label={t('circle.patientName')} value={fullName} onChangeText={setFullName} error={errors.fullName} autoCapitalize="words" />
         <Input

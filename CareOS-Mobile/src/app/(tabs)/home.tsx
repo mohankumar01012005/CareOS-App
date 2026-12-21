@@ -20,6 +20,7 @@ import { HelperHome } from '@/components/home/HelperHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
+import { PatientPhotoSheet } from '@/components/circle/PatientPhoto';
 import { AppText, Icon, Toast } from '@/components/ui';
 import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -48,6 +49,7 @@ function CaretakerHome() {
   const { circle, can } = useActiveCircle();
   const [toast, setToast] = useState<string | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   // The tabs layout only renders this screen once a patient is chosen.
   const circleId = circle?.id ?? '';
@@ -100,7 +102,7 @@ function CaretakerHome() {
             </AppText>
           </View>
 
-          <PatientSummary circle={circle} />
+          <PatientSummary circle={circle} onChangePhoto={can.changePatientPhoto ? () => setPhotoOpen(true) : undefined} />
 
           <SosBanner circleId={circleId} />
           <TurnOnCard />
@@ -148,6 +150,9 @@ function CaretakerHome() {
         </View>
       </ScrollView>
 
+      {can.changePatientPhoto ? (
+        <PatientPhotoSheet circle={circle} visible={photoOpen} onClose={() => setPhotoOpen(false)} onSaved={setToast} />
+      ) : null}
       <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
     </SafeAreaView>
   );
