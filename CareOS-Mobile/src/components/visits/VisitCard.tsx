@@ -6,7 +6,8 @@ import type { DoctorVisit } from '@/api/visits.api';
 import { AppText, Icon, Pill } from '@/components/ui';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { useVisits } from '@/features/visits/use-visits';
-import { homeVisit, visitWhen } from '@/features/visits/visits';
+import { REQUEST_LOOK, homeVisit, requestState, requestsFor, visitWhen } from '@/features/visits/visits';
+import { useSessionStore } from '@/store/session-store';
 import { makeStyles } from '@/hooks/use-theme';
 import { daysFromToday } from '@/utils/time';
 
@@ -18,6 +19,7 @@ export function VisitCard({ visit, title }: { visit: DoctorVisit; title?: string
   const when = visitWhen(t, visit);
   const planned = visit.status === 'PLANNED';
   const left = visit.carry.filter((c) => !c.done).length;
+  const asked = requestState(visit);
 
   return (
     <Pressable
@@ -38,7 +40,8 @@ export function VisitCard({ visit, title }: { visit: DoctorVisit; title?: string
         <AppText>{[visit.doctorName, visit.place].filter(Boolean).join(' • ')}</AppText>
         <View style={styles.pills}>
           {visit.status === 'DONE' ? <Pill tone="success" icon="check" label={t('visits.status.DONE')} /> : null}
-          {visit.status === 'CANCELLED' ? <Pill tone="muted" icon="cancel" label={t('visits.status.CANCELLED')} /> : null}
+          {visit.status === 'CANCELLED' && asked !== 'CANCELLED' ? <Pill tone="muted" icon="cancel" label={t('visits.status.CANCELLED')} /> : null}
+          {asked && visit.status !== 'DONE' ? <Pill {...REQUEST_LOOK[asked]} label={t(`visits.request.${asked}`)} /> : null}
           {planned && over ? <Pill tone="warning" icon="editNote" label={t('visits.howWasIt')} /> : null}
           {planned && !over && left ? <Pill tone="muted" icon="listAlt" label={t('visits.leftToPack', { count: left })} /> : null}
         </View>
@@ -53,6 +56,23 @@ export function VisitReminder({ circleId }: { circleId: string }) {
   const { t } = useTranslation();
   const visit = homeVisit(useVisits(circleId).data);
   return visit ? <VisitCard visit={visit} title={t('visits.homeTitle')} /> : null;
+}
+
+/** On Doctor Home: visits the family asked this doctor for, nearest first. Nothing when there are none. */
+export function VisitRequests({ circleId }: { circleId: string }) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  const me = useSessionStore((s) => s.user?.id);
+  const asks = requestsFor(useVisits(circleId).data, me);
+  if (!asks.length) return null;
+  return (
+    <View style={styles.group}>
+      <AppText variant="titleMd">{t('visits.requestsTitle')}</AppText>
+      {asks.map((v) => (
+        <VisitCard key={v.id} visit={v} />
+      ))}
+    </View>
+  );
 }
 
 const useStyles = makeStyles((colors) => ({
@@ -76,6 +96,9 @@ const useStyles = makeStyles((colors) => ({
   },
   flex: {
     flex: 1,
+  },
+  group: {
+    gap: Spacing.sm,
   },
   pills: {
     flexDirection: 'row',

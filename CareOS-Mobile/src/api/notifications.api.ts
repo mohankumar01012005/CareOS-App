@@ -4,7 +4,7 @@ import type { LanguageCode } from '@/i18n';
 import { apiRequest } from './client';
 import type { VitalType } from './today.api';
 
-const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER'] as const;
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY'] as const;
 export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
@@ -24,6 +24,10 @@ export type AppNotification = {
     medicines?: string | null;
     visitId?: string | null;
     when?: 'TODAY' | 'TOMORROW' | null;
+    /** Day of the visit, "YYYY-MM-DD". */
+    date?: string | null;
+    /** VISIT_REQUEST: CANCELLED = the family cancelled. VISIT_REPLY: the doctor's answer. */
+    answer?: 'ACCEPTED' | 'RESCHEDULED' | 'CANCELLED' | null;
     /** Time of the medicine or the visit, "HH:MM". */
     time?: string | null;
   };

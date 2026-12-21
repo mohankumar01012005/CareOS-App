@@ -18,12 +18,15 @@ const IDEAS = ['next', 'needed', 'food', 'sideEffects'] as const;
 export function VisitForm({
   initial,
   members,
+  doctors = [],
   submitLabel,
   saving,
   onSubmit,
 }: {
   initial: VisitPlan;
   members: { id: string; name: string }[];
+  /** Doctors of this family who use CareOS: one can be asked to accept the visit. */
+  doctors?: { id: string; name: string }[];
   submitLabel: string;
   saving: boolean;
   onSubmit: (plan: VisitPlan) => void;
@@ -61,6 +64,28 @@ export function VisitForm({
 
   return (
     <View style={styles.form}>
+      {doctors.length ? (
+        <Field label={t('visits.linkDoctor')}>
+          <View style={styles.wrap}>
+            <Chip label={t('visits.linkNone')} selected={!v.doctor} onPress={() => set({ doctor: null })} />
+            {doctors.map((d) => (
+              <Chip
+                key={d.id}
+                label={d.name}
+                icon="doctor"
+                selected={v.doctor === d.id}
+                // The name is filled in for them; it can still be changed (for example to add the hospital).
+                onPress={() => set({ doctor: d.id, ...(v.doctorName.trim() ? {} : { doctorName: d.name }) })}
+              />
+            ))}
+          </View>
+          {v.doctor ? (
+            <AppText variant="small" color="textSecondary">
+              {t('visits.linkHelp')}
+            </AppText>
+          ) : null}
+        </Field>
+      ) : null}
       <Input
         label={t('visits.doctor')}
         value={v.doctorName}

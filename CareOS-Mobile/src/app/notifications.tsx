@@ -20,6 +20,7 @@ import { useMarkRead, useNotifications } from '@/features/notifications/use-noti
 import { useSettingsStore } from '@/store/settings-store';
 import { dayTime } from '@/utils/date-labels';
 import { formatClock } from '@/utils/time';
+import { visitWhen } from '@/features/visits/visits';
 
 const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorName }> = {
   TASK_ASSIGNED: { icon: 'tasks', fg: 'onPrimarySoft', bg: 'primarySoft' },
@@ -31,6 +32,8 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   VISIT_SOON: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
   SOS: { icon: 'emergency', fg: 'onDangerSoft', bg: 'dangerSoft' },
   SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
+  VISIT_REQUEST: { icon: 'appointment', fg: 'onWarningSoft', bg: 'warningSoft' },
+  VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
 };
 
 /** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
@@ -120,6 +123,11 @@ function ReminderSwitch() {
   );
 }
 
+/** "Tomorrow, 10:30 AM" */
+function visitDay(t: TFunction, data: AppNotification['data']) {
+  return data.date ? visitWhen(t, { date: data.date, time: data.time ?? null }) : formatClock(data.time);
+}
+
 function describe(t: TFunction, { type, data }: AppNotification) {
   const names = { actor: data.actorName ?? '', patient: data.patientName ?? '' };
   switch (type) {
@@ -143,6 +151,13 @@ function describe(t: TFunction, { type, data }: AppNotification) {
         title: t(`notif.visit${data.when ?? 'TODAY'}`, names),
         detail: [formatClock(data.time), data.actorName].filter(Boolean).join(' • '),
       };
+    case 'VISIT_REQUEST':
+      return {
+        title: t(data.answer === 'CANCELLED' ? 'notif.visitRequestCancelled' : 'notif.visitRequest', names),
+        detail: visitDay(t, data),
+      };
+    case 'VISIT_REPLY':
+      return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
     case 'STOCK_LOW':
       return { title: t('notif.stock', names), detail: data.medicines };
     case 'DOSE_MISSED':

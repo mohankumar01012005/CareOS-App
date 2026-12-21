@@ -10,10 +10,25 @@ type Person = { id?: string; _id?: string; name?: string; profilePhoto?: string 
 export type CarryItem = { _id: string; key?: CarryKey | null; text?: string | null; done: boolean };
 export type VisitQuestion = { _id: string; text: string; done: boolean; addedBy?: Person };
 export type VisitStatus = 'PLANNED' | 'DONE' | 'CANCELLED';
+/** The linked doctor's answer; null when no doctor in CareOS is linked. */
+export type VisitRequestStatus = 'PENDING' | 'ACCEPTED' | 'RESCHEDULED' | 'CANCELLED';
+export type VisitRequest = {
+  status: VisitRequestStatus | null;
+  /** The doctor's reason for moving or cancelling. */
+  note?: string | null;
+  answeredAt?: string | null;
+  /** The day and time before the doctor moved it. */
+  fromDate?: string | null;
+  fromTime?: string | null;
+};
+export type VisitAnswer = { answer: 'ACCEPT' | 'RESCHEDULE' | 'CANCEL'; note?: string | null; date?: string; time?: string | null; editVersion?: number };
 
 export type DoctorVisit = {
   id: string;
   doctorName: string;
+  /** A doctor of this family who uses CareOS; they are asked to accept, reschedule or cancel. */
+  doctor?: Person;
+  request?: VisitRequest | null;
   place?: string | null;
   phone?: string | null;
   /** YYYY-MM-DD */
@@ -33,6 +48,8 @@ export type DoctorVisit = {
 };
 
 export type VisitPlan = {
+  /** User id of a doctor of this family, or null. */
+  doctor: string | null;
   doctorName: string;
   place: string | null;
   phone: string | null;
@@ -59,6 +76,11 @@ export async function createVisit(circleId: string, body: VisitPlan & { id: stri
 
 export async function updateVisit(circleId: string, id: string, body: VisitPatch) {
   return (await apiRequest<One>(`${base(circleId)}/${id}`, { method: 'PATCH', body })).visit;
+}
+
+/** The visit's doctor accepts, moves or cancels it. */
+export async function answerVisit(circleId: string, id: string, body: VisitAnswer) {
+  return (await apiRequest<One>(`${base(circleId)}/${id}/answer`, { method: 'POST', body })).visit;
 }
 
 /** Tick one thing to carry or one question. */

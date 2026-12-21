@@ -1413,7 +1413,14 @@
     "weeklyHelp": "हर रविवार: हफ़्ते में दी गई दवाएँ, पूरे हुए काम, रीडिंग और नोट्स, सिर्फ़ गिनती में। {{email}} पर भेजा जाएगा।",
     "stock": "{{patient}}: दवाइयाँ जल्दी ख़रीदनी हैं",
     "visitTODAY": "{{patient}}: आज डॉक्टर के पास जाना है",
-    "visitTOMORROW": "{{patient}}: कल डॉक्टर के पास जाना है"
+    "visitTOMORROW": "{{patient}}: कल डॉक्टर के पास जाना है",
+    "visitRequest": "{{actor}} ने {{patient}} के लिए डॉक्टर विज़िट माँगी है",
+    "visitRequestCancelled": "{{actor}} ने {{patient}} की विज़िट रद्द कर दी",
+    "visitReply": {
+      "ACCEPTED": "{{actor}} ने {{patient}} की विज़िट मान ली",
+      "RESCHEDULED": "{{actor}} ने {{patient}} की विज़िट का समय बदला",
+      "CANCELLED": "{{actor}} ने {{patient}} की विज़िट रद्द कर दी"
+    }
   },
   "account": {
     "title": "अकाउंट हटाएँ",
@@ -1782,7 +1789,42 @@
     "planAgain": "फिर से तय करें",
     "delete": "हटाएँ",
     "deleteTitle": "इसे हटाएँ?",
-    "deleteConfirm": "सवाल और डॉक्टर की बातें हट जाएँगी। पर्चों की फ़ोटो दस्तावेज़ों में रहेंगी।"
+    "deleteConfirm": "सवाल और डॉक्टर की बातें हट जाएँगी। पर्चों की फ़ोटो दस्तावेज़ों में रहेंगी।",
+    "linkDoctor": "CareOS वाले डॉक्टर से पूछें (ज़रूरी नहीं)",
+    "linkNone": "नहीं",
+    "linkHelp": "डॉक्टर को संदेश जाएगा। वे विज़िट मान सकते हैं, समय बदल सकते हैं या रद्द कर सकते हैं।",
+    "request": {
+      "PENDING": "डॉक्टर के जवाब का इंतज़ार",
+      "ACCEPTED": "डॉक्टर ने मान लिया ✓",
+      "RESCHEDULED": "डॉक्टर ने समय बदला",
+      "CANCELLED": "डॉक्टर ने रद्द किया"
+    },
+    "requestNote": "डॉक्टर का नोट: {{note}}",
+    "movedFrom": "पहले: {{when}}",
+    "answerTitle": "विज़िट का अनुरोध",
+    "answerHelp": "{{name}} ने आपसे यह विज़िट माँगी है।",
+    "answerHelpAgain": "कृपया यह विज़िट पक्की करें।",
+    "accept": "मानें",
+    "reschedule": "समय बदलें",
+    "cancelVisit": "विज़िट रद्द करें",
+    "acceptedToast": "विज़िट मान ली ✓ परिवार को बता दिया गया।",
+    "rescheduledToast": "विज़िट का समय बदला ✓ परिवार को बता दिया गया।",
+    "cancelledToast": "विज़िट रद्द। परिवार को बता दिया गया।",
+    "rescheduleTitle": "विज़िट का समय बदलें",
+    "cancelVisitTitle": "विज़िट रद्द करें",
+    "newDay": "नया दिन",
+    "newTime": "नया समय",
+    "answerNote": "कारण या नोट (ज़रूरी नहीं)",
+    "rescheduleNotePlaceholder": "जैसे: उस दिन मैं सम्मेलन में हूँ",
+    "cancelNotePlaceholder": "जैसे: इस हफ़्ते डॉ. सेन को दिखाएँ",
+    "sendReschedule": "नया समय भेजें",
+    "sendCancel": "यह विज़िट रद्द करें",
+    "cancelAsk": "यह विज़िट रद्द करें? परिवार को बताया जाएगा।",
+    "requestsTitle": "विज़िट के अनुरोध",
+    "notPlanned": "यह विज़िट पहले ही हो चुकी है या रद्द है।",
+    "pastDay": "आज या आगे का कोई दिन चुनें।",
+    "sameTime": "कोई दूसरा दिन या समय चुनें।",
+    "doctorNotMember": "यह डॉक्टर अब परिवार में नहीं हैं। फिर से चुनें।"
   },
   "patientPhoto": {
     "title": "मरीज़ की फ़ोटो",

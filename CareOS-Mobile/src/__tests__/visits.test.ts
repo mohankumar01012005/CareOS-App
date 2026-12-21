@@ -1,6 +1,6 @@
 import type { DoctorVisit } from '@/api/visits.api';
 import { getPermissions } from '@/constants/roles';
-import { homeVisit, nextPlanOf, planOf, splitVisits, visitText } from '@/features/visits/visits';
+import { canAnswer, homeVisit, nextPlanOf, planOf, requestState, requestsFor, splitVisits, visitText } from '@/features/visits/visits';
 import i18n from '@/i18n';
 import { monthDays } from '@/utils/date-labels';
 
@@ -92,4 +92,52 @@ it('the calendar starts on the right weekday and knows leap years', () => {
   expect(march.slice(0, 2)).toEqual([null, '2027-03-01']);
   expect(march.at(-1)).toBe('2027-03-31');
   expect(monthDays(2028, 1).at(-1)).toBe('2028-02-29');
+});
+
+describe('visit requests to a doctor in CareOS', () => {
+  const rao = { id: 'rao', name: 'Dr Rao' };
+  const asked = (id: string, date: string, status: 'PENDING' | 'ACCEPTED' | 'RESCHEDULED' | 'CANCELLED', extra: Partial<DoctorVisit> = {}) =>
+    visit(id, date, { doctor: rao, request: { status }, ...extra });
+
+  it('lists only the requests waiting for this doctor, nearest first', () => {
+    const list = [
+      asked('later', '2027-03-20', 'PENDING'),
+      asked('soon', '2027-03-12', 'PENDING'),
+      asked('done', '2027-03-11', 'ACCEPTED'),
+      asked('gone', '2027-03-11', 'PENDING', { status: 'CANCELLED' }),
+      visit('other', '2027-03-11', { doctor: { id: 'sen' }, request: { status: 'PENDING' } }),
+      visit('noDoctor', '2027-03-11'),
+    ];
+    expect(requestsFor(list, 'rao').map((v) => v.id)).toEqual(['soon', 'later']);
+    expect(requestsFor(list, null)).toEqual([]);
+  });
+
+  it('only the linked doctor answers, and only a planned visit', () => {
+    expect(canAnswer(asked('a', '2027-03-12', 'PENDING'), 'rao')).toBe(true);
+    expect(canAnswer(asked('a', '2027-03-12', 'ACCEPTED'), 'rao')).toBe(true); // can still move or cancel
+    expect(canAnswer(asked('a', '2027-03-12', 'PENDING'), 'sen')).toBe(false);
+    expect(canAnswer(asked('a', '2027-03-12', 'CANCELLED', { status: 'CANCELLED' }), 'rao')).toBe(false);
+    expect(canAnswer(visit('a', '2027-03-12'), 'rao')).toBe(false);
+  });
+
+  it('shows the answer only when a doctor is linked', () => {
+    expect(requestState(asked('a', '2027-03-12', 'RESCHEDULED'))).toBe('RESCHEDULED');
+    expect(requestState(visit('a', '2027-03-12', { request: { status: 'PENDING' } }))).toBeNull();
+    expect(requestState(visit('a', '2027-03-12'))).toBeNull();
+  });
+
+  it('keeps the linked doctor when changing or planning the next visit', () => {
+    expect(planOf(asked('a', '2027-03-12', 'ACCEPTED')).doctor).toBe('rao');
+    expect(nextPlanOf(asked('a', '2027-03-12', 'ACCEPTED')).doctor).toBe('rao');
+    expect(planOf(visit('a', '2027-03-12')).doctor).toBeNull();
+  });
+
+  it('has the words in English and Hindi', async () => {
+    for (const lng of ['en', 'hi']) {
+      await i18n.changeLanguage(lng);
+      for (const k of ['PENDING', 'ACCEPTED', 'RESCHEDULED', 'CANCELLED']) expect(i18n.exists(`visits.request.${k}`)).toBe(true);
+      expect(i18n.t('notif.visitReply.RESCHEDULED', { actor: 'Dr Rao', patient: 'Ramesh' })).toContain('Dr Rao');
+    }
+    await i18n.changeLanguage('en');
+  });
 });

@@ -14,8 +14,18 @@ import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useOpenDocument } from '@/features/documents/use-documents';
 import { newEntryId } from '@/features/outbox/outbox';
-import { useAddPaper, useAddQuestion, useDeleteVisit, useTick, useUpdateVisit, useVisit, useVisitPapers } from '@/features/visits/use-visits';
-import { CARRY_ICONS, carryLabel, personId, visitText, visitWhen } from '@/features/visits/visits';
+import { useAnswerMessage } from '@/features/visits/answer-message';
+import {
+  useAddPaper,
+  useAddQuestion,
+  useAnswerVisit,
+  useDeleteVisit,
+  useTick,
+  useUpdateVisit,
+  useVisit,
+  useVisitPapers,
+} from '@/features/visits/use-visits';
+import { CARRY_ICONS, REQUEST_LOOK, canAnswer, carryLabel, personId, requestState, visitText, visitWhen } from '@/features/visits/visits';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
 import { fullDate } from '@/utils/date-labels';
@@ -35,6 +45,9 @@ export default function VisitScreen() {
   const { circle, can } = useActiveCircle();
   const { visit, list } = useVisit(circle?.id ?? '', id);
   const [toast, setToast] = useState<string | null>(null);
+  // Set by the Reschedule / Cancel screen before it comes back here.
+  const answered = useAnswerMessage((s) => s.message);
+  const clearAnswered = useAnswerMessage((s) => s.set);
   const page = useRef<ScrollViewInstance>(null);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/visits'));
   const header = <TopBar title={t('visits.one')} onBack={goBack} />;
@@ -64,6 +77,7 @@ export default function VisitScreen() {
         scrollRef={page}
         refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}>
         <Plan visit={visit} />
+        <Answer {...part} />
         {visit.status !== 'CANCELLED' ? (
           <>
             {visit.status === 'DONE' ? <After {...after} /> : null}
@@ -75,7 +89,15 @@ export default function VisitScreen() {
         ) : null}
         <Manage {...part} canPlan={can.planVisit} canDeleteAny={can.deleteAnyVisit} onGone={goBack} />
       </Screen>
-      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={() => setToast(null)} />
+      <Toast
+        visible={!!(toast ?? answered)}
+        message={toast ?? answered ?? ''}
+        okLabel={t('common.ok')}
+        onClose={() => {
+          setToast(null);
+          clearAnswered(null);
+        }}
+      />
     </View>
   );
 }
@@ -84,14 +106,33 @@ function Plan({ visit }: { visit: DoctorVisit }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { place, phone, status } = visit;
+  const asked = requestState(visit);
+  // The doctor's own cancel shows as "Cancelled by doctor", not twice.
+  const showStatus = status !== 'PLANNED' && !(status === 'CANCELLED' && asked === 'CANCELLED');
+  const showAsked = asked !== null && status !== 'DONE';
+  const moved = asked === 'RESCHEDULED' && visit.request?.fromDate;
   return (
     <View style={styles.card}>
-      {status !== 'PLANNED' ? (
+      {showStatus || showAsked ? (
         <View style={styles.row}>
-          <Pill tone={status === 'DONE' ? 'success' : 'muted'} icon={status === 'DONE' ? 'check' : 'cancel'} label={t(`visits.status.${status}`)} />
+          {showStatus ? (
+            <Pill tone={status === 'DONE' ? 'success' : 'muted'} icon={status === 'DONE' ? 'check' : 'cancel'} label={t(`visits.status.${status}`)} />
+          ) : null}
+          {showAsked && asked ? <Pill {...REQUEST_LOOK[asked]} label={t(`visits.request.${asked}`)} /> : null}
         </View>
       ) : null}
       <AppText variant="title">{visitWhen(t, visit)}</AppText>
+      {moved ? (
+        <AppText variant="small" color="textSecondary">
+          {t('visits.movedFrom', { when: visitWhen(t, { date: visit.request!.fromDate!, time: visit.request?.fromTime ?? null }) })}
+        </AppText>
+      ) : null}
+      {asked && asked !== 'PENDING' && visit.request?.note ? (
+        <View style={styles.note}>
+          <Icon name="doctor" size={20} color="textSecondary" />
+          <AppText style={styles.flex}>{t('visits.requestNote', { note: visit.request.note })}</AppText>
+        </View>
+      ) : null}
       <AppText variant="heading">{visit.doctorName}</AppText>
       {visit.reason ? <Fact icon="info" text={visit.reason} /> : null}
       {place ? <Fact icon="place" text={place} /> : null}
@@ -125,6 +166,51 @@ function Fact({ icon, text }: { icon: IconName; text: string }) {
     <View style={styles.row}>
       <Icon name={icon} size={20} color="textSecondary" />
       <AppText style={styles.flex}>{text}</AppText>
+    </View>
+  );
+}
+
+/** For the visit's doctor: accept, reschedule or cancel. */
+function Answer({ circleId, visit, onToast }: PartProps) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  const me = useSessionStore((s) => s.user?.id);
+  const answer = useAnswerVisit(circleId, visit.id);
+  if (!canAnswer(visit, me)) return null;
+  const pending = visit.request?.status === 'PENDING';
+  const asker = visit.createdBy?.name;
+  const open = (mode: 'reschedule' | 'cancel') => router.push({ pathname: '/visit/answer', params: { id: visit.id, mode } });
+
+  return (
+    <View style={[styles.card, pending && styles.ask]}>
+      <View style={styles.row}>
+        <Icon name="appointment" size={26} color="primary" />
+        <AppText variant="titleMd" style={styles.flex}>
+          {t('visits.answerTitle')}
+        </AppText>
+      </View>
+      {pending ? <AppText>{asker ? t('visits.answerHelp', { name: asker }) : t('visits.answerHelpAgain')}</AppText> : null}
+      {pending ? (
+        <Button
+          title={t('visits.accept')}
+          icon="check"
+          loading={answer.isPending}
+          onPress={() =>
+            answer.mutate(
+              { answer: 'ACCEPT', editVersion: visit.editVersion },
+              { onSuccess: () => onToast(t('visits.acceptedToast')), onError: (e) => onToast(t(getErrorMessageKey(e))) },
+            )
+          }
+        />
+      ) : null}
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Button title={t('visits.reschedule')} icon="calendar" variant="secondary" onPress={() => open('reschedule')} />
+        </View>
+        <View style={styles.flex}>
+          <Button title={t('visits.cancelVisit')} icon="cancel" variant="dangerSoft" onPress={() => open('cancel')} />
+        </View>
+      </View>
     </View>
   );
 }
@@ -435,5 +521,17 @@ const useStyles = makeStyles((colors) => ({
   multiline: {
     minHeight: 96,
     textAlignVertical: 'top',
+  },
+  ask: {
+    borderColor: colors.warning,
+    borderWidth: 2,
+  },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: Spacing.sm,
+    backgroundColor: colors.surfaceMuted,
   },
 }));

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
-import type { CarryKey, DoctorVisit, VisitPlan } from '@/api/visits.api';
+import type { CarryKey, DoctorVisit, VisitPlan, VisitRequestStatus } from '@/api/visits.api';
+import type { PillTone } from '@/components/ui/Extras';
 import type { IconName } from '@/components/ui/Icon';
 import { dayLabel, fullDate } from '@/utils/date-labels';
 import { addDays, daysFromToday, formatClock } from '@/utils/time';
@@ -40,6 +41,29 @@ export function homeVisit(visits?: DoctorVisit[], now = new Date()): DoctorVisit
   return (near.find((x) => x.days >= 0) ?? near.at(-1))?.visit ?? null;
 }
 
+/** Visit requests waiting for this doctor, nearest first. */
+export function requestsFor(visits: DoctorVisit[] | undefined, me: string | null | undefined) {
+  if (!me) return [];
+  return (visits ?? [])
+    .filter((v) => v.status === 'PLANNED' && v.request?.status === 'PENDING' && personId(v.doctor) === me)
+    .sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+/** This person is the visit's doctor and it can still be answered. */
+export const canAnswer = (v: DoctorVisit, me: string | null | undefined) => !!me && v.status === 'PLANNED' && personId(v.doctor) === me;
+
+export const REQUEST_LOOK: Record<VisitRequestStatus, { tone: PillTone; icon: IconName }> = {
+  PENDING: { tone: 'warning', icon: 'time' },
+  ACCEPTED: { tone: 'success', icon: 'check' },
+  RESCHEDULED: { tone: 'primary', icon: 'appointment' },
+  CANCELLED: { tone: 'danger', icon: 'cancel' },
+};
+
+/** The doctor's answer to show, or null when no doctor in CareOS is linked. */
+export function requestState(v: DoctorVisit): VisitRequestStatus | null {
+  return v.doctor && v.request?.status ? v.request.status : null;
+}
+
 /** "Tomorrow, 11:00 AM" / "Wed, 17 Dec" */
 export function visitWhen(t: TFunction, { date, time }: Pick<DoctorVisit, 'date' | 'time'>) {
   return [dayLabel(t, date), formatClock(time)].filter(Boolean).join(', ');
@@ -69,6 +93,7 @@ export function visitText(t: TFunction, visit: DoctorVisit, patientName: string)
 }
 
 export const emptyPlan = (): VisitPlan => ({
+  doctor: null,
   doctorName: '',
   place: null,
   phone: null,
@@ -82,6 +107,7 @@ export const emptyPlan = (): VisitPlan => ({
 
 /** For changing a visit. */
 export const planOf = (v: DoctorVisit): VisitPlan => ({
+  doctor: personId(v.doctor),
   doctorName: v.doctorName,
   place: v.place ?? null,
   phone: v.phone ?? null,
@@ -96,6 +122,7 @@ export const planOf = (v: DoctorVisit): VisitPlan => ({
 /** The next visit to the same doctor: same things to carry, and the questions nobody asked last time. */
 export const nextPlanOf = (v: DoctorVisit): VisitPlan => ({
   ...emptyPlan(),
+  doctor: personId(v.doctor),
   doctorName: v.doctorName,
   place: v.place ?? null,
   phone: v.phone ?? null,

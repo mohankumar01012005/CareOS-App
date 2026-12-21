@@ -9,6 +9,7 @@ import { VisitForm } from '@/components/visits/VisitForm';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { newEntryId } from '@/features/outbox/outbox';
 import { useAssignableMembers } from '@/features/tasks/use-assignable';
+import { useMembers } from '@/features/tasks/use-tasks';
 import { useCreateVisit, useUpdateVisit, useVisit } from '@/features/visits/use-visits';
 import { emptyPlan, nextPlanOf, planOf } from '@/features/visits/visits';
 
@@ -50,6 +51,9 @@ function PlanForm({
 }) {
   const { t } = useTranslation();
   const members = useAssignableMembers(circleId);
+  const doctors = (useMembers(circleId).data ?? [])
+    .filter((m) => m.role === 'PAID_DOCTOR' && m.user)
+    .map((m) => ({ id: m.user!.id, name: m.user!.name ?? '' }));
   // Kept from when the form opened: a live update must not change what is being typed, and the version
   // tells the server when somebody else saved in between.
   const [start] = useState(() => ({
@@ -73,6 +77,7 @@ function PlanForm({
       <VisitForm
         initial={start.plan}
         members={members}
+        doctors={doctors}
         submitLabel={t(changing ? 'taskForm.saveChanges' : 'visits.save')}
         saving={create.isPending || update.isPending}
         onSubmit={save}

@@ -16,6 +16,8 @@ export function openTarget({ type, circleId, taskId, sosId, visitId, screen }: N
 
   switch (type) {
     case 'VISIT_SOON':
+    case 'VISIT_REQUEST':
+    case 'VISIT_REPLY':
       if (visitId) router.push({ pathname: '/visit/[id]', params: { id: visitId } });
       else router.push('/visits');
       break;
