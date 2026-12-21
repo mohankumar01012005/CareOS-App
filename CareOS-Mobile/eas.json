@@ -13,7 +13,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://careos-api-one.vercel.app",
         "EXPO_PUBLIC_WEB_URL": "https://careos-web-seven.vercel.app"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "environment": "production",
@@ -24,7 +25,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://careos-api-one.vercel.app",
         "EXPO_PUBLIC_WEB_URL": "https://careos-web-seven.vercel.app"
-      }
+      },
+      "channel": "production"
     }
   }
 }

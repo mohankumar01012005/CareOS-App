@@ -125,6 +125,14 @@
         "projectId": "9e95e509-332b-4dec-82b6-90b999e6435b"
       }
     },
-    "owner": "mohan_kumar01012005"
+    "owner": "mohan_kumar01012005",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9e95e509-332b-4dec-82b6-90b999e6435b",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }
