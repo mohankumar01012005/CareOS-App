@@ -5,6 +5,7 @@ import { Linking, Pressable, RefreshControl, View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
+import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
@@ -95,6 +96,7 @@ export default function SimpleModeScreen() {
           />
         }
       >
+        {isPatient && can.changePatientPhoto ? <PatientPhotoBlock circle={circle} self size={96} onSaved={setToast} /> : null}
         <View style={styles.hello}>
           <AppText style={styles.huge} accessibilityRole="header">
             {t("simple.hello", { name: greetName.split(" ")[0] })}

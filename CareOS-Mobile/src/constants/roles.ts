@@ -37,6 +37,8 @@ export function getPermissions(role: Role | null | undefined) {
     manageMembers: role === 'MAIN_CARETAKER',
     /** Edit the patient's details, emergency contact and group name. */
     editPatient: is(CARETAKERS),
+    /** Add, change or remove the patient's photo: the main caretaker, or the patient on their own phone. */
+    changePatientPhoto: role === 'MAIN_CARETAKER' || role === 'CARE_RECEIVER',
     addTask: is(CARETAKERS),
     deleteAnyTask: is(CARETAKERS),
     completeTask: !!role && role !== 'CARE_RECEIVER',

@@ -76,7 +76,8 @@ function CardMessage({ loading, error, text }: { loading?: boolean; error?: bool
 // Patient summary
 // ---------------------------------------------------------------------------
 
-export function PatientSummary({ circle }: { circle: CircleSummary }) {
+/** `onChangePhoto`: given only to people who may change the patient's photo; the photo then opens it. */
+export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummary; onChangePhoto?: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const r = circle.careRecipient;
@@ -89,7 +90,21 @@ export function PatientSummary({ circle }: { circle: CircleSummary }) {
 
   return (
     <View style={[styles.card, styles.patientRow]} accessibilityLabel={[name, ...facts].join(', ')}>
-      <Avatar name={name} photo={r?.profilePhoto} size={64} />
+      {onChangePhoto ? (
+        <Pressable
+          onPress={onChangePhoto}
+          accessibilityRole="button"
+          accessibilityLabel={t(r?.profilePhoto ? 'patientPhoto.change' : 'patientPhoto.add')}
+          hitSlop={8}
+          style={({ pressed }) => pressed && styles.photoPressed}>
+          <Avatar name={name} photo={r?.profilePhoto} size={64} />
+          <View style={styles.photoBadge}>
+            <Icon name="camera" size={16} color="onPrimary" />
+          </View>
+        </Pressable>
+      ) : (
+        <Avatar name={name} photo={r?.profilePhoto} size={64} />
+      )}
       <View style={styles.flex}>
         <AppText variant="heading">{name}</AppText>
         {facts.length ? (
@@ -475,6 +490,22 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  photoPressed: {
+    opacity: 0.7,
+  },
+  photoBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   patientRow: {
     flexDirection: 'row',

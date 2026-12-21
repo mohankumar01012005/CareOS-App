@@ -45,6 +45,14 @@ describe('role permissions', () => {
     expect(p.manageMembers).toBe(false);
   });
 
+  it("only the main caretaker and the patient change the patient's photo", () => {
+    expect(getPermissions('MAIN_CARETAKER').changePatientPhoto).toBe(true);
+    expect(getPermissions('CARE_RECEIVER').changePatientPhoto).toBe(true);
+    for (const role of ['SUB_CARETAKER', 'FAMILY_MEMBER', 'PAID_CARETAKER', 'PAID_DOCTOR'] as const) {
+      expect(getPermissions(role).changePatientPhoto).toBe(false);
+    }
+  });
+
   it('no role means no rights', () => {
     const p = getPermissions(null);
     expect(Object.entries(p).filter(([, v]) => v === true)).toEqual([]);

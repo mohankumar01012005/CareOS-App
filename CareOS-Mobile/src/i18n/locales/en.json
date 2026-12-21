@@ -1783,5 +1783,17 @@
     "delete": "Delete visit",
     "deleteTitle": "Delete this visit?",
     "deleteConfirm": "The questions and what the doctor said are deleted. Photos of prescriptions stay in Documents."
+  },
+  "patientPhoto": {
+    "title": "Patient's photo",
+    "titleSelf": "My photo",
+    "who": "Everyone in the family will see it.",
+    "add": "Add patient's photo",
+    "change": "Change patient's photo",
+    "addSelf": "Add my photo",
+    "changeSelf": "Change my photo",
+    "remove": "Remove photo",
+    "saved": "Photo saved ✓",
+    "removed": "Photo removed"
   }
 }
