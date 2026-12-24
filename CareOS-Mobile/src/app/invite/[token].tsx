@@ -1,20 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { acceptAndRegister, acceptInvitation, extractInviteToken, getInvitation } from '@/api/invitations.api';
+import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
 import { RoleBadge } from '@/components/circle/RoleBadge';
 import { FormInput } from '@/components/form/FormInput';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { TermsConsent } from '@/components/legal/TermsConsent';
-import { AppText, Button, ErrorState, Input, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
-import { makeStyles } from '@/hooks/use-theme';
+import { AppText, Button, ErrorState, Input, LoadingState, Notice } from '@/components/ui';
+import { AuthColors, Radius, Spacing } from '@/constants/theme';
 import { cleanPhone, showMobile, inviteRegisterSchema, type InviteRegisterForm } from '@/features/auth/schemas';
 import { LEGAL_VERSION } from '@/features/legal/sections';
 import { circleKeys } from '@/features/circles/use-circles';
@@ -25,7 +25,6 @@ import { useSessionStore } from '@/store/session-store';
  * Shows who invited you, then lets you join — logging in or creating an account if needed.
  */
 export default function InviteScreen() {
-  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ token: string }>();
   const token = extractInviteToken(params.token ?? '');
@@ -40,6 +39,8 @@ export default function InviteScreen() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [showAgreeError, setShowAgreeError] = useState(false);
+
+  const page = useRef<AuthScreenHandle>(null);
 
   const invite = useQuery({
     queryKey: ['invitation', token],
@@ -61,7 +62,7 @@ export default function InviteScreen() {
 
   const accept = useMutation({
     mutationFn: () => acceptInvitation(token!),
-    onSuccess: (res) => openCircle(res.careCircleId),
+    onSuccess: (res) => page.current?.leave(() => openCircle(res.careCircleId)),
   });
 
   const registerForm = useForm<InviteRegisterForm>({
@@ -72,10 +73,11 @@ export default function InviteScreen() {
   const register = useMutation({
     mutationFn: (v: InviteRegisterForm) =>
       acceptAndRegister(token!, { name: v.name.trim(), password: v.password, phone: cleanPhone(v.phone), termsVersion: LEGAL_VERSION }),
-    onSuccess: async (res) => {
-      await signIn(res);
-      await openCircle(res.careCircleId);
-    },
+    onSuccess: (res) =>
+      page.current?.leave(async () => {
+        await signIn(res);
+        await openCircle(res.careCircleId);
+      }),
   });
 
   const goBack = () => {
@@ -86,31 +88,31 @@ export default function InviteScreen() {
 
   if (!token) {
     return (
-      <Screen header={<TopBar title={t('invite.enterTitle')} onBack={goBack} />}>
+      <AuthScreen title={t('invite.enterTitle')} subtitle={t('invite.welcome')} onBack={goBack}>
         <ErrorState message={t('invite.codeInvalid')} />
         <Button title={t('invite.enterTitle')} variant="secondary" onPress={() => router.replace('/invite')} />
-      </Screen>
+      </AuthScreen>
     );
   }
 
   if (invite.isPending) {
     return (
-      <Screen header={<TopBar title={t('invite.enterTitle')} onBack={goBack} />}>
+      <AuthScreen title={t('invite.enterTitle')} subtitle={t('invite.welcome')} onBack={goBack}>
         <LoadingState message={t('invite.checking')} />
-      </Screen>
+      </AuthScreen>
     );
   }
 
   if (invite.isError) {
     return (
-      <Screen header={<TopBar title={t('invite.enterTitle')} onBack={goBack} />}>
+      <AuthScreen title={t('invite.enterTitle')} subtitle={t('invite.welcome')} onBack={goBack}>
         <Notice tone="danger" message={t(getErrorMessageKey(invite.error))} />
         {invite.error instanceof ApiError && invite.error.isNetworkError ? (
           <Button title={t('common.tryAgain')} icon="refresh" variant="secondary" loading={invite.isFetching} onPress={() => invite.refetch()} />
         ) : (
           <Button title={t('invite.enterTitle')} icon="groupAdd" variant="secondary" onPress={() => router.replace('/invite')} />
         )}
-      </Screen>
+      </AuthScreen>
     );
   }
 
@@ -180,12 +182,7 @@ export default function InviteScreen() {
   }
 
   return (
-    <Screen header={<TopBar title={t('invite.enterTitle')} onBack={goBack} />} footer={footer}>
-      <View>
-        <AppText variant="title">{t('invite.heading')}</AppText>
-        {t('invite.headingSecondary') ? <AppText color="textSecondary">{t('invite.headingSecondary')}</AppText> : null}
-      </View>
-
+    <AuthScreen ref={page} compact title={t('invite.heading')} subtitle={t('invite.welcome')} onBack={goBack} footer={footer}>
       {/* Preview card (kit): who invited you, which circle, your role */}
       <View style={styles.preview}>
         <View style={styles.inviterRow}>
@@ -274,7 +271,7 @@ export default function InviteScreen() {
         onClose={() => setLinkOpen(false)}
         onLinked={() => setLinkOpen(false)}
       />
-    </Screen>
+    </AuthScreen>
   );
 }
 
@@ -288,12 +285,11 @@ function initials(name?: string) {
     .join('');
 }
 
-const useStyles = makeStyles((colors) => ({
+const styles = StyleSheet.create({
   preview: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-    borderRadius: Radius.md,
+    backgroundColor: AuthColors.surface,
+    borderRadius: Radius.lg,
+    boxShadow: '0 4px 14px rgba(35, 39, 74, 0.07)',
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -306,9 +302,9 @@ const useStyles = makeStyles((colors) => ({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: AuthColors.primarySoft,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: AuthColors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -316,9 +312,9 @@ const useStyles = makeStyles((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: colors.background,
+    backgroundColor: AuthColors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: AuthColors.border,
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
@@ -328,4 +324,4 @@ const useStyles = makeStyles((colors) => ({
   form: {
     gap: Spacing.md,
   },
-}));
+});

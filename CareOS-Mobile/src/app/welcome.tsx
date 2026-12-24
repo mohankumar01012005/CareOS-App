@@ -1,9 +1,9 @@
-import { Link } from 'expo-router';
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ZoomFromButton, type ZoomOpen } from '@/components/auth/ZoomFromButton';
 import { LogoPlaying } from '@/components/brand/LogoIntro';
 import { AppText, Button, Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
@@ -17,10 +17,10 @@ import { useSettingsStore } from '@/store/settings-store';
 /** Landing (kit screen 17): family photo blending into the page, brand + tagline, three big buttons, trust line. */
 export default function WelcomeScreen() {
   // Starts when the logo leaves, so its own animation is seen.
-  return useContext(LogoPlaying) ? null : <Landing />;
+  return useContext(LogoPlaying) ? null : <ZoomFromButton page={Landing} />;
 }
 
-function Landing() {
+function Landing({ open }: { open: ZoomOpen }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -60,19 +60,13 @@ function Landing() {
 
           <View style={styles.buttons}>
             <Appear from={16} delay={280} duration={450}>
-              <Link href="/login" asChild>
-                <Button title={t('auth.login')} icon="login" />
-              </Link>
+              <Button title={t('auth.login')} icon="login" onPress={(e) => open('/login', e)} />
             </Appear>
             <Appear from={16} delay={350} duration={450}>
-              <Link href="/register" asChild>
-                <Button title={t('auth.createAccount')} icon="personAdd" variant="secondary" />
-              </Link>
+              <Button title={t('auth.createAccount')} icon="personAdd" variant="secondary" onPress={(e) => open('/register', e)} />
             </Appear>
             <Appear from={16} delay={420} duration={450}>
-              <Link href="/invite" asChild>
-                <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="accent" />
-              </Link>
+              <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="accent" onPress={(e) => open('/invite', e)} />
             </Appear>
           </View>
 

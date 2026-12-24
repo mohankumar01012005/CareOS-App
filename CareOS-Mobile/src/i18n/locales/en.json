@@ -164,7 +164,11 @@
     "joinInsteadInvite": "Join with invite instead",
     "agreeTerms": "I agree to the Terms & Privacy Policy",
     "agreeTermsRequired": "Please agree to continue.",
-    "emailTaken": "This email is already used. Try logging in."
+    "emailTaken": "This email is already used. Try logging in.",
+    "loginWelcome": "Welcome back! Log in to continue.",
+    "registerWelcome": "Your family’s care, in one place.",
+    "socialSoon": "{{name}} login is coming soon. Please use your email for now.",
+    "socialWith": "Continue with {{name}}"
   },
   "validation": {
     "nameRequired": "Please enter a name",
@@ -194,7 +198,8 @@
     "save": "Save and log in",
     "resend": "Send code again",
     "resendIn": "Send code again in {{seconds}}s",
-    "changeEmail": "Use a different email"
+    "changeEmail": "Use a different email",
+    "welcome": "No problem. We will help you get back in."
   },
   "phoneLogin": {
     "title": "Log in with phone number",
@@ -256,7 +261,8 @@
     "invitedYou": "{{inviter}} invited you to join",
     "inviteFor": "Invite for",
     "wrongPhone": "This invite is for {{phone}}. If that is your number, check it with a code by SMS. If not, log out.",
-    "phoneIsMine": "This is my number"
+    "phoneIsMine": "This is my number",
+    "welcome": "Your family is waiting for you."
   },
   "roles": {
     "MAIN_CARETAKER": "Main caretaker",

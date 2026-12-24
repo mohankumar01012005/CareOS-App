@@ -1,18 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
 import { register } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 import { FormInput } from '@/components/form/FormInput';
 import { SwitchLink } from '@/components/form/SwitchLink';
 import { TermsConsent } from '@/components/legal/TermsConsent';
-import { Button, Notice, OrDivider, Screen, TopBar } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { Button, Notice } from '@/components/ui';
 import { cleanPhone, registerSchema, type RegisterForm } from '@/features/auth/schemas';
 import { LEGAL_VERSION } from '@/features/legal/sections';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
@@ -23,6 +23,7 @@ export default function RegisterScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const signIn = useSessionStore((s) => s.signIn);
+  const page = useRef<AuthScreenHandle>(null);
   const phoneLogin = usePhoneLoginAvailable();
   const [agreed, setAgreed] = useState(false);
   const [showAgreeError, setShowAgreeError] = useState(false);
@@ -36,8 +37,10 @@ export default function RegisterScreen() {
     mutationFn: (v: RegisterForm) =>
       register({ name: v.name.trim(), email: v.email.trim(), password: v.password, phone: cleanPhone(v.phone), termsVersion: LEGAL_VERSION }),
     onSuccess: async (result) => {
-      await signIn(result);
-      router.replace('/');
+      await page.current?.leave(async () => {
+        await signIn(result);
+        router.replace('/');
+      });
     },
     onError: (error) => {
       // "Email already used" belongs on the email field, as in the design.
@@ -59,12 +62,22 @@ export default function RegisterScreen() {
     })();
 
   return (
-    <Screen header={<TopBar title={t('auth.registerTitle')} />} gap={Spacing.md}>
+    <AuthScreen
+      ref={page}
+      compact
+      title={t('auth.registerTitle')}
+      subtitle={t('auth.registerWelcome')}
+      bottom={
+        <SwitchLink
+          prefix={t('auth.haveAccountPrefix')}
+          action={t('auth.login')}
+          onPress={() => router.replace({ pathname: '/login', params: { email: getValues('email') || undefined } })}
+        />
+      }>
       {mutation.isError && !emailTaken ? (
         <Notice tone="danger" message={t(getErrorMessageKey(mutation.error))} />
       ) : null}
 
-      <View style={styles.form}>
         <FormInput
           control={control}
           name="name"
@@ -117,9 +130,7 @@ export default function RegisterScreen() {
         />
 
         <Button title={t('auth.createAccount')} loading={mutation.isPending} onPress={onSubmit} />
-      </View>
-
-      <OrDivider label={t('common.or')} />
+      <SocialButtons />
 
       {phoneLogin ? (
         <Button title={t('phoneLogin.signUp')} icon="call" variant="secondary" onPress={() => router.push('/phone-login')} />
@@ -127,21 +138,9 @@ export default function RegisterScreen() {
       <Button
         title={t('auth.joinInsteadInvite')}
         icon="groupAdd"
-        variant="secondary"
+        variant="ghost"
         onPress={() => router.push('/invite')}
       />
-
-      <SwitchLink
-        prefix={t('auth.haveAccountPrefix')}
-        action={t('auth.login')}
-        onPress={() => router.replace({ pathname: '/login', params: { email: getValues('email') || undefined } })}
-      />
-    </Screen>
+    </AuthScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  form: {
-    gap: Spacing.md,
-  },
-});

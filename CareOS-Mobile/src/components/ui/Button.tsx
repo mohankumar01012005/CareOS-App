@@ -1,10 +1,11 @@
 import { ActivityIndicator, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
-import { useColors } from '@/hooks/use-theme';
+import { useColors, useSoftLook } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { PillButton } from './PillButton';
 import { Pressable } from './Pressable';
 
 /**
@@ -45,6 +46,11 @@ export function Button({
   const colors = useColors();
   const v = VARIANTS[variant];
   const isDisabled = disabled || loading;
+  const soft = useSoftLook();
+
+  if (soft && variant === 'primary') {
+    return <PillButton {...rest} title={title} icon={icon} loading={loading} disabled={isDisabled} />;
+  }
 
   return (
     <Pressable
@@ -56,10 +62,11 @@ export function Button({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.base,
+        soft && styles.soft,
         fullWidth ? styles.fullWidth : styles.compact,
         {
           backgroundColor: colors[pressed ? v.pressed : v.bg],
-          borderColor: v.border ? colors[v.border] : 'transparent',
+          borderColor: v.border ? colors[soft ? 'border' : v.border] : 'transparent',
           opacity: isDisabled ? 0.55 : 1,
         },
       ]}>
@@ -84,6 +91,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: Spacing.sm,
     justifyContent: 'center',
+  },
+  soft: {
+    minHeight: 52,
+    borderRadius: Radius.pill,
   },
   fullWidth: {
     alignSelf: 'stretch',

@@ -1,17 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { login } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 import { FormInput } from '@/components/form/FormInput';
 import { SwitchLink } from '@/components/form/SwitchLink';
-import { AppText, Button, OrDivider, Screen, TopBar } from '@/components/ui';
+import { AppText, Button } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
-import { Spacing, TouchTarget } from '@/constants/theme';
+import { TouchTarget } from '@/constants/theme';
 import { loginSchema, type LoginForm } from '@/features/auth/schemas';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useSessionStore } from '@/store/session-store';
@@ -21,6 +24,7 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const signIn = useSessionStore((s) => s.signIn);
+  const page = useRef<AuthScreenHandle>(null);
   const phoneLogin = usePhoneLoginAvailable();
 
   const { control, handleSubmit, setError, getValues } = useForm<LoginForm>({
@@ -31,8 +35,10 @@ export default function LoginScreen() {
   const mutation = useMutation({
     mutationFn: (values: LoginForm) => login(values.email.trim(), values.password),
     onSuccess: async (result) => {
-      await signIn(result);
-      router.replace('/');
+      await page.current?.leave(async () => {
+        await signIn(result);
+        router.replace('/');
+      });
     },
     // Friendly message right under the password field (red border + icon), as in the design.
     onError: (error) => setError('password', { message: getErrorMessageKey(error) }),
@@ -41,8 +47,17 @@ export default function LoginScreen() {
   const onSubmit = () => void handleSubmit((values) => mutation.mutate(values))();
 
   return (
-    <Screen header={<TopBar title={t('auth.loginTitle')} />}>
-      <View style={styles.form}>
+    <AuthScreen
+      ref={page}
+      title={t('auth.loginTitle')}
+      subtitle={t('auth.loginWelcome')}
+      bottom={
+        <SwitchLink
+          prefix={t('auth.newHere')}
+          action={t('auth.createAccount')}
+          onPress={() => router.replace({ pathname: '/register', params: { email: getValues('email') || undefined } })}
+        />
+      }>
         <FormInput
           control={control}
           name="email"
@@ -82,28 +97,17 @@ export default function LoginScreen() {
         </View>
 
         <Button title={t('auth.login')} loading={mutation.isPending} onPress={onSubmit} />
-      </View>
-
-      <OrDivider label={t('common.or')} />
+      <SocialButtons />
 
       {phoneLogin ? (
         <Button title={t('phoneLogin.title')} icon="call" variant="secondary" onPress={() => router.push('/phone-login')} />
       ) : null}
-      <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="secondary" onPress={() => router.push('/invite')} />
-
-      <SwitchLink
-        prefix={t('auth.newHere')}
-        action={t('auth.createAccount')}
-        onPress={() => router.replace({ pathname: '/register', params: { email: getValues('email') || undefined } })}
-      />
-    </Screen>
+      <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="ghost" onPress={() => router.push('/invite')} />
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  form: {
-    gap: Spacing.md,
-  },
   forgotRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

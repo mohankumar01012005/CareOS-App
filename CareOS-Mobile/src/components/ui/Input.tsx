@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 
 import { MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
-import { makeStyles, useColors } from '@/hooks/use-theme';
+import { makeStyles, useColors, useSoftLook } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Appear } from './Appear';
@@ -19,13 +19,15 @@ type InputProps = ComponentProps<typeof TextInput> & {
 };
 
 /** Labelled text field (kit: label-md label, 48dp white field, 1dp sand border, red border + message on error). */
-export function Input({ label, hint, error, style, ref, trailing, ...rest }: InputProps) {
+export function Input({ label, hint, error, style, ref, trailing, onFocus, onBlur, ...rest }: InputProps) {
   const colors = useColors();
   const styles = useStyles();
+  const soft = useSoftLook();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrapper}>
       <AppText variant="labelMd">{label}</AppText>
-      <View style={[styles.field, error ? styles.fieldError : null]}>
+      <View style={[styles.field, soft && styles.soft, soft && focused && styles.softFocused, error ? styles.fieldError : null]}>
         <TextInput
           ref={ref}
           accessibilityLabel={label}
@@ -33,6 +35,14 @@ export function Input({ label, hint, error, style, ref, trailing, ...rest }: Inp
           placeholderTextColor={colors.textSecondary}
           style={[styles.input, style]}
           {...rest}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
         />
         {trailing}
       </View>
@@ -102,6 +112,16 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     borderRadius: Radius.md,
     backgroundColor: colors.surface,
+  },
+  soft: {
+    minHeight: 52,
+    borderRadius: Radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
+    boxShadow: '0 4px 14px rgba(35, 39, 74, 0.07)',
+  },
+  softFocused: {
+    borderColor: colors.primary,
   },
   fieldError: {
     borderColor: colors.danger,
