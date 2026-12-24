@@ -41,8 +41,8 @@ describe('one look on every screen', () => {
   walk(path.join(root, 'src'));
 
   it('takes colours from the theme, so dark mode always works', () => {
-    // Drawings, the widget (it cannot import), the photo page and see-through black behind pop-ups may have their own.
-    const own = /illustrations|WelcomeIllustration|LandingImage|widgets.tsx/;
+    // Drawings, the widget (it cannot import), the photo page, the logo animation and see-through black behind pop-ups may have their own.
+    const own = /illustrations|WelcomeIllustration|LandingImage|LogoIntro|widgets.tsx/;
     const bad = files
       .filter((f) => !own.test(f))
       .flatMap((f) => (fs.readFileSync(f, 'utf8').match(/'(#[0-9a-fA-F]{6}|rgba\([^)]*\))'/g) ?? []).map((c) => [path.basename(f), c]))

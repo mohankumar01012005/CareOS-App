@@ -51,6 +51,10 @@ tags: [more]
 - extendedWaitUntil:
     visible: "More"
     timeout: 120000
+- extendedWaitUntil: # the logo animation
+    notVisible:
+      id: "logo-intro"
+    timeout: 20000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
 - scrollUntilVisible:
