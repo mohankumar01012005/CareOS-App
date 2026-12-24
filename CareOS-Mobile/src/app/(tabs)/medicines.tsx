@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedSlot, ScheduleItem } from '@/api/today.api';
 import { DoseCard, SkipSheet, type DoseView } from '@/components/medicines/DoseCard';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Toast } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { medicinesSpeech } from '@/features/speech/scripts';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';

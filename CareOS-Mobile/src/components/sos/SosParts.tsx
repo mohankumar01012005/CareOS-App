@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { AppText, Button, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { EMERGENCY_NUMBER } from '@/features/sos/contacts';
@@ -43,6 +44,7 @@ export function SosBanner({ circleId }: { circleId: string }) {
     return (
       <Pressable
         key={sos.id}
+        appear
         onPress={() => router.push({ pathname: '/sos/[id]', params: { id: sos.id } })}
         accessibilityRole="button"
         accessibilityLiveRegion="assertive"

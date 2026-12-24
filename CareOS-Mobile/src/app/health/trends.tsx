@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Measurements, TrendPoint } from '@/api/health.api';
 import { TrendChart } from '@/components/health/TrendChart';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Pill, Screen, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -71,7 +74,7 @@ export default function HealthTrendsScreen() {
   } else {
     const stats = statsFor(type, points);
     chart = (
-      <View style={styles.card}>
+      <Appear style={styles.card}>
         <View style={styles.cardHead}>
           <AppText variant="titleMd" style={styles.flex}>
             {t(`health.chartTitle.${type}`)}
@@ -114,7 +117,7 @@ export default function HealthTrendsScreen() {
         {band && can.editBaseline ? (
           <Button title={t('ranges.change')} icon="edit" variant="secondary" onPress={() => router.push('/health/ranges')} />
         ) : null}
-      </View>
+      </Appear>
     );
   }
 
@@ -123,7 +126,7 @@ export default function HealthTrendsScreen() {
       header={header}
       gap={Spacing.lg}
       refreshControl={
-        <RefreshControl
+        <PullRefresh
           refreshing={trends.isRefetching || recent.isRefetching}
           onRefresh={() => void Promise.all([trends.refetch(), recent.refetch()])}
           colors={[colors.primary]}

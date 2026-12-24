@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { AppNotification, NotificationType } from '@/api/notifications.api';
@@ -10,6 +10,9 @@ import { SmsReminderCard } from '@/components/notifications/SmsReminderCard';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { WeeklyEmailCard } from '@/components/notifications/WeeklyEmailCard';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -56,7 +59,7 @@ export default function NotificationsScreen() {
     <Screen
       header={<TopBar title={t('notif.title')} onBack={goBack} />}
       refreshControl={
-        <RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />
+        <PullRefresh refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />
       }>
       {notificationsSupported ? (
         <>
@@ -104,7 +107,7 @@ function ReminderSwitch() {
   const setSetting = useSettingsStore((s) => s.setMedicineReminders);
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.cardHead}>
         <Icon name="medicine" size={24} color="primary" />
         <AppText variant="label" style={styles.flex}>
@@ -119,7 +122,7 @@ function ReminderSwitch() {
         {t('notif.remindersHelp')}
       </AppText>
       {on ? <SoundPicker /> : null}
-    </View>
+    </Appear>
   );
 }
 

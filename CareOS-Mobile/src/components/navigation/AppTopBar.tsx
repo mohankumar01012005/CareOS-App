@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';

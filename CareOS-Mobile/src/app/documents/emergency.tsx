@@ -2,12 +2,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, RefreshControl, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { ageFromDob, useActiveCircle } from '@/features/circles/use-circles';
@@ -88,7 +90,7 @@ export default function EmergencyScreen() {
     <View style={styles.flex}>
       <Screen
         header={<TopBar title={t('emergency.title')} onBack={goBack} />}
-        refreshControl={<RefreshControl refreshing={docs.isRefetching} onRefresh={() => void docs.refetch()} colors={[colors.primary]} />}>
+        refreshControl={<PullRefresh refreshing={docs.isRefetching} onRefresh={() => void docs.refetch()} colors={[colors.primary]} />}>
         {circle ? <SosBanner circleId={circle.id} /> : null}
         <SosButton />
         <View style={styles.hero} accessible accessibilityLabel={[t('emergency.showAt'), r?.fullName, ...facts, blood ? t('today.bloodGroup', { group: blood }) : null].filter(Boolean).join('. ')}>

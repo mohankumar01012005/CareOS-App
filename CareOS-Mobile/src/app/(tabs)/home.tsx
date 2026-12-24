@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import {
@@ -22,6 +21,8 @@ import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { PatientPhotoSheet } from '@/components/circle/PatientPhoto';
 import { AppText, Icon, Toast } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { SafeArea } from '@/components/ui/SafeArea';
 import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -80,13 +81,13 @@ function CaretakerHome() {
   const updated = today.updatedAt > 0 ? timeAgo(today.updatedAt) : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={today.isRefetching}
             onRefresh={() => void today.refetchAll()}
             colors={[colors.primary]}
@@ -154,7 +155,7 @@ function CaretakerHome() {
         <PatientPhotoSheet circle={circle} visible={photoOpen} onClose={() => setPhotoOpen(false)} onSaved={setToast} />
       ) : null}
       <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 

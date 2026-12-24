@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Pressable } from '@/components/ui/Pressable';
 import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -26,7 +28,7 @@ export default function AllMedicinesScreen() {
   return (
     <Screen
       header={<TopBar title={t('meds.allTitle')} onBack={goBack} />}
-      refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}
+      refreshControl={<PullRefresh refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}
       footer={
         can.manageMedicines ? <Button title={t('meds.add')} icon="add" onPress={() => router.push('/medicine/add')} /> : undefined
       }>
@@ -53,7 +55,7 @@ export default function AllMedicinesScreen() {
             const lowDays = low.get(id);
             const isLow = low.has(id);
             return (
-              <Pressable
+              <Pressable appear
                 key={id}
                 onPress={() => router.push({ pathname: '/medicine/[id]', params: { id } })}
                 accessibilityRole="button"

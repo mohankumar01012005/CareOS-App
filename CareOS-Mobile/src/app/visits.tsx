@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Screen, ShowMore, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { VisitCard } from '@/components/visits/VisitCard';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useVisits } from '@/features/visits/use-visits';
@@ -24,7 +24,7 @@ export default function VisitsScreen() {
   return (
     <Screen
       header={<TopBar title={t('visits.title')} onBack={goBack} />}
-      refreshControl={<RefreshControl refreshing={visits.isRefetching} onRefresh={() => void visits.refetch()} colors={[colors.primary]} />}
+      refreshControl={<PullRefresh refreshing={visits.isRefetching} onRefresh={() => void visits.refetch()} colors={[colors.primary]} />}
       footer={can.planVisit ? <Button title={t('visits.plan')} icon="add" onPress={() => router.push('/visit/add')} /> : undefined}>
       {visits.isPending ? (
         <LoadingState />

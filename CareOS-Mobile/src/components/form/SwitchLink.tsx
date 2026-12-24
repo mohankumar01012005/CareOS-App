@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget } from '@/constants/theme';
 
 /** "New here? Create account" — plain text with a bold teal action, 48dp tall. */

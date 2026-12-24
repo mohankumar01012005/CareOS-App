@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   DOC_CATEGORIES,
@@ -7,6 +7,7 @@ import {
   type DocCategory,
 } from "@/api/documents.api";
 import { AppText, Icon, Pill } from "@/components/ui";
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import {
@@ -41,7 +42,7 @@ export function DocCard({
     .join(" • ");
 
   return (
-    <Pressable
+    <Pressable appear
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={doc.title}

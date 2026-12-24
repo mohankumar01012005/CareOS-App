@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
 
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { SafeArea } from '@/components/ui/SafeArea';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
@@ -27,18 +28,18 @@ export function TabScreen({
   const colors = useColors();
   const styles = useStyles();
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />
+          <PullRefresh refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />
         }>
         <View style={[styles.content, { gap }]}>{children}</View>
       </ScrollView>
       {overlay}
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 

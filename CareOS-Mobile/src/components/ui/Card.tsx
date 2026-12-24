@@ -1,7 +1,10 @@
-import { Pressable, View, type ViewProps } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
+
+import { Appear } from './Appear';
+import { Pressable } from './Pressable';
 
 type CardProps = ViewProps & {
   onPress?: () => void;
@@ -13,7 +16,7 @@ export function Card({ onPress, style, children, accessibilityLabel, ...rest }: 
   const styles = useStyles();
   if (onPress) {
     return (
-      <Pressable
+      <Pressable appear
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -23,9 +26,9 @@ export function Card({ onPress, style, children, accessibilityLabel, ...rest }: 
     );
   }
   return (
-    <View style={[styles.card, style]} {...rest}>
+    <Appear style={[styles.card, style]} {...rest}>
       {children}
-    </View>
+    </Appear>
   );
 }
 

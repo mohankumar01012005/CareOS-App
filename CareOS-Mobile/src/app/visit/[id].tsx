@@ -2,13 +2,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, RefreshControl, type ScrollViewInstance, Share, View } from 'react-native';
+import { Alert, Linking, type ScrollViewInstance, Share, View } from 'react-native';
 
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import type { DoctorVisit, VisitPatch } from '@/api/visits.api';
 import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { AppText, Button, ErrorState, Icon, type IconName, Input, LoadingState, Pill, SaveError, Screen, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { AddLine } from '@/components/visits/VisitForm';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -75,7 +78,7 @@ export default function VisitScreen() {
       <Screen
         header={header}
         scrollRef={page}
-        refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}>
+        refreshControl={<PullRefresh refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}>
         <Plan visit={visit} />
         <Answer {...part} />
         {visit.status !== 'CANCELLED' ? (
@@ -112,7 +115,7 @@ function Plan({ visit }: { visit: DoctorVisit }) {
   const showAsked = asked !== null && status !== 'DONE';
   const moved = asked === 'RESCHEDULED' && visit.request?.fromDate;
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       {showStatus || showAsked ? (
         <View style={styles.row}>
           {showStatus ? (
@@ -156,7 +159,7 @@ function Plan({ visit }: { visit: DoctorVisit }) {
           ) : null}
         </View>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 
@@ -182,7 +185,7 @@ function Answer({ circleId, visit, onToast }: PartProps) {
   const open = (mode: 'reschedule' | 'cancel') => router.push({ pathname: '/visit/answer', params: { id: visit.id, mode } });
 
   return (
-    <View style={[styles.card, pending && styles.ask]}>
+    <Appear style={[styles.card, pending && styles.ask]}>
       <View style={styles.row}>
         <Icon name="appointment" size={26} color="primary" />
         <AppText variant="titleMd" style={styles.flex}>
@@ -211,7 +214,7 @@ function Answer({ circleId, visit, onToast }: PartProps) {
           <Button title={t('visits.cancelVisit')} icon="cancel" variant="dangerSoft" onPress={() => open('cancel')} />
         </View>
       </View>
-    </View>
+    </Appear>
   );
 }
 
@@ -228,15 +231,15 @@ function Lists({ circleId, visit, canHelp, onToast }: PartProps) {
   return (
     <>
       {visit.carry.length ? (
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           <AppText variant="titleMd">{t('visits.carryTitle')}</AppText>
           {visit.carry.map((c) => (
             <TickRow key={c._id} id={c._id} text={carryLabel(t, c)} icon={c.key ? CARRY_ICONS[c.key] : undefined} done={c.done} onTick={onTick} />
           ))}
-        </View>
+        </Appear>
       ) : null}
       {visit.questions.length || canHelp ? (
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           <AppText variant="titleMd">{t('visits.questionsTitle')}</AppText>
           {visit.questions.map((q) => (
             <TickRow
@@ -258,7 +261,7 @@ function Lists({ circleId, visit, canHelp, onToast }: PartProps) {
               onAdd={() => add.mutate({ id: newEntryId(), text: text.trim() }, { onSuccess: () => setText(''), onError: failed })}
             />
           ) : null}
-        </View>
+        </Appear>
       ) : null}
     </>
   );
@@ -347,7 +350,7 @@ function After({
 
   if (!canHelp && !visit.doctorSaid && !papers.data?.length) return null;
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <AppText variant="titleMd">{t('visits.afterTitle')}</AppText>
       {canHelp ? (
         <Input
@@ -429,7 +432,7 @@ function After({
           setPicking(false);
         }}
       />
-    </View>
+    </Appear>
   );
 }
 

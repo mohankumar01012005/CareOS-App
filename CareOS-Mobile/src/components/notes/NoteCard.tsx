@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Note } from '@/api/notes.api';
 import { AppText, Button, Icon, Pill } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { FilePills } from '@/components/notes/NoteFiles';
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
@@ -25,7 +26,7 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
   const showText = !isAutoText(note.content, chips);
 
   return (
-    <Pressable
+    <Pressable appear
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${note.isPinned ? `${t('notes.pinned')}, ` : ''}${t(`notes.urgency.${note.urgency}`)}, ${t(`notes.categories.${note.category}`)}. ${note.content}`}

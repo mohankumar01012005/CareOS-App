@@ -1,10 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
 import { useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { Pressable } from './Pressable';
 
 /**
  * primary   — filled teal, the one main action.

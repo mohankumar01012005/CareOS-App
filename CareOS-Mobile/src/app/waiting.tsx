@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
 
 import { AppText, Button, EmptyState, Icon, type IconName, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
@@ -57,7 +58,7 @@ export default function WaitingScreen() {
           const failed = e.state === 'failed';
           const patient = many ? circles.data?.find((c) => c.id === e.circleId)?.careRecipient?.fullName : null;
           return (
-            <View key={e.id} style={[styles.card, failed && styles.failed]}>
+            <Appear key={e.id} style={[styles.card, failed && styles.failed]}>
               <View style={styles.row}>
                 <Icon name={icon} size={28} color="primary" />
                 <View style={styles.flex}>
@@ -91,7 +92,7 @@ export default function WaitingScreen() {
                   <Button title={t('outbox.remove')} icon="delete" variant="dangerSoft" disabled={sending} onPress={() => confirmRemove(e)} />
                 </View>
               </View>
-            </View>
+            </Appear>
           );
         })}
       </Screen>

@@ -2,12 +2,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, Pressable, RefreshControl, View } from 'react-native';
+import { Alert, Linking, Platform, View } from 'react-native';
 
 import { uploaderId, type CareDocument, type DocCategory } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { CategoryGrid, DocCard } from '@/components/documents/DocCard';
 import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -150,7 +152,7 @@ export default function DocumentsScreen() {
           />
         }
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={docs.isRefetching}
             onRefresh={() => {
               void docs.refetch();

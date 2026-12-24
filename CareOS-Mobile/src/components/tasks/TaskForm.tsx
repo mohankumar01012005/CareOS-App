@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskInput, type TaskPriority } from '@/api/tasks.api';
 import type { TaskCategory, TaskSlot } from '@/api/today.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { TimeSheet } from '@/components/form/TimeSheet';
 import { AppText, Button, FieldError, Icon, Input } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { slotForTime, TASK_ICONS } from '@/features/tasks/labels';

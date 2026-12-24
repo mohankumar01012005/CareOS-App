@@ -7,6 +7,7 @@ import type { BloodGroup, CareRecipient, Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { PatientPhotoBlock } from '@/components/circle/PatientPhoto';
 import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import type { IconName } from '@/components/ui/Icon';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -318,7 +319,7 @@ function EditForm({
 function Section({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
   const styles = useStyles();
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.head}>
         <Icon name={icon} size={24} color="primary" />
         <AppText variant="titleMd" style={styles.flex}>
@@ -326,7 +327,7 @@ function Section({ icon, title, children }: { icon: IconName; title: string; chi
         </AppText>
       </View>
       {children}
-    </View>
+    </Appear>
   );
 }
 

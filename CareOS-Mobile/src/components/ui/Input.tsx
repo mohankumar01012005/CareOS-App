@@ -1,12 +1,14 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
+import { Appear } from './Appear';
 import { Icon } from './Icon';
+import { Pressable } from './Pressable';
 
 type InputProps = ComponentProps<typeof TextInput> & {
   label: string;
@@ -43,12 +45,12 @@ export function Input({ label, hint, error, style, ref, trailing, ...rest }: Inp
 export function FieldError({ message }: { message: string }) {
   const styles = useStyles();
   return (
-    <View style={styles.row} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <Appear from={-4} delay={0} style={styles.row} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Icon name="error" size={18} color="danger" />
       <AppText variant="small" color="danger" style={styles.flex}>
         {message}
       </AppText>
-    </View>
+    </Appear>
   );
 }
 

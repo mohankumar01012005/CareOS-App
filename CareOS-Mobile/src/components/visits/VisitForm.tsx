@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CARRY_KEYS, type VisitPlan } from '@/api/visits.api';
 import { DateField } from '@/components/form/DateField';
 import { TimeSheet } from '@/components/form/TimeSheet';
 import { AppText, Button, Chip, Icon, Input } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { CARRY_ICONS } from '@/features/visits/visits';
 import { makeStyles } from '@/hooks/use-theme';

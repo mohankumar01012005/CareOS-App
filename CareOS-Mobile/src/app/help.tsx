@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { AppText, AppVersion, Icon, type IconName, Screen, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 
@@ -27,7 +29,7 @@ export default function HelpScreen() {
   return (
     <Screen header={<TopBar title={t('help.title')} onBack={goBack} />}>
       <AppText color="textSecondary">{t('help.intro')}</AppText>
-      <View style={styles.card}>
+      <Appear style={styles.card}>
         {TOPICS.map(({ key, icon }, i) => {
           const on = open === key;
           return (
@@ -53,7 +55,7 @@ export default function HelpScreen() {
             </View>
           );
         })}
-      </View>
+      </Appear>
       <AppVersion />
     </Screen>
   );

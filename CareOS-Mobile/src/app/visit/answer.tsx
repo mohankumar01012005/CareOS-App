@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { DoctorVisit } from '@/api/visits.api';
 import { DateField } from '@/components/form/DateField';
 import { TimeSheet } from '@/components/form/TimeSheet';
 import { AppText, Button, ErrorState, Icon, Input, LoadingState, SaveError, Screen, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useAnswerMessage } from '@/features/visits/answer-message';
@@ -108,7 +110,7 @@ function AnswerForm({
           />
         </>
       }>
-      <View style={styles.card}>
+      <Appear style={styles.card}>
         <AppText variant="titleMd">{visitWhen(t, visit)}</AppText>
         <AppText>{[visit.doctorName, visit.place].filter(Boolean).join(' • ')}</AppText>
         {visit.reason ? (
@@ -116,7 +118,7 @@ function AnswerForm({
             {visit.reason}
           </AppText>
         ) : null}
-      </View>
+      </Appear>
 
       {!cancel ? (
         <>

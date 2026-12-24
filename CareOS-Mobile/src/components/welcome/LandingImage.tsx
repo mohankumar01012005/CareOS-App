@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { EASE_OUT } from '@/constants/motion';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { WelcomeIllustration } from './WelcomeIllustration';
@@ -19,17 +21,26 @@ const LANDING_PHOTO: number | null = require('@/../assets/images/landing.jpg');
 export function LandingHero({ alt, height, children }: { alt: string; height: number; children?: ReactNode }) {
   const colors = useColors();
   const styles = useStyles();
+  // The photo settles from slightly bigger to its real size, once.
+  const settle = useSharedValue(0);
+  useEffect(() => {
+    settle.set(withTiming(1, { duration: 1100, easing: EASE_OUT }));
+  }, [settle]);
+  const motion = useAnimatedStyle(() => ({ transform: [{ scale: 1.08 - 0.08 * settle.get() }] }));
   return (
     <View style={[styles.hero, { height }]}>
       {LANDING_PHOTO ? (
-        <Image
-          source={LANDING_PHOTO}
-          style={styles.photo}
-          contentFit="cover"
-          contentPosition="center"
-          accessibilityLabel={alt}
-          accessible
-        />
+        <Animated.View style={[styles.photo, motion]}>
+          <Image
+            source={LANDING_PHOTO}
+            style={styles.photoFill}
+            transition={250}
+            contentFit="cover"
+            contentPosition="center"
+            accessibilityLabel={alt}
+            accessible
+          />
+        </Animated.View>
       ) : (
         <View style={styles.art} accessibilityLabel={alt} accessible accessibilityRole="image">
           <WelcomeIllustration height={height - 48} />
@@ -75,6 +86,9 @@ const useStyles = makeStyles((colors) => ({
     left: 0,
     right: 0,
     bottom: 2,
+  },
+  photoFill: {
+    flex: 1,
   },
   fade: {
     position: 'absolute',

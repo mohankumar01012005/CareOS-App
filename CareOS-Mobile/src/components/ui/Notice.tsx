@@ -5,6 +5,7 @@ import { Radius, Spacing, type ColorName } from '@/constants/theme';
 import { useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
+import { Appear } from './Appear';
 import { Icon, type IconName } from './Icon';
 
 type Tone = 'info' | 'danger' | 'success' | 'warning';
@@ -30,7 +31,9 @@ export function Notice({ tone = 'info', title, message, icon, children }: Notice
   const colors = useColors();
   const s = TONES[tone];
   return (
-    <View
+    <Appear
+      from={6}
+      delay={0}
       style={[styles.box, { backgroundColor: colors[s.bg], borderColor: colors[s.border] }]}
       accessibilityRole={tone === 'danger' ? 'alert' : undefined}
       accessibilityLiveRegion="polite">
@@ -48,7 +51,7 @@ export function Notice({ tone = 'info', title, message, icon, children }: Notice
         </View>
       </View>
       {children}
-    </View>
+    </Appear>
   );
 }
 

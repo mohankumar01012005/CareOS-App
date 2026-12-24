@@ -8,6 +8,7 @@ import { ApiError } from '@/api/errors';
 import { sendSos, sendSosLocation, type SosLocation } from '@/api/sos.api';
 import { SosCalls } from '@/components/sos/SosParts';
 import { AppText, Button, LoadingState, Notice, Screen } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -84,9 +85,12 @@ export default function SosScreen() {
             {t('sos.countdown')}
           </AppText>
           <View style={styles.circle} accessibilityLiveRegion="assertive">
-            <AppText style={styles.number} color="onPrimary">
-              {left}
-            </AppText>
+            {/* A new number each second: it grows into place, like a heartbeat. */}
+            <Appear key={left} from={0} delay={0} duration={220} grow>
+              <AppText style={styles.number} color="onPrimary">
+                {left}
+              </AppText>
+            </Appear>
           </View>
           <AppText align="center" color="textSecondary">
             {t('sos.countdownHint')}

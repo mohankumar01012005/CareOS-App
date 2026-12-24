@@ -3,12 +3,13 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { MED_FORMS, saveMedicinePhoto, type MedicationDetail, type NewMedication } from '@/api/medicines.api';
 import type { FoodTiming, MedSlot } from '@/api/today.api';
 import { AppText, Button, Chip, ErrorState, FieldError, Icon, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { MEDICINE_PHOTO_PX } from '@/components/medicines/MedicinePhoto';
 import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 
@@ -23,6 +24,7 @@ export function NumberPad({ onKey, special }: { onKey: (key: PadKey) => void; sp
         ) : (
           <Pressable
             key={k}
+            pressScale={0.93}
             onPress={() => onKey(k)}
             accessibilityRole="button"
             accessibilityLabel={k === 'back' ? t('health.pad.backspace') : k === '/' ? t('health.pad.next') : k}

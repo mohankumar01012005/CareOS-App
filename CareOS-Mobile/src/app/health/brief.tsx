@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, Share, View } from 'react-native';
+import { Share, View } from 'react-native';
 
 import { getErrorMessageKey } from "@/api/errors";
 import { Sparkline } from "@/components/health/Sparkline";
@@ -16,6 +16,7 @@ import {
   Toast,
   TopBar,
 } from "@/components/ui";
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
@@ -240,7 +241,7 @@ export default function DoctorsBriefScreen() {
         header={<TopBar title={t("brief.title")} onBack={goBack} />}
         gap={Spacing.md}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={brief.isRefetching}
             onRefresh={() => void brief.refetch()}
             colors={[colors.primary]}

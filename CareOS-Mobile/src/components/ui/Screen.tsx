@@ -1,9 +1,11 @@
 import type { ReactNode, Ref } from 'react';
 import { ScrollView, View, type RefreshControlProps, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { type Edge } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
+
+import { SafeArea } from './SafeArea';
 
 type ScreenProps = {
   children: ReactNode;
@@ -36,7 +38,7 @@ export function Screen({
   const content = <View style={[styles.content, { gap }]}>{children}</View>;
 
   return (
-    <SafeAreaView style={styles.safe} edges={edges}>
+    <SafeArea style={styles.safe} edges={edges}>
       {header}
       {scroll ? (
         <ScrollView
@@ -50,7 +52,7 @@ export function Screen({
         <View style={styles.flex}>{content}</View>
       )}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 

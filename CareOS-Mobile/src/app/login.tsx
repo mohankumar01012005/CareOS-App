@@ -3,13 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { login } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { FormInput } from '@/components/form/FormInput';
 import { SwitchLink } from '@/components/form/SwitchLink';
 import { AppText, Button, OrDivider, Screen, TopBar } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget } from '@/constants/theme';
 import { loginSchema, type LoginForm } from '@/features/auth/schemas';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';

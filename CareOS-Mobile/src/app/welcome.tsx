@@ -1,9 +1,11 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
+import { Appear } from '@/components/ui/Appear';
 import { LandingHero } from '@/components/welcome/LandingImage';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -35,7 +37,7 @@ export default function WelcomeScreen() {
         </LandingHero>
 
         <View style={styles.content}>
-          <View style={styles.brand}>
+          <Appear from={16} delay={180} duration={450} style={styles.brand}>
             <AppText variant="display" color="primary" align="center" accessibilityRole="header">
               {t('app.name')}
             </AppText>
@@ -47,26 +49,32 @@ export default function WelcomeScreen() {
                 {secondaryTagline}
               </AppText>
             ) : null}
-          </View>
+          </Appear>
 
           <View style={styles.buttons}>
-            <Link href="/login" asChild>
-              <Button title={t('auth.login')} icon="login" />
-            </Link>
-            <Link href="/register" asChild>
-              <Button title={t('auth.createAccount')} icon="personAdd" variant="secondary" />
-            </Link>
-            <Link href="/invite" asChild>
-              <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="accent" />
-            </Link>
+            <Appear from={16} delay={280} duration={450}>
+              <Link href="/login" asChild>
+                <Button title={t('auth.login')} icon="login" />
+              </Link>
+            </Appear>
+            <Appear from={16} delay={350} duration={450}>
+              <Link href="/register" asChild>
+                <Button title={t('auth.createAccount')} icon="personAdd" variant="secondary" />
+              </Link>
+            </Appear>
+            <Appear from={16} delay={420} duration={450}>
+              <Link href="/invite" asChild>
+                <Button title={t('welcome.joinInvite')} icon="groupAdd" variant="accent" />
+              </Link>
+            </Appear>
           </View>
 
-          <View style={styles.footer}>
+          <Appear from={0} delay={560} duration={450} style={styles.footer}>
             <Icon name="verified" size={16} color="success" />
             <AppText variant="small" color="textSecondary">
               {t('welcome.trust')}
             </AppText>
-          </View>
+          </Appear>
         </View>
       </ScrollView>
     </View>

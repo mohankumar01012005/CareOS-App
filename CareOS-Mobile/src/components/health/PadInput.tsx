@@ -1,8 +1,9 @@
 import { useCallback, useReducer } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Measurements } from '@/api/health.api';
 import { AppText } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { VALID_RANGE, type PadKeyName } from '@/features/health/labels';

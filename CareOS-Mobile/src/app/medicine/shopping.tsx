@@ -2,12 +2,15 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, RefreshControl, Share, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { refillStock } from '@/api/medicines.api';
 import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { changeQuantity, chemistMessage, quantityText, shoppingItems, type ShoppingItem } from '@/features/medicines/shopping';
@@ -75,7 +78,7 @@ export default function ShoppingScreen() {
     <View style={styles.flex}>
       <Screen
         header={<TopBar title={t('shopping.title')} onBack={goBack} />}
-        refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}
+        refreshControl={<PullRefresh refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />}
         footer={
           picked.length ? (
             <>
@@ -168,7 +171,7 @@ function ItemRow({
     </Pressable>
   );
   return (
-    <View style={[styles.card, picked && styles.picked]}>
+    <Appear style={[styles.card, picked && styles.picked]}>
       <Pressable
         onPress={onPick}
         accessibilityRole="checkbox"
@@ -203,7 +206,7 @@ function ItemRow({
           {stepper(1)}
         </View>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 

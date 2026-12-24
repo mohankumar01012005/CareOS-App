@@ -1,12 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, RefreshControl, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedicationDetail } from '@/api/medicines.api';
 import type { DoseLog } from '@/api/today.api';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
 import { MedicinePhotoSheet, MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -71,7 +73,7 @@ export default function MedicineDetailScreen() {
       <Screen
         header={header}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={detail.isRefetching}
             onRefresh={() => void Promise.all([detail.refetch(), doses.refetch()])}
             colors={[colors.primary]}
@@ -107,9 +109,9 @@ export default function MedicineDetailScreen() {
               ))}
             </View>
           ) : (
-            <View style={styles.card}>
+            <Appear style={styles.card}>
               <AppText color="textSecondary">{t('medDetail.noHistory')}</AppText>
-            </View>
+            </Appear>
           )}
         </View>
 
@@ -169,7 +171,7 @@ function Overview({ med, onPhoto }: { med: MedicationDetail; onPhoto?: () => voi
   const status = med.status ?? 'ACTIVE';
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.headRow}>
         <MedicineThumb name={med.name} photo={med.photo} size={88} zoom />
         <View style={styles.flex}>
@@ -194,7 +196,7 @@ function Overview({ med, onPhoto }: { med: MedicationDetail; onPhoto?: () => voi
         <Fact label={t('medDetail.startEnd')} value={start ? `${start} – ${end}` : end} plain />
         {doctor ? <Fact label={t('medDetail.prescribedBy')} value={doctor} plain full /> : null}
       </View>
-    </View>
+    </Appear>
   );
 }
 
@@ -229,7 +231,7 @@ function StockCard({
   const qty = med.stock?.currentQuantity ?? 0;
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.headRow}>
         <AppText variant="titleMd" style={styles.flex}>
           {t('medDetail.stock')}
@@ -245,7 +247,7 @@ function StockCard({
           <Button title={t('medDetail.addStock')} icon="inventory" variant="secondary" onPress={onRefill} />
         </View>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 
@@ -282,7 +284,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
   const { week, percent, streak } = useWeek(med, doses);
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <AppText variant="titleMd">{t('medDetail.adherence')}</AppText>
       <View style={styles.tiles}>
         <View style={[styles.tile, { backgroundColor: colors.successSoft }]}>
@@ -318,7 +320,7 @@ function AdherenceCard({ med, doses, loading }: { med: MedicationDetail; doses?:
           );
         })}
       </View>
-    </View>
+    </Appear>
   );
 }
 

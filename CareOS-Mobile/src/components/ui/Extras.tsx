@@ -1,11 +1,17 @@
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { EASE_OUT } from '@/constants/motion';
 import { Radius, Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { usePresence } from '@/hooks/use-presence';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
+import { Appear } from './Appear';
+import { Frozen } from './Frozen';
 import { Icon, type IconName } from './Icon';
+import { Pressable } from './Pressable';
 
 // ---------------------------------------------------------------------------
 // Pill — small rounded status/info chip (icon + text + colour)
@@ -49,12 +55,18 @@ export function ProgressBar({ value, max, color = 'primary' }: { value: number; 
   const colors = useColors();
   const styles = useStyles();
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  // The full-width bar is moved to the left instead of made narrower: no new layout on every frame.
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    shown.set(withTiming(pct, { duration: 600, easing: EASE_OUT }));
+  }, [pct, shown]);
+  const fill = useAnimatedStyle(() => ({ transform: [{ translateX: `${shown.get() - 100}%` }] }));
   return (
     <View
       style={styles.track}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max, now: value }}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: colors[color] }]} />
+      <Animated.View style={[styles.fill, { backgroundColor: colors[color] }, fill]} />
     </View>
   );
 }
@@ -106,7 +118,11 @@ export function Checkbox({
           checked && styles.boxChecked,
           error && !checked && { borderColor: colors.danger },
         ]}>
-        {checked ? <Icon name="check" size={18} color="onPrimary" /> : null}
+        {checked ? (
+          <Appear from={0} delay={0} duration={160} grow>
+            <Icon name="check" size={18} color="onPrimary" />
+          </Appear>
+        ) : null}
       </View>
       <AppText variant="small" style={styles.flex}>
         {label}
@@ -148,25 +164,34 @@ export function Toast({
     return () => clearTimeout(timer);
   }, [visible, onClose, duration, message]);
 
-  if (!visible) return null;
+  const { mounted, progress } = usePresence(visible);
+  const motion = useAnimatedStyle(() => ({ opacity: progress.get(), transform: [{ translateY: (1 - progress.get()) * 24 }] }));
+
+  if (!mounted) return null;
   return (
-    <View style={[styles.toast, { bottom }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <View style={styles.toastText}>
-        <Icon name={icon} size={20} color="accent" />
-        <AppText variant="small" color="onInverse" style={styles.flex}>
-          {message}
-        </AppText>
-      </View>
-      <Pressable
-        onPress={onAction ?? onClose}
-        accessibilityRole="button"
-        accessibilityLabel={actionLabel ?? okLabel}
-        style={styles.toastButton}>
-        <AppText variant="labelMd" color="accent">
-          {actionLabel ?? okLabel}
-        </AppText>
-      </Pressable>
-    </View>
+    <Animated.View
+      style={[styles.toast, { bottom }, motion]}
+      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite">
+      <Frozen frozen={!visible}>
+        <View style={styles.toastText}>
+          <Icon name={icon} size={20} color="accent" />
+          <AppText variant="small" color="onInverse" style={styles.flex}>
+            {message}
+          </AppText>
+        </View>
+        <Pressable
+          onPress={onAction ?? onClose}
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel ?? okLabel}
+          style={styles.toastButton}>
+          <AppText variant="labelMd" color="accent">
+            {actionLabel ?? okLabel}
+          </AppText>
+        </Pressable>
+      </Frozen>
+    </Animated.View>
   );
 }
 
@@ -189,6 +214,7 @@ const useStyles = makeStyles((colors) => ({
     overflow: 'hidden',
   },
   fill: {
+    width: '100%',
     height: '100%',
     borderRadius: Radius.pill,
   },

@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable } from 'react-native';
 
+import { Pressable } from '@/components/ui/Pressable';
 import { removeMedicinePhoto, saveMedicinePhoto } from '@/api/medicines.api';
 import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { PhotoViewer } from '@/components/photo/PhotoViewer';

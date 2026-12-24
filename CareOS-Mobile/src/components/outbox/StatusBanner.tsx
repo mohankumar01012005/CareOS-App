@@ -1,14 +1,25 @@
 import { router, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget } from '@/constants/theme';
 import { useColors } from '@/hooks/use-theme';
 import { useMyEntries } from '@/features/outbox/store';
 import { useIsOffline } from '@/hooks/use-network';
 import { useSessionStore } from '@/store/session-store';
+
+/** What the banner has to tell, shared with the root layout (the page below then skips the status bar space). */
+export function useStatusBanner() {
+  const offline = useIsOffline();
+  const signedIn = useSessionStore((s) => s.status === 'signedIn');
+  const entries = useMyEntries();
+  const waiting = signedIn ? entries.filter((e) => e.state === 'waiting').length : 0;
+  const failed = signedIn ? entries.filter((e) => e.state === 'failed').length : 0;
+  return { offline, waiting, failed, shown: offline || waiting + failed > 0 };
+}
 
 /**
  * Banner at the top of the app: no internet, entries waiting on this phone, or entries the server
@@ -17,16 +28,12 @@ import { useSessionStore } from '@/store/session-store';
 export function StatusBanner() {
   const colors = useColors();
   const { t } = useTranslation();
-  const offline = useIsOffline();
+  const { offline, waiting, failed, shown } = useStatusBanner();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const signedIn = useSessionStore((s) => s.status === 'signedIn');
-  const entries = useMyEntries();
-  const waiting = signedIn ? entries.filter((e) => e.state === 'waiting').length : 0;
-  const failed = signedIn ? entries.filter((e) => e.state === 'failed').length : 0;
   const count = waiting + failed;
 
-  if (!offline && !count) return null;
+  if (!shown) return null;
 
   const color = failed ? 'onDangerSoft' : 'onWarningSoft';
   const lines = [
@@ -38,6 +45,8 @@ export function StatusBanner() {
 
   return (
     <Pressable
+      appear
+      pressScale={1}
       disabled={!canOpen}
       onPress={() => router.push('/waiting')}
       style={[
