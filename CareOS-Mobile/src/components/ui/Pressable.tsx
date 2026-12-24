@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { Pressable as NativePressable, type GestureResponderEvent } from 'react-native';
+import { Pressable as NativePressable, type GestureResponderEvent, type PressableStateCallbackType } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { EASE_OUT, Motion } from '@/constants/motion';
@@ -52,7 +52,7 @@ export function Pressable({ pressScale = 0.97, appear = false, style, onPressIn,
       {...rest}
       onPressIn={down}
       onPressOut={up}
-      style={[byState ? style({ pressed, hovered: false }) : style, COLOUR_FADE, motion]}
+      style={[byState ? style({ pressed } as PressableStateCallbackType) : style, COLOUR_FADE, motion]}
     />
   );
 }

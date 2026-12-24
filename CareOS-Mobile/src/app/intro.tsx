@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { View, type ViewStyle } from 'react-native';
+import Animated, { type CSSTransitionProperties } from 'react-native-reanimated';
 
 import { Illustration, type IllustrationName } from '@/components/illustrations/Illustration';
 import { AppText, Button, Icon, Screen } from '@/components/ui';
@@ -21,7 +21,7 @@ const SLIDES: Slide[] = [
   { key: 'health', art: 'health' },
 ];
 
-const DOT_FADE = { transitionProperty: ['width', 'backgroundColor'], transitionDuration: Motion.appear };
+const DOT_FADE: CSSTransitionProperties<ViewStyle> = { transitionProperty: ['width', 'backgroundColor'], transitionDuration: Motion.appear };
 
 /** 3 simple welcome slides after choosing the language (fresh install only). Skippable. */
 export default function IntroScreen() {
