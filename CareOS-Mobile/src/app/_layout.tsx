@@ -5,10 +5,11 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { LogoIntro, LogoPlaying, openedBySos } from '@/components/brand/LogoIntro';
 import { StatusBanner, useStatusBanner } from '@/components/outbox/StatusBanner';
 import { ICON_FONT } from '@/components/ui/Icon';
 import { TopIsTaken } from '@/components/ui/SafeArea';
@@ -54,84 +55,93 @@ export default function RootLayout() {
   const fontsDone = fontsLoaded || !!fontError;
   const signedIn = useSessionStore((s) => s.status === 'signedIn');
 
+  // The logo animation plays once per start, over the first page. Phones set to fewer animations skip it.
+  const [intro, setIntro] = useState<'playing' | 'leaving' | 'done'>(() => (reduced || openedBySos() ? 'done' : 'playing'));
+  const hideSplash = useCallback(() => void SplashScreen.hideAsync(), []);
+  const introLeaving = useCallback(() => setIntro('leaving'), []);
+  const introDone = useCallback(() => setIntro('done'), []);
+
   useEffect(() => {
-    if (ready && fontsDone) SplashScreen.hideAsync();
-  }, [ready, fontsDone]);
+    if (ready && fontsDone && intro === 'done') hideSplash();
+  }, [ready, fontsDone, intro, hideSplash]);
 
   // Keep the splash screen up until fonts, language and login state are loaded, so nothing flickers.
   if (!ready || !fontsDone) return null;
 
   return (
     <AppProviders>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style={dark && intro !== 'playing' ? 'light' : 'dark'} />
       <View style={styles.root}>
         <StatusBanner />
         <NotificationsManager />
         <OutboxManager />
         <LiveUpdates />
         <HomeWidgets />
-        <BelowBanner>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: reduced ? 'none' : 'ios_from_right',
-              contentStyle: { backgroundColor: colors.background },
-            }}>
-            {/* Open to everyone */}
-            <Stack.Screen name="index" options={fade} />
-            <Stack.Screen name="language" options={fade} />
-            <Stack.Screen name="intro" options={fade} />
-            <Stack.Screen name="terms" />
-            <Stack.Screen name="invite/index" />
-            <Stack.Screen name="invite/[token]" />
+        <LogoPlaying value={intro === 'playing'}>
+          <BelowBanner>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: reduced ? 'none' : 'ios_from_right',
+                contentStyle: { backgroundColor: colors.background },
+              }}>
+              {/* Open to everyone */}
+              <Stack.Screen name="index" options={fade} />
+              <Stack.Screen name="language" options={fade} />
+              <Stack.Screen name="intro" options={fade} />
+              <Stack.Screen name="terms" />
+              <Stack.Screen name="invite/index" />
+              <Stack.Screen name="invite/[token]" />
 
-            {/* Only when logged out */}
-            <Stack.Protected guard={!signedIn}>
-              <Stack.Screen name="welcome" options={fade} />
-              <Stack.Screen name="login" />
-              <Stack.Screen name="phone-login" />
-              <Stack.Screen name="register" />
-              <Stack.Screen name="forgot-password" />
-            </Stack.Protected>
+              {/* Only when logged out */}
+              <Stack.Protected guard={!signedIn}>
+                <Stack.Screen name="welcome" options={fade} />
+                <Stack.Screen name="login" />
+                <Stack.Screen name="phone-login" />
+                <Stack.Screen name="register" />
+                <Stack.Screen name="forgot-password" />
+              </Stack.Protected>
 
-            {/* Only when logged in */}
-            <Stack.Protected guard={signedIn}>
-              <Stack.Screen name="(tabs)" options={fade} />
-              <Stack.Screen name="circle/create" options={form} />
-              <Stack.Screen name="circle/choose" options={fade} />
-              <Stack.Screen name="medicine/all" />
-              <Stack.Screen name="medicine/[id]" />
-              <Stack.Screen name="medicine/add" options={form} />
-              <Stack.Screen name="medicine/shopping" />
-              <Stack.Screen name="visits" />
-              <Stack.Screen name="visit/add" options={form} />
-              <Stack.Screen name="visit/[id]" />
-              <Stack.Screen name="task/add" options={form} />
-              <Stack.Screen name="task/[id]" />
-              <Stack.Screen name="note/add" options={form} />
-              <Stack.Screen name="health/record" options={form} />
-              <Stack.Screen name="health/trends" />
-              <Stack.Screen name="health/brief" />
-              <Stack.Screen name="health/alerts" />
-              <Stack.Screen name="health/ranges" />
-              <Stack.Screen name="documents" />
-              <Stack.Screen name="documents/add" options={form} />
-              <Stack.Screen name="documents/emergency" />
-              <Stack.Screen name="circle/members" />
-              <Stack.Screen name="circle/edit" options={form} />
-              <Stack.Screen name="notifications" />
-              <Stack.Screen name="waiting" />
-              <Stack.Screen name="profile" />
-              <Stack.Screen name="help" />
-              <Stack.Screen name="search" />
-              <Stack.Screen name="summary" />
-              <Stack.Screen name="open" options={fade} />
-              <Stack.Screen name="simple" options={fade} />
-              <Stack.Screen name="sos" options={fade} />
-              <Stack.Screen name="sos/[id]" />
-            </Stack.Protected>
-          </Stack>
-        </BelowBanner>
+              {/* Only when logged in */}
+              <Stack.Protected guard={signedIn}>
+                <Stack.Screen name="(tabs)" options={fade} />
+                <Stack.Screen name="circle/create" options={form} />
+                <Stack.Screen name="circle/choose" options={fade} />
+                <Stack.Screen name="medicine/all" />
+                <Stack.Screen name="medicine/[id]" />
+                <Stack.Screen name="medicine/add" options={form} />
+                <Stack.Screen name="medicine/shopping" />
+                <Stack.Screen name="visits" />
+                <Stack.Screen name="visit/add" options={form} />
+                <Stack.Screen name="visit/[id]" />
+                <Stack.Screen name="task/add" options={form} />
+                <Stack.Screen name="task/[id]" />
+                <Stack.Screen name="note/add" options={form} />
+                <Stack.Screen name="health/record" options={form} />
+                <Stack.Screen name="health/trends" />
+                <Stack.Screen name="health/brief" />
+                <Stack.Screen name="health/alerts" />
+                <Stack.Screen name="health/ranges" />
+                <Stack.Screen name="documents" />
+                <Stack.Screen name="documents/add" options={form} />
+                <Stack.Screen name="documents/emergency" />
+                <Stack.Screen name="circle/members" />
+                <Stack.Screen name="circle/edit" options={form} />
+                <Stack.Screen name="notifications" />
+                <Stack.Screen name="waiting" />
+                <Stack.Screen name="profile" />
+                <Stack.Screen name="help" />
+                <Stack.Screen name="search" />
+                <Stack.Screen name="summary" />
+                <Stack.Screen name="open" options={fade} />
+                <Stack.Screen name="simple" options={fade} />
+                <Stack.Screen name="sos" options={fade} />
+                <Stack.Screen name="sos/[id]" />
+              </Stack.Protected>
+            </Stack>
+          </BelowBanner>
+        </LogoPlaying>
+        {intro !== 'done' && <LogoIntro onShown={hideSplash} onLeaving={introLeaving} onDone={introDone} />}
       </View>
     </AppProviders>
   );

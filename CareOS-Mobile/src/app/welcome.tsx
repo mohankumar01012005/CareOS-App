@@ -1,8 +1,10 @@
 import { Link } from 'expo-router';
+import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LogoPlaying } from '@/components/brand/LogoIntro';
 import { AppText, Button, Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Appear } from '@/components/ui/Appear';
@@ -14,6 +16,11 @@ import { useSettingsStore } from '@/store/settings-store';
 
 /** Landing (kit screen 17): family photo blending into the page, brand + tagline, three big buttons, trust line. */
 export default function WelcomeScreen() {
+  // Starts when the logo leaves, so its own animation is seen.
+  return useContext(LogoPlaying) ? null : <Landing />;
+}
+
+function Landing() {
   const styles = useStyles();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();

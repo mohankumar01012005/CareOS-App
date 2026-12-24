@@ -23,6 +23,10 @@ appId: host.exp.exponent
 - extendedWaitUntil:
     notVisible: "Go home"
     timeout: 10000
+- extendedWaitUntil: # the logo animation
+    notVisible:
+      id: "logo-intro"
+    timeout: 20000
 - tapOn: "English"
 - tapOn: "Continue"
 # Use the big bottom buttons (Skip sits under Expo Go's floating Tools button).

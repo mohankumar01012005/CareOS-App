@@ -10,6 +10,10 @@ tags: [more]
 - extendedWaitUntil:
     visible: "Choose your language|This is the developer menu.*"
     timeout: 180000
+- extendedWaitUntil: # the logo animation
+    notVisible:
+      id: "logo-intro"
+    timeout: 20000
 - runFlow:
     when:
       visible: "This is the developer menu.*"
