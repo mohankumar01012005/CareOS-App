@@ -58,6 +58,14 @@ export const LightColors = {
   // Messages that pop up over the page (toast)
   inverse: '#1F2A2E',
   onInverse: '#FFFFFF',
+
+  // Floating tab bar: colour over the blur, colour without blur, thin edge, the open tab, shadow
+  glass: 'rgba(200, 214, 208, 0.38)',
+  glassFrosted: 'rgba(225, 232, 227, 0.95)',
+  glassEdge: 'rgba(255, 255, 255, 0.75)',
+  glassMark: '#FFFFFF',
+  onGlassMark: '#0F6B5C',
+  glassShadow: 'rgba(31, 42, 46, 0.22)',
 } as const;
 
 export type ColorName = keyof typeof LightColors;
@@ -108,7 +116,50 @@ export const DarkColors: Palette = {
 
   inverse: '#37464A',
   onInverse: '#FFFFFF',
+
+  glass: 'rgba(58, 74, 78, 0.4)',
+  glassFrosted: 'rgba(43, 55, 58, 0.96)',
+  glassEdge: 'rgba(255, 255, 255, 0.14)',
+  glassMark: '#D9E6E2',
+  onGlassMark: '#0A4F44',
+  glassShadow: 'rgba(0, 0, 0, 0.5)',
 };
+
+/**
+ * Log in, Create account, Join with invite: three light colours, periwinkle (the curved panel), apricot
+ * (the main button) and pearl (the page), with deep ink for everything written. The same in dark mode.
+ */
+export const AuthColors: Palette = {
+  ...LightColors,
+  primary: '#2C3158',
+  primaryPressed: '#1F2344',
+  primarySoft: '#E6EAF7',
+  onPrimarySoft: '#2C3158',
+  accent: '#F6BD9A',
+  accentSoft: '#FDEEE4',
+  onAccent: '#23274A',
+  onAccentSoft: '#7A4320',
+  background: '#FCF8F4',
+  surfaceMuted: '#F3EEEA',
+  border: '#E3DFE6',
+  text: '#23274A',
+  textSecondary: '#5C6080',
+  textDisabled: '#8F92A8',
+  primaryBorder: '#C5CFEC',
+  accentBorder: '#F6BD9A',
+  inverse: '#23274A',
+};
+export const AuthPanel = { front: '#C5CFEC', back: '#F6BD9A' } as const;
+
+/** Colours that belong to other companies' logos. */
+export const LogoColors = {
+  facebook: '#1877F2',
+  apple: '#000000',
+  googleBlue: '#4285F4',
+  googleGreen: '#34A853',
+  googleYellow: '#FBBC05',
+  googleRed: '#EA4335',
+} as const;
 
 /** Noto Sans faces, loaded in the root layout. Use these instead of fontWeight (Android needs real faces). */
 export const Fonts = {

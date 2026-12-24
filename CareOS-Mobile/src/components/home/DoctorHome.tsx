@@ -10,6 +10,7 @@ import { SosBanner } from '@/components/sos/SosParts';
 import { VisitRequests } from '@/components/visits/VisitCard';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { AppText, Button, ErrorState, Icon, type IconName, LoadingState, Pill } from '@/components/ui';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { SafeArea } from '@/components/ui/SafeArea';
 import { Appear } from '@/components/ui/Appear';
@@ -36,6 +37,7 @@ const MAX_NOTES = 3;
 export function DoctorHome() {
   const colors = useColors();
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const me = useSessionStore((s) => s.user);
@@ -225,7 +227,7 @@ export function DoctorHome() {
     <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: bar + Spacing.xl }]}
         refreshControl={
           <PullRefresh
             refreshing={brief.isRefetching}
@@ -331,7 +333,6 @@ const useStyles = makeStyles((colors) => ({
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing.xl,
     gap: Spacing.lg,
   },
   card: {

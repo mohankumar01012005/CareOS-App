@@ -20,6 +20,7 @@ import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Icon, Pill, Toast } from '@/components/ui';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { SafeArea } from '@/components/ui/SafeArea';
 import { Appear } from '@/components/ui/Appear';
@@ -54,6 +55,7 @@ function doseDueNow(dose: DueDose) {
 export function HelperHome() {
   const colors = useColors();
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const me = useSessionStore((s) => s.user);
@@ -109,7 +111,7 @@ export function HelperHome() {
       <AppTopBar />
 
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: bar + Spacing.xl }]}
         refreshControl={
           <PullRefresh
             refreshing={today.isRefetching}
@@ -274,7 +276,7 @@ export function HelperHome() {
         </View>
       </ScrollView>
 
-      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
+      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={bar + Spacing.md} />
     </SafeArea>
   );
 }
@@ -333,7 +335,6 @@ const useStyles = makeStyles((colors) => ({
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing.xl,
     gap: Spacing.lg,
   },
   card: {

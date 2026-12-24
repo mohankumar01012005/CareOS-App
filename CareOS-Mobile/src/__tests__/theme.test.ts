@@ -1,4 +1,4 @@
-import { DarkColors, LightColors, type ColorName } from '@/constants/theme';
+import { AuthColors, DarkColors, LightColors, type ColorName } from '@/constants/theme';
 
 const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const luminance = (hex: string) => {
@@ -45,6 +45,7 @@ const ICON_PAIRS: [ColorName, ColorName][] = [
 describe.each([
   ['light', LightColors],
   ['dark', DarkColors],
+  ['log in', AuthColors],
 ])('%s colours', (_name, colors) => {
   it.each(TEXT_PAIRS)('%s is readable on %s', (fg, bg) => {
     expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);

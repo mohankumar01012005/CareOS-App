@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedSlot, ScheduleItem } from '@/api/today.api';
 import { DoseCard, SkipSheet, type DoseView } from '@/components/medicines/DoseCard';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, Toast } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
@@ -35,6 +36,7 @@ type ToastState = { message: string; icon: 'check' | 'cancel' | 'error'; undo: b
 /** Medicines tab: today's schedule by time of day (kit screen 2). */
 export default function MedicinesTab() {
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can } = useActiveCircle();
@@ -228,7 +230,7 @@ export default function MedicinesTab() {
             }
             duration={toast?.undo ? doses.undoMs : 4000}
             onClose={closeToast}
-            bottom={Spacing.lg}
+            bottom={bar + Spacing.md}
           />
           <SkipSheet
             dose={skipping}

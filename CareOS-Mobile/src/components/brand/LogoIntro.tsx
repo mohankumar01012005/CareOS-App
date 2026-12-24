@@ -61,7 +61,7 @@ export function LogoIntro({ onShown, onLeaving, onDone }: Props) {
       const giveUp = setTimeout(leave, GIVE_UP_MS);
       return () => clearTimeout(giveUp);
     }
-    const start = setTimeout(() => void picture.current?.startAnimating(), SPLASH_FADE_MS);
+    const start = setTimeout(() => picture.current?.startAnimating().catch(leave), SPLASH_FADE_MS);
     const end = setTimeout(leave, SPLASH_FADE_MS + INTRO_MS);
     return () => {
       clearTimeout(start);
