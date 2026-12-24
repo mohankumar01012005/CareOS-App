@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { requestPasswordCode, resetPassword } from '@/api/auth.api';
+import { requestPasswordCode, resetPassword, type AuthResult } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
 import { FormInput } from '@/components/form/FormInput';
-import { AppText, Button, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Notice } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   forgotPasswordSchema,
@@ -26,10 +27,12 @@ export default function ForgotPasswordScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState<string | null>(null);
   /** When the last code was sent. Null when the user came with a code they already have. */
+  const page = useRef<AuthScreenHandle>(null);
+  const signIn = useSessionStore((s) => s.signIn);
   const [sentAt, setSentAt] = useState<number | null>(null);
 
   return (
-    <Screen header={<TopBar title={t('forgot.title')} />}>
+    <AuthScreen ref={page} title={t('forgot.title')} subtitle={t('forgot.welcome')}>
       {email === null ? (
         <EmailStep
           initialEmail={params.email ?? ''}
@@ -44,9 +47,15 @@ export default function ForgotPasswordScreen() {
           sentAt={sentAt}
           onResent={() => setSentAt(Date.now())}
           onChangeEmail={() => setEmail(null)}
+          onDone={async (result) => {
+            await page.current?.leave(async () => {
+              await signIn(result);
+              router.replace('/');
+            });
+          }}
         />
       )}
-    </Screen>
+    </AuthScreen>
   );
 }
 
@@ -100,14 +109,15 @@ function CodeStep({
   sentAt,
   onResent,
   onChangeEmail,
+  onDone,
 }: {
   email: string;
   sentAt: number | null;
   onResent: () => void;
   onChangeEmail: () => void;
+  onDone: (result: AuthResult) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const signIn = useSessionStore((s) => s.signIn);
   const waitSeconds = useResendWait(sentAt);
 
   const { control, handleSubmit, setError, resetField } = useForm<ResetPasswordForm>({
@@ -117,10 +127,7 @@ function CodeStep({
 
   const save = useMutation({
     mutationFn: (values: ResetPasswordForm) => resetPassword({ email, ...values }),
-    onSuccess: async (result) => {
-      await signIn(result);
-      router.replace('/');
-    },
+    onSuccess: onDone,
     onError: (error) => {
       if (isWrongCode(error)) setError('code', { message: getErrorMessageKey(error) });
     },

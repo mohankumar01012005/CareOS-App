@@ -1,15 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import type { AuthResult } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { registerWithPhone, verifyPhoneCode, type NewPhone } from '@/api/phone.api';
+import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
 import { PhoneCode } from '@/components/auth/PhoneCode';
 import { TermsConsent } from '@/components/legal/TermsConsent';
-import { AppText, Button, Input, Notice, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Input, Notice } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { LEGAL_VERSION } from '@/features/legal/sections';
 import { useSessionStore } from '@/store/session-store';
@@ -21,10 +22,14 @@ export default function PhoneLoginScreen() {
   const signIn = useSessionStore((s) => s.signIn);
   const [newPhone, setNewPhone] = useState<NewPhone | null>(null);
 
+  const page = useRef<AuthScreenHandle>(null);
+
   const finish = async (result: AuthResult) => {
-    await signIn(result);
-    // Also goes back to an invite that was opened first.
-    router.replace('/');
+    await page.current?.leave(async () => {
+      await signIn(result);
+      // Also goes back to an invite that was opened first.
+      router.replace('/');
+    });
   };
 
   const verify = useMutation({
@@ -33,7 +38,7 @@ export default function PhoneLoginScreen() {
   });
 
   return (
-    <Screen header={<TopBar title={t('phoneLogin.title')} />}>
+    <AuthScreen ref={page} title={t('phoneLogin.title')} subtitle={t('auth.loginWelcome')}>
       {newPhone ? (
         <NameStep newPhone={newPhone} onDone={finish} />
       ) : (
@@ -48,7 +53,7 @@ export default function PhoneLoginScreen() {
           onReset={verify.reset}
         />
       )}
-    </Screen>
+    </AuthScreen>
   );
 }
 

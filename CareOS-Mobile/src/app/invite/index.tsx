@@ -2,13 +2,13 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { extractInviteToken } from '@/api/invitations.api';
-import { AppText, Button, Icon, Input, Screen, TopBar } from '@/components/ui';
+import { AuthScreen } from '@/components/auth/AuthScreen';
+import { AppText, Button, Icon, Input } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
-import { Radius, Spacing, TouchTarget } from '@/constants/theme';
-import { makeStyles } from '@/hooks/use-theme';
+import { AuthColors, Radius, Spacing, TouchTarget } from '@/constants/theme';
 
 type Mode = 'link' | 'code';
 
@@ -17,7 +17,6 @@ type Mode = 'link' | 'code';
  * Note: backend invite codes are the long code at the end of the link (not 6 digits yet).
  */
 export default function EnterInviteScreen() {
-  const styles = useStyles();
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('link');
   const [text, setText] = useState('');
@@ -42,15 +41,8 @@ export default function EnterInviteScreen() {
     router.push({ pathname: '/invite/[token]', params: { token } });
   };
 
-  const secondary = t('invite.headingSecondary');
-
   return (
-    <Screen header={<TopBar title={t('invite.enterTitle')} />}>
-      <View>
-        <AppText variant="title">{t('invite.heading')}</AppText>
-        {secondary ? <AppText color="textSecondary">{secondary}</AppText> : null}
-      </View>
-
+    <AuthScreen title={t('invite.enterTitle')} subtitle={t('invite.welcome')}>
       <View style={styles.segment} accessibilityRole="tablist">
         {(['link', 'code'] as const).map((m) => {
           const selected = mode === m;
@@ -64,7 +56,7 @@ export default function EnterInviteScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               style={[styles.segmentOption, selected && styles.segmentSelected]}>
-              <AppText variant="labelMd" color={selected ? 'onPrimary' : 'textSecondary'}>
+              <AppText variant="labelMd" color={selected ? 'onAccent' : 'textSecondary'}>
                 {m === 'link' ? t('invite.tabLink') : t('invite.tabCode')}
               </AppText>
             </Pressable>
@@ -115,29 +107,27 @@ export default function EnterInviteScreen() {
       <AppText variant="small" color="textSecondary" align="center">
         {t('invite.validFor')}
       </AppText>
-    </Screen>
+    </AuthScreen>
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const styles = StyleSheet.create({
   segment: {
     flexDirection: 'row',
     gap: Spacing.xs,
     padding: Spacing.xs,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: AuthColors.surfaceMuted,
+    borderRadius: Radius.pill,
   },
   segmentOption: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: Radius.sm,
+    minHeight: TouchTarget.min,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentSelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: AuthColors.accent,
   },
   pasteButton: {
     width: TouchTarget.min,
@@ -145,4 +135,4 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-}));
+});

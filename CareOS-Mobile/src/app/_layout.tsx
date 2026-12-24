@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { startsCovered } from '@/components/auth/cover';
 import { LogoIntro, LogoPlaying, openedBySos } from '@/components/brand/LogoIntro';
 import { StatusBanner, useStatusBanner } from '@/components/outbox/StatusBanner';
 import { ICON_FONT } from '@/components/ui/Icon';
@@ -49,6 +50,8 @@ export default function RootLayout() {
   const reduced = useReducedMotion();
   const form = reduced ? undefined : FORM;
   const fade = reduced ? undefined : FADE;
+  // From the landing page both pages are one colour at that moment: nothing to fade.
+  const logIn = () => (reduced || startsCovered() ? { animation: 'none' as const } : FADE);
   const ready = useAppReady();
   // If a font fails to load we still open the app with the system font rather than hang on the splash.
   const [fontsLoaded, fontError] = useFonts(FONTS);
@@ -90,16 +93,16 @@ export default function RootLayout() {
               <Stack.Screen name="language" options={fade} />
               <Stack.Screen name="intro" options={fade} />
               <Stack.Screen name="terms" />
-              <Stack.Screen name="invite/index" />
-              <Stack.Screen name="invite/[token]" />
+              <Stack.Screen name="invite/index" options={logIn} />
+              <Stack.Screen name="invite/[token]" options={logIn} />
 
               {/* Only when logged out */}
               <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="welcome" options={fade} />
-                <Stack.Screen name="login" />
-                <Stack.Screen name="phone-login" />
-                <Stack.Screen name="register" />
-                <Stack.Screen name="forgot-password" />
+                <Stack.Screen name="login" options={logIn} />
+                <Stack.Screen name="phone-login" options={logIn} />
+                <Stack.Screen name="register" options={logIn} />
+                <Stack.Screen name="forgot-password" options={logIn} />
               </Stack.Protected>
 
               {/* Only when logged in */}
