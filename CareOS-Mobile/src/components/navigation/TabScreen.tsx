@@ -7,6 +7,10 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppTopBar } from './AppTopBar';
+import { useTabBarSpace } from './TabBar';
+
+/** Room so the last card is not hidden behind the UNDO toast. */
+const TOAST_ROOM = 80;
 
 /**
  * Page inside a bottom tab (kit shell): top bar with patient switcher, then a scrolling column
@@ -27,6 +31,7 @@ export function TabScreen({
 }) {
   const colors = useColors();
   const styles = useStyles();
+  const bar = useTabBarSpace();
   return (
     <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
@@ -36,7 +41,7 @@ export function TabScreen({
         refreshControl={
           <PullRefresh refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />
         }>
-        <View style={[styles.content, { gap }]}>{children}</View>
+        <View style={[styles.content, { gap, paddingBottom: bar + TOAST_ROOM }]}>{children}</View>
       </ScrollView>
       {overlay}
     </SafeArea>
@@ -57,7 +62,5 @@ const useStyles = makeStyles((colors) => ({
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
-    // Room so the last card is not hidden behind the UNDO toast.
-    paddingBottom: 96,
   },
 }));

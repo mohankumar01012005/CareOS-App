@@ -6,6 +6,7 @@ import { ScrollView, TextInput, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskDetail, type TaskPriority, type TaskTab } from '@/api/tasks.api';
 import type { TaskCategory } from '@/api/today.api';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { TaskCard } from '@/components/tasks/TaskCard';
 import { AppText, BottomSheet, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
@@ -31,6 +32,7 @@ const byTime = (a: TaskDetail, b: TaskDetail) =>
 export default function TasksTab() {
   const colors = useColors();
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can } = useActiveCircle();
@@ -195,7 +197,7 @@ export default function TasksTab() {
             }
             duration={toast?.undoId ? 5000 : 4000}
             onClose={closeToast}
-            bottom={Spacing.lg}
+            bottom={bar + Spacing.md}
           />
           <FilterSheet
             kind={sheet}

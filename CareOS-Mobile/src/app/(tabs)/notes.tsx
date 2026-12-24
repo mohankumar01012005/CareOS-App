@@ -5,6 +5,7 @@ import { Alert, Platform, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
 import { NoteSheet } from '@/components/notes/NoteSheet';
@@ -32,6 +33,7 @@ const FILTER_QUERY: Record<Filter, { category?: NoteCategory; urgency?: NoteUrge
 /** Duty notes: today's summary, latest handover with "Seen ✓", and the notes feed (kit screen 6). */
 export default function NotesTab() {
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
   const { circle, can, role } = useActiveCircle();
@@ -127,14 +129,14 @@ export default function NotesTab() {
               onPress={() => router.push('/note/add')}
               accessibilityRole="button"
               accessibilityLabel={t('notes.add')}
-              style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
+              style={({ pressed }) => [styles.fab, { bottom: bar + Spacing.md }, pressed && styles.fabPressed]}>
               <Icon name="editNote" size={22} color="onPrimary" />
               <AppText variant="label" color="onPrimary">
                 {t('notes.add')}
               </AppText>
             </Pressable>
           ) : null}
-          <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg + 64} />
+          <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={bar + Spacing.md + 64} />
           <NoteSheet
             circleId={circleId}
             note={open}
@@ -291,7 +293,6 @@ const useStyles = makeStyles((colors) => ({
   fab: {
     position: 'absolute',
     right: Spacing.lg,
-    bottom: Spacing.lg,
     minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',

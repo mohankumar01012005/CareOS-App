@@ -21,6 +21,7 @@ import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { PatientPhotoSheet } from '@/components/circle/PatientPhoto';
 import { AppText, Icon, Toast } from '@/components/ui';
+import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { SafeArea } from '@/components/ui/SafeArea';
 import { VisitReminder } from '@/components/visits/VisitCard';
@@ -46,6 +47,7 @@ export default function HomeScreen() {
 function CaretakerHome() {
   const colors = useColors();
   const styles = useStyles();
+  const bar = useTabBarSpace();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
   const [toast, setToast] = useState<string | null>(null);
@@ -85,7 +87,7 @@ function CaretakerHome() {
       <AppTopBar />
 
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: bar + Spacing.xl }]}
         refreshControl={
           <PullRefresh
             refreshing={today.isRefetching}
@@ -154,7 +156,7 @@ function CaretakerHome() {
       {can.changePatientPhoto ? (
         <PatientPhotoSheet circle={circle} visible={photoOpen} onClose={() => setPhotoOpen(false)} onSaved={setToast} />
       ) : null}
-      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
+      <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={bar + Spacing.md} />
     </SafeArea>
   );
 }
@@ -173,7 +175,6 @@ const useStyles = makeStyles((colors) => ({
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing.xl,
     gap: Spacing.lg,
   },
   refreshHint: {
