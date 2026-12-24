@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { PatientCard } from '@/components/circle/PatientCard';
 import { AppText, Button, ErrorState, LoadingState, Screen, ScreenHeader } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
@@ -28,7 +29,7 @@ export default function ChooseCircleScreen() {
   return (
     <Screen
       refreshControl={
-        <RefreshControl refreshing={circles.isRefetching} onRefresh={() => void circles.refetch()} colors={[colors.primary]} />
+        <PullRefresh refreshing={circles.isRefetching} onRefresh={() => void circles.refetch()} colors={[colors.primary]} />
       }
       footer={
         <>

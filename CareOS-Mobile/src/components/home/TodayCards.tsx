@@ -1,11 +1,13 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import type { CircleSummary } from '@/api/circles.api';
 import type { CareNote, CareTask, TodaySchedule, TodayTasks, VitalAlert } from '@/api/today.api';
 import { AppText, Button, Icon, type IconName, Pill, ProgressBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { ROLE_ICONS } from '@/constants/roles';
 import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
@@ -48,7 +50,7 @@ function CardShell({ children, onPress, label }: { children: ReactNode; onPress?
   const styles = useStyles();
   if (onPress) {
     return (
-      <Pressable
+      <Pressable appear
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -57,7 +59,7 @@ function CardShell({ children, onPress, label }: { children: ReactNode; onPress?
       </Pressable>
     );
   }
-  return <View style={styles.card}>{children}</View>;
+  return <Appear style={styles.card}>{children}</Appear>;
 }
 
 function CardMessage({ loading, error, text }: { loading?: boolean; error?: boolean; text?: string }) {
@@ -89,7 +91,7 @@ export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummar
   ].filter(Boolean);
 
   return (
-    <View style={[styles.card, styles.patientRow]} accessibilityLabel={[name, ...facts].join(', ')}>
+    <Appear style={[styles.card, styles.patientRow]} accessibilityLabel={[name, ...facts].join(', ')}>
       {onChangePhoto ? (
         <Pressable
           onPress={onChangePhoto}
@@ -117,7 +119,7 @@ export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummar
           <Pill tone="primary" icon={ROLE_ICONS[circle.role]} label={t(`roles.${circle.role}`)} />
         </View>
       </View>
-    </View>
+    </Appear>
   );
 }
 
@@ -166,6 +168,7 @@ export function AlertBanner({ alert, onPress }: { alert: VitalAlert; onPress: ()
 
   return (
     <Pressable
+      appear
       onPress={onPress}
       accessibilityRole="alert"
       style={[
@@ -199,7 +202,7 @@ export function LowStockChip({ name, daysLeft, onPress }: { name: string; daysLe
   const { t } = useTranslation();
   const text = daysLeft === null ? t('today.lowStock', { name }) : t('today.daysLeft', { name, count: daysLeft });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={styles.stockChip}>
+    <Pressable appear onPress={onPress} accessibilityRole="button" style={styles.stockChip}>
       <Icon name="warning" size={18} color="onWarningSoft" />
       <AppText variant="labelMd" color="onWarningSoft" style={styles.shrink}>
         {text}
@@ -220,7 +223,7 @@ export function QuickActions({ title, actions }: { title: string; actions: Quick
   const styles = useStyles();
   if (!actions.length) return null;
   return (
-    <View style={styles.section}>
+    <Appear style={styles.section}>
       <AppText variant="titleMd">{title}</AppText>
       <View style={styles.actionGrid}>
         {actions.map((a) => (
@@ -240,7 +243,7 @@ export function QuickActions({ title, actions }: { title: string; actions: Quick
           </Pressable>
         ))}
       </View>
-    </View>
+    </Appear>
   );
 }
 
@@ -285,7 +288,7 @@ export function MedicinesCard({
   }
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={styles.flex}>
           <AppText variant="titleMd">{t('today.meds.title')}</AppText>
@@ -338,7 +341,7 @@ export function MedicinesCard({
           )}
         </>
       )}
-    </View>
+    </Appear>
   );
 }
 
@@ -382,7 +385,7 @@ export function TasksCard({
   const list = pendingTasks(tasks).slice(0, 3);
 
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={styles.flex}>
           <AppText variant="titleMd">{t('today.tasks.title')}</AppText>
@@ -439,7 +442,7 @@ export function TasksCard({
           )}
         </>
       )}
-    </View>
+    </Appear>
   );
 }
 

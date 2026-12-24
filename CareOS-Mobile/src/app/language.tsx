@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Button, Icon, Screen } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import i18n, { getDeviceLanguage, LANGUAGES, type LanguageCode } from '@/i18n';
@@ -41,7 +43,7 @@ export default function LanguageScreen() {
 
   return (
     <Screen footer={<Button title={t('common.continue')} icon="forward" onPress={onContinue} />}>
-      <View style={styles.header}>
+      <Appear style={styles.header}>
         <View style={styles.iconCircle}>
           <Icon name="language" size={36} color="primary" />
         </View>
@@ -51,7 +53,7 @@ export default function LanguageScreen() {
         <AppText color="textSecondary" align="center">
           {t('language.subtitle')}
         </AppText>
-      </View>
+      </Appear>
 
       <View style={styles.list} accessibilityRole="radiogroup">
         {LANGUAGES.map((lang) => {
@@ -59,6 +61,7 @@ export default function LanguageScreen() {
           return (
             <Pressable
               key={lang.code}
+              appear
               onPress={() => choose(lang.code)}
               accessibilityRole="radio"
               accessibilityState={{ checked: isSelected }}

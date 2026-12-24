@@ -10,10 +10,11 @@ import {
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { NoteFile } from '@/api/notes.api';
 import { AppText, BottomSheet, Button, Icon, Notice } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { MAX_NOTE_FILES, MAX_VOICE_SECONDS, clock } from '@/features/notes/file-labels';

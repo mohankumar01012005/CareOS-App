@@ -7,6 +7,7 @@ import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useIsOffline } from '@/hooks/use-network';
 
 import { AppText } from './AppText';
+import { Appear } from './Appear';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -23,12 +24,13 @@ export function LoadingState({ message }: { message?: string }) {
     return <EmptyState icon="wifiOff" title={t('network.notSavedTitle')} message={t('network.notSavedMessage')} />;
   }
   return (
-    <View style={styles.center} accessibilityLiveRegion="polite">
+    // Waits a moment: when the data is quick, no spinner flashes by.
+    <Appear from={0} delay={250} style={styles.center} accessibilityLiveRegion="polite">
       <ActivityIndicator size="large" color={colors.primary} />
       <AppText color="textSecondary" align="center">
         {message ?? t('common.loading')}
       </AppText>
-    </View>
+    </Appear>
   );
 }
 
@@ -59,9 +61,11 @@ export function EmptyState({ icon = 'info', title, message, actionLabel, onActio
   const styles = useStyles();
   const art = ART[icon];
   return (
-    <View style={styles.center}>
+    <Appear style={styles.center}>
       {art ? (
-        <Illustration name={art} width={180} />
+        <Appear from={0} duration={450} grow>
+          <Illustration name={art} width={180} />
+        </Appear>
       ) : (
         <View style={styles.iconCircle}>
           <Icon name={icon} size={40} color="primary" />
@@ -76,7 +80,7 @@ export function EmptyState({ icon = 'info', title, message, actionLabel, onActio
         </AppText>
       ) : null}
       {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} /> : null}
-    </View>
+    </Appear>
   );
 }
 
@@ -91,7 +95,7 @@ export function ErrorState({ message, onRetry, retrying }: ErrorStateProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   return (
-    <View style={styles.center} accessibilityLiveRegion="polite">
+    <Appear style={styles.center} accessibilityLiveRegion="polite">
       <View style={[styles.iconCircle, { backgroundColor: colors.dangerSoft }]}>
         <Icon name="error" size={40} color="danger" />
       </View>
@@ -104,7 +108,7 @@ export function ErrorState({ message, onRetry, retrying }: ErrorStateProps) {
       {onRetry ? (
         <Button title={t('common.tryAgain')} icon="refresh" variant="secondary" onPress={onRetry} loading={retrying} />
       ) : null}
-    </View>
+    </Appear>
   );
 }
 

@@ -14,6 +14,7 @@ import {
   type PickedFile,
 } from '@/api/documents.api';
 import { AppText, Button, Checkbox, Chip, EmptyState, Icon, Input, Notice, SaveError, Screen, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -122,7 +123,7 @@ export default function AddDocumentScreen() {
         </View>
       }>
       {/* The file */}
-      <View style={styles.fileCard}>
+      <Appear style={styles.fileCard}>
         {file && isImage ? (
           <Image source={{ uri: file.uri }} style={styles.thumb} contentFit="cover" accessibilityLabel={shownName} />
         ) : (
@@ -140,7 +141,7 @@ export default function AddDocumentScreen() {
             </AppText>
           ) : null}
         </View>
-      </View>
+      </Appear>
 
       {/* What is it */}
       <View style={styles.section}>
@@ -179,7 +180,7 @@ export default function AddDocumentScreen() {
       </View>
 
       {/* Emergency */}
-      <View style={[styles.emergencyCard, privacy === 'PERSONAL' && styles.disabled]}>
+      <Appear style={[styles.emergencyCard, privacy === 'PERSONAL' && styles.disabled]}>
         <Checkbox
           checked={privacy !== 'PERSONAL' && emergency}
           onChange={(v) => privacy !== 'PERSONAL' && setEmergency(v)}
@@ -188,7 +189,7 @@ export default function AddDocumentScreen() {
         <AppText variant="small" color="textSecondary">
           {privacy === 'PERSONAL' ? t('docs.emergencyNotPersonal') : t('docs.emergencyHelp')}
         </AppText>
-      </View>
+      </Appear>
 
       {/* Optional details */}
       <View style={styles.section}>

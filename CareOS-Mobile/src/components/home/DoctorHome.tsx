@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { VitalType } from '@/api/today.api';
@@ -11,6 +10,10 @@ import { SosBanner } from '@/components/sos/SosParts';
 import { VisitRequests } from '@/components/visits/VisitCard';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { AppText, Button, ErrorState, Icon, type IconName, LoadingState, Pill } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { SafeArea } from '@/components/ui/SafeArea';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { MaxContentWidth, Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -66,7 +69,7 @@ export function DoctorHome() {
     body = (
       <>
         {r.knownConditions?.length || r.allergies?.length ? (
-          <View style={styles.card}>
+          <Appear style={styles.card}>
             {r.knownConditions?.length ? (
               <View style={styles.factRow}>
                 <Icon name="clinicalNotes" size={22} color="primary" />
@@ -81,7 +84,7 @@ export function DoctorHome() {
                 </AppText>
               </View>
             ) : null}
-          </View>
+          </Appear>
         ) : null}
 
         <View>
@@ -219,12 +222,12 @@ export function DoctorHome() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={brief.isRefetching}
             onRefresh={() => void brief.refetch()}
             colors={[colors.primary]}
@@ -243,7 +246,7 @@ export function DoctorHome() {
           <QuickActions title={t('today.quick.title')} actions={actions} />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 
@@ -302,7 +305,7 @@ function Section({
   const styles = useStyles();
   const { t } = useTranslation();
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.header}>
         <Icon name={icon} size={24} color="primary" />
         <AppText variant="titleMd" style={styles.flex}>
@@ -315,7 +318,7 @@ function Section({
         </Pressable>
       </View>
       {children}
-    </View>
+    </Appear>
   );
 }
 

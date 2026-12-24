@@ -1,8 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
+import { Platform, Text, View } from 'react-native';
 
 import { type ColorName } from '@/constants/theme';
 import { useColors } from '@/hooks/use-theme';
+
+import { ICON_CODES } from './icon-codes';
 
 type SymbolName = Exclude<ComponentProps<typeof SymbolView>['name'], string>;
 
@@ -119,13 +122,27 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+/** The name the root layout loads the icon font under. */
+export const ICON_FONT = 'MaterialSymbols_400Regular';
+
 type IconProps = {
   name: IconName;
   size?: number;
   color?: ColorName;
 };
 
+/**
+ * On Android the icon is drawn straight from the icon font, which the root layout loads behind the splash
+ * screen. SymbolView loads that font again for every icon, so each one was empty at first and blinked.
+ */
 export function Icon({ name, size = 24, color = 'text' }: IconProps) {
   const colors = useColors();
-  return <SymbolView name={ICONS[name]} size={size} tintColor={colors[color]} />;
+  if (Platform.OS === 'ios') return <SymbolView name={ICONS[name]} size={size} tintColor={colors[color]} />;
+  return (
+    <View collapsable={false} style={{ width: size, height: size }}>
+      <Text aria-hidden style={{ fontFamily: ICON_FONT, color: colors[color], fontSize: size, lineHeight: size }}>
+        {String.fromCharCode(ICON_CODES[ICONS[name].android])}
+      </Text>
+    </View>
+  );
 }

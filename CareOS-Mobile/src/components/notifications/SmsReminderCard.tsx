@@ -7,6 +7,7 @@ import { updateProfile } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { AppText, Chip, Icon, Notice } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { showMobile } from '@/features/auth/schemas';
@@ -29,7 +30,7 @@ export function SmsReminderCard() {
 
   const on = save.isPending ? save.variables : !!user.smsReminders;
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.head}>
         <Icon name="email" size={24} color="primary" />
         <AppText variant="label" style={styles.flex}>
@@ -53,7 +54,7 @@ export function SmsReminderCard() {
           save.mutate(true);
         }}
       />
-    </View>
+    </Appear>
   );
 }
 

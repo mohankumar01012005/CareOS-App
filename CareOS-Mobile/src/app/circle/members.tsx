@@ -2,13 +2,16 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, Pressable, RefreshControl, Share, View } from 'react-native';
+import { Alert, Linking, Platform, Share, View } from 'react-native';
 
 import { ASSIGNABLE_ROLES, type CircleMember } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { INVITE_ROLES, type CircleInvitation, type CreatedInvitation, type InviteRole } from '@/api/invitations.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { ROLE_ICONS, type Role } from '@/constants/roles';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -74,7 +77,7 @@ export default function MembersScreen() {
     const list = members.data.members;
     body = (
       <>
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           {list.map((m, i) => (
             <MemberRow
               key={m.id}
@@ -84,7 +87,7 @@ export default function MembersScreen() {
               onManage={canManage(m) ? () => setManaging(m) : undefined}
             />
           ))}
-        </View>
+        </Appear>
         {list.some(canManage) ? (
           <AppText variant="small" color="textSecondary">
             {t('members.tapToChange')}
@@ -102,7 +105,7 @@ export default function MembersScreen() {
         header={<TopBar title={t('members.title')} onBack={goBack} />}
         footer={can.manageMembers ? <Button title={t('members.invite')} icon="personAdd" onPress={() => setInviteOpen(true)} /> : undefined}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={members.isRefetching}
             onRefresh={() => {
               void members.refetch();
@@ -117,7 +120,7 @@ export default function MembersScreen() {
         {can.manageMembers && pending.length ? (
           <>
             <AppText variant="titleMd">{t('members.pending')}</AppText>
-            <View style={styles.card}>
+            <Appear style={styles.card}>
               {pending.map((inv, i) => {
                 const days = Math.max(0, daysFromToday(inv.expiresAt));
                 return (
@@ -143,7 +146,7 @@ export default function MembersScreen() {
                   </View>
                 );
               })}
-            </View>
+            </Appear>
             <AppText variant="small" color="textSecondary">
               {t('members.pendingHelp')}
             </AppText>

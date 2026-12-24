@@ -1,7 +1,7 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, RefreshControl, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
@@ -11,6 +11,9 @@ import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
@@ -86,7 +89,7 @@ export default function SimpleModeScreen() {
     <View style={styles.flex}>
       <Screen
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={schedule.isRefetching}
             onRefresh={() => {
               refreshAll();
@@ -112,7 +115,7 @@ export default function SimpleModeScreen() {
         <TurnOnCard />
 
         {/* Today's medicines */}
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           <View style={styles.cardHead}>
             <Icon name="medicine" size={36} color="primary" />
             <AppText variant="display" style={styles.flex}>
@@ -163,10 +166,10 @@ export default function SimpleModeScreen() {
               }
             />
           ))}
-        </View>
+        </Appear>
 
         {visit ? (
-          <View style={styles.card} accessible>
+          <Appear style={styles.card} accessible>
             <View style={styles.cardHead}>
               <Icon name="doctor" size={36} color="primary" />
               <AppText variant="display" style={styles.flex}>
@@ -177,12 +180,12 @@ export default function SimpleModeScreen() {
             <AppText variant="heading" color="textSecondary">
               {[visit.doctorName, visit.place].filter(Boolean).join(" • ")}
             </AppText>
-          </View>
+          </Appear>
         ) : null}
 
         {/* Call family */}
         {callable.length || emergency?.phone ? (
-          <View style={styles.card}>
+          <Appear style={styles.card}>
             <View style={styles.cardHead}>
               <Icon name="call" size={36} color="primary" />
               <AppText variant="display" style={styles.flex}>
@@ -204,7 +207,7 @@ export default function SimpleModeScreen() {
                 phone={emergency.phone}
               />
             ) : null}
-          </View>
+          </Appear>
         ) : null}
 
         {/* Small controls at the bottom */}

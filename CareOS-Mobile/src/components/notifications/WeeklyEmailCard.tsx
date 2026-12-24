@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { updateProfile } from '@/api/auth.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, Chip, Icon, Notice } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { useWeeklyEmailAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -26,7 +27,7 @@ export function WeeklyEmailCard() {
 
   const on = save.isPending ? save.variables : !!user.weeklyEmail;
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.row}>
         <Icon name="email" size={24} color="primary" />
         <AppText variant="label" style={styles.flex}>
@@ -41,7 +42,7 @@ export function WeeklyEmailCard() {
         {t('notif.weeklyHelp', { email: user.email })}
       </AppText>
       {save.isError ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
-    </View>
+    </Appear>
   );
 }
 

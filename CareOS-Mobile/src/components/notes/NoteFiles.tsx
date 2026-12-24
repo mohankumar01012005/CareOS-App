@@ -2,11 +2,12 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Note, NoteFile } from '@/api/notes.api';
 import { PhotoViewer } from '@/components/photo/PhotoViewer';
 import { AppText, Icon, Pill, ProgressBar } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { clock, countFiles } from '@/features/notes/file-labels';

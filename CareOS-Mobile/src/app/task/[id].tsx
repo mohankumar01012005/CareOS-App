@@ -6,6 +6,7 @@ import { getErrorMessageKey } from '@/api/errors';
 import type { TaskDetail } from '@/api/tasks.api';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
 import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -148,7 +149,7 @@ function ReadOnly({ task }: { task: TaskDetail }) {
     ...(task.createdBy?.name ? ([[t('taskForm.addedBy'), task.createdBy.name]] as [string, string][]) : []),
   ];
   return (
-    <View style={styles.card}>
+    <Appear style={styles.card}>
       <View style={styles.pills}>
         <Pill tone="primary" icon={TASK_ICONS[task.category]} label={t(`tasks.categories.${task.category}`)} />
         <Pill tone={prio.tone} icon={prio.icon} label={t(`tasks.priorities.${task.priority}`)} />
@@ -162,7 +163,7 @@ function ReadOnly({ task }: { task: TaskDetail }) {
           <AppText variant="label">{value}</AppText>
         </View>
       ))}
-    </View>
+    </Appear>
   );
 }
 

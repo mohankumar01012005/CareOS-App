@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Note } from '@/api/notes.api';
 import { NoteCard } from '@/components/notes/NoteCard';
 import { NoteSheet } from '@/components/notes/NoteSheet';
 import { AppText, EmptyState, ErrorState, Icon, type IconName, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS } from '@/features/documents/labels';

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
 import { SpeakButton } from '@/components/speech/SpeakButton';
 import { AppText, Button, Icon, Screen, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Env } from '@/config/env';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -53,7 +55,7 @@ export default function TermsScreen() {
       {/* New key per tab and language: switching stops the voice instead of reading the old text. */}
       <SpeakButton key={`${tab}-${i18n.language}`} text={() => legalSpeech(t, tab)} />
 
-      <View style={styles.card}>
+      <Appear style={styles.card}>
         {legalSections(t, tab).map((s, i) => (
           <View key={s.key} style={[styles.section, i > 0 && styles.divider]}>
             <View style={styles.icon}>
@@ -67,7 +69,7 @@ export default function TermsScreen() {
             </View>
           </View>
         ))}
-      </View>
+      </Appear>
 
       {Env.supportEmail ? (
         <Button title={t('legal.contact')} icon="email" variant="secondary" onPress={() => void writeToUs()} />

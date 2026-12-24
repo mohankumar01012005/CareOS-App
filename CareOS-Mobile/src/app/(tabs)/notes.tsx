@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Platform, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
@@ -9,6 +9,7 @@ import { TabScreen } from '@/components/navigation/TabScreen';
 import { HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
 import { NoteSheet } from '@/components/notes/NoteSheet';
 import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';

@@ -1,10 +1,12 @@
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, AppVersion, Button, Icon, type IconName } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -79,7 +81,7 @@ export default function MoreTab() {
       </AppText>
 
       {/* Language + text size + read aloud */}
-      <View style={[styles.card, styles.padded]}>
+      <Appear style={[styles.card, styles.padded]}>
         <SettingHead icon="language" label={t('more.language')} />
         <Segmented
           value={i18n.language}
@@ -133,10 +135,10 @@ export default function MoreTab() {
           {t('more.simpleModeHelp')}
         </AppText>
         <Button title={t('more.simpleModeOn')} icon="elder" variant="secondary" onPress={confirmSimple} />
-      </View>
+      </Appear>
 
       {/* Family & caretakers */}
-      <View style={[styles.card, styles.list]}>
+      <Appear style={[styles.card, styles.list]}>
         <Pressable
           onPress={go('/circle/members')}
           accessibilityRole="button"
@@ -172,10 +174,10 @@ export default function MoreTab() {
             {t('more.andMore', { count: list.length - MEMBER_PREVIEW })}
           </AppText>
         ) : null}
-      </View>
+      </Appear>
 
       {/* Records */}
-      <View style={[styles.card, styles.list]}>
+      <Appear style={[styles.card, styles.list]}>
         <Row icon="search" label={t('search.title')} onPress={go('/search')} />
         <Row icon="doctor" label={t('visits.title')} onPress={go('/visits')} divider />
         <Row icon="folder" label={t('more.documents')} onPress={go('/documents')} divider />
@@ -185,10 +187,10 @@ export default function MoreTab() {
         <Row icon="trend" label={t('more.healthTrends')} onPress={go('/health/trends')} divider />
         <Row icon="warning" label={t('more.healthAlerts')} onPress={go('/health/alerts')} divider />
         {can.editBaseline ? <Row icon="verified" label={t('ranges.title')} onPress={go('/health/ranges')} divider /> : null}
-      </View>
+      </Appear>
 
       {/* Me & patients */}
-      <View style={[styles.card, styles.list]}>
+      <Appear style={[styles.card, styles.list]}>
         <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} />
         {can.editPatient ? <Row icon="edit" label={t('more.patientDetails')} onPress={go('/circle/edit')} divider /> : null}
         <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
@@ -197,11 +199,11 @@ export default function MoreTab() {
         <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />
         <Row icon="help" label={t('more.help')} onPress={go('/help')} divider />
         <Row icon="documents" label={t('legal.title')} onPress={go('/terms')} divider />
-      </View>
+      </Appear>
 
-      <View style={[styles.card, styles.list]}>
+      <Appear style={[styles.card, styles.list]}>
         <Row icon="logout" label={t('auth.logout')} onPress={confirmLogout} danger />
-      </View>
+      </Appear>
       <AppVersion />
     </TabScreen>
   );

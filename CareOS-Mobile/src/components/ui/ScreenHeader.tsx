@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
+import { Pressable } from './Pressable';
 
 type ScreenHeaderProps = {
   title?: string;

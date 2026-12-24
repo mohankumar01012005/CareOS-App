@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import type { Baseline } from '@/api/health.api';
 import { AppText, Button, ErrorState, Input, LoadingState, Notice, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -85,13 +86,13 @@ function RangesForm({ circleId, baseline, onReload }: { circleId: string; baseli
         const name = t(`ranges.groups.${g.name}`);
         const decimals = 'decimals' in g;
         return (
-          <View key={g.name} style={styles.card}>
+          <Appear key={g.name} style={styles.card}>
             <AppText variant="label">{g.unit ? `${name} (${g.unit})` : name}</AppText>
             <View style={styles.row}>
               {box(g.min[0], 'lowest', name, decimals)}
               {g.max ? box(g.max[0], 'highest', name, decimals) : <View style={styles.flex} />}
             </View>
-          </View>
+          </Appear>
         );
       })}
 

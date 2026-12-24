@@ -1,15 +1,33 @@
 import { Redirect, router } from 'expo-router';
-import { Tabs } from 'expo-router/js-tabs';
+import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Easing } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { TabBar } from '@/components/navigation/TabBar';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Screen } from '@/components/ui';
+import { Motion } from '@/constants/motion';
 import { useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore } from '@/store/settings-store';
+
+/**
+ * Changing tabs: the old page fades out first, then the new one fades in with a small slide from its
+ * side. The two are never readable at the same time.
+ */
+const TAB_MOTION: BottomTabNavigationOptions = {
+  animation: 'shift',
+  transitionSpec: { animation: 'timing', config: { duration: Motion.tab, easing: Easing.out(Easing.cubic) } },
+  sceneStyleInterpolator: ({ current }) => ({
+    sceneStyle: {
+      opacity: current.progress.interpolate({ inputRange: [-1, -0.6, 0, 0.6, 1], outputRange: [0, 0, 1, 0, 0] }),
+      transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-24, 0, 24] }) }],
+    },
+  }),
+};
 
 /**
  * Logged-in area with the bottom tab bar. Before showing tabs it makes sure a patient is chosen:
@@ -17,6 +35,7 @@ import { useSettingsStore } from '@/store/settings-store';
  */
 export default function TabsLayout() {
   const colors = useColors();
+  const reduced = useReducedMotion();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const activeCircleId = useSessionStore((s) => s.activeCircleId);
@@ -89,7 +108,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
+      screenOptions={{ ...(reduced ? null : TAB_MOTION), headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
       <Tabs.Screen name="home" options={{ title: t('tabs.today') }} />
       <Tabs.Screen name="medicines" options={{ title: t('tabs.medicines') }} />
       <Tabs.Screen name="tasks" options={{ title: t('tabs.tasks') }} />

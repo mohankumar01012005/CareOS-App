@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, BottomSheet, Button, Chip, Icon, Pill } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -36,10 +38,12 @@ export function DoseCard({
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  // "Given" only pops in for a tap, not when the list opens.
+  const [givenAtFirst] = useState(view.state === 'given');
   const title = [dose.name, dose.dosage].filter(Boolean).join(' ');
 
   return (
-    <View style={[styles.card, view.state === 'skipped' || view.state === 'missed' ? styles.tight : null]}>
+    <Appear style={[styles.card, view.state === 'skipped' || view.state === 'missed' ? styles.tight : null]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={title} style={styles.header}>
         <MedicineThumb name={dose.name} photo={dose.photo} size={64} />
         <View style={styles.flex}>
@@ -53,12 +57,19 @@ export function DoseCard({
 
       {view.state === 'given' ? (
         <>
-          <View style={styles.givenButton} accessibilityRole="text" accessibilityLabel={t('meds.given')}>
+          <Appear
+            from={0}
+            delay={0}
+            duration={givenAtFirst ? 0 : 240}
+            grow={!givenAtFirst}
+            style={styles.givenButton}
+            accessibilityRole="text"
+            accessibilityLabel={t('meds.given')}>
             <Icon name="check" size={20} color="onSuccessSoft" />
             <AppText variant="label" color="onSuccessSoft">
               {t('meds.given')}
             </AppText>
-          </View>
+          </Appear>
           {view.by ? (
             <AppText variant="small" color="textSecondary">
               {view.at
@@ -122,7 +133,7 @@ export function DoseCard({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 

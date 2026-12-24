@@ -1,13 +1,17 @@
 import '@/i18n';
 
+import regularIcons from 'expo-symbols/androidWeights/regular';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { StatusBanner } from '@/components/outbox/StatusBanner';
+import { StatusBanner, useStatusBanner } from '@/components/outbox/StatusBanner';
+import { ICON_FONT } from '@/components/ui/Icon';
+import { TopIsTaken } from '@/components/ui/SafeArea';
 import { makeStyles, useColors, useIsDark } from '@/hooks/use-theme';
 import { LiveUpdates } from '@/features/live/LiveUpdates';
 import { HomeWidgets } from '@/features/widgets/HomeWidgets';
@@ -18,6 +22,11 @@ import { AppProviders } from '@/providers/AppProviders';
 import { useSessionStore } from '@/store/session-store';
 
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 350, fade: true });
+
+/** How a screen comes in. Pages slide in from the side; forms come up from below; big changes just fade. */
+const FORM = { animation: 'fade_from_bottom' } as const;
+const FADE = { animation: 'fade' } as const;
 
 /**
  * Noto Sans trimmed to Latin + Devanagari (Hindi/Marathi) + common symbols: ≈210 KB each instead of
@@ -28,12 +37,17 @@ const FONTS = {
   NotoSans_400Regular: require('../../assets/fonts/NotoSans-Regular.ttf'),
   NotoSans_600SemiBold: require('../../assets/fonts/NotoSans-SemiBold.ttf'),
   NotoSans_700Bold: require('../../assets/fonts/NotoSans-Bold.ttf'),
+  // iPhones have their own icons.
+  ...(Platform.OS === 'ios' ? null : { [ICON_FONT]: regularIcons.font }),
 };
 
 export default function RootLayout() {
   const colors = useColors();
   const styles = useStyles();
   const dark = useIsDark();
+  const reduced = useReducedMotion();
+  const form = reduced ? undefined : FORM;
+  const fade = reduced ? undefined : FADE;
   const ready = useAppReady();
   // If a font fails to load we still open the app with the system font rather than hang on the splash.
   const [fontsLoaded, fontError] = useFonts(FONTS);
@@ -56,68 +70,75 @@ export default function RootLayout() {
         <OutboxManager />
         <LiveUpdates />
         <HomeWidgets />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}>
-          {/* Open to everyone */}
-          <Stack.Screen name="index" />
-          <Stack.Screen name="language" />
-          <Stack.Screen name="intro" />
-          <Stack.Screen name="terms" />
-          <Stack.Screen name="invite/index" />
-          <Stack.Screen name="invite/[token]" />
+        <BelowBanner>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: reduced ? 'none' : 'ios_from_right',
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+            {/* Open to everyone */}
+            <Stack.Screen name="index" options={fade} />
+            <Stack.Screen name="language" options={fade} />
+            <Stack.Screen name="intro" options={fade} />
+            <Stack.Screen name="terms" />
+            <Stack.Screen name="invite/index" />
+            <Stack.Screen name="invite/[token]" />
 
-          {/* Only when logged out */}
-          <Stack.Protected guard={!signedIn}>
-            <Stack.Screen name="welcome" />
-            <Stack.Screen name="login" />
-            <Stack.Screen name="phone-login" />
-            <Stack.Screen name="register" />
-            <Stack.Screen name="forgot-password" />
-          </Stack.Protected>
+            {/* Only when logged out */}
+            <Stack.Protected guard={!signedIn}>
+              <Stack.Screen name="welcome" options={fade} />
+              <Stack.Screen name="login" />
+              <Stack.Screen name="phone-login" />
+              <Stack.Screen name="register" />
+              <Stack.Screen name="forgot-password" />
+            </Stack.Protected>
 
-          {/* Only when logged in */}
-          <Stack.Protected guard={signedIn}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="circle/create" />
-            <Stack.Screen name="circle/choose" />
-            <Stack.Screen name="medicine/all" />
-            <Stack.Screen name="medicine/[id]" />
-            <Stack.Screen name="medicine/add" />
-            <Stack.Screen name="medicine/shopping" />
-            <Stack.Screen name="visits" />
-            <Stack.Screen name="visit/add" />
-            <Stack.Screen name="visit/[id]" />
-            <Stack.Screen name="task/add" />
-            <Stack.Screen name="task/[id]" />
-            <Stack.Screen name="note/add" />
-            <Stack.Screen name="health/record" />
-            <Stack.Screen name="health/trends" />
-            <Stack.Screen name="health/brief" />
-            <Stack.Screen name="health/alerts" />
-            <Stack.Screen name="health/ranges" />
-            <Stack.Screen name="documents" />
-            <Stack.Screen name="documents/add" />
-            <Stack.Screen name="documents/emergency" />
-            <Stack.Screen name="circle/members" />
-            <Stack.Screen name="circle/edit" />
-            <Stack.Screen name="notifications" />
-            <Stack.Screen name="waiting" />
-            <Stack.Screen name="profile" />
-            <Stack.Screen name="help" />
-            <Stack.Screen name="search" />
-            <Stack.Screen name="summary" />
-            <Stack.Screen name="open" />
-            <Stack.Screen name="simple" />
-            <Stack.Screen name="sos" />
-            <Stack.Screen name="sos/[id]" />
-          </Stack.Protected>
-        </Stack>
+            {/* Only when logged in */}
+            <Stack.Protected guard={signedIn}>
+              <Stack.Screen name="(tabs)" options={fade} />
+              <Stack.Screen name="circle/create" options={form} />
+              <Stack.Screen name="circle/choose" options={fade} />
+              <Stack.Screen name="medicine/all" />
+              <Stack.Screen name="medicine/[id]" />
+              <Stack.Screen name="medicine/add" options={form} />
+              <Stack.Screen name="medicine/shopping" />
+              <Stack.Screen name="visits" />
+              <Stack.Screen name="visit/add" options={form} />
+              <Stack.Screen name="visit/[id]" />
+              <Stack.Screen name="task/add" options={form} />
+              <Stack.Screen name="task/[id]" />
+              <Stack.Screen name="note/add" options={form} />
+              <Stack.Screen name="health/record" options={form} />
+              <Stack.Screen name="health/trends" />
+              <Stack.Screen name="health/brief" />
+              <Stack.Screen name="health/alerts" />
+              <Stack.Screen name="health/ranges" />
+              <Stack.Screen name="documents" />
+              <Stack.Screen name="documents/add" options={form} />
+              <Stack.Screen name="documents/emergency" />
+              <Stack.Screen name="circle/members" />
+              <Stack.Screen name="circle/edit" options={form} />
+              <Stack.Screen name="notifications" />
+              <Stack.Screen name="waiting" />
+              <Stack.Screen name="profile" />
+              <Stack.Screen name="help" />
+              <Stack.Screen name="search" />
+              <Stack.Screen name="summary" />
+              <Stack.Screen name="open" options={fade} />
+              <Stack.Screen name="simple" options={fade} />
+              <Stack.Screen name="sos" options={fade} />
+              <Stack.Screen name="sos/[id]" />
+            </Stack.Protected>
+          </Stack>
+        </BelowBanner>
       </View>
     </AppProviders>
   );
+}
+
+function BelowBanner({ children }: { children: ReactNode }) {
+  return <TopIsTaken value={useStatusBanner().shown}>{children}</TopIsTaken>;
 }
 
 const useStyles = makeStyles((colors) => ({

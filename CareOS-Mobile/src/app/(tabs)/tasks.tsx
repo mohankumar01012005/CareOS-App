@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskDetail, type TaskPriority, type TaskTab } from '@/api/tasks.api';
@@ -9,6 +9,7 @@ import type { TaskCategory } from '@/api/today.api';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { TaskCard } from '@/components/tasks/TaskCard';
 import { AppText, BottomSheet, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';

@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { SYMPTOM_CATEGORIES, type SymptomCategory, type SymptomSeverity } from '@/api/health.api';
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
 import { AppText, Button, Chip, Icon, type IconName, Notice, Screen, Toast, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -186,7 +188,7 @@ export default function RecordReadingScreen() {
         {pad.invalid.length ? <Notice tone="warning" message={t('health.outOfRange')} /> : null}
 
         {/* Symptoms */}
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           <AppText variant="titleMd">{t('health.symptomsTitle')}</AppText>
           <View style={styles.chips}>
             {SYMPTOM_CATEGORIES.map((s) => {
@@ -214,7 +216,7 @@ export default function RecordReadingScreen() {
               </View>
             </View>
           ) : null}
-        </View>
+        </Appear>
       </Screen>
       <Toast
         visible={!!toast}

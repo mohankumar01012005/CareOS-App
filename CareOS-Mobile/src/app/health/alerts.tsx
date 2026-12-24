@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { VitalAlert } from '@/api/today.api';
 import { alertDirection, alertValue } from '@/components/home/TodayCards';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, TopBar } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -53,7 +55,7 @@ export default function HealthAlertsScreen() {
     <Screen
       header={header}
       footer={can.recordVitals ? <Button title={t('alerts.record')} icon="add" onPress={() => router.push('/health/record')} /> : undefined}
-      refreshControl={<RefreshControl refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[colors.primary]} />}>
+      refreshControl={<PullRefresh refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[colors.primary]} />}>
       <AppText color="textSecondary">{t('alerts.intro')}</AppText>
 
       {all.length ? (
@@ -92,7 +94,7 @@ function AlertRow({ alert }: { alert: VitalAlert }) {
   const value = alertValue(alert);
 
   return (
-    <Pressable
+    <Pressable appear
       onPress={() => router.push({ pathname: '/health/trends', params: { type: alert.vitalType } })}
       accessibilityRole="button"
       accessibilityLabel={[title, value, dayTime(t, alert.recordedAt)].filter(Boolean).join(', ')}

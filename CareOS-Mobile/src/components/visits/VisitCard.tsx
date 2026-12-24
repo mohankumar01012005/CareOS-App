@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { DoctorVisit } from '@/api/visits.api';
 import { AppText, Icon, Pill } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { useVisits } from '@/features/visits/use-visits';
 import { REQUEST_LOOK, homeVisit, requestState, requestsFor, visitWhen } from '@/features/visits/visits';
@@ -22,7 +23,7 @@ export function VisitCard({ visit, title }: { visit: DoctorVisit; title?: string
   const asked = requestState(visit);
 
   return (
-    <Pressable
+    <Pressable appear
       onPress={() => router.push({ pathname: '/visit/[id]', params: { id: visit.id } })}
       accessibilityRole="button"
       accessibilityLabel={[title, when, visit.doctorName, visit.place].filter(Boolean).join(', ')}

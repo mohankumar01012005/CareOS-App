@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { TaskDetail } from '@/api/tasks.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Button, Icon, Pill } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
@@ -34,9 +37,11 @@ export function TaskCard({
   const { t } = useTranslation();
   const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
   const who = task.assignedTo?.name;
+  // The green "done" row only pops in for a tap, not when the list opens.
+  const [doneAtFirst] = useState(done);
 
   return (
-    <View style={[styles.card, done && styles.cardDone]}>
+    <Appear style={[styles.card, done && styles.cardDone]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={task.title} style={styles.top}>
         <View style={styles.main}>
           <View style={styles.pills}>
@@ -66,7 +71,7 @@ export function TaskCard({
       </Pressable>
 
       {done ? (
-        <View style={styles.doneRow}>
+        <Appear from={0} delay={0} duration={doneAtFirst ? 0 : 240} grow={!doneAtFirst} style={styles.doneRow}>
           <View style={styles.shrink}>
             <Pill
               tone="success"
@@ -86,11 +91,11 @@ export function TaskCard({
               </AppText>
             </Pressable>
           ) : null}
-        </View>
+        </Appear>
       ) : canComplete ? (
         <Button title={t('tasks.markDone')} icon="check" loading={busy} onPress={onDone} />
       ) : null}
-    </View>
+    </Appear>
   );
 }
 

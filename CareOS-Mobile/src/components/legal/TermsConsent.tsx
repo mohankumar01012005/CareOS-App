@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Checkbox, FieldError, Icon } from '@/components/ui';
+import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget } from '@/constants/theme';
 
 type Props = {

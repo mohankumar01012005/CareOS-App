@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { CareTask, PersonRef } from '@/api/today.api';
@@ -21,6 +20,10 @@ import { MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Button, Icon, Pill, Toast } from '@/components/ui';
+import { PullRefresh } from '@/components/ui/PullRefresh';
+import { SafeArea } from '@/components/ui/SafeArea';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -102,13 +105,13 @@ export function HelperHome() {
   ].filter(Boolean) as QuickAction[];
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl
+          <PullRefresh
             refreshing={today.isRefetching}
             onRefresh={() => void today.refetchAll()}
             colors={[colors.primary]}
@@ -133,7 +136,7 @@ export function HelperHome() {
           <VisitReminder circleId={circleId} />
 
           {/* Medicines to give */}
-          <View style={styles.card}>
+          <Appear style={styles.card}>
             <SectionHeader
               icon="medicine"
               title={t('helper.medsTitle')}
@@ -193,10 +196,10 @@ export function HelperHome() {
                 );
               })
             )}
-          </View>
+          </Appear>
 
           {/* My work today */}
-          <View style={styles.card}>
+          <Appear style={styles.card}>
             <SectionHeader
               icon="tasks"
               title={t('helper.tasksTitle')}
@@ -261,7 +264,7 @@ export function HelperHome() {
                 );
               })
             )}
-          </View>
+          </Appear>
 
           <QuickActions title={t('today.quick.title')} actions={actions} />
 
@@ -272,7 +275,7 @@ export function HelperHome() {
       </ScrollView>
 
       <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.lg} />
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 

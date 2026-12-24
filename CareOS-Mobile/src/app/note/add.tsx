@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, TextInput, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import {
@@ -22,6 +22,8 @@ import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
 import { AddFiles } from '@/components/notes/AddFiles';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
+import { Appear } from '@/components/ui/Appear';
+import { Pressable } from '@/components/ui/Pressable';
 import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -176,7 +178,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
       </Field>
 
       {/* Quick tap — no typing needed */}
-      <View style={styles.card}>
+      <Appear style={styles.card}>
         <AppText variant="titleMd">{t('notes.quick.title')}</AppText>
         <QuickRow label={t('notes.quick.foodLabel')}>
           {APPETITE.map((a) => (
@@ -193,13 +195,13 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
             <Chip key={b} label={t(`notes.bowel.${b}`)} selected={bowel === b} onPress={() => toggle(bowel, b, setBowel)} />
           ))}
         </QuickRow>
-      </View>
+      </Appear>
 
       {/* Optional readings. Not changed here: they are also saved as health readings. */}
       {note ? (
         hasVitals ? <Notice tone="info" icon="health" message={`${vitalsLine(t, vitals)}\n${t('notes.readings.notHere')}`} /> : null
       ) : (
-        <View style={styles.card}>
+        <Appear style={styles.card}>
           <View style={styles.cardHead}>
             <AppText variant="titleMd" style={styles.flex}>
               {t('notes.readings.title')}
@@ -219,7 +221,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
             <Tile label={t('notes.readings.sugar')} value={vitals.bloodSugar ? String(vitals.bloodSugar) : null} onPress={() => setReading('sugar')} />
             <Tile label={t('notes.readings.spo2')} value={vitals.spO2 ? `${vitals.spO2}%` : null} onPress={() => setReading('spo2')} />
           </View>
-        </View>
+        </Appear>
       )}
 
       <View style={styles.field}>
