@@ -50,7 +50,8 @@ tags: [auth]
 - takeScreenshot: app-version
 - tapOn: "Log out"
 - assertVisible: "Log out\\?"
-- tapOn: "Log out|LOG OUT"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Log in"
     timeout: 20000

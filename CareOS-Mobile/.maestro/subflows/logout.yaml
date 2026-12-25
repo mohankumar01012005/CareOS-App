@@ -6,7 +6,8 @@ appId: host.exp.exponent
     element: "Log out"
 - tapOn: "Log out"
 - assertVisible: "Log out\\?"
-- tapOn: "Log out|LOG OUT"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Create account"
     timeout: 20000

@@ -40,12 +40,20 @@ it('stays on an invite after "log out and continue"', async () => {
   expect(mockReplace).not.toHaveBeenCalled();
 });
 
-it('the button logs out', async () => {
+it('the button asks first, in the app\'s own popup', async () => {
   const signOut = jest.fn(async () => {});
   const before = useSessionStore.getState().signOut;
   useSessionStore.setState({ signOut });
-  const { getByText } = await render(<LogoutButton />);
+  const { getByText, getByTestId, queryByText } = await render(<LogoutButton />);
   await fireEvent.press(getByText('Log out'));
+  getByText('Log out?');
+  getByText('You will need to log in again to use CareOS.');
+  await fireEvent.press(getByText('Cancel'));
+  await waitFor(() => expect(queryByText('Log out?')).toBeNull());
+  expect(signOut).not.toHaveBeenCalled();
+
+  await fireEvent.press(getByText('Log out'));
+  await fireEvent.press(getByTestId('confirm-yes'));
   await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   useSessionStore.setState({ signOut: before });
 });

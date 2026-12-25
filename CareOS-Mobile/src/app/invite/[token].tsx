@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { acceptAndRegister, acceptInvitation, extractInviteToken, getInvitation } from '@/api/invitations.api';
 import { AuthScreen, type AuthScreenHandle } from '@/components/auth/AuthScreen';
+import { LogoutButton } from '@/components/auth/LogoutButton';
 import { RoleBadge } from '@/components/circle/RoleBadge';
 import { FormInput } from '@/components/form/FormInput';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
@@ -34,7 +35,7 @@ export default function InviteScreen() {
 
   const status = useSessionStore((s) => s.status);
   const user = useSessionStore((s) => s.user);
-  const { signIn, signOut, setActiveCircle, setPendingInvite } = useSessionStore.getState();
+  const { signIn, setActiveCircle, setPendingInvite } = useSessionStore.getState();
   const signedIn = status === 'signedIn';
 
   const [mode, setMode] = useState<'choose' | 'register'>('choose');
@@ -140,7 +141,7 @@ export default function InviteScreen() {
         {invitePhone ? (
           <Button title={t('invite.phoneIsMine')} icon="call" onPress={() => setLinkOpen(true)} />
         ) : null}
-        <Button title={t('invite.logoutAndContinue')} icon="logout" variant="secondary" onPress={() => signOut()} />
+        <LogoutButton title={t('invite.logoutAndContinue')} />
       </>
     );
   } else if (invitePhone) {

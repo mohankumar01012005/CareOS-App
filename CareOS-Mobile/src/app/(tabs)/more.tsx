@@ -1,7 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
+import { useLogout } from '@/components/auth/LogoutDialog';
 import { Avatar } from '@/components/home/TodayCards';
 import { LanguageSetting } from '@/components/language/LanguageSetting';
 import { TabScreen } from '@/components/navigation/TabScreen';
@@ -12,7 +13,6 @@ import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
-import { useMyEntries } from '@/features/outbox/store';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore, type TextSize, type ThemeChoice } from '@/store/settings-store';
 
@@ -23,7 +23,6 @@ export default function MoreTab() {
   const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
-  const signOut = useSessionStore((s) => s.signOut);
   const textSize = useSettingsStore((s) => s.textSize);
   const setTextSize = useSettingsStore((s) => s.setTextSize);
   const theme = useSettingsStore((s) => s.theme);
@@ -36,21 +35,7 @@ export default function MoreTab() {
   const many = (circles.data?.length ?? 0) > 1;
   const list = members.data?.members ?? [];
   const go = (href: Href) => () => router.push(href);
-  const notSent = useMyEntries().filter((e) => e.state === 'waiting').length;
-
-  const logout = () => void signOut();
-
-  const confirmLogout = () => {
-    const message = [t('auth.logoutConfirmMessage'), notSent ? t('outbox.logout', { count: notSent }) : null].filter(Boolean).join('\n\n');
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(message)) logout();
-      return;
-    }
-    Alert.alert(t('auth.logoutConfirmTitle'), message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('auth.logout'), style: 'destructive', onPress: logout },
-    ]);
-  };
+  const { askLogout, logoutDialog } = useLogout();
 
   /** Switch this phone to the elder's one-screen view (left again from that screen with a long press). */
   const confirmSimple = () =>
@@ -192,9 +177,10 @@ export default function MoreTab() {
       </Appear>
 
       <Appear style={[styles.card, styles.list]}>
-        <Row icon="logout" label={t('auth.logout')} onPress={confirmLogout} danger />
+        <Row icon="logout" label={t('auth.logout')} onPress={askLogout} danger />
       </Appear>
       <AppVersion />
+      {logoutDialog}
     </TabScreen>
   );
 }
