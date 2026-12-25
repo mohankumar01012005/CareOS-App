@@ -27,6 +27,10 @@ tags: [native]
     timeout: 60000
 - runFlow: ../subflows/dismiss-popups.yaml
 - openLink: careosmobile:///notifications
+- extendedWaitUntil:
+    visible: "Alerts"
+    timeout: 60000
+- tapOn: "Settings"
 - scrollUntilVisible:
     element: "Long and loud"
     centerElement: true

@@ -6,6 +6,8 @@ appId: host.exp.exponent
 - inputText: ${EMAIL}
 - tapOn: "Enter password"
 - inputText: "Test1234"
+# The keyboard covers the button on the new log in page.
+- hideKeyboard
 - tapOn:
     text: "Log in"
     below: "Password"

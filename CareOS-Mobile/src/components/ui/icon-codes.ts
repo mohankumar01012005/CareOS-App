@@ -77,6 +77,7 @@ export const ICON_CODES: Record<string, number> = {
   restaurant: 0xe56c,
   schedule: 0xe8b5,
   search: 0xe8b6,
+  settings: 0xe8b8,
   share: 0xe80d,
   shopping_bag: 0xf1cc,
   shopping_cart: 0xe8cc,

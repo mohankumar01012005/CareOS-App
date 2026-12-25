@@ -16,16 +16,31 @@ tags: [notifications]
     visible: "Notifications, 3 new"
     timeout: 20000
 - tapOn: "Notifications, 3 new"
-# The list is below the reminder, SMS and email cards.
 - extendedWaitUntil:
-    visible: "Medicine reminders on this phone"
+    visible: "Mark all as read"
     timeout: 20000
-- scrollUntilVisible:
-    element: "Mark all as read"
-- scrollUntilVisible:
-    element: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- assertVisible: "New, Asha Devi gave you a task for Ramesh Kumar.*"
 - assertVisible: "New, Asha Devi wrote an urgent note about Ramesh Kumar.*"
 - assertVisible: "New, Ramesh Kumar's new reading needs attention.*"
+# Filters: only medicines finds nothing, only work finds the task, All shows everything again.
+- tapOn: "Type ▾"
+- tapOn: "Medicines \\(0\\)"
+- extendedWaitUntil:
+    visible: "Nothing found"
+    timeout: 10000
+- tapOn: "Medicines ▾"
+- tapOn: "Work \\(1\\)"
+- extendedWaitUntil:
+    notVisible: "New, Asha Devi wrote an urgent note.*"
+    timeout: 10000
+- assertVisible: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- assertVisible: "Mark these as read"
+- tapOn: "Unread \\(1\\)"
+- assertVisible: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: "New, Asha Devi wrote an urgent note about Ramesh Kumar.*"
+    timeout: 10000
 # The task opens that task; the badge goes down by one.
 - tapOn: "New, Asha Devi gave you a task for Ramesh Kumar.*"
 - extendedWaitUntil:
@@ -45,12 +60,9 @@ tags: [notifications]
     timeout: 20000
 # Mark all as read: no "New" left, the button goes away, the bell has no number.
 - tapOn: "Notifications, 2 new"
-# The list is below the reminder, SMS and email cards.
 - extendedWaitUntil:
-    visible: "Medicine reminders on this phone"
+    visible: "Mark all as read"
     timeout: 20000
-- scrollUntilVisible:
-    element: "Mark all as read"
 - tapOn: "Mark all as read"
 - extendedWaitUntil:
     notVisible: "Mark all as read"
