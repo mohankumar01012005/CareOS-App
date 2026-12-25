@@ -18,12 +18,18 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   MEMBER_JOINED: 'family',
 };
 
-export type NotificationFilter = { unread?: boolean; group?: NotificationGroup; circleId?: string };
+/** Several groups or patients can be chosen: an entry shows when it fits any of them. Empty = no filter. */
+export type NotificationFilter = { unread?: boolean; groups?: NotificationGroup[]; circleIds?: string[] };
 
-export const isFiltered = (f: NotificationFilter) => !!(f.unread || f.group || f.circleId);
+export const isFiltered = (f: NotificationFilter) => !!(f.unread || f.groups?.length || f.circleIds?.length);
+
+/** Tick or untick one choice. */
+export const toggle = <T,>(list: T[] = [], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
 export function filterNotifications(list: AppNotification[], f: NotificationFilter) {
   return list.filter(
-    (n) => (!f.unread || !n.readAt) && (!f.group || GROUP_OF[n.type] === f.group) && (!f.circleId || n.careCircle === f.circleId),
+    (n) =>
+      (!f.unread || !n.readAt) && (!f.groups?.length || f.groups.includes(GROUP_OF[n.type])) &&
+      (!f.circleIds?.length || f.circleIds.includes(n.careCircle)),
   );
 }

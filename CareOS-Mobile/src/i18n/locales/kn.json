@@ -1358,6 +1358,7 @@
       "typeTitle": "ಯಾವ ಸೂಚನೆಗಳನ್ನು ತೋರಿಸಬೇಕು?",
       "patientTitle": "ಯಾವ ರೋಗಿಯ ಸೂಚನೆಗಳು?",
       "count": "{{label}} ({{count}})",
+      "show": "ತೋರಿಸಿ",
       "groups": {
         "urgent": "SOS ಮತ್ತು ತುರ್ತು ಟಿಪ್ಪಣಿಗಳು",
         "medicines": "ಔಷಧಿಗಳು",

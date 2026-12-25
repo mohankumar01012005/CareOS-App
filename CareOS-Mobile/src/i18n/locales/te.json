@@ -1358,6 +1358,7 @@
       "typeTitle": "ఏ నోటిఫికేషన్‌లు చూపించాలి?",
       "patientTitle": "ఏ రోగివి చూపించాలి?",
       "count": "{{label}} ({{count}})",
+      "show": "చూపించు",
       "groups": {
         "urgent": "SOS, అత్యవసర నోట్స్",
         "medicines": "మందులు",

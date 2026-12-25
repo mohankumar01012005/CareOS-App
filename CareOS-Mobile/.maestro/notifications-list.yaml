@@ -25,13 +25,28 @@ tags: [notifications]
 # Filters: only medicines finds nothing, only work finds the task, All shows everything again.
 - tapOn: "Type ▾"
 - tapOn: "Medicines \\(0\\)"
+- tapOn: "Show \\(0\\)"
 - extendedWaitUntil:
     visible: "Nothing found"
     timeout: 10000
 - tapOn: "Medicines ▾"
+# Two types together: medicines + work, then readings too.
 - tapOn: "Work \\(1\\)"
+- tapOn: "Health readings \\(1\\)"
+- tapOn: "Show \\(2\\)"
 - extendedWaitUntil:
-    notVisible: "New, Asha Devi wrote an urgent note.*"
+    visible: "Type \\(3\\) ▾"
+    timeout: 10000
+- assertVisible: "New, Ramesh Kumar's new reading needs attention.*"
+- assertVisible: "New, Asha Devi gave you a task for Ramesh Kumar.*"
+- assertNotVisible: "New, Asha Devi wrote an urgent note.*"
+- takeScreenshot: notification-filters
+- tapOn: "Type \\(3\\) ▾"
+- tapOn: "Health readings \\(1\\)"
+- tapOn: "Medicines \\(0\\)"
+- tapOn: "Show \\(1\\)"
+- extendedWaitUntil:
+    notVisible: "New, Ramesh Kumar's new reading.*"
     timeout: 10000
 - assertVisible: "New, Asha Devi gave you a task for Ramesh Kumar.*"
 - assertVisible: "Mark these as read"
