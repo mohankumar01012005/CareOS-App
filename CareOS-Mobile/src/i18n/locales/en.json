@@ -1358,6 +1358,7 @@
       "typeTitle": "Show which notifications?",
       "patientTitle": "Show which patient?",
       "count": "{{label}} ({{count}})",
+      "show": "Show",
       "groups": {
         "urgent": "SOS and urgent notes",
         "medicines": "Medicines",

@@ -1358,6 +1358,7 @@
       "typeTitle": "कौन सी सूचनाएं दिखाएं?",
       "patientTitle": "किस मरीज़ की सूचनाएं दिखाएं?",
       "count": "{{label}} ({{count}})",
+      "show": "दिखाएं",
       "groups": {
         "urgent": "SOS और ज़रूरी नोट",
         "medicines": "दवाइयां",
