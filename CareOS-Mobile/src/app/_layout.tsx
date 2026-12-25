@@ -17,6 +17,7 @@ import { TopIsTaken } from '@/components/ui/SafeArea';
 import { makeStyles, useColors, useIsDark } from '@/hooks/use-theme';
 import { LiveUpdates } from '@/features/live/LiveUpdates';
 import { HomeWidgets } from '@/features/widgets/HomeWidgets';
+import { useStartAfterLogout } from '@/features/auth/use-start-after-logout';
 import { NotificationsManager } from '@/features/notifications/NotificationsManager';
 import { OutboxManager } from '@/features/outbox/OutboxManager';
 import { useAppReady } from '@/hooks/use-settings-hydrated';
@@ -76,6 +77,7 @@ export default function RootLayout() {
       <StatusBar style={dark && intro !== 'playing' ? 'light' : 'dark'} />
       <View style={styles.root}>
         <StatusBanner />
+        <AfterLogout />
         <NotificationsManager />
         <OutboxManager />
         <LiveUpdates />
@@ -149,6 +151,11 @@ export default function RootLayout() {
       </View>
     </AppProviders>
   );
+}
+
+function AfterLogout() {
+  useStartAfterLogout();
+  return null;
 }
 
 function BelowBanner({ children }: { children: ReactNode }) {

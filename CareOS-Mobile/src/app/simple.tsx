@@ -73,7 +73,7 @@ export default function SimpleModeScreen() {
 
   const exit = () => {
     if (isPatient) {
-      void signOut().then(() => router.replace("/"));
+      void signOut();
       return;
     }
     setSimpleMode(false);
