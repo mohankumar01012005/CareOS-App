@@ -1346,6 +1346,31 @@
     "dust": "Dust"
   },
   "notif": {
+    "tabs": {
+      "alerts": "Alerts",
+      "settings": "Settings"
+    },
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "type": "Type",
+      "patient": "Patient",
+      "typeTitle": "Show which notifications?",
+      "patientTitle": "Show which patient?",
+      "count": "{{label}} ({{count}})",
+      "groups": {
+        "urgent": "SOS and urgent notes",
+        "medicines": "Medicines",
+        "health": "Health readings",
+        "work": "Work",
+        "visits": "Doctor visits",
+        "family": "Family"
+      },
+      "markRead": "Mark these as read",
+      "emptyTitle": "Nothing found",
+      "emptyMessage": "Nothing here matches your choice.",
+      "clear": "Show all"
+    },
     "title": "Notifications",
     "turnOnTitle": "Turn on notifications",
     "turnOnMessage": "CareOS will remind you at medicine time, and tell you when family needs you.",

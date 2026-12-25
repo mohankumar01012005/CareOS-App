@@ -57,6 +57,7 @@ const ICONS = {
   groupAdd: { ios: 'person.2.badge.plus', android: 'group_add', web: 'group_add' },
   verified: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },
   bell: { ios: 'bell.fill', android: 'notifications', web: 'notifications' },
+  settings: { ios: 'gearshape.fill', android: 'settings', web: 'settings' },
   homeHealth: { ios: 'house.and.flag.fill', android: 'home_health', web: 'home_health' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   today: { ios: 'calendar', android: 'today', web: 'today' },

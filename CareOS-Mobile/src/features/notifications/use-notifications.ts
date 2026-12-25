@@ -12,9 +12,22 @@ export function useNotifications() {
   const signedIn = useSessionStore((s) => s.status === 'signedIn');
   return useQuery({
     queryKey: notificationKeys.all,
-    queryFn: listNotifications,
+    queryFn: () => listNotifications(),
     enabled: signedIn,
     refetchInterval: FIVE_MINUTES,
+  });
+}
+
+/**
+ * For the notifications page: a longer list, so a filter also finds older entries. Until it is here
+ * (or without internet) the page uses the short bell list.
+ */
+export function useNotificationHistory() {
+  const signedIn = useSessionStore((s) => s.status === 'signedIn');
+  return useQuery({
+    queryKey: [...notificationKeys.all, 'history'],
+    queryFn: () => listNotifications(200),
+    enabled: signedIn,
   });
 }
 
@@ -25,7 +38,7 @@ export function useMarkRead() {
     mutationFn: (ids?: string[]) => markNotificationsRead(ids),
     onMutate: (ids) => {
       const now = new Date().toISOString();
-      queryClient.setQueryData<NotificationList>(notificationKeys.all, (old) => {
+      queryClient.setQueriesData<NotificationList>({ queryKey: notificationKeys.all }, (old) => {
         if (!old) return old;
         const notifications = old.notifications.map((n) =>
           !n.readAt && (!ids || ids.includes(n.id)) ? { ...n, readAt: now } : n,

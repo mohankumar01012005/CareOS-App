@@ -1,25 +1,29 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { AppNotification, NotificationType } from '@/api/notifications.api';
+import { NotificationFilters } from '@/components/notifications/NotificationFilters';
 import { SoundPicker } from '@/components/notifications/SoundPicker';
 import { SmsReminderCard } from '@/components/notifications/SmsReminderCard';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { WeeklyEmailCard } from '@/components/notifications/WeeklyEmailCard';
-import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, Chip, EmptyState, ErrorState, Icon, type IconName, LoadingState, Screen, ShowMore, TopBar } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
-import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { notificationsSupported } from '@/features/notifications/device';
+import { filterNotifications, isFiltered, type NotificationFilter } from '@/features/notifications/filters';
 import { openTarget } from '@/features/notifications/open-target';
 import { useRemindersOn } from '@/features/notifications/reminders';
-import { useMarkRead, useNotifications } from '@/features/notifications/use-notifications';
+import { useMarkRead, useNotificationHistory, useNotifications } from '@/features/notifications/use-notifications';
+import { useShowMore } from '@/hooks/use-show-more';
 import { useSettingsStore } from '@/store/settings-store';
 import { dayTime } from '@/utils/date-labels';
 import { formatClock } from '@/utils/time';
@@ -39,15 +43,26 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
 };
 
-/** Behind the bell: medicine reminder switch, then what family and helpers did, newest first. */
+const TABS = ['alerts', 'settings'] as const;
+
+/** Behind the bell: what family and helpers did, newest first, with filters. Reminders, SMS and email are in the second tab. */
 export default function NotificationsScreen() {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
-  const list = useNotifications();
+  const bell = useNotifications();
+  const list = useNotificationHistory();
+  const data = list.data ?? bell.data;
+  const [tab, setTab] = useState<(typeof TABS)[number]>('alerts');
+  const [filter, setFilter] = useState<NotificationFilter>({});
   const markRead = useMarkRead();
   const { circles } = useActiveCircle();
   const circleIds = (circles.data ?? []).map((c) => c.id);
+  const patients = (circles.data ?? []).map((c) => ({ id: c.id, name: c.careRecipient?.fullName ?? c.name }));
+  const filtered = isFiltered(filter);
+  const shown = filterNotifications(data?.notifications ?? [], filter);
+  const newIds = shown.filter((n) => !n.readAt).map((n) => n.id);
+  const page = useShowMore(shown.length, JSON.stringify(filter));
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   const open = (n: AppNotification) => {
@@ -61,31 +76,59 @@ export default function NotificationsScreen() {
       refreshControl={
         <PullRefresh refreshing={list.isRefetching} onRefresh={() => void list.refetch()} colors={[colors.primary]} />
       }>
-      {notificationsSupported ? (
-        <>
-          <TurnOnCard always />
-          <ReminderSwitch />
-        </>
-      ) : null}
-      <SmsReminderCard />
-      <WeeklyEmailCard />
+      <View style={styles.segment} accessibilityRole="tablist">
+        {TABS.map((key) => {
+          const selected = key === tab;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => setTab(key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              style={[styles.segmentItem, selected && styles.segmentOn]}>
+              <Icon name={key === 'alerts' ? 'bell' : 'settings'} size={22} color={selected ? 'onPrimary' : 'textSecondary'} />
+              <AppText variant="label" color={selected ? 'onPrimary' : 'textSecondary'}>
+                {t(`notif.tabs.${key}`)}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      {notificationsSupported ? <TurnOnCard always /> : null}
 
-      {list.data ? (
+      {tab === 'settings' ? (
         <>
-          {list.data.unreadCount > 0 ? (
+          {notificationsSupported ? <ReminderSwitch /> : null}
+          <SmsReminderCard />
+          <WeeklyEmailCard />
+        </>
+      ) : data ? (
+        <>
+          {data.notifications.length ? (
+            <NotificationFilters list={data.notifications} patients={patients} filter={filter} onChange={setFilter} />
+          ) : null}
+          {(filtered ? newIds.length : data.unreadCount) > 0 ? (
             <Button
-              title={t('notif.markAllRead')}
+              title={t(filtered ? 'notif.filters.markRead' : 'notif.markAllRead')}
               icon="doneAll"
               variant="secondary"
-              onPress={() => markRead.mutate(undefined)}
+              onPress={() => markRead.mutate(filtered ? newIds : undefined)}
             />
           ) : null}
-          {list.data.notifications.length ? (
-            <View style={styles.list}>
-              {list.data.notifications.map((n) => (
-                <Row key={n.id} item={n} onPress={() => open(n)} />
-              ))}
-            </View>
+          {shown.length ? (
+            <>
+              <View style={styles.list}>
+                {shown.slice(0, page.count).map((n) => (
+                  <Row key={n.id} item={n} onPress={() => open(n)} />
+                ))}
+              </View>
+              <ShowMore remaining={page.remaining} onPress={page.more} />
+            </>
+          ) : filtered ? (
+            <>
+              <EmptyState icon="search" title={t('notif.filters.emptyTitle')} message={t('notif.filters.emptyMessage')} />
+              <Button title={t('notif.filters.clear')} variant="secondary" onPress={() => setFilter({})} />
+            </>
           ) : (
             <EmptyState icon="bell" title={t('notif.emptyTitle')} message={t('notif.emptyMessage')} />
           )}
@@ -202,6 +245,27 @@ function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) 
 const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
+  },
+  segment: {
+    flexDirection: 'row',
+    gap: Spacing.xs,
+    padding: Spacing.xs,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: Radius.md,
+  },
+  segmentItem: {
+    flex: 1,
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    borderRadius: Radius.sm,
+  },
+  segmentOn: {
+    backgroundColor: colors.primary,
   },
   card: {
     ...cardSurface(colors),

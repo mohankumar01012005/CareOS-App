@@ -13,6 +13,10 @@ tags: [notifications]
 - runFlow: subflows/dismiss-popups.yaml
 - openLink: exp://127.0.0.1:8081/--/notifications
 - extendedWaitUntil:
+    visible: "Alerts"
+    timeout: 60000
+- tapOn: "Settings"
+- extendedWaitUntil:
     visible: "SMS if a medicine is missed"
     timeout: 60000
 - tapOn: "SMS on"

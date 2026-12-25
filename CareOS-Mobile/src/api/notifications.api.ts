@@ -37,16 +37,19 @@ export type AppNotification = {
 
 export type NotificationList = { notifications: AppNotification[]; unreadCount: number };
 
-/** GET /api/notifications — newest 50, for every patient I belong to. */
-export async function listNotifications() {
-  const list = await apiRequest<NotificationList>('/api/notifications?all=1');
+/** GET /api/notifications — newest first (up to 200), for every patient I belong to. */
+export async function listNotifications(limit = 50) {
+  const list = await apiRequest<NotificationList>(`/api/notifications?all=1&limit=${limit}`);
   // A newer backend may send types this version cannot show.
   return { ...list, notifications: list.notifications.filter((n) => TYPES.includes(n.type)) };
 }
 
 /** PATCH /api/notifications/read — without ids, marks everything as read. */
-export function markNotificationsRead(ids?: string[]) {
-  return apiRequest<{ updated: number }>('/api/notifications/read', { method: 'PATCH', body: ids ? { ids } : {} });
+export async function markNotificationsRead(ids?: string[]) {
+  const send = (body: { ids?: string[] }) => apiRequest<{ updated: number }>('/api/notifications/read', { method: 'PATCH', body });
+  if (!ids) return void (await send({}));
+  // The server takes at most 100 at a time.
+  for (let i = 0; i < ids.length; i += 100) await send({ ids: ids.slice(i, i + 100) });
 }
 
 /** POST /api/notifications/devices — this phone gets push messages for the logged-in user. */

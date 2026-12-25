@@ -12,6 +12,10 @@ tags: [notifications]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - openLink: exp://127.0.0.1:8081/--/notifications
+- extendedWaitUntil:
+    visible: "Alerts"
+    timeout: 60000
+- tapOn: "Settings"
 - scrollUntilVisible:
     element: "Every Sunday:.*ravi@e2e.test.*"
     centerElement: true
@@ -46,6 +50,14 @@ tags: [notifications]
     visible: "Recent history"
     timeout: 60000
 - openLink: exp://127.0.0.1:8081/--/notifications
+- extendedWaitUntil:
+    visible: "Alerts"
+    timeout: 60000
+- extendedWaitUntil: # the logo animation
+    notVisible:
+      id: "logo-intro"
+    timeout: 20000
+- tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Medicine reminders on this phone"
     timeout: 120000
