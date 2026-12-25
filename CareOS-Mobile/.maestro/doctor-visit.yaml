@@ -149,7 +149,7 @@ tags: [visits]
 - back
 - tapOn: "More"
 - scrollUntilVisible:
-    element: "Documents / .*"
-- tapOn: "Documents / .*"
+    element: "Documents"
+- tapOn: "Documents"
 - scrollUntilVisible:
     element: "Prescription, Dr. Verma.*"

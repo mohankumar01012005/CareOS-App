@@ -6,4 +6,6 @@ appId: host.exp.exponent
 - inputText: ${EMAIL}
 - tapOn: "Enter password"
 - inputText: "Test1234"
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"

@@ -46,7 +46,7 @@ tags: [medicines]
     timeout: 20000
 - tapOn: "Save medicine"
 - extendedWaitUntil:
-    visible: "Medicines / .*"
+    visible: "Today's schedule.*"
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: medicine-photo-list

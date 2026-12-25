@@ -62,7 +62,7 @@ const NextUp = (props: Partial<WidgetProps>, environment: WidgetEnvironment) => 
         </Column>
       ) : (
         <Text color={c.text} maxLines={3} style={{ fontSize: 16 }}>
-          {props.empty ?? 'Open CareOS • CareOS खोलें'}
+          {props.empty ?? 'Open CareOS'}
         </Text>
       )}
       {props.updated ? (

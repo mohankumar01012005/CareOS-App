@@ -17,7 +17,7 @@ tags: [more, auth]
     element: "My profile"
 - tapOn: "My profile"
 - extendedWaitUntil:
-    visible: "Profile / प्रोफ़ाइल"
+    visible: "Profile"
     timeout: 20000
 - scrollUntilVisible:
     element: "Delete my account"
@@ -41,7 +41,7 @@ tags: [more, auth]
 - assertVisible: "In Family, tap a person and choose \"Make main caretaker\".*"
 - tapOn: "Open Ramesh Kumar's family"
 - extendedWaitUntil:
-    visible: "Family / परिवार"
+    visible: "Family"
     timeout: 20000
 - assertVisible: "Ravi Kumar"
 - back
@@ -61,7 +61,7 @@ tags: [more, auth]
     element: "My profile"
 - tapOn: "My profile"
 - extendedWaitUntil:
-    visible: "Profile / प्रोफ़ाइल"
+    visible: "Profile"
     timeout: 20000
 - scrollUntilVisible:
     element: "Delete my account"
@@ -113,7 +113,9 @@ tags: [more, auth]
 - eraseText: 20
 - inputText: "Test1234"
 - hideKeyboard
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - extendedWaitUntil:
     visible: "Medicines today.*"
     timeout: 60000
@@ -121,7 +123,7 @@ tags: [more, auth]
 - assertVisible: "Ramesh Kumar"
 - openLink: exp://127.0.0.1:8081/--/circle/members
 - extendedWaitUntil:
-    visible: "Family / परिवार"
+    visible: "Family"
     timeout: 20000
 - assertVisible: "Meena Kumari"
 - assertNotVisible: "Ravi Kumar"

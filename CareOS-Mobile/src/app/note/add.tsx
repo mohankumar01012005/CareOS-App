@@ -26,6 +26,7 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+import { LANGUAGES } from '@/i18n';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift, typedText, vitalsLine } from '@/features/notes/labels';
 import { dropFile, type LocalNoteFile } from '@/features/notes/files';
@@ -76,7 +77,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   const [mood, setMood] = useState<Mood | null>(note?.dietMood?.mood ?? null);
   const [bowel, setBowel] = useState<Bowel | null>(note?.dietMood?.bowelMovement ?? null);
   const [vitals, setVitals] = useState<VitalsSnapshot>(note?.vitalsSnapshot ?? {});
-  const [text, setText] = useState(() => (note ? typedText(note, ['en', 'hi'].map((l) => i18n.getFixedT(l))) : ''));
+  const [text, setText] = useState(() => (note ? typedText(note, LANGUAGES.map((l) => i18n.getFixedT(l.code))) : ''));
   const [reading, setReading] = useState<ReadingKind | null>(null);
   const [tried, setTried] = useState(false);
   const [files, setFiles] = useState<LocalNoteFile[]>([]);

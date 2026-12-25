@@ -24,7 +24,6 @@ import { medicinesSpeech } from "@/features/speech/scripts";
 import { useGiveDose, useSchedule } from "@/features/today/use-today";
 import { useVisits } from "@/features/visits/use-visits";
 import { homeVisit, visitWhen } from "@/features/visits/visits";
-import { LANGUAGES, type LanguageCode } from "@/i18n";
 import { useSessionStore } from "@/store/session-store";
 import { useSettingsStore } from "@/store/settings-store";
 import { fullDate } from "@/utils/date-labels";
@@ -39,14 +38,13 @@ const SLOTS: MedSlot[] = ["morning", "afternoon", "evening", "night"];
 export default function SimpleModeScreen() {
   const colors = useColors();
   const styles = useStyles();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { circle, role, can } = useActiveCircle();
   const circleId = circle?.id ?? "";
   const me = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
   const simpleMode = useSettingsStore((s) => s.simpleMode);
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
-  const setLanguage = useSettingsStore((s) => s.setLanguage);
   const schedule = useSchedule(circleId);
   const refreshAll = useInvalidateToday(circleId);
   const members = useCircleMembers(circleId);
@@ -72,9 +70,6 @@ export default function SimpleModeScreen() {
     (m) => m.user?.phone && m.user.id !== me?.id && m.role !== "CARE_RECEIVER",
   );
   const emergency = circle.careRecipient?.emergencyContact;
-  const nextLang = (
-    LANGUAGES.find((l) => l.code !== i18n.language) ?? LANGUAGES[0]
-  ).code as LanguageCode;
 
   const exit = () => {
     if (isPatient) {
@@ -212,19 +207,6 @@ export default function SimpleModeScreen() {
 
         {/* Small controls at the bottom */}
         <View style={styles.footerRow}>
-          <Pressable
-            onPress={() => setLanguage(nextLang)}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.smallButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Icon name="language" size={24} color="primary" />
-            <AppText variant="label" color="primary">
-              {LANGUAGES.find((l) => l.code === nextLang)?.nativeName}
-            </AppText>
-          </Pressable>
           <Pressable
             onLongPress={exit}
             delayLongPress={1200}

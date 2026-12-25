@@ -12,7 +12,7 @@ tags: [notes]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Notes"
-- assertVisible: "Duty Notes / .*"
+- assertVisible: "Duty Notes"
 # The urgent handover from Asha: mark it seen.
 - assertVisible: ".*Felt dizzy after lunch.*"
 - tapOn: "Seen ✓"
@@ -20,7 +20,7 @@ tags: [notes]
 - assertVisible: "You've seen this ✓"
 # Add a note with quick chips and a line of text.
 - tapOn: "Add note"
-- assertVisible: "Add Note / .*"
+- assertVisible: "Add Note"
 - tapOn: "General"
 - scrollUntilVisible:
     element: "Good"
@@ -35,7 +35,7 @@ tags: [notes]
 - hideKeyboard
 - tapOn: "Save note"
 - extendedWaitUntil:
-    visible: "Duty Notes / .*"
+    visible: "Duty Notes"
     timeout: 20000
 - scrollUntilVisible:
     element: ".*Ate full lunch and slept well.*"
@@ -51,7 +51,7 @@ tags: [notes]
 - hideKeyboard
 - tapOn: "Save changes"
 - extendedWaitUntil:
-    visible: "Duty Notes / .*"
+    visible: "Duty Notes"
     timeout: 20000
 - scrollUntilVisible:
     element: "Edited by Meena.*"

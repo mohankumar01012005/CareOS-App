@@ -12,7 +12,9 @@ tags: [auth]
 - tapOn: "Log in & join"
 - tapOn: "Enter password"
 - inputText: "Test1234"
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - extendedWaitUntil:
     visible: "Join circle"
     timeout: 60000

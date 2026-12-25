@@ -8,7 +8,7 @@ tags: [more]
     stopApp: true
 - openLink: exp://127.0.0.1:8081
 - extendedWaitUntil:
-    visible: "Choose your language|This is the developer menu.*"
+    visible: "Next|This is the developer menu.*"
     timeout: 180000
 - extendedWaitUntil: # the logo animation
     notVisible:
@@ -27,8 +27,6 @@ tags: [more]
 - extendedWaitUntil:
     notVisible: "Go home"
     timeout: 10000
-- tapOn: "English"
-- tapOn: "Continue"
 - assertVisible: "Step 1 of 3"
 - takeScreenshot: art-slide1
 - tapOn: "Next"

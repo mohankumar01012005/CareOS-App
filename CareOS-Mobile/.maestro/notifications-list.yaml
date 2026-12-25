@@ -29,7 +29,7 @@ tags: [notifications]
 # The task opens that task; the badge goes down by one.
 - tapOn: "New, Asha Devi gave you a task for Ramesh Kumar.*"
 - extendedWaitUntil:
-    visible: "Task / .*"
+    visible: "Task"
     timeout: 20000
 - assertVisible: "Give lunch"
 - back
@@ -70,7 +70,7 @@ tags: [notifications]
     element: "Asha Devi wrote an urgent note about Ramesh Kumar.*"
 - tapOn: "Asha Devi wrote an urgent note about Ramesh Kumar.*"
 - extendedWaitUntil:
-    visible: "Duty Notes / .*"
+    visible: "Duty Notes"
     timeout: 20000
 - assertVisible: ".*Felt dizzy after lunch.*"
 - assertVisible: "Notifications"

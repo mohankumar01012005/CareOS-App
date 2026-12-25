@@ -39,6 +39,12 @@ export const RELATION_OPTIONS = [
 
 export type RelationKey = (typeof RELATION_OPTIONS)[number]['key'];
 
+/** The option behind a saved value ("Diabetes" → "diabetes"), or null when somebody typed their own. */
+export function keyOfSaved<K extends string>(options: readonly { key: K; value: string }[], saved?: string | null): K | null {
+  const text = saved?.trim().toLowerCase();
+  return options.find((o) => o.value.toLowerCase() === text)?.key ?? null;
+}
+
 /** We ask for age (easier than a date). Store it as 1 January of the birth year. */
 export function dobFromAge(age: number) {
   return `${new Date().getFullYear() - age}-01-01`;

@@ -12,7 +12,7 @@ tags: [medicines]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Medicines"
-- assertVisible: "Medicines / .*"
+- assertVisible: "Today's schedule.*"
 - tapOn: "View all medicines"
 - extendedWaitUntil:
     visible: ".*Metformin 500mg.*"
@@ -49,7 +49,7 @@ tags: [medicines]
 - hideKeyboard
 - tapOn: "Save changes"
 - extendedWaitUntil:
-    visible: "Medicine Detail / .*"
+    visible: "Medicine Detail"
     timeout: 20000
 - scrollUntilVisible:
     element: ".*Metformin 850mg.*|.*850mg.*"
@@ -69,7 +69,7 @@ tags: [medicines]
 - tapOn: "Stop this medicine"
 - tapOn: "(?i)stop this medicine"
 - extendedWaitUntil:
-    notVisible: "Medicine Detail / .*"
+    notVisible: "Medicine Detail"
     timeout: 20000
 - extendedWaitUntil:
     notVisible: ".*Metformin.*"

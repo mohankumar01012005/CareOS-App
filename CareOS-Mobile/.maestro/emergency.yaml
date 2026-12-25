@@ -27,7 +27,7 @@ tags: [documents]
 - assertVisible: "No emergency contact saved.*"
 - tapOn: "Add emergency contact"
 - extendedWaitUntil:
-    visible: "Patient details"
+    visible: "Edit patient details"
     timeout: 20000
 - scrollUntilVisible:
     element: "Contact name"

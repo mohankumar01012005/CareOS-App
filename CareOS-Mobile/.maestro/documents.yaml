@@ -98,7 +98,7 @@ tags: [documents]
 - hideKeyboard
 - tapOn: "Save document"
 - extendedWaitUntil:
-    visible: "Documents / .*"
+    visible: "Documents"
     timeout: 30000
 - assertVisible: "Health card 2027"
 - assertNotVisible: "Star Health policy"

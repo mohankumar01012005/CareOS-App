@@ -11,7 +11,6 @@
     "cancel": "Cancel",
     "save": "Save",
     "done": "Done",
-    "comingSoon": "Coming soon",
     "back": "Back",
     "next": "Next",
     "skip": "Skip",
@@ -25,31 +24,16 @@
     "seeNewVersion": "See the new version"
   },
   "language": {
-    "title": "Choose your language",
-    "subtitle": "You can change this later in settings",
-    "selected": "Selected"
+    "title": "Choose your language"
   },
   "welcome": {
     "point1": "See today's medicines and work in one place",
-    "point2": "Everyone in the family stays updated",
-    "point3": "Important documents safe and ready",
-    "changeLanguage": "Change language",
-    "subtitle": "Medicines, daily work and health records. The whole family, together in one app.",
     "joinInvite": "Join with invite",
-    "taglineSecondary": "परिवार की देखभाल, साथ मिलकर",
     "trust": "Works offline • Private & secure",
     "imageAlt": "Family caring for an elderly parent at home"
   },
   "system": {
-    "title": "Server connection",
-    "check": "Check connection",
-    "checking": "Checking…",
-    "connected": "Connected",
-    "notConnected": "Not connected",
-    "database": "Database",
-    "server": "Server address",
-    "dbConnected": "Working",
-    "dbDisconnected": "Not working"
+    "title": "Server connection"
   },
   "status": {
     "done": "Done",
@@ -58,7 +42,6 @@
     "info": "Info"
   },
   "network": {
-    "offline": "No internet. Showing saved information.",
     "offlineTitle": "No internet connection",
     "offlineMessage": "You can still give medicines, write notes and save readings.",
     "notSavedTitle": "Not saved on this phone yet",
@@ -136,20 +119,16 @@
   "auth": {
     "login": "Log in",
     "createAccount": "Create account",
-    "loginTitle": "Log in / लॉग इन",
-    "loginSubtitle": "Use the email and password you signed up with.",
-    "noAccount": "New here? Create an account",
-    "haveAccount": "Already have an account? Log in",
-    "registerTitle": "Create account / नया खाता",
-    "registerSubtitle": "It takes one minute. Only these few details are needed.",
-    "email": "Email / ईमेल",
+    "loginTitle": "Log in",
+    "registerTitle": "Create account",
+    "email": "Email",
     "emailPlaceholder": "Enter your email",
-    "password": "Password / पासवर्ड",
+    "password": "Password",
     "newPassword": "Make a password",
     "passwordHint": "Use 8+ letters, with at least one number",
-    "name": "Name / नाम",
+    "name": "Name",
     "namePlaceholder": "Your full name",
-    "phoneOptional": "Mobile number (optional) / मोबाइल नंबर",
+    "phoneOptional": "Mobile number (optional)",
     "phonePlaceholder": "+91 98XXX XXXXX",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -185,7 +164,7 @@
     "codeInvalid": "Please enter the 6 numbers of the code"
   },
   "forgot": {
-    "title": "Forgot password / पासवर्ड भूल गए",
+    "title": "Forgot password",
     "emailIntro": "Enter your email. We will send you a code to make a new password.",
     "sendCode": "Send code",
     "haveCode": "I already have a code",
@@ -226,29 +205,33 @@
     "turnedOff": "Phone login is off",
     "deleteIntro": "To be sure it is you, we will send a code by SMS."
   },
+  "google": {
+    "checking": "Checking your Google login…",
+    "cancelled": "Google login was cancelled.",
+    "failed": "Google login did not work. Please try again.",
+    "expired": "That took too long. Please try Google login again.",
+    "emailInUse": "Another Google account already uses this email in CareOS.",
+    "wrongAccount": "Please choose the Google account you use for CareOS.",
+    "newTitle": "You are new here. Please check your name.",
+    "linkTitle": "You already have a CareOS account",
+    "linkIntro": "Type your CareOS password for {{email}} once. After that, Google is enough.",
+    "deleteIntro": "To be sure it is you, please log in with Google again."
+  },
   "invite": {
     "haveInvite": "Join with invite",
-    "haveInviteHint": "Got a link or code from family? Tap here.",
     "enterTitle": "Join with invite",
-    "enterSubtitle": "Paste the invite link you got on WhatsApp, SMS or email. You can also type the code.",
     "codeLabel": "Invite code",
     "codePlaceholder": "Type the code",
     "codeInvalid": "This link or code is not correct. Please copy the full link again.",
     "checking": "Checking invite…",
-    "title": "You are invited",
-    "invitedBy": "{{inviter}} invited you to help care for \"{{circle}}\"",
-    "yourRole": "You will join as",
-    "forEmail": "Invite sent to {{email}}",
     "wrongAccount": "This invite is for {{inviteEmail}}, but you are logged in as {{userEmail}}. Log out and continue with the invited email.",
     "join": "Join circle",
     "openApp": "Open CareOS",
     "logoutAndContinue": "Log out and continue",
     "createAndJoin": "Create account & join",
-    "imNew": "I'm new — create account",
     "haveAccountLogin": "Log in & join",
     "registerHint": "Your email is taken from the invite.",
     "heading": "You've been invited",
-    "headingSecondary": "आपको निमंत्रण मिला है",
     "tabLink": "Paste link",
     "tabCode": "Enter code",
     "linkLabel": "Invite link",
@@ -334,9 +317,7 @@
   },
   "home": {
     "greeting": "Namaste, {{name}}",
-    "caringFor": "You are caring for",
     "switchPatient": "Switch patient",
-    "comingNext": "Today's medicines, work and notes will show here in the next update.",
     "noPatientTitle": "No patient added yet",
     "noPatientMessage": "Add the person you care for, or join your family using the invite link they sent you."
   },
@@ -346,13 +327,7 @@
     "tasks": "Tasks",
     "notes": "Notes",
     "more": "More",
-    "medicinesTitle": "Medicines / दवाइयाँ",
-    "tasksTitle": "Tasks / काम",
-    "notesTitle": "Notes / नोट्स",
-    "moreTitle": "More / और",
-    "medsSoon": "Today's medicine schedule, Given ✓ / Skipped, and refill warnings.",
-    "tasksSoon": "Today, upcoming and done tasks, with one-tap Mark done.",
-    "notesSoon": "Duty notes and handovers, with quick chips for food, sleep and mood."
+    "moreTitle": "More"
   },
   "today": {
     "pullToRefresh": "Pull down to refresh",
@@ -385,14 +360,14 @@
     "daysLeft_one": "{{name}} — only {{count}} day left",
     "daysLeft_other": "{{name}} — only {{count}} days left",
     "quick": {
-      "title": "Quick actions / तुरंत करें",
+      "title": "Quick actions",
       "giveMed": "Give Med",
       "addNote": "Add Note",
       "vitals": "BP / Sugar",
       "addTask": "Add Task"
     },
     "meds": {
-      "title": "Medicines today / दवाइयाँ",
+      "title": "Medicines today",
       "given": "{{given}} of {{total}} given",
       "nextDue": "Next due {{time}}",
       "none": "No medicines added yet.",
@@ -401,7 +376,7 @@
       "givenToast": "{{name}} marked as given ✓"
     },
     "tasks": {
-      "title": "Tasks today / आज के काम",
+      "title": "Tasks today",
       "done": "{{done}} of {{total}} done",
       "none": "No tasks for today.",
       "allDone": "All tasks done for today",
@@ -513,11 +488,11 @@
     "other": "Other"
   },
   "meds": {
-    "title": "Medicines / दवाइयाँ",
+    "title": "Medicines",
     "subtitle": "Today's schedule • Tap a medicine for details",
     "add": "Add",
     "addFirst": "Add first medicine",
-    "allTitle": "All medicines / सभी दवाइयाँ",
+    "allTitle": "All medicines",
     "viewAll": "View all medicines",
     "emptyTitle": "No medicines yet",
     "emptyMessage": "Add the medicines the doctor gave. You will see them here by time of day.",
@@ -551,7 +526,7 @@
     }
   },
   "medDetail": {
-    "title": "Medicine Detail / दवाई",
+    "title": "Medicine Detail",
     "readOnly": "Read-only view. Only caretaker or doctor can edit medicines.",
     "status": {
       "ACTIVE": "Active",
@@ -565,7 +540,7 @@
     "prescribedBy": "Prescribed by",
     "ongoing": "Ongoing",
     "anyTime": "No food rule",
-    "stock": "Stock remaining / स्टॉक",
+    "stock": "Stock remaining",
     "lowStock": "Low stock",
     "stockOk": "Enough",
     "stockLeft_one": "{{count}} left — ~{{days}} days",
@@ -584,7 +559,7 @@
     "days_other": "{{count}} days",
     "streak": "Perfect streak",
     "chartLabel": "Doses given each day for the last 7 days",
-    "history": "Dose history / खुराक रिकॉर्ड",
+    "history": "Dose history",
     "noHistory": "No doses recorded yet.",
     "given": "Given",
     "givenBy": "Given by {{name}}",
@@ -596,20 +571,20 @@
     "stopConfirm": "{{name}} will be removed from today's list for everyone. Past doses stay saved."
   },
   "addMed": {
-    "title": "Add medicine / नई दवाई",
-    "name": "Medicine name / दवाई का नाम",
+    "title": "Add medicine",
+    "name": "Medicine name",
     "namePlaceholder": "Example: Metformin",
     "nameRequired": "Please write the medicine name.",
     "dosage": "Strength",
     "dosageHint": "Written on the strip, e.g. 500mg or 5ml",
     "dosageRequired": "Please write the strength (e.g. 500mg).",
-    "form": "Type / प्रकार",
-    "when": "When to give / कब देनी है",
+    "form": "Type",
+    "when": "When to give",
     "slotsRequired": "Choose at least one time.",
     "howMuch": "How much each time",
     "less": "Less",
     "more": "More",
-    "food": "Food / खाना",
+    "food": "Food",
     "stock": "How many at home? (optional)",
     "stockHint": "We will warn you before it runs out.",
     "doctor": "Doctor name (optional)",
@@ -619,7 +594,7 @@
     "saveChanges": "Save changes"
   },
   "tasks": {
-    "title": "Tasks / काम",
+    "title": "Tasks",
     "add": "Add task",
     "tabs": {
       "today": "Today",
@@ -637,11 +612,11 @@
       "priorityTitle": "Priority"
     },
     "groups": {
-      "morning": "Morning / सुबह",
-      "afternoon": "Afternoon / दोपहर",
-      "evening": "Evening / शाम",
-      "night": "Night / रात",
-      "anytime": "Anytime / कभी भी"
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night",
+      "anytime": "Anytime"
     },
     "categories": {
       "MEDICATION": "Medicine",
@@ -677,20 +652,20 @@
     }
   },
   "taskForm": {
-    "addTitle": "Add Task / नया काम",
-    "detailTitle": "Task / काम",
-    "title": "Task title / काम का नाम",
+    "addTitle": "Add Task",
+    "detailTitle": "Task",
+    "title": "Task title",
     "titlePlaceholder": "Example: Evening walk in courtyard",
     "titleRequired": "Please write what needs to be done.",
-    "type": "Type / प्रकार",
-    "priority": "Priority / प्राथमिकता",
+    "type": "Type",
+    "priority": "Priority",
     "date": "Date",
     "exactTime": "Exact time",
     "noTime": "No exact time",
     "slot": "Or time slot",
-    "place": "Place (optional) / जगह",
+    "place": "Place (optional)",
     "placePlaceholder": "Example: Front courtyard",
-    "assign": "Assign to / किसे दें",
+    "assign": "Assign to",
     "save": "Save task",
     "saveChanges": "Save changes",
     "fixErrors": "Please fill the task title.",
@@ -710,23 +685,22 @@
     "deleteConfirm": "This task will be removed for everyone."
   },
   "more": {
-    "healthTrends": "Health Trends / रिपोर्ट",
-    "doctorsBrief": "Doctor's Brief / डॉक्टर रिपोर्ट",
-    "language": "Language / भाषा",
+    "healthTrends": "Health Trends",
+    "doctorsBrief": "Doctor's Brief",
     "textSize": "Text size",
     "textNormal": "Normal",
     "textLarge": "Large",
-    "readAloud": "Read aloud / बोलकर सुनाएँ",
+    "readAloud": "Read aloud",
     "readAloudHelp": "The phone will read medicines and notes out loud.",
     "family": "Family & Caretakers",
     "manage": "Manage",
     "viewAll": "View all",
     "andMore_one": "+ {{count}} more person",
     "andMore_other": "+ {{count}} more people",
-    "documents": "Documents / कागज़ात",
+    "documents": "Documents",
     "emergency": "Emergency documents",
     "profile": "My profile",
-    "help": "Help / सहायता",
+    "help": "Help",
     "healthAlerts": "Health alerts",
     "on": "On",
     "off": "Off",
@@ -743,9 +717,9 @@
     "themeHelp": "Auto follows your phone. Dark is easier on the eyes at night."
   },
   "notes": {
-    "title": "Duty Notes / नोट्स",
+    "title": "Duty Notes",
     "add": "Add note",
-    "addTitle": "Add Note / नया नोट",
+    "addTitle": "Add Note",
     "save": "Save note",
     "readOnly": "You can read notes, but not add them.",
     "summary": {
@@ -809,9 +783,9 @@
       "food": "Food",
       "mood": "Mood",
       "toilet": "Toilet",
-      "foodLabel": "Food / खाना",
-      "moodLabel": "Mood / मन",
-      "toiletLabel": "Toilet / पेट"
+      "foodLabel": "Food",
+      "moodLabel": "Mood",
+      "toiletLabel": "Toilet"
     },
     "appetite": {
       "poor": "Poor",
@@ -901,7 +875,7 @@
       "weight": "kg"
     },
     "outOfRange": "This number looks wrong. Please check it.",
-    "recordTitle": "Record Reading / जांच",
+    "recordTitle": "Record Reading",
     "trendsLink": "Trends →",
     "trendsShort": "TRENDS",
     "readOnly": "You can see readings, but not add them.",
@@ -938,7 +912,7 @@
       "criticalLow": "Critical — {{name}} too low",
       "criticalTip": "Let {{name}} rest 10 min and check again. If it stays like this, call the doctor."
     },
-    "symptomsTitle": "Any symptoms? / कोई तकलीफ़?",
+    "symptomsTitle": "Any symptoms?",
     "symptoms": {
       "DIZZINESS": "Dizziness",
       "PAIN": "Pain",
@@ -977,7 +951,7 @@
       "low": "Low",
       "critical": "Critical"
     },
-    "trendsTitle": "Health Trends / रिपोर्ट",
+    "trendsTitle": "Health Trends",
     "briefLink": "Doctor brief",
     "empty": {
       "title": "No readings yet",
@@ -1004,7 +978,7 @@
     "touchChart": "Touch the chart to see each reading."
   },
   "brief": {
-    "title": "Doctor's Brief / डॉक्टर रिपोर्ट",
+    "title": "Doctor's Brief",
     "share": "Share summary",
     "window": "LAST {{days}} DAYS • FOR THE DOCTOR",
     "conditions": "Illnesses: {{list}}",
@@ -1029,7 +1003,7 @@
     "doses": "{{taken}} taken, {{skipped}} skipped, {{missed}} missed"
   },
   "docs": {
-    "title": "Documents / कागज़ात",
+    "title": "Documents",
     "emergency": "Emergency",
     "takePhoto": "Take photo",
     "chooseFile": "Choose file",
@@ -1104,7 +1078,7 @@
       "CARETAKERS_ONLY": "Only the main caretakers can see it.",
       "PERSONAL": "Only you can see it."
     },
-    "addTitle": "Save Document / कागज़ जोड़ें",
+    "addTitle": "Save Document",
     "editTitle": "Edit Document",
     "notFound": "This document could not be found.",
     "whatType": "What is this document?",
@@ -1124,7 +1098,7 @@
     "save": "Save document"
   },
   "emergency": {
-    "title": "Emergency / आपातकालीन",
+    "title": "Emergency",
     "showAt": "Show at hospital reception",
     "age": "Age {{age}}",
     "known": "Known: {{list}}",
@@ -1181,7 +1155,7 @@
     "overBy": "{{name}} closed it at {{time}}."
   },
   "members": {
-    "title": "Family / परिवार",
+    "title": "Family",
     "subtitle": "Everyone looking after {{name}}.",
     "you": "{{name}} (You)",
     "unknown": "Member",
@@ -1239,10 +1213,10 @@
     "lastActive": "Last opened: {{when}}"
   },
   "profile": {
-    "title": "Profile / प्रोफ़ाइल",
+    "title": "Profile",
     "caringFor": "Caring for {{name}}",
-    "name": "Full name / पूरा नाम",
-    "phone": "Phone number / फ़ोन",
+    "name": "Full name",
+    "phone": "Phone number",
     "noPhone": "Not added",
     "email": "Email",
     "save": "Save changes",
@@ -1260,7 +1234,7 @@
     }
   },
   "help": {
-    "title": "Help / सहायता",
+    "title": "Help",
     "intro": "Tap a question to see the answer.",
     "version": "CareOS version {{version}}",
     "q": {
@@ -1341,8 +1315,15 @@
     "notGiven": "Not given yet",
     "noMedicines": "No medicines here."
   },
-  "editPatient": {
+  "patientDetails": {
     "title": "Patient details",
+    "edit": "Edit details",
+    "editTitle": "Edit patient details",
+    "see": "See patient details",
+    "age": "Age",
+    "notAdded": "Not added yet"
+  },
+  "editPatient": {
     "sectionPatient": "About the patient",
     "sectionHealth": "Health",
     "sectionContact": "Emergency contact",
@@ -1530,7 +1511,7 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
       },
       "why": {
         "title": "Why we save it",
@@ -1636,7 +1617,7 @@
     "logIn": "Log in to CareOS to see this"
   },
   "summary": {
-    "title": "Care summary / देखभाल सारांश",
+    "title": "Care summary",
     "intro": "Choose what to include. Useful for a hospital, a new helper or a relative.",
     "pickOne": "Choose at least one part above",
     "asPdf": "PDF",
@@ -1660,7 +1641,7 @@
     }
   },
   "search": {
-    "title": "Search / खोजें",
+    "title": "Search",
     "label": "What are you looking for?",
     "placeholder": "Medicine, note or paper",
     "clear": "Clear",

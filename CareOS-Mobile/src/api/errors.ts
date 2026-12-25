@@ -97,6 +97,11 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   SMS_SEND_FAILED: 'errors.smsNotSent',
   INVITATION_PHONE_MISMATCH: 'errors.invitePhoneMismatch',
   PHONE_LOGIN_REQUIRED: 'errors.invitePhoneMismatch',
+  GOOGLE_NOT_CONFIGURED: 'google.failed',
+  GOOGLE_RETURN_NOT_ALLOWED: 'google.failed',
+  GOOGLE_LOGIN_EXPIRED: 'google.expired',
+  GOOGLE_EMAIL_IN_USE: 'google.emailInUse',
+  GOOGLE_ACCOUNT_WRONG: 'google.wrongAccount',
   EMAIL_NOT_CONFIGURED: 'errors.emailNotSent',
   EMAIL_SEND_FAILED: 'errors.emailNotSent',
 };

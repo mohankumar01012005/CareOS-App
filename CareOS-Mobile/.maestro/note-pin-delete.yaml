@@ -14,7 +14,7 @@ tags: [notes]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Notes"
 - extendedWaitUntil:
-    visible: "Duty Notes / .*"
+    visible: "Duty Notes"
     timeout: 20000
 # Newest first: dinner above the walk.
 - scrollUntilVisible:
@@ -71,7 +71,7 @@ tags: [notes]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Notes"
 - extendedWaitUntil:
-    visible: "Duty Notes / .*"
+    visible: "Duty Notes"
     timeout: 20000
 - scrollUntilVisible:
     element: "Pinned, .*Went for a short morning walk.*"

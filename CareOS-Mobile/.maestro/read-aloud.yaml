@@ -30,14 +30,14 @@ tags: [more, medicines]
 # Off in More: no Listen button anywhere.
 - tapOn: "More"
 - scrollUntilVisible:
-    element: "Read aloud / बोलकर सुनाएँ"
+    element: "Read aloud"
     centerElement: true
 - tapOn:
     text: "Off"
-    below: "Read aloud / बोलकर सुनाएँ"
+    below: "Read aloud"
 - assertVisible:
     text: "Off"
-    below: "Read aloud / बोलकर सुनाएँ"
+    below: "Read aloud"
     selected: true
 - tapOn: "Medicines"
 - extendedWaitUntil:
@@ -52,11 +52,11 @@ tags: [more, medicines]
 # On again: the button is back.
 - tapOn: "More"
 - scrollUntilVisible:
-    element: "Read aloud / बोलकर सुनाएँ"
+    element: "Read aloud"
     centerElement: true
 - tapOn:
     text: "On"
-    below: "Read aloud / बोलकर सुनाएँ"
+    below: "Read aloud"
 - tapOn: "Medicines"
 - extendedWaitUntil:
     visible: "Listen"

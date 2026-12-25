@@ -5,7 +5,9 @@ tags: [auth]
 - runFlow: subflows/open-app.yaml
 - tapOn: "Log in"
 # Nothing typed: both boxes say what is missing.
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - assertVisible: "Please enter your email"
 - assertVisible: "Please enter your password"
 # Email without @.
@@ -13,7 +15,9 @@ tags: [auth]
 - inputText: "asha.e2e.test"
 - tapOn: "Enter password"
 - inputText: "Test1234"
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - assertVisible: "This email does not look right.*"
 # Right email, wrong password: friendly message from the server.
 - tapOn: "asha.e2e.test"
@@ -22,7 +26,9 @@ tags: [auth]
 - tapOn: "Enter password|•+"
 - eraseText: 30
 - inputText: "Wrong1234"
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - extendedWaitUntil:
     visible: "Email or password is wrong.*"
     timeout: 20000
@@ -30,7 +36,9 @@ tags: [auth]
 - tapOn: "Enter password|•+"
 - eraseText: 30
 - inputText: "Test1234"
-- tapOn: "Log in"
+- tapOn:
+    text: "Log in"
+    below: "Password"
 - extendedWaitUntil:
     visible: "Medicines today.*"
     timeout: 60000

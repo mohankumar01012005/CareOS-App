@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Platform, View } from 'react-native';
 
 import { Avatar } from '@/components/home/TodayCards';
+import { LanguageSetting } from '@/components/language/LanguageSetting';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, AppVersion, Button, Icon, type IconName } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
@@ -12,7 +13,6 @@ import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
 import { useMyEntries } from '@/features/outbox/store';
-import { LANGUAGES, type LanguageCode } from '@/i18n';
 import { useSessionStore } from '@/store/session-store';
 import { useSettingsStore, type TextSize, type ThemeChoice } from '@/store/settings-store';
 
@@ -21,10 +21,9 @@ const MEMBER_PREVIEW = 3;
 /** More tab: language, text size, family, documents, reports, profile, help, log out (kit screen 13). */
 export default function MoreTab() {
   const styles = useStyles();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
-  const setLanguage = useSettingsStore((s) => s.setLanguage);
   const textSize = useSettingsStore((s) => s.textSize);
   const setTextSize = useSettingsStore((s) => s.setTextSize);
   const theme = useSettingsStore((s) => s.theme);
@@ -80,15 +79,9 @@ export default function MoreTab() {
         {t('tabs.moreTitle')}
       </AppText>
 
-      {/* Language + text size + read aloud */}
+      {/* Language + text size + light or dark + read aloud */}
       <Appear style={[styles.card, styles.padded]}>
-        <SettingHead icon="language" label={t('more.language')} />
-        <Segmented
-          value={i18n.language}
-          options={LANGUAGES.map((l) => ({ value: l.code, label: l.nativeName }))}
-          onChange={(code) => setLanguage(code as LanguageCode)}
-          label={t('more.language')}
-        />
+        <LanguageSetting />
         <View style={styles.sep} />
         <SettingHead icon="textSize" label={t('more.textSize')} />
         <Segmented
@@ -192,7 +185,7 @@ export default function MoreTab() {
       {/* Me & patients */}
       <Appear style={[styles.card, styles.list]}>
         <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} />
-        {can.editPatient ? <Row icon="edit" label={t('more.patientDetails')} onPress={go('/circle/edit')} divider /> : null}
+        {can.editPatient ? <Row icon="heart" label={t('more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
         <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
         {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
         <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
@@ -221,7 +214,7 @@ function SettingHead({ icon, label }: { icon: IconName; label: string }) {
   );
 }
 
-/** Two big side-by-side choices (kit language toggle). */
+/** Two big side-by-side choices (kit toggle). */
 function Segmented({
   value,
   options,

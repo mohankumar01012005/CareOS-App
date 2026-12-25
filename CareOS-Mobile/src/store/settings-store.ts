@@ -18,7 +18,7 @@ export type ThemeChoice = 'auto' | 'light' | 'dark';
 const applyTheme = (theme: ThemeChoice) => Appearance.setColorScheme(theme === 'auto' ? 'unspecified' : theme);
 
 type SettingsState = {
-  /** null until the user picks a language on first launch. */
+  /** null = never chosen: English. Chosen on the landing page. */
   language: LanguageCode | null;
   setLanguage: (language: LanguageCode) => void;
   textSize: TextSize;

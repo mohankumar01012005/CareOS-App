@@ -90,9 +90,9 @@ export default function RootLayout() {
               }}>
               {/* Open to everyone */}
               <Stack.Screen name="index" options={fade} />
-              <Stack.Screen name="language" options={fade} />
               <Stack.Screen name="intro" options={fade} />
               <Stack.Screen name="terms" />
+              <Stack.Screen name="google-login" options={fade} />
               <Stack.Screen name="invite/index" options={logIn} />
               <Stack.Screen name="invite/[token]" options={logIn} />
 
@@ -129,6 +129,7 @@ export default function RootLayout() {
                 <Stack.Screen name="documents/add" options={form} />
                 <Stack.Screen name="documents/emergency" />
                 <Stack.Screen name="circle/members" />
+                <Stack.Screen name="circle/patient" />
                 <Stack.Screen name="circle/edit" options={form} />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="waiting" />

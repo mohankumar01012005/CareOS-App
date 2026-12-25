@@ -23,7 +23,7 @@ const SLIDES: Slide[] = [
 
 const DOT_FADE: CSSTransitionProperties<ViewStyle> = { transitionProperty: ['width', 'backgroundColor'], transitionDuration: Motion.appear };
 
-/** 3 simple welcome slides after choosing the language (fresh install only). Skippable. */
+/** 3 simple welcome slides (fresh install only). Skippable. */
 export default function IntroScreen() {
   const styles = useStyles();
   const { t } = useTranslation();

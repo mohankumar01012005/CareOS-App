@@ -1,5 +1,5 @@
 /**
- * Hindi review sheet.
+ * Review sheet for one language: Hindi, or te / ta / kn as the last word (`… export te` → ../docs/telugu-review.csv).
  *
  *   node scripts/hindi-review.js export   → writes ../docs/hindi-review.csv (English + current Hindi)
  *   node scripts/hindi-review.js import   → reads that CSV back; every row with "Better Hindi" filled in
@@ -13,10 +13,14 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const EN = path.join(ROOT, 'src/i18n/locales/en.json');
-const HI = path.join(ROOT, 'src/i18n/locales/hi.json');
-const CSV = path.join(ROOT, '../docs/hindi-review.csv');
+const NAMES = { hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada' };
+const CODE = process.argv[3] ?? 'hi';
+const NAME = NAMES[CODE];
+if (!NAME) throw new Error(`Unknown language "${CODE}". Use one of: ${Object.keys(NAMES).join(', ')}`);
+const HI = path.join(ROOT, `src/i18n/locales/${CODE}.json`);
+const CSV = path.join(ROOT, `../docs/${NAME.toLowerCase()}-review.csv`);
 
-const HEADER = ['#', 'Screen / area', 'Key (do not change)', 'English', 'Hindi now', 'OK? (yes / no)', 'Better Hindi (if no)', 'Notes'];
+const HEADER = ['#', 'Screen / area', 'Key (do not change)', 'English', `${NAME} now`, 'OK? (yes / no)', `Better ${NAME} (if no)`, 'Notes'];
 
 function flatten(obj, prefix = '', out = {}) {
   for (const [k, v] of Object.entries(obj)) {

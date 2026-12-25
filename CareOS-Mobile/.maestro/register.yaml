@@ -22,7 +22,9 @@ tags: [auth, legal]
     centerElement: true
 - scrollUntilVisible:
     element: "Already have an account.*"
-- tapOn: "Create account"
+- tapOn:
+    text: "Create account"
+    below: "I agree to the Terms & Privacy Policy"
 - scrollUntilVisible:
     element: "Please agree to continue."
     direction: UP
@@ -30,7 +32,9 @@ tags: [auth, legal]
 - assertNotVisible: "Please agree to continue."
 - scrollUntilVisible:
     element: "Already have an account.*"
-- tapOn: "Create account"
+- tapOn:
+    text: "Create account"
+    below: "I agree to the Terms & Privacy Policy"
 - extendedWaitUntil:
     visible: "No patient added yet"
     timeout: 60000
