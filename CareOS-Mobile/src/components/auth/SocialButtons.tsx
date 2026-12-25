@@ -1,22 +1,37 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { AppText, OrDivider } from '@/components/ui';
+import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { AppText, Notice, OrDivider } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { LogoColors, Radius, Spacing } from '@/constants/theme';
-import { makeStyles } from '@/hooks/use-theme';
+import { openGoogle } from '@/features/auth/google';
+import { makeStyles, useColors } from '@/hooks/use-theme';
 
 const NAMES = ['Facebook', 'Google', 'Apple'] as const;
 type Name = (typeof NAMES)[number];
 
-/** "or" + Facebook, Google, Apple. Only for show for now: a tap says that it is coming. */
+/** This server has no Google login (yet). Older servers do not know the address at all. */
+const notReady = (error: unknown) => error instanceof ApiError && (error.code === 'GOOGLE_NOT_CONFIGURED' || error.status === 404);
+
+/** "or" + Facebook, Google, Apple. Google logs in; the other two only say that they are coming. */
 export function SocialButtons() {
   const styles = useStyles();
   const { t } = useTranslation();
+  const colors = useColors();
+  const google = useMutation({ mutationFn: () => openGoogle('login') });
   const [asked, setAsked] = useState<Name | null>(null);
+  const press = (name: Name) => {
+    const real = name === 'Google' && Platform.OS !== 'web';
+    setAsked(real ? null : name);
+    if (real) google.mutate();
+  };
+  const soon = asked ?? (notReady(google.error) ? 'Google' : null);
+
   return (
     <View style={styles.box}>
       <OrDivider label={t('common.or')} />
@@ -24,18 +39,20 @@ export function SocialButtons() {
         {NAMES.map((name) => (
           <Pressable
             key={name}
-            onPress={() => setAsked(name)}
+            onPress={() => press(name)}
+            disabled={google.isPending}
             accessibilityRole="button"
             accessibilityLabel={t('auth.socialWith', { name })}
             style={styles.button}>
-            <Logo name={name} />
+            {name === 'Google' && google.isPending ? <ActivityIndicator color={colors.primary} /> : <Logo name={name} />}
           </Pressable>
         ))}
       </View>
-      {asked ? (
-        <Appear key={asked} from={-4} delay={0} accessibilityLiveRegion="polite">
+      {google.error && !soon ? <Notice tone="danger" message={t(getErrorMessageKey(google.error))} /> : null}
+      {soon ? (
+        <Appear key={soon} from={-4} delay={0} accessibilityLiveRegion="polite">
           <AppText variant="small" color="textSecondary" align="center">
-            {t('auth.socialSoon', { name: asked })}
+            {t('auth.socialSoon', { name: soon })}
           </AppText>
         </Appear>
       ) : null}
@@ -44,6 +61,7 @@ export function SocialButtons() {
 }
 
 function Logo({ name }: { name: Name }) {
+  const colors = useColors();
   if (name === 'Google') {
     return (
       <Svg width={24} height={24} viewBox="0 0 24 24">
@@ -60,7 +78,7 @@ function Logo({ name }: { name: Name }) {
     </Svg>
   ) : (
     <Svg width={26} height={26} viewBox="0 0 24 24">
-      <Path fill={LogoColors.apple} d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+      <Path fill={colors.text} d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
     </Svg>
   );
 }
@@ -81,6 +99,6 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    boxShadow: '0 4px 14px rgba(35, 39, 74, 0.09)',
+    boxShadow: '0 4px 14px rgba(31, 42, 46, 0.09)',
   },
 }));

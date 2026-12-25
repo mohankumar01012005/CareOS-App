@@ -147,7 +147,7 @@ export function summaryHtml(t: TFunction, r: CareRecipient, sections: SummarySec
   return `<!DOCTYPE html><html><head><meta charset="utf-8" />
 <style>
   @page { size: A4; margin: 16mm; }
-  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif; color: #1F2A2E; font-size: 14px; line-height: 1.5; }
+  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; color: #1F2A2E; font-size: 14px; line-height: 1.5; }
   .top { border-bottom: 3px solid #0F6B5C; padding-bottom: 10px; }
   .brand { color: #0F6B5C; font-weight: 700; font-size: 12px; }
   h1 { margin: 4px 0 2px; font-size: 26px; }

@@ -83,7 +83,7 @@ tags: [tasks]
 # Edit a task: new title and priority, saved for everyone.
 - tapOn: "Doctor checkup"
 - extendedWaitUntil:
-    visible: "Task / काम"
+    visible: "Task"
     timeout: 20000
 - assertVisible: "Not done yet"
 - tapOn: "Doctor checkup"
@@ -142,7 +142,7 @@ tags: [tasks]
 # Inside the task: Mark done, then Not done.
 - tapOn: "Give lunch"
 - extendedWaitUntil:
-    visible: "Task / काम"
+    visible: "Task"
     timeout: 20000
 - assertVisible: "Not done yet"
 - tapOn: "Mark done"

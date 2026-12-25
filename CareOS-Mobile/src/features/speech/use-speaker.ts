@@ -2,8 +2,8 @@ import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Indian voices: Hindi or Indian English, read a little slower than normal. */
-const VOICE_LANG: Record<string, string> = { hi: 'hi-IN', en: 'en-IN' };
+/** Indian voices, read a little slower than normal. */
+const VOICE_LANG: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ta: 'ta-IN', kn: 'kn-IN' };
 
 /**
  * Reads text aloud with the phone's own text-to-speech (works offline, no download).

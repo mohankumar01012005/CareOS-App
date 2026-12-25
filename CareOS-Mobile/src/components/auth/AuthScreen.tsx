@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { Children, use, useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,8 +20,8 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { TopIsTaken } from '@/components/ui/SafeArea';
 import { EASE_OUT } from '@/constants/motion';
-import { AuthColors, AuthPanel, MaxContentWidth, Spacing, TouchTarget } from '@/constants/theme';
-import { makeStyles, OwnColors } from '@/hooks/use-theme';
+import { MaxContentWidth, Spacing, TouchTarget } from '@/constants/theme';
+import { makeStyles, SoftLook, useColors } from '@/hooks/use-theme';
 
 import { startsCovered } from './cover';
 import { panelShape } from './panel-shape';
@@ -49,21 +48,21 @@ type Props = {
 
 const RISE_MS = 850;
 const DROP_MS = 480;
-/** The apricot edge follows a moment after the panel. */
+/** The darker edge follows a moment after the panel. */
 const LAG_MS = 70;
 
-/** Log in, Create account, Join with invite…: full screen, own light colours, curved panel on top. */
+/** Log in, Create account, Join with invite…: full screen, curved panel on top. */
 export function AuthScreen(props: Props) {
   return (
-    <OwnColors value={AuthColors}>
-      <StatusBar style="dark" />
+    <SoftLook value>
       <Page {...props} />
-    </OwnColors>
+    </SoftLook>
   );
 }
 
 function Page({ ref, title, subtitle, children, bottom, footer, onBack, compact = false }: Props) {
   const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -153,8 +152,8 @@ function Page({ ref, title, subtitle, children, bottom, footer, onBack, compact 
 
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.md }]}>{footer}</View> : null}
 
-      <Panel cover={back} scroll={scroll} shape={shape} width={width} height={height} color={AuthPanel.back} lower={9} />
-      <Panel cover={front} scroll={scroll} shape={shape} width={width} height={height} color={AuthPanel.front} />
+      <Panel cover={back} scroll={scroll} shape={shape} width={width} height={height} color={colors.panelEdge} lower={9} />
+      <Panel cover={front} scroll={scroll} shape={shape} width={width} height={height} color={colors.panel} />
 
       <Animated.View style={[styles.head, { paddingTop: top + Spacing.xs }, head]} pointerEvents="box-none">
         <View onLayout={(e) => setTextBottom(Math.ceil(e.nativeEvent.layout.y + e.nativeEvent.layout.height))} pointerEvents="box-none">
@@ -250,7 +249,7 @@ const useStyles = makeStyles((colors) => ({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: AuthPanel.front,
+    backgroundColor: colors.panel,
   },
   back: {
     width: TouchTarget.min,

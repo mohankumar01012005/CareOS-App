@@ -64,8 +64,8 @@ export function PillButton({ title, icon, loading, disabled, ...rest }: Props) {
         <Animated.View style={[styles.shape, shape]} />
       </View>
       <Animated.View style={[styles.label, label]}>
-        {icon ? <Icon name={icon} size={20} color="onAccent" /> : null}
-        <AppText variant="label" color="onAccent" align="center" style={styles.text}>
+        {icon ? <Icon name={icon} size={20} color="onPrimary" /> : null}
+        <AppText variant="label" color="onPrimary" align="center" style={styles.text}>
           {title}
         </AppText>
       </Animated.View>
@@ -95,7 +95,7 @@ const useStyles = makeStyles((colors) => ({
   shape: {
     height: '100%',
     borderRadius: Radius.pill,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.primary,
   },
   label: {
     flexDirection: 'row',
@@ -113,6 +113,6 @@ const useStyles = makeStyles((colors) => ({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: colors.onAccent,
+    backgroundColor: colors.onPrimary,
   },
 }));

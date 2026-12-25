@@ -47,7 +47,7 @@ onFlowComplete:
 # An urgent note: the app says that nobody has been told yet.
 - tapOn: "Notes"
 - tapOn: "Add note"
-- assertVisible: "Add Note / .*"
+- assertVisible: "Add Note"
 - tapOn: "Urgent"
 - scrollUntilVisible:
     element: "e.g., Ate half bowl of khichdi and rested well."

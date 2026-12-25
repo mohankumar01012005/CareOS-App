@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -78,8 +79,8 @@ function CardMessage({ loading, error, text }: { loading?: boolean; error?: bool
 // Patient summary
 // ---------------------------------------------------------------------------
 
-/** `onChangePhoto`: given only to people who may change the patient's photo; the photo then opens it. */
-export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummary; onChangePhoto?: () => void }) {
+/** The patient, in short. A tap opens everything that is saved about them. */
+export function PatientSummary({ circle }: { circle: CircleSummary }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const r = circle.careRecipient;
@@ -91,22 +92,13 @@ export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummar
   ].filter(Boolean);
 
   return (
-    <Appear style={[styles.card, styles.patientRow]} accessibilityLabel={[name, ...facts].join(', ')}>
-      {onChangePhoto ? (
-        <Pressable
-          onPress={onChangePhoto}
-          accessibilityRole="button"
-          accessibilityLabel={t(r?.profilePhoto ? 'patientPhoto.change' : 'patientPhoto.add')}
-          hitSlop={8}
-          style={({ pressed }) => pressed && styles.photoPressed}>
-          <Avatar name={name} photo={r?.profilePhoto} size={64} />
-          <View style={styles.photoBadge}>
-            <Icon name="camera" size={16} color="onPrimary" />
-          </View>
-        </Pressable>
-      ) : (
-        <Avatar name={name} photo={r?.profilePhoto} size={64} />
-      )}
+    <Pressable
+      appear
+      onPress={() => router.push('/circle/patient')}
+      accessibilityRole="button"
+      accessibilityLabel={[name, ...facts, t('patientDetails.see')].join(', ')}
+      style={({ pressed }) => [styles.card, styles.patientRow, pressed && styles.pressed]}>
+      <Avatar name={name} photo={r?.profilePhoto} size={64} />
       <View style={styles.flex}>
         <AppText variant="heading">{name}</AppText>
         {facts.length ? (
@@ -119,7 +111,8 @@ export function PatientSummary({ circle, onChangePhoto }: { circle: CircleSummar
           <Pill tone="primary" icon={ROLE_ICONS[circle.role]} label={t(`roles.${circle.role}`)} />
         </View>
       </View>
-    </Appear>
+      <Icon name="chevronRight" size={24} color="textSecondary" />
+    </Pressable>
   );
 }
 
@@ -493,22 +486,6 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  photoPressed: {
-    opacity: 0.7,
-  },
-  photoBadge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   patientRow: {
     flexDirection: 'row',

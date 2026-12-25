@@ -2,9 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
-import { deleteAccount, updateProfile, type HandOverCircle } from '@/api/auth.api';
+import { updateProfile, type HandOverCircle } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { unlinkPhone } from '@/api/phone.api';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
@@ -16,9 +16,10 @@ import { ROLE_ICONS } from '@/constants/roles';
 import { Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone, showMobile } from '@/features/auth/schemas';
+import { openGoogle } from '@/features/auth/google';
+import { useDeleteAccount } from '@/features/auth/use-delete-account';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { useOutbox } from '@/features/outbox/store';
 import { useSessionStore } from '@/store/session-store';
 
 // Same rule as Create account.
@@ -153,7 +154,7 @@ export default function ProfileScreen() {
                 onPress={() => setLinkOpen(true)}
               />
             ) : null}
-            {user?.loginPhone && user.hasPassword !== false ? (
+            {user?.loginPhone && (user.hasPassword !== false || user.googleLogin) ? (
               <Button title={t('phoneLogin.turnOff')} variant="ghost" loading={unlink.isPending} onPress={() => unlink.mutate()} />
             ) : null}
           </View>
@@ -190,27 +191,18 @@ export default function ProfileScreen() {
   );
 }
 
-/** Explains what happens, asks for the password (or an SMS code when there is none), and handles "hand over first". */
+/** Explains what happens, asks for the password (or an SMS code or Google when there is none), and handles "hand over first". */
 function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const signOut = useSessionStore((s) => s.signOut);
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
   const user = useSessionStore((s) => s.user);
   const codePhone = user?.hasPassword === false ? user.loginPhone : null;
+  const byGoogle = user?.hasPassword === false && !codePhone && !!user.googleLogin;
   const [password, setPassword] = useState('');
 
-  const remove = useMutation({
-    mutationFn: deleteAccount,
-    onSuccess: () => {
-      // The server already removed this phone's logins and push; just clear the phone.
-      useOutbox.getState().removeUser(useSessionStore.getState().user?.id ?? '');
-      void signOut({ callServer: false }).then(() => router.replace('/'));
-      const message = t('account.deleted');
-      if (Platform.OS === 'web') globalThis.alert?.(message);
-      else Alert.alert(t('account.deletedTitle'), message);
-    },
-  });
+  const { remove, confirm } = useDeleteAccount();
+  const google = useMutation({ mutationFn: () => openGoogle('delete'), onSuccess: onClose });
 
   const handOver =
     remove.error instanceof ApiError && remove.error.code === 'HAND_OVER_FIRST'
@@ -227,18 +219,6 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
     setActiveCircle(circleId);
     close();
     router.push('/circle/members');
-  };
-
-  const confirm = (proof: { password: string } | { code: string }) => {
-    const run = () => remove.mutate(proof);
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('account.confirmMessage'))) run();
-      return;
-    }
-    Alert.alert(t('account.confirmTitle'), t('account.confirmMessage'), [
-      { text: t('common.back'), style: 'cancel' },
-      { text: t('account.deleteForever'), style: 'destructive', onPress: run },
-    ]);
   };
 
   return (
@@ -281,7 +261,18 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
               onReset={remove.reset}
             />
           ) : null}
-          {codePhone ? null : (
+          {byGoogle ? (
+            <>
+              <AppText>{t('google.deleteIntro')}</AppText>
+              {google.error ? <Notice tone="danger" message={t(getErrorMessageKey(google.error))} /> : null}
+              <Button
+                title={t('auth.socialWith', { name: 'Google' })}
+                loading={google.isPending}
+                onPress={() => google.mutate()}
+              />
+            </>
+          ) : null}
+          {codePhone || byGoogle ? null : (
             <>
               <PasswordInput
                 label={t('account.passwordLabel')}

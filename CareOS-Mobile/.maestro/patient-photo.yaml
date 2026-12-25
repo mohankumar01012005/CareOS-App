@@ -13,7 +13,11 @@ tags: [more]
 - extendedWaitUntil:
     visible: "Medicines today.*"
     timeout: 60000
-# The patient's photo on Home has a camera badge for the main caretaker.
+# The patient card on Home opens the details; the main caretaker changes the photo there.
+- tapOn: ".*See patient details"
+- extendedWaitUntil:
+    visible: "Edit details"
+    timeout: 20000
 - tapOn: "Add patient's photo"
 - assertVisible: "Everyone in the family will see it."
 - tapOn: "Gallery"
@@ -27,7 +31,8 @@ tags: [more]
     timeout: 30000
 - tapOn: "OK"
 - assertVisible: "Change patient's photo"
-- takeScreenshot: patient-photo-home
+- takeScreenshot: patient-photo-details
+- tapOn: "Back"
 - runScript: subflows/check-patient-photo.js
 - runFlow: subflows/logout.yaml
 # The patient changes it from Simple Mode, then removes it.

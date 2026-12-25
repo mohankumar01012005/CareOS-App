@@ -8,7 +8,7 @@ import { AppText, Icon, type IconName } from '@/components/ui';
 import { Glass, type GlassTarget } from '@/components/ui/Glass';
 import { Pressable } from '@/components/ui/Pressable';
 import { EASE_OUT, Motion } from '@/constants/motion';
-import { MaxContentWidth, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 
 import { tabSlots } from './tab-slots';
@@ -118,7 +118,7 @@ function Tab({ name, label, focused, onPress, x, width, iconRoom }: TabProps) {
         <Icon name={TAB_ICONS[name] ?? 'home'} size={ICON} color={focused ? 'onGlassMark' : 'text'} />
         {focused ? (
           <Animated.View style={[styles.label, fade]}>
-            <AppText variant="labelMd" color="onGlassMark" numberOfLines={1} maxFontSizeMultiplier={roomy ? 1.1 : 1} style={roomy ? undefined : styles.smallLabel}>
+            <AppText variant={roomy ? 'labelMd' : 'labelSm'} color="onGlassMark" numberOfLines={1} maxFontSizeMultiplier={roomy ? 1.1 : 1}>
               {label}
             </AppText>
           </Animated.View>
@@ -191,7 +191,6 @@ const useStyles = makeStyles((colors) => ({
     gap: 6,
     borderRadius: Radius.pill,
   },
-  smallLabel: Typography.labelSm,
   label: {
     flex: 1,
     paddingRight: Spacing.xs,

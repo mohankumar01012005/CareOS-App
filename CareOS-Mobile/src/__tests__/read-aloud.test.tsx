@@ -57,11 +57,11 @@ describe('Read aloud: the Listen button', () => {
     expect(speak.mock.calls[0][1]).toMatchObject({ language: 'en-IN', rate: 0.9 });
   });
 
-  it('uses the Hindi voice when the app is in Hindi', async () => {
-    await i18n.changeLanguage('hi');
+  it.each(['hi', 'te', 'ta', 'kn'])('uses the %s voice when the app is in that language', async (lng) => {
+    await i18n.changeLanguage(lng);
     const { getByLabelText } = await render(<SpeakButton text="सुबह की दवाइयाँ" />);
     await fireEvent.press(getByLabelText(i18n.t('speech.listen')));
-    expect(speak.mock.calls[0][1]).toMatchObject({ language: 'hi-IN' });
+    expect(speak.mock.calls[0][1]).toMatchObject({ language: `${lng}-IN` });
   });
 
   it('builds long text only when tapped', async () => {

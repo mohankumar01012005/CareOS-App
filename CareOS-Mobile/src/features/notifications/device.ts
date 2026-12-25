@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
+import { ApiError } from '@/api/errors';
 import { registerDevice, removeDevice } from '@/api/notifications.api';
 import type { LanguageCode } from '@/i18n';
 
@@ -119,7 +120,11 @@ export async function registerForPush(language: LanguageCode) {
   try {
     const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-    await registerDevice(token, language);
+    await registerDevice(token, language).catch((error) => {
+      // A server that does not know this language yet still sends its messages, in English.
+      if (language !== 'en' && error instanceof ApiError && error.status === 400) return registerDevice(token, 'en');
+      throw error;
+    });
     await AsyncStorage.setItem(PUSH_TOKEN_KEY, token);
   } catch (error) {
     if (__DEV__) console.log('[push] not registered:', error instanceof Error ? error.message : error);

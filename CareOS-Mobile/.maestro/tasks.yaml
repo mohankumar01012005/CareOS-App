@@ -12,7 +12,7 @@ tags: [tasks]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Tasks"
-- assertVisible: "Tasks / .*"
+- assertVisible: "Search tasks.*"
 # Search finds one task and hides the others.
 - tapOn: "Search tasks..."
 - inputText: "lunch"
@@ -35,7 +35,7 @@ tags: [tasks]
 - tapOn: "Today"
 # Add a task: empty title is refused first.
 - tapOn: "Add task"
-- assertVisible: "Add Task / .*"
+- assertVisible: "Add Task"
 - scrollUntilVisible:
     element: "Save task"
 - tapOn: "Save task"
@@ -55,13 +55,13 @@ tags: [tasks]
     element: "Save task"
 - tapOn: "Save task"
 - extendedWaitUntil:
-    visible: "Tasks / .*"
+    visible: "Search tasks.*"
     timeout: 20000
 - scrollUntilVisible:
     element: "Check sugar before dinner"
 # Open it and delete it (asks first).
 - tapOn: "Check sugar before dinner"
-- assertVisible: "Task / .*"
+- assertVisible: "Task"
 - scrollUntilVisible:
     element: "Delete task"
 - tapOn: "Delete task"

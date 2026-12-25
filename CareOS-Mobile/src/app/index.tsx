@@ -7,11 +7,7 @@ import { useSettingsStore } from '@/store/settings-store';
 export default function Index() {
   const status = useSessionStore((s) => s.status);
   const pendingInvite = useSessionStore((s) => s.pendingInviteToken);
-  const language = useSettingsStore((s) => s.language);
   const seenIntro = useSettingsStore((s) => s.seenIntro);
-
-  // Fresh install: choose language first, then the 3 welcome slides.
-  if (!language) return <Redirect href="/language" />;
 
   // An invite link opened before logging in is finished first.
   if (pendingInvite) return <Redirect href={{ pathname: '/invite/[token]', params: { token: pendingInvite } }} />;

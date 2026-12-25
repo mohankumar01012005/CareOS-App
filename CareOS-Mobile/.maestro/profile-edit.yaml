@@ -17,7 +17,7 @@ tags: [more]
     element: "My profile"
 - tapOn: "My profile"
 - extendedWaitUntil:
-    visible: "Profile / प्रोफ़ाइल"
+    visible: "Profile"
     timeout: 20000
 - assertVisible: "Meena Kumari"
 - assertVisible: "Not added"
@@ -37,7 +37,7 @@ tags: [more]
 - tapOn: "Save changes"
 - assertVisible: "Please enter your name (at least 2 letters)"
 - tapOn:
-    below: "Full name / पूरा नाम"
+    below: "Full name"
     index: 0
 - inputText: "Meena Devi"
 - hideKeyboard
@@ -72,7 +72,7 @@ tags: [more]
     element: "My profile"
 - tapOn: "My profile"
 - extendedWaitUntil:
-    visible: "Profile / प्रोफ़ाइल"
+    visible: "Profile"
     timeout: 20000
 - assertVisible: "Meena Devi"
 - assertVisible: ".*98765.*11111.*"

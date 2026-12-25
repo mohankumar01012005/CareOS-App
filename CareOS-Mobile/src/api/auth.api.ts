@@ -9,7 +9,9 @@ export type User = {
   phone?: string | null;
   /** Verified number this person can log in with. */
   loginPhone?: string | null;
-  /** False when the account was made with a phone number (older servers leave it out). */
+  /** Can log in with Google. */
+  googleLogin?: boolean;
+  /** False when the account was made with a phone number or Google (older servers leave it out). */
   hasPassword?: boolean;
   /** Text me when a medicine stays unmarked. */
   smsReminders?: boolean;
@@ -100,10 +102,10 @@ export async function removeProfilePhoto() {
 export type HandOverCircle = { id: string; name: string; patientName: string | null };
 
 /**
- * DELETE /api/auth/me — delete my account. Confirm with the password, or with an SMS code if there is none.
+ * DELETE /api/auth/me — delete my account. Confirm with the password, or if there is none with an SMS code or a new Google login.
  * Families where I am alone are deleted; in shared families my records stay as "Deleted user".
  */
-export function deleteAccount(proof: { password: string } | { code: string }) {
+export function deleteAccount(proof: { password: string } | { code: string } | { googleTicket: string; googleSecret: string }) {
   return apiRequest<{ deletedFamilies: number }>('/api/auth/me', { method: 'DELETE', body: proof });
 }
 

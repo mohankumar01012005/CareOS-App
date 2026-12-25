@@ -6,13 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ZoomFromButton, type ZoomOpen } from '@/components/auth/ZoomFromButton';
 import { LogoPlaying } from '@/components/brand/LogoIntro';
 import { AppText, Button, Icon } from '@/components/ui';
-import { Pressable } from '@/components/ui/Pressable';
 import { Appear } from '@/components/ui/Appear';
 import { LandingHero } from '@/components/welcome/LandingImage';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { LanguageMenu } from '@/components/welcome/LanguageMenu';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
-import { type LanguageCode } from '@/i18n';
-import { useSettingsStore } from '@/store/settings-store';
 
 /** Landing (kit screen 17): family photo blending into the page, brand + tagline, three big buttons, trust line. */
 export default function WelcomeScreen() {
@@ -25,7 +23,6 @@ function Landing({ open }: { open: ZoomOpen }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const secondaryTagline = t('welcome.taglineSecondary');
 
   // Photo fills the top of the screen: taller on big phones, but always leaves room for the
   // title and the three buttons so nothing needs scrolling on a normal phone.
@@ -37,11 +34,7 @@ function Landing({ open }: { open: ZoomOpen }) {
         bounces={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + Spacing.lg }]}
         keyboardShouldPersistTaps="handled">
-        <LandingHero alt={t('welcome.imageAlt')} height={heroHeight}>
-          <View style={[styles.toggleWrap, { top: insets.top + Spacing.sm }]}>
-            <LanguageToggle />
-          </View>
-        </LandingHero>
+        <LandingHero alt={t('welcome.imageAlt')} height={heroHeight} />
 
         <View style={styles.content}>
           <Appear from={16} delay={180} duration={450} style={styles.brand}>
@@ -51,11 +44,6 @@ function Landing({ open }: { open: ZoomOpen }) {
             <AppText variant="heading" align="center">
               {t('app.tagline')}
             </AppText>
-            {secondaryTagline ? (
-              <AppText color="textSecondary" align="center">
-                {secondaryTagline}
-              </AppText>
-            ) : null}
           </Appear>
 
           <View style={styles.buttons}>
@@ -78,40 +66,7 @@ function Landing({ open }: { open: ZoomOpen }) {
           </Appear>
         </View>
       </ScrollView>
-    </View>
-  );
-}
-
-const OPTIONS: { code: LanguageCode; label: string }[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'hi', label: 'हिंदी' },
-];
-
-/** EN | हिंदी switch in the top-right corner. */
-function LanguageToggle() {
-  const styles = useStyles();
-  const { i18n } = useTranslation();
-  const setLanguage = useSettingsStore((s) => s.setLanguage);
-  const current = i18n.language;
-
-  return (
-    <View style={styles.toggle} accessibilityRole="radiogroup">
-      {OPTIONS.map((o) => {
-        const selected = current === o.code;
-        return (
-          <Pressable
-            key={o.code}
-            onPress={() => setLanguage(o.code)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            hitSlop={6}
-            style={[styles.toggleOption, selected && styles.toggleSelected]}>
-            <AppText variant="labelSm" color={selected ? 'onPrimary' : 'text'}>
-              {o.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
+      <LanguageMenu top={insets.top + Spacing.sm} />
     </View>
   );
 }
@@ -123,10 +78,6 @@ const useStyles = makeStyles((colors) => ({
   },
   scroll: {
     flexGrow: 1,
-  },
-  toggleWrap: {
-    position: 'absolute',
-    right: Spacing.lg,
   },
   content: {
     flex: 1,
@@ -150,22 +101,5 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.xs,
-  },
-  toggle: {
-    flexDirection: 'row',
-    padding: Spacing.xs,
-    borderRadius: Radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  toggleOption: {
-    minHeight: 36,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.pill,
-    justifyContent: 'center',
-  },
-  toggleSelected: {
-    backgroundColor: colors.primary,
   },
 }));

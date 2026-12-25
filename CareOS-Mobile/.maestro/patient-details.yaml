@@ -1,0 +1,46 @@
+appId: host.exp.exponent
+name: Patient details - the caretaker reads and edits them from Home, a family member can only read
+tags: [more]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: ".*See patient details"
+- extendedWaitUntil:
+    visible: "Blood group: B\\+"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Allergy: Penicillin"
+- takeScreenshot: patient-details
+- tapOn: "Edit details"
+- extendedWaitUntil:
+    visible: "Edit patient details"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Milk"
+    centerElement: true
+- tapOn: "Milk"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Allergy: Penicillin, Milk"
+    timeout: 30000
+- tapOn: "Back"
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: ".*See patient details"
+- scrollUntilVisible:
+    element: "Allergy: Penicillin, Milk"
+- assertNotVisible: "Edit details"

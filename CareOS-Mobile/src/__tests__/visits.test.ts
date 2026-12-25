@@ -1,7 +1,7 @@
 import type { DoctorVisit } from '@/api/visits.api';
 import { getPermissions } from '@/constants/roles';
 import { canAnswer, homeVisit, nextPlanOf, planOf, requestState, requestsFor, splitVisits, visitText } from '@/features/visits/visits';
-import i18n from '@/i18n';
+import i18n, { LANGUAGES } from '@/i18n';
 import { monthDays } from '@/utils/date-labels';
 
 const visit = (id: string, date: string, extra: Partial<DoctorVisit> = {}): DoctorVisit => ({
@@ -132,8 +132,8 @@ describe('visit requests to a doctor in CareOS', () => {
     expect(planOf(visit('a', '2027-03-12')).doctor).toBeNull();
   });
 
-  it('has the words in English and Hindi', async () => {
-    for (const lng of ['en', 'hi']) {
+  it('has the words in every language', async () => {
+    for (const { code: lng } of LANGUAGES) {
       await i18n.changeLanguage(lng);
       for (const k of ['PENDING', 'ACCEPTED', 'RESCHEDULED', 'CANCELLED']) expect(i18n.exists(`visits.request.${k}`)).toBe(true);
       expect(i18n.t('notif.visitReply.RESCHEDULED', { actor: 'Dr Rao', patient: 'Ramesh' })).toContain('Dr Rao');

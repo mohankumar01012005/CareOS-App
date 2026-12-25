@@ -1,95 +1,76 @@
 appId: host.exp.exponent
-name: Hindi - choose Hindi on first open, EN / हिंदी on the start screen, log in in Hindi, switch in More, remembered after a restart
+name: Language - English at first, five languages in the dropdown on the start screen, log in in Telugu, remembered after a restart, changed in More
 tags: [more, auth]
 ---
-# Like subflows/open-app.yaml, but chooses Hindi.
-- runScript: subflows/reset-data.js
-- launchApp:
-    clearState: true
-    stopApp: true
-- openLink: exp://127.0.0.1:8081
-- extendedWaitUntil:
-    visible: "Choose your language|This is the developer menu.*"
-    timeout: 180000
-- extendedWaitUntil: # the logo animation
-    notVisible:
-      id: "logo-intro"
-    timeout: 20000
-- runFlow:
-    when:
-      visible: "This is the developer menu.*"
-    commands:
-      - tapOn: "Continue"
-- runFlow:
-    when:
-      visible: "Go home"
-    commands:
-      - back
-- extendedWaitUntil:
-    notVisible: "Go home"
-    timeout: 10000
-# The language screen turns Hindi at once, before Continue.
-- tapOn: "हिन्दी"
-- assertVisible: "अपनी भाषा चुनें"
-- assertNotVisible: "Choose your language"
-- tapOn: "आगे बढ़ें"
-# The welcome slides are in Hindi.
-- tapOn: "आगे"
-- tapOn: "आगे"
-- tapOn: "शुरू करें"
-# Start screen in Hindi.
-- extendedWaitUntil:
-    visible: "लॉगिन करें"
-    timeout: 20000
-- assertVisible: "खाता बनाएँ"
-- assertVisible:
-    text: "हिंदी"
-    selected: true
-# EN / हिंदी switch on the start screen.
-- tapOn: "EN"
+- runFlow: subflows/open-app.yaml
 - assertVisible: "Log in"
 - assertVisible: "Create account"
-- assertNotVisible: "लॉगिन करें"
-# Expo Go's floating Tools button covers the middle of "हिंदी": tap its lower left edge (1080x2400 screen; whole percents only).
+# The dropdown shows every language; Back and a tap outside close it.
 - tapOn:
-    point: "86%,8%"
+    id: "language-menu"
+- assertVisible: "हिन्दी.*"
+- assertVisible: "తెలుగు.*"
+- assertVisible: "தமிழ்.*"
+- assertVisible: "ಕನ್ನಡ.*"
+- back
+- assertNotVisible: "தமிழ்.*"
+- assertVisible: "Log in"
+# Each choice changes the page at once.
+- tapOn:
+    id: "language-menu"
+- tapOn:
+    id: "language-hi"
 - assertVisible: "लॉगिन करें"
-# Log in, all in Hindi.
-- tapOn: "लॉगिन करें"
-- tapOn: "अपना ईमेल लिखें"
+- assertNotVisible: "Log in"
+- tapOn:
+    id: "language-menu"
+- tapOn:
+    id: "language-ta"
+- assertVisible: "உள்நுழையவும்"
+- tapOn:
+    id: "language-menu"
+- tapOn:
+    id: "language-kn"
+- assertVisible: "ಲಾಗಿನ್ ಆಗಿ"
+- tapOn:
+    id: "language-menu"
+- tapOn:
+    id: "language-te"
+- assertVisible: "లాగిన్ అవ్వండి"
+# Log in, all in Telugu; the heading keeps the English word.
+- tapOn: "లాగిన్ అవ్వండి"
+- assertVisible: "లాగిన్ / Log in"
+- tapOn: "మీ ఇమెయిల్ రాయండి"
 - inputText: "asha@e2e.test"
-- tapOn: "पासवर्ड लिखें"
+- tapOn: "పాస్‌వర్డ్ రాయండి"
 - inputText: "Test1234"
-- tapOn: "लॉगिन करें"
+- tapOn: "లాగిన్ అవ్వండి"
 - extendedWaitUntil:
-    visible: "आज की दवाइयाँ"
+    visible: "ఈరోజు మందులు"
     timeout: 60000
 - runFlow:
     when:
-      visible: "अभी नहीं"
+      visible: "ఇప్పుడు వద్దు"
     commands:
-      - tapOn: "अभी नहीं"
+      - tapOn: "ఇప్పుడు వద్దు"
 - runFlow: subflows/dismiss-popups.yaml
 - assertVisible: "Ramesh Kumar"
-- assertVisible: "दें ✓"
-- assertVisible: "दवाइयाँ"
-- assertVisible: "काम"
-- assertVisible: "नोट्स"
-# More: switch to English; the whole app changes.
-- tapOn: "और"
-- assertVisible: "भाषा / Language"
-- tapOn: "English"
-- assertVisible: "Language / भाषा"
+- assertVisible: "ఇవ్వండి ✓"
+# More has the same choice.
+- tapOn: "మరిన్ని"
+- assertVisible: "అక్షరాల సైజు"
+- tapOn:
+    id: "language-setting"
+- tapOn:
+    id: "language-en"
 - assertVisible: "Text size"
-- tapOn: "Today"
-- extendedWaitUntil:
-    visible: "Medicines today.*"
-    timeout: 20000
-- assertVisible: "Give ✓"
-# Back to Hindi; it stays after the app is closed and opened again.
-- tapOn: "More"
-- tapOn: "हिन्दी"
-- assertVisible: "भाषा / Language"
+- assertNotVisible: "తెలుగు.*"
+- tapOn:
+    id: "language-setting"
+- tapOn:
+    id: "language-te"
+- assertVisible: "అక్షరాల సైజు"
+# It stays after the app is closed and opened again.
 - launchApp:
     clearState: false
     stopApp: true
@@ -99,16 +80,5 @@ tags: [more, auth]
     timeout: 60000
 - openLink: exp://127.0.0.1:8081
 - extendedWaitUntil:
-    visible: "आज की दवाइयाँ"
+    visible: "ఈరోజు మందులు"
     timeout: 120000
-- extendedWaitUntil: # the logo animation
-    notVisible:
-      id: "logo-intro"
-    timeout: 20000
-- runFlow:
-    when:
-      visible: "अभी नहीं"
-    commands:
-      - tapOn: "अभी नहीं"
-- assertVisible: "और"
-- assertNotVisible: "Medicines today.*"

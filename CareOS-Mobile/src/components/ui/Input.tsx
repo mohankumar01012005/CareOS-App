@@ -118,7 +118,7 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: Radius.lg,
     borderWidth: 1.5,
     borderColor: colors.surface,
-    boxShadow: '0 4px 14px rgba(35, 39, 74, 0.07)',
+    boxShadow: '0 4px 14px rgba(31, 42, 46, 0.07)',
   },
   softFocused: {
     borderColor: colors.primary,

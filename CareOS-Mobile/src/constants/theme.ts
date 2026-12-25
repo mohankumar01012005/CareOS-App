@@ -66,6 +66,10 @@ export const LightColors = {
   glassMark: '#FFFFFF',
   onGlassMark: '#0F6B5C',
   glassShadow: 'rgba(31, 42, 46, 0.22)',
+
+  // Log in pages: the curved panel on top, and the edge that looks out below it
+  panel: '#C3E0D9',
+  panelEdge: '#6DB3A5',
 } as const;
 
 export type ColorName = keyof typeof LightColors;
@@ -123,38 +127,14 @@ export const DarkColors: Palette = {
   glassMark: '#D9E6E2',
   onGlassMark: '#0A4F44',
   glassShadow: 'rgba(0, 0, 0, 0.5)',
-};
 
-/**
- * Log in, Create account, Join with invite: three light colours, periwinkle (the curved panel), apricot
- * (the main button) and pearl (the page), with deep ink for everything written. The same in dark mode.
- */
-export const AuthColors: Palette = {
-  ...LightColors,
-  primary: '#2C3158',
-  primaryPressed: '#1F2344',
-  primarySoft: '#E6EAF7',
-  onPrimarySoft: '#2C3158',
-  accent: '#F6BD9A',
-  accentSoft: '#FDEEE4',
-  onAccent: '#23274A',
-  onAccentSoft: '#7A4320',
-  background: '#FCF8F4',
-  surfaceMuted: '#F3EEEA',
-  border: '#E3DFE6',
-  text: '#23274A',
-  textSecondary: '#5C6080',
-  textDisabled: '#8F92A8',
-  primaryBorder: '#C5CFEC',
-  accentBorder: '#F6BD9A',
-  inverse: '#23274A',
+  panel: '#1D463E',
+  panelEdge: '#3B8475',
 };
-export const AuthPanel = { front: '#C5CFEC', back: '#F6BD9A' } as const;
 
 /** Colours that belong to other companies' logos. */
 export const LogoColors = {
   facebook: '#1877F2',
-  apple: '#000000',
   googleBlue: '#4285F4',
   googleGreen: '#34A853',
   googleYellow: '#FBBC05',

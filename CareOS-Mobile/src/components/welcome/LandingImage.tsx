@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -18,7 +18,7 @@ import { WelcomeIllustration } from './WelcomeIllustration';
  */
 const LANDING_PHOTO: number | null = require('@/../assets/images/landing.jpg');
 
-export function LandingHero({ alt, height, children }: { alt: string; height: number; children?: ReactNode }) {
+export function LandingHero({ alt, height }: { alt: string; height: number }) {
   const colors = useColors();
   const styles = useStyles();
   // The photo settles from slightly bigger to its real size, once.
@@ -67,8 +67,6 @@ export function LandingHero({ alt, height, children }: { alt: string; height: nu
         </Defs>
         <Rect x="0" y="0" width="100%" height={height} fill="url(#fade)" />
       </Svg>
-
-      {children}
     </View>
   );
 }

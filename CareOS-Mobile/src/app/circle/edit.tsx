@@ -5,11 +5,10 @@ import { View } from 'react-native';
 
 import type { BloodGroup, CareRecipient, Gender } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { DetailsSection } from '@/components/circle/DetailsSection';
 import { PatientPhotoBlock } from '@/components/circle/PatientPhoto';
-import { AppText, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
-import { Appear } from '@/components/ui/Appear';
-import type { IconName } from '@/components/ui/Icon';
-import { Spacing, cardSurface } from '@/constants/theme';
+import { AppText, Button, Chip, ErrorState, Input, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone } from '@/features/auth/schemas';
 import {
@@ -56,7 +55,7 @@ export default function EditPatientScreen() {
     );
   }
 
-  return <Screen header={<TopBar title={t('editPatient.title')} onBack={goBack} />}>{body}</Screen>;
+  return <Screen header={<TopBar title={t('patientDetails.editTitle')} onBack={goBack} />}>{body}</Screen>;
 }
 
 /** Split saved values into known chips (by English value) and free-typed extras. */
@@ -188,9 +187,9 @@ function EditForm({
   );
 
   return (
-    <Screen header={<TopBar title={t('editPatient.title')} onBack={onDone} />} footer={footer}>
+    <Screen header={<TopBar title={t('patientDetails.editTitle')} onBack={onDone} />} footer={footer}>
       {can.changePatientPhoto && circle ? <PatientPhotoBlock circle={circle} /> : null}
-      <Section icon="person" title={t('editPatient.sectionPatient')}>
+      <DetailsSection icon="person" title={t('editPatient.sectionPatient')}>
         <Input label={t('circle.patientName')} value={fullName} onChangeText={setFullName} error={errors.fullName} autoCapitalize="words" />
         <Input
           label={t('circle.ageOptional')}
@@ -207,9 +206,9 @@ function EditForm({
             <Chip key={g.value} label={t(`gender.${g.key}`)} selected={gender === g.value} onPress={() => setGender(gender === g.value ? null : g.value)} />
           ))}
         </View>
-      </Section>
+      </DetailsSection>
 
-      <Section icon="health" title={t('editPatient.sectionHealth')}>
+      <DetailsSection icon="health" title={t('editPatient.sectionHealth')}>
         <AppText variant="label">{t('circle.bloodGroup')}</AppText>
         <View style={styles.chips}>
           {BLOOD_GROUP_OPTIONS.map((bg) => (
@@ -276,9 +275,9 @@ function EditForm({
             onPress={() => addTyped(allergyText, setAllergyText, otherAllergies, setOtherAllergies)}
           />
         ) : null}
-      </Section>
+      </DetailsSection>
 
-      <Section icon="emergency" title={t('editPatient.sectionContact')}>
+      <DetailsSection icon="emergency" title={t('editPatient.sectionContact')}>
         <AppText variant="small" color="textSecondary">
           {t('circle.step3Hint')}
         </AppText>
@@ -307,44 +306,16 @@ function EditForm({
             <Chip key={r.key} label={t(`relations.${r.key}`)} selected={relation === r.key} onPress={() => setRelation(relation === r.key ? null : r.key)} />
           ))}
         </View>
-      </Section>
+      </DetailsSection>
 
-      <Section icon="family" title={t('editPatient.sectionGroup')}>
+      <DetailsSection icon="family" title={t('editPatient.sectionGroup')}>
         <Input label={t('circle.circleName')} hint={t('circle.circleNameHint')} value={circleName} onChangeText={setCircleName} error={errors.circleName} />
-      </Section>
+      </DetailsSection>
     </Screen>
   );
 }
 
-function Section({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
-  const styles = useStyles();
-  return (
-    <Appear style={styles.card}>
-      <View style={styles.head}>
-        <Icon name={icon} size={24} color="primary" />
-        <AppText variant="titleMd" style={styles.flex}>
-          {title}
-        </AppText>
-      </View>
-      {children}
-    </Appear>
-  );
-}
-
-const useStyles = makeStyles((colors) => ({
-  flex: {
-    flex: 1,
-  },
-  card: {
-    ...cardSurface(colors),
-    gap: Spacing.md,
-    padding: Spacing.lg,
-  },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
+const useStyles = makeStyles(() => ({
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',

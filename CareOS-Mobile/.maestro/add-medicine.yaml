@@ -13,7 +13,7 @@ tags: [medicines]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Medicines"
 - tapOn: "Add"
-- assertVisible: "Add medicine / .*"
+- assertVisible: "Add medicine"
 # Save with nothing filled: say what is missing.
 - tapOn: "Save medicine"
 - assertVisible: "Please write the medicine name."
@@ -33,7 +33,7 @@ tags: [medicines]
 - tapOn: "Save medicine"
 # Back on Medicines; the new medicine is in the full list.
 - extendedWaitUntil:
-    visible: "Medicines / .*"
+    visible: "Today's schedule.*"
     timeout: 20000
 - scrollUntilVisible:
     element: "View all medicines"

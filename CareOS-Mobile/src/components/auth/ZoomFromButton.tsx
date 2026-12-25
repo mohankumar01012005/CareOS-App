@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, type ComponentType } from 'react';
 import { StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AuthPanel } from '@/constants/theme';
+import { useColors } from '@/hooks/use-theme';
 
 import { startCovered } from './cover';
 
@@ -16,6 +16,7 @@ const ZOOM_MS = 460;
  * the screen, while the landing page comes a little closer. The next page starts fully in that colour.
  */
 export function ZoomFromButton({ page: Page }: { page: ComponentType<{ open: ZoomOpen }> }) {
+  const colors = useColors();
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const zoom = useSharedValue(0);
@@ -62,7 +63,7 @@ export function ZoomFromButton({ page: Page }: { page: ComponentType<{ open: Zoo
       <Animated.View style={[styles.root, closer]}><Page open={open} /></Animated.View>
       <Animated.View
         pointerEvents="none"
-        style={[styles.circle, { width: radius * 2, height: radius * 2, borderRadius: radius }, circle]}
+        style={[styles.circle, { width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: colors.panel }, circle]}
       />
     </View>
   );
@@ -77,6 +78,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-    backgroundColor: AuthPanel.front,
   },
 });

@@ -12,7 +12,7 @@ tags: [medicines]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "Medicines"
-- assertVisible: "Medicines / .*"
+- assertVisible: "Today's schedule.*"
 # Give, then UNDO within 5 seconds: the button comes back.
 - tapOn: "Mark Metformin as given"
 - assertVisible: "Metformin marked given ✓"

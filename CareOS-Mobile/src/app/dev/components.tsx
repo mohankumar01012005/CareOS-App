@@ -49,7 +49,7 @@ export default function ComponentsPreview() {
         <AppText variant="heading">Heading / {t('system.title')}</AppText>
         <AppText>Body / {t('welcome.point1')}</AppText>
         <AppText variant="small" color="textSecondary">
-          Small / {t('language.subtitle')}
+          Small / {t('app.tagline')}
         </AppText>
       </Card>
 

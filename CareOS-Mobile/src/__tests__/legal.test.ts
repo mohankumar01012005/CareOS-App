@@ -1,5 +1,5 @@
 import { LEGAL_UPDATED, LEGAL_VERSION, legalSections, legalSpeech } from '@/features/legal/sections';
-import i18n from '@/i18n';
+import i18n, { LANGUAGES } from '@/i18n';
 import en from '@/i18n/locales/en.json';
 import hi from '@/i18n/locales/hi.json';
 import { localDateString } from '@/utils/time';
@@ -19,7 +19,7 @@ describe('terms and privacy', () => {
     expect(legalSections(i18n.t, tab).map((s) => s.key).sort()).toEqual(written.sort());
   });
 
-  it.each(['en', 'hi'])('Listen text in %s is short enough for the Android voice (4000 letters)', (lng) => {
+  it.each(LANGUAGES.map((l) => l.code))('Listen text in %s is short enough for the Android voice (4000 letters)', (lng) => {
     const t = i18n.getFixedT(lng);
     for (const tab of ['terms', 'privacy'] as const) expect(legalSpeech(t, tab).length).toBeLessThan(4000);
   });

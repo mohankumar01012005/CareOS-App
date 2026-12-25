@@ -132,7 +132,7 @@ export function briefHtml(t: TFunction, b: DoctorsBrief) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8" />
 <style>
   @page { size: A4; margin: 18mm; }
-  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif; color: #1E2A2A; font-size: 13px; line-height: 1.45; }
+  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; color: #1E2A2A; font-size: 13px; line-height: 1.45; }
   .top { border-bottom: 3px solid #0F6B5C; padding-bottom: 10px; margin-bottom: 14px; }
   .brand { color: #0F6B5C; font-weight: 700; letter-spacing: .5px; font-size: 12px; }
   h1 { margin: 4px 0 2px; font-size: 24px; }

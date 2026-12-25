@@ -66,7 +66,7 @@ export function Button({
         fullWidth ? styles.fullWidth : styles.compact,
         {
           backgroundColor: colors[pressed ? v.pressed : v.bg],
-          borderColor: v.border ? colors[soft ? 'border' : v.border] : 'transparent',
+          borderColor: v.border ? colors[v.border] : 'transparent',
           opacity: isDisabled ? 0.55 : 1,
         },
       ]}>
