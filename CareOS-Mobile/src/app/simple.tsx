@@ -5,6 +5,7 @@ import { Linking, View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
+import { useLogout } from "@/components/auth/LogoutDialog";
 import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
@@ -42,7 +43,7 @@ export default function SimpleModeScreen() {
   const { circle, role, can } = useActiveCircle();
   const circleId = circle?.id ?? "";
   const me = useSessionStore((s) => s.user);
-  const signOut = useSessionStore((s) => s.signOut);
+  const { askLogout, logoutDialog } = useLogout();
   const simpleMode = useSettingsStore((s) => s.simpleMode);
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const schedule = useSchedule(circleId);
@@ -73,7 +74,7 @@ export default function SimpleModeScreen() {
 
   const exit = () => {
     if (isPatient) {
-      void signOut();
+      askLogout();
       return;
     }
     setSimpleMode(false);
@@ -242,6 +243,7 @@ export default function SimpleModeScreen() {
           </Pressable>
         </View>
       </Screen>
+      {logoutDialog}
       <Toast
         message={toast ?? ""}
         visible={!!toast}

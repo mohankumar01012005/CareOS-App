@@ -55,6 +55,9 @@ tags: [sos]
 - scrollUntilVisible:
     element: "Log out"
 - longPressOn: "Log out"
+- assertVisible: "Log out\\?"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Create account"
     timeout: 20000

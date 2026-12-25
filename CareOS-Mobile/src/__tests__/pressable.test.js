@@ -11,5 +11,12 @@ test('every screen uses our Pressable, so all buttons feel the same', () => {
     .map((f) => f.replace(/\\/g, '/'))
     .sort();
   // The dark area behind a sheet must not move; our own Pressable is built on the plain one.
-  expect(plain).toEqual(['components/ui/BottomSheet.tsx', 'components/ui/Pressable.tsx']);
+  expect(plain).toEqual(['components/ui/BottomSheet.tsx', 'components/ui/ConfirmDialog.tsx', 'components/ui/Pressable.tsx']);
+});
+
+test('every Log out in the app asks first, with the same popup', () => {
+  const src = require('path').join(__dirname, '..');
+  const files = require('fs').readdirSync(src, { recursive: true }).map((f) => f.replace(/\\/g, '/'));
+  const callers = files.filter((f) => /\.tsx?$/.test(f) && !f.startsWith('__tests__') && /signOut\(\)/.test(require('fs').readFileSync(require('path').join(src, f), 'utf8')));
+  expect(callers).toEqual(['components/auth/LogoutDialog.tsx']);
 });

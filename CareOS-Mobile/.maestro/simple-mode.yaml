@@ -28,6 +28,9 @@ tags: [simple]
 - assertVisible: "Press and hold to exit"
 - tapOn: "OK"
 - longPressOn: "Log out"
+- assertVisible: "Log out\\?"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Create account"
     timeout: 20000

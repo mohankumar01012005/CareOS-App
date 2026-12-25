@@ -4,6 +4,7 @@ export { BottomSheet } from './BottomSheet';
 export { Button } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
+export { ConfirmDialog } from './ConfirmDialog';
 export { Checkbox, OrDivider, Pill, type PillTone, ProgressBar, Toast } from './Extras';
 export { Icon, type IconName } from './Icon';
 export { FieldError, Input, PasswordInput } from './Input';
