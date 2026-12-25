@@ -84,7 +84,7 @@
     "e2e:server": "node scripts/e2e-server.js",
     "e2e": "maestro test .maestro",
     "e2e:native": "node scripts/e2e-native.js",
-    "update:app": "eas update --channel production --environment production"
+    "update:app": "npx -y eas-cli@latest update --channel production --environment production"
   },
   "private": true,
   "jest": {
