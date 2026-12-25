@@ -6,6 +6,7 @@ import { Easing, type View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { getErrorMessageKey } from '@/api/errors';
+import { LogoutButton } from '@/components/auth/LogoutButton';
 import { TabBar } from '@/components/navigation/TabBar';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Screen } from '@/components/ui';
 import { BehindGlass, type GlassTarget } from '@/components/ui/Glass';
@@ -43,7 +44,6 @@ export default function TabsLayout() {
   const user = useSessionStore((s) => s.user);
   const activeCircleId = useSessionStore((s) => s.activeCircleId);
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
-  const signOut = useSessionStore((s) => s.signOut);
   const { circle, circles, role } = useActiveCircle();
   const simpleMode = useSettingsStore((s) => s.simpleMode);
 
@@ -76,7 +76,7 @@ export default function TabsLayout() {
           onRetry={() => circles.refetch()}
           retrying={circles.isFetching}
         />
-        <Button title={t('auth.logout')} icon="logout" variant="ghost" onPress={() => signOut()} />
+        <LogoutButton />
       </Screen>
     );
   }
@@ -93,7 +93,7 @@ export default function TabsLayout() {
         }>
         <AppText variant="title">{t('home.greeting', { name: user?.name ?? '' })}</AppText>
         <EmptyState icon="family" title={t('home.noPatientTitle')} message={t('home.noPatientMessage')} />
-        <Button title={t('auth.logout')} icon="logout" variant="ghost" onPress={() => signOut()} />
+        <LogoutButton />
       </Screen>
     );
   }

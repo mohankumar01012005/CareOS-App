@@ -38,10 +38,7 @@ export default function MoreTab() {
   const go = (href: Href) => () => router.push(href);
   const notSent = useMyEntries().filter((e) => e.state === 'waiting').length;
 
-  const logout = async () => {
-    await signOut();
-    router.replace('/');
-  };
+  const logout = () => void signOut();
 
   const confirmLogout = () => {
     const message = [t('auth.logoutConfirmMessage'), notSent ? t('outbox.logout', { count: notSent }) : null].filter(Boolean).join('\n\n');

@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform } from 'react-native';
 
@@ -19,7 +18,7 @@ export function useDeleteAccount() {
     onSuccess: () => {
       // The server already removed this phone's logins and push; just clear the phone.
       useOutbox.getState().removeUser(useSessionStore.getState().user?.id ?? '');
-      void signOut({ callServer: false }).then(() => router.replace('/'));
+      void signOut({ callServer: false });
       const message = t('account.deleted');
       if (Platform.OS === 'web') globalThis.alert?.(message);
       else Alert.alert(t('account.deletedTitle'), message);
