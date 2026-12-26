@@ -26,6 +26,8 @@ describe('Tapping a notification opens the right screen', () => {
     ['DOSE_MISSED', {}, '/medicines'],
     ['MEDICINE', {}, '/medicines'],
     ['MEDICINE', { screen: 'shopping' }, '/medicine/shopping'],
+    ['MEDICINE', { medicineId: 'm1' }, { pathname: '/medicine/[id]', params: { id: 'm1' } }],
+    ['MEDICINE_CHANGED', { medicineId: 'm1' }, { pathname: '/medicine/[id]', params: { id: 'm1' } }],
     ['STOCK_LOW', {}, '/medicine/shopping'],
     ['MEDICINE_NOTE', {}, { pathname: '/note/add', params: { category: 'MEDICATION_OBSERVATION' } }],
     ['VISIT_SOON', { visitId: 'v1' }, { pathname: '/visit/[id]', params: { id: 'v1' } }],

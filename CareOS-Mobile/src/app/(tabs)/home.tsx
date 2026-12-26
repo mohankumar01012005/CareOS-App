@@ -16,6 +16,7 @@ import {
 } from '@/components/home/TodayCards';
 import { DoctorHome } from '@/components/home/DoctorHome';
 import { HelperHome } from '@/components/home/HelperHome';
+import { PatientHome } from '@/components/home/PatientHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
@@ -32,11 +33,12 @@ import { lowStockMedicines, pendingDoses, useGiveDose, useToday } from '@/featur
 /** An alert older than this is history, not something to act on now. */
 const ALERT_FRESH_MS = 24 * 60 * 60 * 1000;
 
-/** Home by role: helpers get "My duty today", doctors a patient summary, everyone else "Today". */
+/** Home by role: helpers get "My duty today", doctors a patient summary, the patient "My day", everyone else "Today". */
 export default function HomeScreen() {
   const { role } = useActiveCircle();
   if (role === 'PAID_CARETAKER') return <HelperHome />;
   if (role === 'PAID_DOCTOR') return <DoctorHome />;
+  if (role === 'CARE_RECEIVER') return <PatientHome />;
   return <CaretakerHome />;
 }
 

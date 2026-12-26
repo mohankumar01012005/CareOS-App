@@ -41,6 +41,7 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
   VISIT_REQUEST: { icon: 'appointment', fg: 'onWarningSoft', bg: 'warningSoft' },
   VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
+  MEDICINE_CHANGED: { icon: 'medicine', fg: 'onWarningSoft', bg: 'warningSoft' },
 };
 
 const TABS = ['alerts', 'settings'] as const;
@@ -67,7 +68,7 @@ export default function NotificationsScreen() {
 
   const open = (n: AppNotification) => {
     if (!n.readAt) markRead.mutate([n.id]);
-    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId, visitId: n.data.visitId }, circleIds);
+    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId, visitId: n.data.visitId, medicineId: n.data.medicineId }, circleIds);
   };
 
   return (
@@ -204,6 +205,8 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       };
     case 'VISIT_REPLY':
       return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
+    case 'MEDICINE_CHANGED':
+      return { title: t(`notif.medicineChange.${data.change ?? 'CHANGED'}`, names), detail: data.medicines };
     case 'STOCK_LOW':
       return { title: t('notif.stock', names), detail: data.medicines };
     case 'DOSE_MISSED':

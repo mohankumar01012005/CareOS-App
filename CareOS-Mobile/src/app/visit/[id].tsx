@@ -17,6 +17,7 @@ import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useOpenDocument } from '@/features/documents/use-documents';
 import { newEntryId } from '@/features/outbox/outbox';
+import { useMembers } from '@/features/tasks/use-tasks';
 import { useAnswerMessage } from '@/features/visits/answer-message';
 import {
   useAddPaper,
@@ -109,6 +110,9 @@ function Plan({ visit }: { visit: DoctorVisit }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { place, phone, status } = visit;
+  const { circle } = useActiveCircle();
+  const patients = (useMembers(circle?.id ?? '').data ?? []).filter((m) => m.role === 'CARE_RECEIVER').map((m) => m.user?.id);
+  const alone = !!visit.companion && patients.includes(personId(visit.companion) ?? undefined);
   const asked = requestState(visit);
   // The doctor's own cancel shows as "Cancelled by doctor", not twice.
   const showStatus = status !== 'PLANNED' && !(status === 'CANCELLED' && asked === 'CANCELLED');
@@ -139,7 +143,7 @@ function Plan({ visit }: { visit: DoctorVisit }) {
       <AppText variant="heading">{visit.doctorName}</AppText>
       {visit.reason ? <Fact icon="info" text={visit.reason} /> : null}
       {place ? <Fact icon="place" text={place} /> : null}
-      <Fact icon="person" text={visit.companion?.name ? t('visits.goesAlong', { name: visit.companion.name }) : t('visits.nobodyYet')} />
+      <Fact icon="person" text={alone ? t('visits.alone') : visit.companion?.name ? t('visits.goesAlong', { name: visit.companion.name }) : t('visits.nobodyYet')} />
       {phone || place ? (
         <View style={styles.row}>
           {phone ? (

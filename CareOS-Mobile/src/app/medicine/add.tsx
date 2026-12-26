@@ -65,7 +65,7 @@ export default function AddMedicineScreen() {
 function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDetail; onReload?: () => Promise<void> }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle, can } = useActiveCircle();
+  const { circle, can, role } = useActiveCircle();
   const circleId = circle?.id ?? '';
   // As it was when the form opened: the live copy may change while typing.
   const [existing] = useState(latest);
@@ -173,6 +173,7 @@ function MedicineForm({ existing: latest, onReload }: { existing?: MedicationDet
     <Screen
       header={<TopBar title={title} onBack={goBack} />}
       footer={<Button title={existing ? t('addMed.saveChanges') : t('addMed.save')} icon="check" loading={saving.isPending || addPhoto.isPending} onPress={save} />}>
+      {role === 'CARE_RECEIVER' ? <Notice tone="info" icon="info" message={t('own.familyTold')} /> : null}
       <Input
         label={t('addMed.name')}
         value={name}

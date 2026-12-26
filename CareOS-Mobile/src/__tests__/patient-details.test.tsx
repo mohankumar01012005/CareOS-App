@@ -16,6 +16,7 @@ jest.mock('@/features/circles/use-circles', () => ({
   useActiveCircle: () => ({
     circle: mockCircle,
     can: mockCan(mockCircle.role),
+    role: mockCircle.role,
     circles: { isPending: false, isRefetching: false, refetch: jest.fn() },
   }),
 }));
@@ -57,14 +58,14 @@ describe('patient details', () => {
     getByText('Papa care');
   });
 
-  it.each(['MAIN_CARETAKER', 'SUB_CARETAKER'] as const)('%s can open the edit form', async (role) => {
+  it.each(['MAIN_CARETAKER', 'SUB_CARETAKER', 'CARE_RECEIVER'] as const)('%s can open the edit form', async (role) => {
     mockCircle = circleFor(role);
     const { getByLabelText } = await render(page);
     await fireEvent.press(getByLabelText('Edit details'));
     expect(router.push).toHaveBeenLastCalledWith('/circle/edit');
   });
 
-  it.each(['FAMILY_MEMBER', 'PAID_CARETAKER', 'PAID_DOCTOR', 'CARE_RECEIVER'] as const)('%s can only read', async (role) => {
+  it.each(['FAMILY_MEMBER', 'PAID_CARETAKER', 'PAID_DOCTOR'] as const)('%s can only read', async (role) => {
     mockCircle = circleFor(role);
     const { queryByLabelText } = await render(page);
     expect(queryByLabelText('Edit details')).toBeNull();

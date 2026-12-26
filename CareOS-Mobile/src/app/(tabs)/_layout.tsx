@@ -44,7 +44,7 @@ export default function TabsLayout() {
   const user = useSessionStore((s) => s.user);
   const activeCircleId = useSessionStore((s) => s.activeCircleId);
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
-  const { circle, circles, role } = useActiveCircle();
+  const { circle, circles } = useActiveCircle();
   const simpleMode = useSettingsStore((s) => s.simpleMode);
 
   // Each tab's page, so the glass bar can blur the one that is open.
@@ -108,8 +108,8 @@ export default function TabsLayout() {
     );
   }
 
-  // The patient's own account, or a phone set up for an elder: one simple screen, no tabs.
-  if (role === 'CARE_RECEIVER' || simpleMode) return <Redirect href="/simple" />;
+  // A phone set up for an elder: one simple screen, no tabs.
+  if (simpleMode) return <Redirect href="/simple" />;
 
   return (
     <Tabs

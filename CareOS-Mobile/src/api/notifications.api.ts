@@ -4,7 +4,7 @@ import type { LanguageCode } from '@/i18n';
 import { apiRequest } from './client';
 import type { VitalType } from './today.api';
 
-const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY'] as const;
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED'] as const;
 export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
@@ -22,6 +22,9 @@ export type AppNotification = {
     severity?: 'WARNING' | 'CRITICAL' | null;
     role?: Role | null;
     medicines?: string | null;
+    medicineId?: string | null;
+    /** MEDICINE_CHANGED: what the patient did. */
+    change?: 'ADDED' | 'CHANGED' | 'STOPPED' | null;
     visitId?: string | null;
     when?: 'TODAY' | 'TOMORROW' | null;
     /** Day of the visit, "YYYY-MM-DD". */

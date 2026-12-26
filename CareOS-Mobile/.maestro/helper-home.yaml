@@ -19,6 +19,7 @@ tags: [helper]
 - assertVisible: "Metformin marked as given ✓"
 - scrollUntilVisible:
     element: "Give lunch"
+    centerElement: true # not behind the floating tab bar
 - assertNotVisible: "Pay electricity bill"
 # Late in the evening another task can be first in the list.
 - tapOn:

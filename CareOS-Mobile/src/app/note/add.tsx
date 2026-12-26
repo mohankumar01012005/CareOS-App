@@ -64,7 +64,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   const colors = useColors();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
-  const { circle, can } = useActiveCircle();
+  const { circle, can, role } = useActiveCircle();
   const { category: asked } = useLocalSearchParams<{ category?: string }>();
   const create = useCreateNote(circle?.id ?? '');
   const update = useUpdateNote(circle?.id ?? '');
@@ -196,7 +196,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
         </Choices>
       </FormCard>
 
-      <FormCard icon="heart" title={t('notes.quick.title')} hint={t('notes.quick.hint')}>
+      <FormCard icon="heart" title={t(role === 'CARE_RECEIVER' ? 'own.howAreYou' : 'notes.quick.title')} hint={t('notes.quick.hint')}>
         <SubQuestion first label={t('notes.quick.foodLabel')}>
           <Choices label={t('notes.quick.foodLabel')}>
             {APPETITE.map((a) => (

@@ -57,16 +57,13 @@ tags: [medicines]
     visible: "Photo of Paracetamol"
     timeout: 20000
 - back
-# The patient sees the photos on the simple screen.
+# The patient sees the photos on their Home.
 - runFlow: subflows/logout.yaml
 - runFlow:
     file: subflows/login.yaml
     env:
       EMAIL: papa@e2e.test
-- extendedWaitUntil:
-    visible: "Today's medicines.*"
-    timeout: 60000
-- runFlow: subflows/dismiss-popups.yaml
+- runFlow: subflows/patient-home.yaml
 - scrollUntilVisible:
     element: "Photo of Metformin. Tap.*"
 - takeScreenshot: medicine-photo-simple

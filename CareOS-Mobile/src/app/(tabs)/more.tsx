@@ -1,9 +1,10 @@
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 
 import { useLogout } from '@/components/auth/LogoutDialog';
+import { useSimpleModeSwitch } from '@/components/home/SimpleModeSwitch';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { AppText, AppVersion, Icon, type IconName } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
@@ -25,8 +26,7 @@ export default function MoreTab() {
   const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
-  const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
-  const { circle, circles, can } = useActiveCircle();
+  const { circle, circles, can, role } = useActiveCircle();
   const members = useCircleMembers(circle?.id ?? '');
   const many = (circles.data?.length ?? 0) > 1;
   const names = (members.data?.members ?? [])
@@ -36,18 +36,7 @@ export default function MoreTab() {
   const go = (href: Href) => () => router.push(href);
   const { askLogout, logoutDialog } = useLogout();
 
-  /** Switch this phone to the elder's one-screen view (left again from that screen with a long press). */
-  const confirmSimple = () =>
-    Alert.alert(t('more.simpleModeTitle'), t('more.simpleModeConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('more.simpleModeOn'),
-        onPress: () => {
-          setSimpleMode(true);
-          router.replace('/simple');
-        },
-      },
-    ]);
+  const switchToSimple = useSimpleModeSwitch();
 
   const tiles: Tile[] = [
     { icon: 'emergency', label: t('more.emergency'), href: '/documents/emergency', danger: true },
@@ -75,7 +64,7 @@ export default function MoreTab() {
       <Section title={t('more.sectionFamily')}>
         <View style={styles.list}>
           <Row icon="group" label={t('more.family')} hint={names} hintLines={1} onPress={go('/circle/members')} />
-          {can.editPatient ? <Row icon="heart" label={t('more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
+          {can.editPatient ? <Row icon="heart" label={t(role === 'CARE_RECEIVER' ? 'own.myDetails' : 'more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
           {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
           <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
           <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />
@@ -87,7 +76,7 @@ export default function MoreTab() {
           <Row icon="settings" label={t('more.settings')} hint={t('more.settingsHelp')} onPress={go('/settings')} />
           <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} divider />
           <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
-          <Row icon="elder" label={t('more.simpleMode')} hint={t('more.simpleModeHelp')} onPress={confirmSimple} divider />
+          <Row icon="elder" label={t('more.simpleMode')} hint={t('more.simpleModeHelp')} onPress={switchToSimple} divider />
           <Row icon="help" label={t('more.help')} onPress={go('/help')} divider />
           <Row icon="documents" label={t('legal.title')} onPress={go('/terms')} divider />
         </View>

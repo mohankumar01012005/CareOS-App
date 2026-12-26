@@ -14,7 +14,7 @@ import { formatTimeOfDay } from '@/utils/time';
 
 export type DoseView =
   | { state: 'todo' }
-  | { state: 'given'; by?: string | null; at?: string | null }
+  | { state: 'given'; by?: string | null; byMe?: boolean; at?: string | null }
   | { state: 'skipped'; reason?: string | null; doseLogId?: string }
   | { state: 'missed'; doseLogId?: string };
 
@@ -23,6 +23,7 @@ export function DoseCard({
   dose,
   view,
   canRecord,
+  self = false,
   onOpen,
   onGive,
   onSkip,
@@ -31,6 +32,8 @@ export function DoseCard({
   dose: DueDose;
   view: DoseView;
   canRecord: boolean;
+  /** The patient looks at their own medicine: "I took it" instead of "Given". */
+  self?: boolean;
   onOpen: () => void;
   onGive: () => void;
   onSkip: () => void;
@@ -40,6 +43,7 @@ export function DoseCard({
   const { t } = useTranslation();
   // "Given" only pops in for a tap, not when the list opens.
   const [givenAtFirst] = useState(view.state === 'given');
+  const given = t(self ? 'simple.taken' : 'meds.given');
   const title = [dose.name, dose.dosage].filter(Boolean).join(' ');
 
   return (
@@ -64,13 +68,17 @@ export function DoseCard({
             grow={!givenAtFirst}
             style={styles.givenButton}
             accessibilityRole="text"
-            accessibilityLabel={t('meds.given')}>
+            accessibilityLabel={given}>
             <Icon name="check" size={20} color="onSuccessSoft" />
             <AppText variant="label" color="onSuccessSoft">
-              {t('meds.given')}
+              {given}
             </AppText>
           </Appear>
-          {view.by ? (
+          {view.byMe && self ? (
+            <AppText variant="small" color="textSecondary">
+              {t('own.takenAt', { time: formatTimeOfDay(view.at) })}
+            </AppText>
+          ) : view.by ? (
             <AppText variant="small" color="textSecondary">
               {view.at
                 ? t('meds.givenByAt', { name: view.by, time: formatTimeOfDay(view.at) })
@@ -85,11 +93,11 @@ export function DoseCard({
           <Pressable
             onPress={onGive}
             accessibilityRole="button"
-            accessibilityLabel={t('meds.markGiven', { name: dose.name })}
+            accessibilityLabel={t(self ? 'simple.iTookIt' : 'meds.markGiven', { name: dose.name })}
             style={({ pressed }) => [styles.giveButton, pressed && styles.givePressed]}>
             <Icon name="check" size={20} color="primary" />
             <AppText variant="label" color="primary">
-              {t('meds.given')}
+              {t(self ? 'simple.tookIt' : 'meds.given')}
             </AppText>
           </Pressable>
           <Pressable
@@ -127,7 +135,7 @@ export function DoseCard({
           {canRecord && view.doseLogId ? (
             <Pressable onPress={onGiveNow} accessibilityRole="button" style={styles.giveNow}>
               <AppText variant="labelMd" color="primary">
-                {t('meds.giveNow')}
+                {t(self ? 'own.takeNow' : 'meds.giveNow')}
               </AppText>
             </Pressable>
           ) : null}
@@ -140,10 +148,12 @@ export function DoseCard({
 /** "Why was it skipped?" — quick reason chips, no typing. */
 export function SkipSheet({
   dose,
+  self = false,
   onClose,
   onConfirm,
 }: {
   dose: DueDose | null;
+  self?: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => void;
 }) {
@@ -157,10 +167,10 @@ export function SkipSheet({
 
   return (
     <BottomSheet visible={!!dose} title={t('meds.skip.title', { name: dose?.name ?? '' })} onClose={close}>
-      <AppText color="textSecondary">{t('meds.skip.why')}</AppText>
+      <AppText color="textSecondary">{t(self ? 'own.skipWhy' : 'meds.skip.why')}</AppText>
       <View style={styles.chips}>
         {(Object.keys(SKIP_REASONS) as SkipReasonKey[]).map((key) => (
-          <Chip key={key} label={t(`meds.skip.reasons.${key}`)} selected={reason === key} onPress={() => setReason(key)} />
+          <Chip key={key} label={t(self && key === 'refused' ? 'own.skipRefused' : `meds.skip.reasons.${key}`)} selected={reason === key} onPress={() => setReason(key)} />
         ))}
       </View>
       <Button

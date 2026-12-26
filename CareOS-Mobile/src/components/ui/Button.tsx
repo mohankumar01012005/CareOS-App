@@ -57,7 +57,7 @@ export function Button({
       // Spread first: a wrapping <Link asChild> injects its own `style`, which must not replace ours.
       {...rest}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={rest.accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!isDisabled, busy: loading }}
       disabled={isDisabled}
       style={({ pressed }) => [

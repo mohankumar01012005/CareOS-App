@@ -699,7 +699,7 @@
     "on": "On",
     "off": "Off",
     "simpleMode": "Simple mode for elders",
-    "simpleModeHelp": "One big screen with today's medicines and call buttons. Good for a parent's phone.",
+    "simpleModeHelp": "One big screen with today's medicines, papers for the hospital and call buttons. Good for elders.",
     "simpleModeOn": "Turn on simple mode",
     "simpleModeTitle": "Turn on simple mode?",
     "simpleModeConfirm": "This phone will show one simple screen. To come back, press and hold \"Exit simple mode\" at the bottom.",
@@ -1190,7 +1190,7 @@
       "PAID_CARETAKER": "A paid helper or nurse: gives medicines, does tasks, writes duty notes.",
       "PAID_DOCTOR": "Sees health readings, medicines and notes. Can change medicines.",
       "SUB_CARETAKER": "Helps run things: can add tasks and medicines, like you.",
-      "CARE_RECEIVER": "The patient's own phone: a simple screen with today's medicines and family calls."
+      "CARE_RECEIVER": "The patient's own phone: medicines, doctor visits, papers, readings and SOS. A simple one-page screen can be turned on."
     },
     "sendInvite": "Send invite",
     "inviteReady": "Invite ready",
@@ -1443,7 +1443,12 @@
       "RESCHEDULED": "{{actor}} moved {{patient}}'s visit",
       "CANCELLED": "{{actor}} cancelled {{patient}}'s visit"
     },
-    "channelMissed": "Medicine not marked as given"
+    "channelMissed": "Medicine not marked as given",
+    "medicineChange": {
+      "ADDED": "{{actor}} added a medicine",
+      "CHANGED": "{{actor}} changed a medicine",
+      "STOPPED": "{{actor}} stopped a medicine"
+    }
   },
   "account": {
     "title": "Delete account",
@@ -1847,7 +1852,8 @@
     "notPlanned": "This visit is already done or cancelled.",
     "pastDay": "Choose today or a later day.",
     "sameTime": "Choose a different day or time.",
-    "doctorNotMember": "This doctor is no longer in the family. Choose again."
+    "doctorNotMember": "This doctor is no longer in the family. Choose again.",
+    "alone": "Goes alone"
   },
   "patientPhoto": {
     "title": "Patient's photo",
@@ -1860,5 +1866,30 @@
     "remove": "Remove photo",
     "saved": "Photo saved ✓",
     "removed": "Photo removed"
+  },
+  "own": {
+    "home": "My day",
+    "takeNow": "Take now",
+    "takenAt": "Taken at {{time}}",
+    "skipWhy": "Why did you not take it?",
+    "skipRefused": "I did not want it",
+    "noneLeft": "Nothing more to take today",
+    "medsLeft_one": "{{count}} left today",
+    "medsLeft_other": "{{count}} left today",
+    "hospitalTitle": "At the hospital",
+    "hospitalHelp": "Everything the doctor may ask for.",
+    "showDetails": "Show my details",
+    "showDetailsHelp": "Blood group, allergies, important papers",
+    "showHealth": "Show my health",
+    "showHealthHelp": "Medicines and readings, for the doctor",
+    "papers": "My papers",
+    "papersHelp": "Old prescriptions and reports",
+    "savePaper": "Save a new paper",
+    "savePaperHelp": "Take a photo of the prescription or report",
+    "visitsHelp": "Questions to ask, and what the doctor said",
+    "myDetails": "My details",
+    "familyTold": "Your main caretakers get a message when you add, change or stop a medicine.",
+    "howAreYou": "How are you?",
+    "simpleHint": "Too much on the screen?"
   }
 }

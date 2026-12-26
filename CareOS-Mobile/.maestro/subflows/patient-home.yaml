@@ -1,0 +1,7 @@
+# Waits for the patient's own Home ("My day") after logging in as papa@e2e.test.
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: "My day"
+    timeout: 60000
+- runFlow: dismiss-popups.yaml

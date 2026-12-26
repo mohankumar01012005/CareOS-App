@@ -5,7 +5,7 @@ import { Linking, View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
-import { useLogout } from "@/components/auth/LogoutDialog";
+import { HospitalCard } from "@/components/home/HospitalCard";
 import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
@@ -34,7 +34,7 @@ const SLOTS: MedSlot[] = ["morning", "afternoon", "evening", "night"];
 
 /**
  * Simple Mode (elder): one screen, huge text — today's medicines with 🔊, and "Call" buttons for
- * family. Shown instead of tabs for the patient's own account, or when turned on from More.
+ * family. On the patient's own phone also what they need at the hospital. Turned on from More or the patient's Home.
  */
 export default function SimpleModeScreen() {
   const colors = useColors();
@@ -43,7 +43,6 @@ export default function SimpleModeScreen() {
   const { circle, role, can } = useActiveCircle();
   const circleId = circle?.id ?? "";
   const me = useSessionStore((s) => s.user);
-  const { askLogout, logoutDialog } = useLogout();
   const simpleMode = useSettingsStore((s) => s.simpleMode);
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const schedule = useSchedule(circleId);
@@ -55,8 +54,7 @@ export default function SimpleModeScreen() {
 
   if (!circle) return <Redirect href="/home" />;
   const isPatient = role === "CARE_RECEIVER";
-  // Turned off from this screen and not the patient → back to the normal app.
-  if (!isPatient && !simpleMode) return <Redirect href="/home" />;
+  if (!simpleMode) return <Redirect href="/home" />;
 
   const patient = circle.careRecipient?.fullName ?? circle.name;
   const greetName = isPatient ? (me?.name ?? patient) : patient;
@@ -73,10 +71,6 @@ export default function SimpleModeScreen() {
   const emergency = circle.careRecipient?.emergencyContact;
 
   const exit = () => {
-    if (isPatient) {
-      askLogout();
-      return;
-    }
     setSimpleMode(false);
     router.replace("/home");
   };
@@ -139,8 +133,7 @@ export default function SimpleModeScreen() {
               key={`${item.medicationId}_${item.slot}`}
               item={item}
               slot={item.slot}
-              // The patient may mark their own medicine here (the rest of their view is read-only).
-              canGive={can.recordDose || isPatient}
+              canGive={can.recordDose}
               busy={
                 give.isPending &&
                 give.variables?.medicationId === item.medicationId &&
@@ -178,6 +171,8 @@ export default function SimpleModeScreen() {
             </AppText>
           </Appear>
         ) : null}
+
+        {isPatient ? <HospitalCard large onToast={setToast} /> : null}
 
         {/* Call family */}
         {callable.length || emergency?.phone ? (
@@ -220,12 +215,12 @@ export default function SimpleModeScreen() {
             ]}
           >
             <Icon
-              name={isPatient ? "logout" : "close"}
+              name="close"
               size={24}
               color="textSecondary"
             />
             <AppText variant="label" color="textSecondary">
-              {isPatient ? t("auth.logout") : t("simple.exit")}
+              {t("simple.exit")}
             </AppText>
           </Pressable>
           <Pressable
@@ -243,7 +238,6 @@ export default function SimpleModeScreen() {
           </Pressable>
         </View>
       </Screen>
-      {logoutDialog}
       <Toast
         message={toast ?? ""}
         visible={!!toast}

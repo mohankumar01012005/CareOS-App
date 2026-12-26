@@ -1,5 +1,5 @@
 appId: host.exp.exponent
-name: Doctor visit - the patient sees it big, the helper can pack but not change it
+name: Doctor visit - the patient sees it on Home, the helper can pack but not change it
 tags: [visits]
 ---
 - runFlow: subflows/open-app.yaml
@@ -8,10 +8,7 @@ tags: [visits]
     file: subflows/login.yaml
     env:
       EMAIL: papa@e2e.test
-- extendedWaitUntil:
-    visible: "Today's medicines.*"
-    timeout: 60000
-- runFlow: subflows/dismiss-popups.yaml
+- runFlow: subflows/patient-home.yaml
 - scrollUntilVisible:
     element: ".*Tomorrow, 11:00 AM.*"
 - takeScreenshot: visit-simple

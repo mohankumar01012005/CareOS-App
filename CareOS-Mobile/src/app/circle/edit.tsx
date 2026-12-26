@@ -90,7 +90,7 @@ function EditForm({
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle, can } = useActiveCircle();
+  const { circle, can, role } = useActiveCircle();
   const update = useUpdateCircle(circleId);
   // As it was when the form opened: the live copy may change while typing.
   const [recipient] = useState(latest);
@@ -188,7 +188,7 @@ function EditForm({
 
   return (
     <Screen header={<TopBar title={t('patientDetails.editTitle')} onBack={onDone} />} footer={footer}>
-      {can.changePatientPhoto && circle ? <PatientPhotoBlock circle={circle} /> : null}
+      {can.changePatientPhoto && circle ? <PatientPhotoBlock circle={circle} self={role === 'CARE_RECEIVER'} /> : null}
       <DetailsSection icon="person" title={t('editPatient.sectionPatient')}>
         <Input label={t('circle.patientName')} value={fullName} onChangeText={setFullName} error={errors.fullName} autoCapitalize="words" />
         <Input
