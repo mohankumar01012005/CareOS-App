@@ -201,7 +201,7 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
   const byGoogle = user?.hasPassword === false && !codePhone && !!user.googleLogin;
   const [password, setPassword] = useState('');
 
-  const { remove, confirm } = useDeleteAccount();
+  const { remove, confirm, confirmDialog } = useDeleteAccount();
   const google = useMutation({ mutationFn: () => openGoogle('delete'), onSuccess: onClose });
 
   const handOver =
@@ -294,6 +294,7 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
           <Button title={t('common.back')} variant="ghost" onPress={close} disabled={remove.isPending} />
         </>
       )}
+      {confirmDialog}
     </BottomSheet>
   );
 }

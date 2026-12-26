@@ -10,6 +10,10 @@ tags: [more]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
 - scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
+- scrollUntilVisible:
     element: "Light or dark screen"
     centerElement: true
 - tapOn: "Dark"
@@ -17,6 +21,7 @@ tags: [more]
     text: "Dark"
     selected: true
 - takeScreenshot: dark-more
+- tapOn: "Back"
 - tapOn: "Medicines"
 - takeScreenshot: dark-medicines
 - tapOn: "Tasks"
@@ -43,6 +48,10 @@ tags: [more]
     timeout: 20000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
+- scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
 - scrollUntilVisible:
     element: "Light or dark screen"
     centerElement: true

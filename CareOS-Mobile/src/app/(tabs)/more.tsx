@@ -1,39 +1,38 @@
 import { router, type Href } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { Alert, View, useWindowDimensions } from 'react-native';
 
 import { useLogout } from '@/components/auth/LogoutDialog';
-import { Avatar } from '@/components/home/TodayCards';
-import { LanguageSetting } from '@/components/language/LanguageSetting';
 import { TabScreen } from '@/components/navigation/TabScreen';
-import { AppText, AppVersion, Button, Icon, type IconName } from '@/components/ui';
+import { AppText, AppVersion, Icon, type IconName } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
-import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
 import { useSessionStore } from '@/store/session-store';
-import { useSettingsStore, type TextSize, type ThemeChoice } from '@/store/settings-store';
+import { TEXT_SCALE, useSettingsStore } from '@/store/settings-store';
 
-const MEMBER_PREVIEW = 3;
+type Tile = { icon: IconName; label: string; href: Href; danger?: boolean };
 
-/** More tab: language, text size, family, documents, reports, profile, help, log out (kit screen 13). */
+/**
+ * More tab: everything the other tabs do not have. The features come first, as tiles that fit on the first
+ * screen; language, text size, dark screen and read aloud are seldom changed and have their own page.
+ */
 export default function MoreTab() {
   const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
-  const textSize = useSettingsStore((s) => s.textSize);
-  const setTextSize = useSettingsStore((s) => s.setTextSize);
-  const theme = useSettingsStore((s) => s.theme);
-  const setTheme = useSettingsStore((s) => s.setTheme);
-  const readAloud = useSettingsStore((s) => s.readAloud);
-  const setReadAloud = useSettingsStore((s) => s.setReadAloud);
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const { circle, circles, can } = useActiveCircle();
   const members = useCircleMembers(circle?.id ?? '');
   const many = (circles.data?.length ?? 0) > 1;
-  const list = members.data?.members ?? [];
+  const names = (members.data?.members ?? [])
+    .filter((m) => m.user && m.user.id !== user?.id)
+    .map((m) => m.user?.name)
+    .join(', ');
   const go = (href: Href) => () => router.push(href);
   const { askLogout, logoutDialog } = useLogout();
 
@@ -50,6 +49,18 @@ export default function MoreTab() {
       },
     ]);
 
+  const tiles: Tile[] = [
+    { icon: 'emergency', label: t('more.emergency'), href: '/documents/emergency', danger: true },
+    { icon: 'doctor', label: t('visits.title'), href: '/visits' },
+    { icon: 'folder', label: t('more.documents'), href: '/documents' },
+    { icon: 'trend', label: t('more.healthTrends'), href: '/health/trends' },
+    { icon: 'warning', label: t('more.healthAlerts'), href: '/health/alerts' },
+    { icon: 'summarize', label: t('more.doctorsBrief'), href: '/health/brief' },
+    { icon: 'share', label: t('summary.title'), href: '/summary' },
+    { icon: 'search', label: t('search.title'), href: '/search' },
+  ];
+  if (can.editBaseline) tiles.push({ icon: 'verified', label: t('ranges.title'), href: '/health/ranges' });
+
   return (
     <TabScreen
       refreshing={members.isRefetching}
@@ -57,126 +68,32 @@ export default function MoreTab() {
         void members.refetch();
         void circles.refetch();
       }}>
-      <AppText variant="title" accessibilityRole="header">
-        {t('tabs.moreTitle')}
-      </AppText>
+      <Section title={t('more.sectionHealth')}>
+        <Tiles tiles={tiles} />
+      </Section>
 
-      {/* Language + text size + light or dark + read aloud */}
-      <Appear style={[styles.card, styles.padded]}>
-        <LanguageSetting />
-        <View style={styles.sep} />
-        <SettingHead icon="textSize" label={t('more.textSize')} />
-        <Segmented
-          value={textSize}
-          options={[
-            { value: 'normal', label: t('more.textNormal') },
-            { value: 'large', label: t('more.textLarge') },
-          ]}
-          onChange={(v) => setTextSize(v as TextSize)}
-          label={t('more.textSize')}
-        />
-        <View style={styles.sep} />
-        <SettingHead icon="theme" label={t('more.theme')} />
-        <Segmented
-          value={theme}
-          options={[
-            { value: 'auto', label: t('more.themeAuto') },
-            { value: 'light', label: t('more.themeLight') },
-            { value: 'dark', label: t('more.themeDark') },
-          ]}
-          onChange={(v) => setTheme(v as ThemeChoice)}
-          label={t('more.theme')}
-        />
-        <AppText variant="small" color="textSecondary">
-          {t('more.themeHelp')}
-        </AppText>
-        <View style={styles.sep} />
-        <SettingHead icon="speaker" label={t('more.readAloud')} />
-        <Segmented
-          value={readAloud ? 'on' : 'off'}
-          options={[
-            { value: 'on', label: t('more.on') },
-            { value: 'off', label: t('more.off') },
-          ]}
-          onChange={(v) => setReadAloud(v === 'on')}
-          label={t('more.readAloud')}
-        />
-        <AppText variant="small" color="textSecondary">
-          {t('more.readAloudHelp')}
-        </AppText>
-        <View style={styles.sep} />
-        <SettingHead icon="elder" label={t('more.simpleMode')} />
-        <AppText variant="small" color="textSecondary">
-          {t('more.simpleModeHelp')}
-        </AppText>
-        <Button title={t('more.simpleModeOn')} icon="elder" variant="secondary" onPress={confirmSimple} />
-      </Appear>
+      <Section title={t('more.sectionFamily')}>
+        <View style={styles.list}>
+          <Row icon="group" label={t('more.family')} hint={names} hintLines={1} onPress={go('/circle/members')} />
+          {can.editPatient ? <Row icon="heart" label={t('more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
+          {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
+          <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
+          <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />
+        </View>
+      </Section>
 
-      {/* Family & caretakers */}
-      <Appear style={[styles.card, styles.list]}>
-        <Pressable
-          onPress={go('/circle/members')}
-          accessibilityRole="button"
-          accessibilityLabel={t('more.family')}
-          style={({ pressed }) => [styles.familyHead, pressed && styles.pressed]}>
-          <AppText variant="titleMd" style={styles.flex}>
-            {t('more.family')}
-          </AppText>
-          <AppText variant="label" color="primary">
-            {can.manageMembers ? t('more.manage') : t('more.viewAll')}
-          </AppText>
-          <Icon name="chevronRight" size={22} color="primary" />
-        </Pressable>
-        {list.slice(0, MEMBER_PREVIEW).map((m) => {
-          const name = m.user?.name ?? '';
-          const isMe = m.user?.id === user?.id;
-          return (
-            <View key={m.id} style={[styles.row, styles.divider]}>
-              <Avatar name={name} photo={m.user?.profilePhoto} size={40} />
-              <View style={styles.flex}>
-                <AppText variant="label" numberOfLines={1}>
-                  {isMe ? t('members.you', { name }) : name}
-                </AppText>
-                <AppText variant="small" color="textSecondary">
-                  {t(`roles.${m.role}`)}
-                </AppText>
-              </View>
-            </View>
-          );
-        })}
-        {list.length > MEMBER_PREVIEW ? (
-          <AppText variant="small" color="textSecondary" style={styles.more}>
-            {t('more.andMore', { count: list.length - MEMBER_PREVIEW })}
-          </AppText>
-        ) : null}
-      </Appear>
+      <Section title={t('more.sectionApp')}>
+        <View style={styles.list}>
+          <Row icon="settings" label={t('more.settings')} hint={t('more.settingsHelp')} onPress={go('/settings')} />
+          <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} divider />
+          <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
+          <Row icon="elder" label={t('more.simpleMode')} hint={t('more.simpleModeHelp')} onPress={confirmSimple} divider />
+          <Row icon="help" label={t('more.help')} onPress={go('/help')} divider />
+          <Row icon="documents" label={t('legal.title')} onPress={go('/terms')} divider />
+        </View>
+      </Section>
 
-      {/* Records */}
-      <Appear style={[styles.card, styles.list]}>
-        <Row icon="search" label={t('search.title')} onPress={go('/search')} />
-        <Row icon="doctor" label={t('visits.title')} onPress={go('/visits')} divider />
-        <Row icon="folder" label={t('more.documents')} onPress={go('/documents')} divider />
-        <Row icon="emergency" label={t('more.emergency')} onPress={go('/documents/emergency')} divider danger />
-        <Row icon="summarize" label={t('more.doctorsBrief')} onPress={go('/health/brief')} divider />
-        <Row icon="share" label={t('summary.title')} onPress={go('/summary')} divider />
-        <Row icon="trend" label={t('more.healthTrends')} onPress={go('/health/trends')} divider />
-        <Row icon="warning" label={t('more.healthAlerts')} onPress={go('/health/alerts')} divider />
-        {can.editBaseline ? <Row icon="verified" label={t('ranges.title')} onPress={go('/health/ranges')} divider /> : null}
-      </Appear>
-
-      {/* Me & patients */}
-      <Appear style={[styles.card, styles.list]}>
-        <Row icon="bell" label={t('notif.title')} onPress={go('/notifications')} />
-        {can.editPatient ? <Row icon="heart" label={t('more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
-        <Row icon="person" label={t('more.profile')} onPress={go('/profile')} divider />
-        {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
-        <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />
-        <Row icon="groupAdd" label={t('welcome.joinInvite')} onPress={go('/invite')} divider />
-        <Row icon="help" label={t('more.help')} onPress={go('/help')} divider />
-        <Row icon="documents" label={t('legal.title')} onPress={go('/terms')} divider />
-      </Appear>
-
-      <Appear style={[styles.card, styles.list]}>
+      <Appear style={styles.list}>
         <Row icon="logout" label={t('auth.logout')} onPress={askLogout} danger />
       </Appear>
       <AppVersion />
@@ -185,62 +102,65 @@ export default function MoreTab() {
   );
 }
 
-function SettingHead({ icon, label }: { icon: IconName; label: string }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   const styles = useStyles();
   return (
-    <View style={styles.settingHead}>
-      <Icon name={icon} size={22} color="primary" />
-      <AppText variant="label" style={styles.shrink}>
-        {label}
+    <Appear style={styles.section}>
+      <AppText variant="titleMd" accessibilityRole="header">
+        {title}
       </AppText>
-    </View>
+      {children}
+    </Appear>
   );
 }
 
-/** Two big side-by-side choices (kit toggle). */
-function Segmented({
-  value,
-  options,
-  onChange,
-  label,
-}: {
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-  label: string;
-}) {
+/** Big picture buttons, three in a row (two with very large phone text). */
+function Tiles({ tiles }: { tiles: Tile[] }) {
+  const colors = useColors();
   const styles = useStyles();
-  return (
-    <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            onPress={() => onChange(o.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
-            style={[styles.segmentItem, on && styles.segmentOn]}>
-            {on ? <Icon name="check" size={18} color="onPrimary" /> : null}
-            <AppText variant="label" color={on ? 'onPrimary' : 'textSecondary'}>
-              {o.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
+  const large = useWindowDimensions().fontScale * TEXT_SCALE[useSettingsStore((s) => s.textSize)] > 1.15;
+  const perRow = large ? 2 : 3;
+  const rows = Array.from({ length: Math.ceil(tiles.length / perRow) }, (_, i) => tiles.slice(i * perRow, (i + 1) * perRow));
+
+  return rows.map((row) => (
+    <View key={row[0].icon} style={styles.tileRow}>
+      {row.map(({ icon, label, href, danger }) => (
+        <Pressable
+          key={icon}
+          onPress={() => router.push(href)}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+          <View style={[styles.icon, { backgroundColor: danger ? colors.dangerSoft : colors.primarySoft }]}>
+            <Icon name={icon} size={24} color={danger ? 'onDangerSoft' : 'onPrimarySoft'} />
+          </View>
+          <AppText variant="labelSm" align="center" color={danger ? 'danger' : 'text'}>
+            {label}
+          </AppText>
+        </Pressable>
+      ))}
+      {/* Keeps the tiles of a short last row as wide as the others. */}
+      {Array.from({ length: perRow - row.length }, (_, i) => (
+        <View key={i} style={styles.flex} />
+      ))}
     </View>
-  );
+  ));
 }
 
 function Row({
   icon,
   label,
+  hint,
+  hintLines,
   onPress,
   danger,
   divider,
 }: {
   icon: IconName;
   label: string;
+  /** Small line below the name. */
+  hint?: string;
+  hintLines?: number;
   onPress: () => void;
   danger?: boolean;
   divider?: boolean;
@@ -252,79 +172,52 @@ function Row({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint || undefined}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}>
-      <View style={[styles.rowIcon, { backgroundColor: danger ? colors.dangerSoft : colors.primarySoft }]}>
+      <View style={[styles.icon, { backgroundColor: danger ? colors.dangerSoft : colors.primarySoft }]}>
         <Icon name={icon} size={22} color={danger ? 'onDangerSoft' : 'onPrimarySoft'} />
       </View>
-      <AppText variant="label" color={danger ? 'danger' : 'text'} style={styles.flex}>
-        {label}
-      </AppText>
+      <View style={styles.flex}>
+        <AppText variant="label" color={danger ? 'danger' : 'text'}>
+          {label}
+        </AppText>
+        {hint ? (
+          <AppText variant="small" color="textSecondary" numberOfLines={hintLines}>
+            {hint}
+          </AppText>
+        ) : null}
+      </View>
       <Icon name="chevronRight" size={24} color="textSecondary" />
     </Pressable>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  card: {
-    ...cardSurface(colors),
-  },
-  padded: {
-    padding: Spacing.lg,
+  section: {
     gap: Spacing.sm,
   },
   list: {
+    ...cardSurface(colors),
     overflow: 'hidden',
   },
-  sep: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: Spacing.sm,
-  },
-  headRow: {
+  tileRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     gap: Spacing.sm,
   },
-  settingHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flexShrink: 1,
-  },
-  shrink: {
-    flexShrink: 1,
-  },
-  segment: {
-    flexDirection: 'row',
-    padding: 4,
-    gap: 4,
-    borderRadius: Radius.md,
-    backgroundColor: colors.surfaceMuted,
-  },
-  segmentItem: {
+  tile: {
+    ...cardSurface(colors),
     flex: 1,
-    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.xs,
-    minHeight: TouchTarget.min,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xs,
+  },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.sm,
-  },
-  segmentOn: {
-    backgroundColor: colors.primary,
-  },
-  familyHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    minHeight: TouchTarget.min + Spacing.md,
-    paddingHorizontal: Spacing.lg,
-  },
-  more: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
   },
   row: {
     flexDirection: 'row',
@@ -332,6 +225,7 @@ const useStyles = makeStyles((colors) => ({
     gap: Spacing.md,
     minHeight: TouchTarget.min + Spacing.lg,
     paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
   },
   divider: {
     borderTopWidth: 1,
@@ -339,13 +233,6 @@ const useStyles = makeStyles((colors) => ({
   },
   pressed: {
     backgroundColor: colors.surfaceMuted,
-  },
-  rowIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   flex: {
     flex: 1,

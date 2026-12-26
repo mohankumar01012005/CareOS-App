@@ -68,8 +68,6 @@ export function useToday(circleId: string) {
     medications,
     isRefetching: all.some((q) => q.isRefetching),
     refetchAll: () => Promise.all(all.map((q) => q.refetch())),
-    /** When the newest of these was last loaded from the server. */
-    updatedAt: Math.max(...all.map((q) => q.dataUpdatedAt)),
   };
 }
 

@@ -66,7 +66,8 @@ tags: [tasks]
     element: "Delete task"
 - tapOn: "Delete task"
 - assertVisible: "Delete this task\\?"
-- tapOn: "Delete task|DELETE TASK"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Pay electricity bill" # the list may still be scrolled down
     timeout: 20000

@@ -80,7 +80,6 @@ export function AddFiles({
 
   return (
     <View style={styles.root}>
-      <AppText variant="labelMd">{t('notes.files.title')}</AppText>
       {saved.map((f) => (
         <View key={f.id} style={styles.item}>
           <Icon name={f.kind === 'PHOTO' ? 'photo' : 'mic'} color="primary" />
@@ -108,14 +107,8 @@ export function AddFiles({
       ) : (
         <View style={styles.buttons}>
           <Button title={t('notes.files.speak')} icon="mic" variant="secondary" disabled={busy} onPress={() => void startVoice()} />
-          <View style={styles.two}>
-            <View style={styles.flex}>
-              <Button title={t('notes.files.takePhoto')} icon="camera" variant="secondary" disabled={busy} onPress={() => void addPhoto('camera')} />
-            </View>
-            <View style={styles.flex}>
-              <Button title={t('notes.files.choosePhoto')} icon="photo" variant="secondary" disabled={busy} onPress={() => void addPhoto('gallery')} />
-            </View>
-          </View>
+          <Button title={t('notes.files.takePhoto')} icon="camera" variant="secondary" disabled={busy} onPress={() => void addPhoto('camera')} />
+          <Button title={t('notes.files.choosePhoto')} icon="photo" variant="secondary" disabled={busy} onPress={() => void addPhoto('gallery')} />
         </View>
       )}
       {problem ? <Notice tone="warning" message={t(`notes.files.problem.${problem}`)} /> : null}
@@ -216,7 +209,6 @@ const useStyles = makeStyles((colors) => ({
   root: { gap: Spacing.sm },
   flex: { flex: 1 },
   buttons: { gap: Spacing.sm },
-  two: { flexDirection: 'row', gap: Spacing.sm },
   item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   photo: { width: 64, height: 64, borderRadius: Radius.sm, backgroundColor: colors.surfaceMuted },
   remove: { width: TouchTarget.min, height: TouchTarget.min, alignItems: 'center', justifyContent: 'center' },

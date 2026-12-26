@@ -168,7 +168,7 @@ function Connect({ email, proof, onDone }: StepProps & { email: string }) {
 /** From Profile, for an account without a password: Google just confirmed who it is. */
 function DeleteAccount({ proof }: { proof: GoogleProof }) {
   const { t } = useTranslation();
-  const { remove, confirm } = useDeleteAccount();
+  const { remove, confirm, confirmDialog } = useDeleteAccount();
 
   return (
     <View style={styles.form}>
@@ -188,6 +188,7 @@ function DeleteAccount({ proof }: { proof: GoogleProof }) {
         onPress={() => confirm({ googleTicket: proof.ticket, googleSecret: proof.secret })}
       />
       <Button title={t('common.back')} variant="ghost" disabled={remove.isPending} onPress={() => router.replace('/profile')} />
+      {confirmDialog}
     </View>
   );
 }

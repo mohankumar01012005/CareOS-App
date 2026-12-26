@@ -8,7 +8,7 @@ import { ASSIGNABLE_ROLES, type CircleMember } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { INVITE_ROLES, type CircleInvitation, type CreatedInvitation, type InviteRole } from '@/api/invitations.api';
 import { Avatar } from '@/components/home/TodayCards';
-import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Notice, Pill, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
@@ -52,20 +52,21 @@ export default function MembersScreen() {
   const canManage = (m: CircleMember) => can.manageMembers && m.user?.id !== me?.id && m.role !== 'MAIN_CARETAKER';
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
 
+  const { ask, confirmDialog } = useConfirm();
   const confirmRevoke = (inv: CircleInvitation) => {
-    const run = () =>
+    const onConfirm = () =>
       revoke.mutate(inv.id, {
         onSuccess: () => setToast(t('members.inviteCancelled')),
         onError: (e) => setToast(t(getErrorMessageKey(e))),
       });
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('members.cancelConfirm', { email: invitedName(inv) }))) run();
-      return;
-    }
-    Alert.alert(t('members.cancelInvite'), t('members.cancelConfirm', { email: invitedName(inv) }), [
-      { text: t('common.back'), style: 'cancel' },
-      { text: t('members.cancelInvite'), style: 'destructive', onPress: run },
-    ]);
+    ask({
+      icon: 'cancel',
+      title: t('members.cancelInvite'),
+      message: t('members.cancelConfirm', { email: invitedName(inv) }),
+      confirmLabel: t('members.cancelInvite'),
+      cancelLabel: t('common.back'),
+      onConfirm,
+    });
   };
 
   let body;
@@ -173,6 +174,7 @@ export default function MembersScreen() {
           setToast(message);
         }}
       />
+      {confirmDialog}
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl * 3} />
     </View>
   );
@@ -284,18 +286,17 @@ function ManageSheet({
     );
   };
 
+  const { ask, confirmDialog } = useConfirm();
   const confirmRemove = () => {
     if (!member) return;
-    const run = () => remove.mutate(member.id, { onSuccess: () => finish(t('members.removed', { name })) });
-    const message = t('members.removeConfirm', { name, patient });
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(message)) run();
-      return;
-    }
-    Alert.alert(t('members.removeTitle', { name }), message, [
-      { text: t('common.back'), style: 'cancel' },
-      { text: t('members.remove'), style: 'destructive', onPress: run },
-    ]);
+    ask({
+      icon: 'remove',
+      title: t('members.removeTitle', { name }),
+      message: t('members.removeConfirm', { name, patient }),
+      confirmLabel: t('members.remove'),
+      cancelLabel: t('common.back'),
+      onConfirm: () => remove.mutate(member.id, { onSuccess: () => finish(t('members.removed', { name })) }),
+    });
   };
 
   const confirmMakeMain = () => {
@@ -344,6 +345,7 @@ function ManageSheet({
         />
       ) : null}
       <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={busy} onPress={confirmRemove} />
+      {confirmDialog}
     </BottomSheet>
   );
 }

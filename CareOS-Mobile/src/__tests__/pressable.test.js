@@ -20,3 +20,10 @@ test('every Log out in the app asks first, with the same popup', () => {
   const callers = files.filter((f) => /\.tsx?$/.test(f) && !f.startsWith('__tests__') && /signOut\(\)/.test(require('fs').readFileSync(require('path').join(src, f), 'utf8')));
   expect(callers).toEqual(['components/auth/LogoutDialog.tsx']);
 });
+
+test('deleting never asks with the grey Android box', () => {
+  const grey = readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'))
+    .filter((f) => /style: 'destructive'/.test(readFileSync(join(root, f), 'utf8')));
+  expect(grey).toEqual([]);
+});

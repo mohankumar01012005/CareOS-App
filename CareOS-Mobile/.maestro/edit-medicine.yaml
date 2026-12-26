@@ -67,7 +67,8 @@ tags: [medicines]
 - assertVisible: "Metformin will be removed from today's list.*"
 - tapOn: "(?i)cancel"
 - tapOn: "Stop this medicine"
-- tapOn: "(?i)stop this medicine"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     notVisible: "Medicine Detail"
     timeout: 20000

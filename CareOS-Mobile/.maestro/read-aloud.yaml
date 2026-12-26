@@ -30,6 +30,10 @@ tags: [more, medicines]
 # Off in More: no Listen button anywhere.
 - tapOn: "More"
 - scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
+- scrollUntilVisible:
     element: "Read aloud"
     centerElement: true
 - tapOn:
@@ -39,6 +43,7 @@ tags: [more, medicines]
     text: "Off"
     below: "Read aloud"
     selected: true
+- tapOn: "Back"
 - tapOn: "Medicines"
 - extendedWaitUntil:
     visible: "Metformin.*"
@@ -52,11 +57,16 @@ tags: [more, medicines]
 # On again: the button is back.
 - tapOn: "More"
 - scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
+- scrollUntilVisible:
     element: "Read aloud"
     centerElement: true
 - tapOn:
     text: "On"
     below: "Read aloud"
+- tapOn: "Back"
 - tapOn: "Medicines"
 - extendedWaitUntil:
     visible: "Listen"

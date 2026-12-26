@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
 import { uploaderId, type CareDocument, type DocCategory } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { CategoryGrid, DocCard } from '@/components/documents/DocCard';
-import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, Toast, TopBar } from '@/components/ui';
+import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
@@ -82,8 +82,9 @@ export default function DocumentsScreen() {
     });
   };
 
+  const { ask, confirmDialog } = useConfirm();
   const confirmDelete = (doc: CareDocument) => {
-    const run = () =>
+    const onConfirm = () =>
       remove.mutate(doc.id, {
         onSuccess: () => {
           setSelected(null);
@@ -91,14 +92,13 @@ export default function DocumentsScreen() {
         },
         onError: (e) => setToast(t(getErrorMessageKey(e))),
       });
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('docs.deleteConfirm', { title: doc.title }))) run();
-      return;
-    }
-    Alert.alert(t('docs.deleteTitle'), t('docs.deleteConfirm', { title: doc.title }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('docs.delete'), style: 'destructive', onPress: run },
-    ]);
+    ask({
+      icon: 'delete',
+      title: t('docs.deleteTitle'),
+      message: t('docs.deleteConfirm', { title: doc.title }),
+      confirmLabel: t('docs.delete'),
+      onConfirm,
+    });
   };
 
   const canEdit = (doc: CareDocument) => can.manageDocuments || (!!me && uploaderId(doc) === me);
@@ -212,6 +212,7 @@ export default function DocumentsScreen() {
         }
         onDelete={selected && canEdit(selected) ? () => confirmDelete(selected) : undefined}
         deleting={remove.isPending}
+        confirmDialog={confirmDialog}
       />
 
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl} />
@@ -246,6 +247,7 @@ function DocSheet({
   onEdit,
   onDelete,
   deleting,
+  confirmDialog,
 }: {
   doc: CareDocument | null;
   onClose: () => void;
@@ -254,6 +256,8 @@ function DocSheet({
   onEdit?: () => void;
   onDelete?: () => void;
   deleting: boolean;
+  /** The "Delete?" question, drawn on top of this sheet. */
+  confirmDialog: ReactNode;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -289,6 +293,7 @@ function DocSheet({
       <Button title={t('docs.open')} icon="openInNew" loading={opening} onPress={() => onOpen(doc)} />
       {onEdit ? <Button title={t('docs.editDetails')} icon="edit" variant="secondary" onPress={onEdit} /> : null}
       {onDelete ? <Button title={t('docs.delete')} icon="delete" variant="dangerSoft" loading={deleting} onPress={onDelete} /> : null}
+      {confirmDialog}
     </BottomSheet>
   );
 }

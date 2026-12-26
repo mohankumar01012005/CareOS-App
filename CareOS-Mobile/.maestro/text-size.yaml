@@ -13,6 +13,10 @@ tags: [more]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
 - scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
+- scrollUntilVisible:
     element: "Text size"
     centerElement: true
 - assertVisible:
@@ -27,6 +31,7 @@ tags: [more]
     selected: false
 - takeScreenshot: large-more
 # The main screens still show their content with big text.
+- tapOn: "Back"
 - tapOn: "Today"
 - extendedWaitUntil:
     visible: "Medicines today.*"
@@ -57,6 +62,10 @@ tags: [more]
     timeout: 20000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
+- scrollUntilVisible:
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
 - scrollUntilVisible:
     element: "Text size"
     centerElement: true

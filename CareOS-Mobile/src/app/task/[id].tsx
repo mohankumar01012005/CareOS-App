@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { TaskDetail } from '@/api/tasks.api';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
-import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload } from '@/components/ui';
+import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload, useConfirm } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -45,6 +45,7 @@ export default function TaskDetailScreen() {
   const { formKey, reload } = useFormReload(task.refetch);
   const status = useSetTaskStatus(circleId);
   const remove = useDeleteTask(circleId);
+  const { ask, confirmDialog } = useConfirm();
   const members = useAssignableMembers(circleId);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tasks'));
 
@@ -70,17 +71,14 @@ export default function TaskDetailScreen() {
   const canDelete = can.deleteAnyTask || mine;
   const done = data.status === 'COMPLETED';
 
-  const confirmDelete = () => {
-    const run = () => remove.mutate(data.id, { onSuccess: goBack });
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('taskForm.deleteConfirm'))) run();
-      return;
-    }
-    Alert.alert(t('taskForm.deleteTitle'), t('taskForm.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('taskForm.delete'), style: 'destructive', onPress: run },
-    ]);
-  };
+  const confirmDelete = () =>
+    ask({
+      icon: 'delete',
+      title: t('taskForm.deleteTitle'),
+      message: t('taskForm.deleteConfirm'),
+      confirmLabel: t('taskForm.delete'),
+      onConfirm: () => remove.mutate(data.id, { onSuccess: goBack }),
+    });
 
   const statusBlock = (
     <View style={[styles.status, done ? styles.statusDone : styles.statusOpen]}>
@@ -134,6 +132,7 @@ export default function TaskDetailScreen() {
       {canDelete ? (
         <Button title={t('taskForm.delete')} icon="delete" variant="danger" loading={remove.isPending} onPress={confirmDelete} />
       ) : null}
+      {confirmDialog}
     </Screen>
   );
 }

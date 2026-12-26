@@ -21,14 +21,15 @@ import {
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
 import { AddFiles } from '@/components/notes/AddFiles';
-import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
-import { Appear } from '@/components/ui/Appear';
+import { Choice, Choices, FormCard, SubQuestion } from '@/components/notes/FormParts';
+import { AppText, BottomSheet, Button, ErrorState, Icon, LoadingState, Notice, SaveError, Screen, useFormReload, TopBar } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
-import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { LANGUAGES } from '@/i18n';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { ADD_CATEGORIES, CATEGORY_ICONS, currentShift, typedText, vitalsLine } from '@/features/notes/labels';
+import { SLOT_ICONS } from '@/features/medicines/labels';
+import { ADD_CATEGORIES, APPETITE_FACES, CATEGORY_ICONS, MOOD_FACES, currentShift, typedText, vitalsLine } from '@/features/notes/labels';
 import { dropFile, type LocalNoteFile } from '@/features/notes/files';
 import { sendNoteFiles, useDeleteNoteFiles } from '@/features/notes/use-note-files';
 import { useCreateNote, useNote, useUpdateNote } from '@/features/notes/use-notes';
@@ -159,60 +160,71 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   return (
     <Screen
       header={<TopBar title={title} onBack={goBack} />}
-      gap={Spacing.xl}
-      footer={<Button title={t(note ? 'notes.saveChanges' : 'notes.save')} icon="check" loading={create.isPending || update.isPending || removeFiles.isPending} onPress={save} />}>
-      <Field label={t('notes.form.type')}>
-        {ADD_CATEGORIES.map((c) => (
-          <Chip key={c} label={t(`notes.categories.${c}`)} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
-        ))}
-      </Field>
-
-      <Field label={t('notes.form.shift')}>
-        {NOTE_SHIFTS.map((s) => (
-          <Chip key={s} label={t(`slots.${s}`)} selected={shift === s} onPress={() => setShift(s)} />
-        ))}
-      </Field>
-
-      <Field label={t('notes.form.urgency')}>
-        <UrgencyChip label={t('notes.urgency.NORMAL')} tone="success" selected={urgency === 'NORMAL'} onPress={() => setUrgency('NORMAL')} />
-        <UrgencyChip label={t('notes.urgency.URGENT')} tone="danger" selected={urgency === 'URGENT'} onPress={() => setUrgency('URGENT')} />
-      </Field>
-
-      {/* Quick tap — no typing needed */}
-      <Appear style={styles.card}>
-        <AppText variant="titleMd">{t('notes.quick.title')}</AppText>
-        <QuickRow label={t('notes.quick.foodLabel')}>
-          {APPETITE.map((a) => (
-            <Chip key={a} label={t(`notes.appetite.${a}`)} selected={appetite === a} onPress={() => toggle(appetite, a, setAppetite)} />
+      footer={
+        <>
+          {/* Beside the button, so it is seen without scrolling. */}
+          {tried && empty ? <Notice tone="warning" message={t('notes.form.empty')} /> : null}
+          <SaveError error={create.error ?? update.error ?? removeFiles.error} onReload={onReload} />
+          <Button
+            title={t(note ? 'notes.saveChanges' : 'notes.save')}
+            icon="check"
+            loading={create.isPending || update.isPending || removeFiles.isPending}
+            onPress={save}
+          />
+        </>
+      }>
+      <FormCard icon="notes" title={t('notes.form.type')}>
+        <Choices label={t('notes.form.type')}>
+          {ADD_CATEGORIES.map((c) => (
+            <Choice key={c} label={t(`notes.categories.${c}`)} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
           ))}
-        </QuickRow>
-        <QuickRow label={t('notes.quick.moodLabel')}>
-          {MOODS.map((m) => (
-            <Chip key={m} label={t(`notes.mood.${m}`)} selected={mood === m} onPress={() => toggle(mood, m, setMood)} />
-          ))}
-        </QuickRow>
-        <QuickRow label={t('notes.quick.toiletLabel')}>
-          {BOWEL.map((b) => (
-            <Chip key={b} label={t(`notes.bowel.${b}`)} selected={bowel === b} onPress={() => toggle(bowel, b, setBowel)} />
-          ))}
-        </QuickRow>
-      </Appear>
+        </Choices>
+      </FormCard>
 
-      {/* Optional readings. Not changed here: they are also saved as health readings. */}
+      <FormCard icon="time" title={t('notes.form.shift')}>
+        <Choices label={t('notes.form.shift')}>
+          {NOTE_SHIFTS.map((s) => (
+            <Choice key={s} label={t(`slots.${s}`)} icon={SLOT_ICONS[s]} selected={shift === s} onPress={() => setShift(s)} />
+          ))}
+        </Choices>
+      </FormCard>
+
+      <FormCard icon="bell" title={t('notes.form.urgency')} hint={urgency === 'URGENT' ? t('notes.form.urgentHint') : undefined}>
+        <Choices label={t('notes.form.urgency')}>
+          <Choice label={t('notes.urgency.NORMAL')} icon="unchecked" tone="success" selected={urgency === 'NORMAL'} onPress={() => setUrgency('NORMAL')} />
+          <Choice label={t('notes.urgency.URGENT')} icon="error" tone="danger" selected={urgency === 'URGENT'} onPress={() => setUrgency('URGENT')} />
+        </Choices>
+      </FormCard>
+
+      <FormCard icon="heart" title={t('notes.quick.title')} hint={t('notes.quick.hint')}>
+        <SubQuestion first label={t('notes.quick.foodLabel')}>
+          <Choices label={t('notes.quick.foodLabel')}>
+            {APPETITE.map((a) => (
+              <Choice key={a} label={t(`notes.appetite.${a}`)} face={APPETITE_FACES[a]} selected={appetite === a} onPress={() => toggle(appetite, a, setAppetite)} />
+            ))}
+          </Choices>
+        </SubQuestion>
+        <SubQuestion label={t('notes.quick.moodLabel')}>
+          <Choices label={t('notes.quick.moodLabel')}>
+            {MOODS.map((m) => (
+              <Choice key={m} label={t(`notes.mood.${m}`)} face={MOOD_FACES[m]} selected={mood === m} onPress={() => toggle(mood, m, setMood)} />
+            ))}
+          </Choices>
+        </SubQuestion>
+        <SubQuestion label={t('notes.quick.toiletLabel')}>
+          <Choices label={t('notes.quick.toiletLabel')}>
+            {BOWEL.map((b) => (
+              <Choice key={b} label={t(`notes.bowel.${b}`)} selected={bowel === b} onPress={() => toggle(bowel, b, setBowel)} />
+            ))}
+          </Choices>
+        </SubQuestion>
+      </FormCard>
+
+      {/* Not changed when editing: they are also saved as health readings. */}
       {note ? (
         hasVitals ? <Notice tone="info" icon="health" message={`${vitalsLine(t, vitals)}\n${t('notes.readings.notHere')}`} /> : null
       ) : (
-        <Appear style={styles.card}>
-          <View style={styles.cardHead}>
-            <AppText variant="titleMd" style={styles.flex}>
-              {t('notes.readings.title')}
-            </AppText>
-            <Pressable onPress={() => router.push('/health/record')} accessibilityRole="link" hitSlop={8} style={styles.link}>
-              <AppText variant="labelMd" color="primary">
-                {t('notes.readings.fullKeypad')}
-              </AppText>
-            </Pressable>
-          </View>
+        <FormCard icon="health" title={t('notes.readings.title')} hint={t('notes.form.optional')}>
           <View style={styles.tiles}>
             <Tile
               label={t('notes.readings.bp')}
@@ -222,11 +234,20 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
             <Tile label={t('notes.readings.sugar')} value={vitals.bloodSugar ? String(vitals.bloodSugar) : null} onPress={() => setReading('sugar')} />
             <Tile label={t('notes.readings.spo2')} value={vitals.spO2 ? `${vitals.spO2}%` : null} onPress={() => setReading('spo2')} />
           </View>
-        </Appear>
+        </FormCard>
       )}
 
-      <View style={styles.field}>
-        <AppText variant="labelMd">{t('notes.form.text')}</AppText>
+      {/* Speaking comes before writing: easier for most helpers. */}
+      <FormCard icon="mic" title={t('notes.files.title')} hint={t('notes.form.optional')}>
+        <AddFiles
+          files={files}
+          onChange={setFiles}
+          saved={(note?.files ?? []).filter((f) => !f.localName && !removed.includes(f.id))}
+          onRemoveSaved={(f) => setRemoved((ids) => [...ids, f.id])}
+        />
+      </FormCard>
+
+      <FormCard icon="editNote" title={t('notes.form.text')} hint={t('notes.form.optional')}>
         <TextInput
           value={text}
           onChangeText={setText}
@@ -238,17 +259,7 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
           style={styles.textarea}
           accessibilityLabel={t('notes.form.text')}
         />
-      </View>
-
-      <AddFiles
-        files={files}
-        onChange={setFiles}
-        saved={(note?.files ?? []).filter((f) => !f.localName && !removed.includes(f.id))}
-        onRemoveSaved={(f) => setRemoved((ids) => [...ids, f.id])}
-      />
-
-      {tried && empty ? <Notice tone="warning" message={t('notes.form.empty')} /> : null}
-      <SaveError error={create.error ?? update.error ?? removeFiles.error} onReload={onReload} />
+      </FormCard>
 
       <ReadingSheet
         kind={reading}
@@ -266,61 +277,30 @@ function NoteForm({ note, onReload }: { note?: Note; onReload: () => Promise<voi
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const styles = useStyles();
-  return (
-    <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <AppText variant="labelMd">{label}</AppText>
-      <View style={styles.chips}>{children}</View>
-    </View>
-  );
-}
-
-function QuickRow({ label, children }: { label: string; children: React.ReactNode }) {
-  const styles = useStyles();
-  return (
-    <View style={styles.quickRow} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <AppText variant="labelMd" color="textSecondary">
-        {label}
-      </AppText>
-      <View style={styles.chips}>{children}</View>
-    </View>
-  );
-}
-
-function UrgencyChip({ label, tone, selected, onPress }: { label: string; tone: 'success' | 'danger'; selected: boolean; onPress: () => void }) {
-  const colors = useColors();
-  const styles = useStyles();
-  const soft = tone === 'success' ? colors.successSoft : colors.dangerSoft;
-  const strong = tone === 'success' ? colors.success : colors.danger;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      style={[styles.urgency, { backgroundColor: soft, borderColor: selected ? strong : 'transparent' }]}>
-      <Icon name={selected ? 'check' : tone === 'success' ? 'unchecked' : 'error'} size={18} color={tone === 'success' ? 'onSuccessSoft' : 'onDangerSoft'} />
-      <AppText variant="labelMd" color={tone === 'success' ? 'onSuccessSoft' : 'onDangerSoft'}>
-        {label}
-      </AppText>
-    </Pressable>
-  );
-}
-
 function Tile({ label, value, onPress }: { label: string; value: string | null; onPress: () => void }) {
   const styles = useStyles();
+  const { t } = useTranslation();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value ?? '--'}`}
-      style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
-      <AppText variant="labelSm" color="textSecondary" align="center">
+      style={({ pressed }) => [styles.tile, value ? styles.tileFilled : null, pressed && styles.tilePressed]}>
+      <AppText variant="labelMd" align="center">
         {label}
       </AppText>
-      <AppText variant="label" color={value ? 'text' : 'textSecondary'} align="center" style={styles.num}>
-        {value ?? '--'}
-      </AppText>
+      {value ? (
+        <AppText variant="label" align="center" style={styles.num}>
+          {value}
+        </AppText>
+      ) : (
+        <View style={styles.add}>
+          <Icon name="add" size={20} color="primary" />
+          <AppText variant="labelMd" color="primary">
+            {t('notes.readings.add')}
+          </AppText>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -372,67 +352,44 @@ function ReadingPad({ kind, onDone }: { kind: ReadingKind; onDone: (m: Record<st
 }
 
 const useStyles = makeStyles((colors) => ({
-  flex: {
-    flex: 1,
-  },
-  field: {
-    gap: Spacing.sm,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  card: {
-    ...cardSurface(colors),
-    padding: Spacing.lg,
-    gap: Spacing.lg,
-  },
-  cardHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  link: {
-    minHeight: TouchTarget.min,
-    justifyContent: 'center',
-  },
-  quickRow: {
-    gap: Spacing.sm,
-  },
-  urgency: {
-    minHeight: TouchTarget.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
-  },
   tiles: {
     flexDirection: 'row',
     gap: Spacing.sm,
   },
   tile: {
     flex: 1,
-    minHeight: 64,
+    minHeight: 76,
     justifyContent: 'center',
+    gap: Spacing.xs,
     padding: Spacing.sm,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.background,
   },
-  tilePressed: {
+  tileFilled: {
+    borderColor: colors.primary,
     backgroundColor: colors.primarySoft,
+  },
+  tilePressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  add: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   num: {
     fontVariant: ['tabular-nums'],
   },
   textarea: {
-    ...cardSurface(colors),
-    minHeight: 96,
+    minHeight: 112,
     padding: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     fontSize: 16,
     fontFamily: Fonts.regular,
     color: colors.text,

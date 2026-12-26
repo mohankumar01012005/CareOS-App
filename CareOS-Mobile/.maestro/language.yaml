@@ -56,8 +56,12 @@ tags: [more, auth]
 - runFlow: subflows/dismiss-popups.yaml
 - assertVisible: "Ramesh Kumar"
 - assertVisible: "ఇవ్వండి ✓"
-# More has the same choice.
+# More > App settings has the same choice.
 - tapOn: "మరిన్ని"
+- scrollUntilVisible:
+    element: "యాప్ సెట్టింగ్స్"
+    centerElement: true
+- tapOn: "యాప్ సెట్టింగ్స్"
 - assertVisible: "అక్షరాల సైజు"
 - tapOn:
     id: "language-setting"

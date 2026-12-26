@@ -2,13 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, type ScrollViewInstance, Share, View } from 'react-native';
+import { Linking, type ScrollViewInstance, Share, View } from 'react-native';
 
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import type { DoctorVisit, VisitPatch } from '@/api/visits.api';
 import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
-import { AppText, Button, ErrorState, Icon, type IconName, Input, LoadingState, Pill, SaveError, Screen, Toast, TopBar } from '@/components/ui';
+import { AppText, Button, ErrorState, Icon, type IconName, Input, LoadingState, Pill, SaveError, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
@@ -451,11 +451,7 @@ function Manage({
   const remove = useDeleteVisit(circleId);
   const failed = (error: unknown) => onToast(t(getErrorMessageKey(error)));
   const setStatus = (status: 'PLANNED' | 'CANCELLED') => save.mutate({ status }, { onError: failed });
-  const ask = (title: string, message: string, action: string, run: () => void) =>
-    Alert.alert(title, message, [
-      { text: t('common.back'), style: 'cancel' },
-      { text: action, style: 'destructive', onPress: run },
-    ]);
+  const { ask, confirmDialog } = useConfirm();
   const canDelete = canDeleteAny || (!!me && personId(visit.createdBy) === me);
 
   return (
@@ -474,7 +470,16 @@ function Manage({
               icon="cancel"
               variant="dangerSoft"
               loading={save.isPending}
-              onPress={() => ask(t('visits.cancelTitle'), t('visits.cancelConfirm'), t('visits.cancel'), () => setStatus('CANCELLED'))}
+              onPress={() =>
+                ask({
+                  icon: 'cancel',
+                  title: t('visits.cancelTitle'),
+                  message: t('visits.cancelConfirm'),
+                  confirmLabel: t('visits.cancel'),
+                  cancelLabel: t('common.back'),
+                  onConfirm: () => setStatus('CANCELLED'),
+                })
+              }
             />
           ) : (
             <Button title={t('visits.planAgain')} icon="undo" variant="ghost" loading={save.isPending} onPress={() => setStatus('PLANNED')} />
@@ -488,12 +493,18 @@ function Manage({
           variant="dangerSoft"
           loading={remove.isPending}
           onPress={() =>
-            ask(t('visits.deleteTitle'), t('visits.deleteConfirm'), t('visits.delete'), () =>
-              remove.mutate(visit.id, { onSuccess: onGone, onError: failed }),
-            )
+            ask({
+              icon: 'delete',
+              title: t('visits.deleteTitle'),
+              message: t('visits.deleteConfirm'),
+              confirmLabel: t('visits.delete'),
+              cancelLabel: t('common.back'),
+              onConfirm: () => remove.mutate(visit.id, { onSuccess: onGone, onError: failed }),
+            })
           }
         />
       ) : null}
+      {confirmDialog}
     </>
   );
 }

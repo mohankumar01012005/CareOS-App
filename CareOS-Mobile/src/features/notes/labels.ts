@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import type { Note, NoteCategory, NoteUrgency, VitalsSnapshot } from '@/api/notes.api';
+import type { Appetite, Mood, Note, NoteCategory, NoteUrgency, VitalsSnapshot } from '@/api/notes.api';
 import type { IconName, PillTone } from '@/components/ui';
 
 export const CATEGORY_ICONS: Record<NoteCategory, IconName> = {
@@ -12,6 +12,10 @@ export const CATEGORY_ICONS: Record<NoteCategory, IconName> = {
   VITALS_DIET: 'meals',
   NIGHT_ROUTINE: 'time',
 };
+
+/** Faces beside the quick answers, understood without reading. */
+export const APPETITE_FACES: Record<Appetite, string> = { poor: '😞', fair: '😐', good: '🙂', excellent: '😋' };
+export const MOOD_FACES: Record<Mood, string> = { calm: '😌', happy: '😊', anxious: '😟', tired: '😴', irritable: '😠', confused: '😕' };
 
 /** Types offered when adding a note (kit order first). */
 export const ADD_CATEGORIES: NoteCategory[] = ['HANDOVER', 'GENERAL', 'INCIDENT', 'DOCTOR_VISIT', 'MEDICATION_OBSERVATION'];

@@ -54,7 +54,8 @@ tags: [notes]
 - assertVisible: "The note will be removed for everyone in the family."
 - tapOn: "Cancel|CANCEL"
 - tapOn: "Delete note"
-- tapOn: "Delete note|DELETE NOTE"
+- tapOn:
+    id: "confirm-yes"
 - assertVisible: "Note deleted"
 - extendedWaitUntil:
     notVisible: ".*Ate dinner well tonight.*"

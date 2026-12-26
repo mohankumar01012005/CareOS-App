@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable as PlainPressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -20,12 +21,27 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   /** The red button turns and nothing can be tapped. */
   working?: boolean;
+  /** Default "Cancel". Use "Back" when the question itself is about cancelling something. */
+  cancelLabel?: string;
+  /** Only tells something: one normal button, no question. */
+  notice?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
 /** "Are you sure?" in the middle of the screen, in the app's own look (light and dark). */
-export function ConfirmDialog({ visible, icon, title, message, confirmLabel, working = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  visible,
+  icon,
+  title,
+  message,
+  confirmLabel,
+  working = false,
+  cancelLabel,
+  notice = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { mounted, progress, start } = usePresence(visible, true);
@@ -44,16 +60,25 @@ export function ConfirmDialog({ visible, icon, title, message, confirmLabel, wor
         <Animated.View style={[styles.card, pop]} accessibilityViewIsModal accessibilityRole="alert">
           <Frozen frozen={!visible}>
             <View style={styles.body}>
-              <View style={styles.badge}>
-                <Icon name={icon} size={30} color="danger" />
+              <View style={[styles.badge, notice && styles.badgeNotice]}>
+                <Icon name={icon} size={30} color={notice ? 'primary' : 'danger'} />
               </View>
               <AppText variant="heading" align="center">
                 {title}
               </AppText>
               <AppText align="center">{message}</AppText>
               <View style={styles.buttons}>
-                <Button testID="confirm-yes" title={confirmLabel} icon={icon} variant="danger" loading={working} onPress={onConfirm} />
-                <Button title={t('common.cancel')} variant="secondary" disabled={working} onPress={cancel} />
+                <Button
+                  testID="confirm-yes"
+                  title={confirmLabel}
+                  icon={notice ? undefined : icon}
+                  variant={notice ? 'primary' : 'danger'}
+                  loading={working}
+                  onPress={onConfirm}
+                />
+                {notice ? null : (
+                  <Button title={cancelLabel ?? t('common.cancel')} variant="secondary" disabled={working} onPress={cancel} />
+                )}
               </View>
             </View>
           </Frozen>
@@ -61,6 +86,36 @@ export function ConfirmDialog({ visible, icon, title, message, confirmLabel, wor
       </View>
     </Modal>
   );
+}
+
+type Question = Pick<ConfirmDialogProps, 'icon' | 'title' | 'message' | 'confirmLabel' | 'cancelLabel'> & { onConfirm: () => void };
+
+/**
+ * Ask before deleting or stopping something: call `ask({...})` and draw `confirmDialog` on the page.
+ * When the question comes from a bottom sheet, draw it inside that sheet (iPhones cannot open it from below).
+ */
+export function useConfirm() {
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [visible, setVisible] = useState(false);
+  const close = () => setVisible(false);
+  const confirmDialog = question ? (
+    <ConfirmDialog
+      {...question}
+      visible={visible}
+      onConfirm={() => {
+        close();
+        question.onConfirm();
+      }}
+      onCancel={close}
+    />
+  ) : null;
+  return {
+    ask: (next: Question) => {
+      setQuestion(next);
+      setVisible(true);
+    },
+    confirmDialog,
+  };
 }
 
 const useStyles = makeStyles((colors) => ({
@@ -91,6 +146,9 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.dangerSoft,
+  },
+  badgeNotice: {
+    backgroundColor: colors.primarySoft,
   },
   buttons: {
     gap: Spacing.sm,

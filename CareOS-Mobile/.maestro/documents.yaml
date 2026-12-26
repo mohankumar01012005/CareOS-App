@@ -114,7 +114,8 @@ tags: [documents]
 - tapOn: "Health card 2027"
 - tapOn: "Delete document"
 - assertVisible: "\"Health card 2027\" will be removed for everyone in the family."
-- tapOn: "(?i)delete document"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "No documents yet"
     timeout: 30000

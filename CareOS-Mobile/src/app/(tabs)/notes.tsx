@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
@@ -9,7 +9,7 @@ import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
 import { NoteSheet } from '@/components/notes/NoteSheet';
-import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast } from '@/components/ui';
+import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, ShowMore, Toast, useConfirm } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -66,6 +66,7 @@ export default function NotesTab() {
       : '--';
   const bpHigh = bp.data?.[0]?.isAbnormal ?? false;
 
+  const { ask, confirmDialog } = useConfirm();
   const refreshAll = () => Promise.all([feed.refetch(), summary.refetch(), handover.refetch(), bp.refetch()]);
   const onError = (error: unknown) => setToast(t(getErrorMessageKey(error)));
 
@@ -73,7 +74,7 @@ export default function NotesTab() {
   const canChange = (n: Note) => can.deleteAnyNote || (n.author?.id ?? n.author?._id) === me?.id;
 
   const confirmDelete = (n: Note) => {
-    const go = () =>
+    const onConfirm = () =>
       remove.mutate(n.id, {
         onSuccess: () => {
           setOpen(null);
@@ -81,14 +82,7 @@ export default function NotesTab() {
         },
         onError,
       });
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(t('notes.deleteConfirm'))) go();
-      return;
-    }
-    Alert.alert(t('notes.deleteTitle'), t('notes.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('notes.delete'), style: 'destructive', onPress: go },
-    ]);
+    ask({ icon: 'delete', title: t('notes.deleteTitle'), message: t('notes.deleteConfirm'), confirmLabel: t('notes.delete'), onConfirm });
   };
 
   const page = useShowMore(notes.length, filter);
@@ -161,6 +155,7 @@ export default function NotesTab() {
               )
             }
             onDelete={confirmDelete}
+            confirmDialog={confirmDialog}
           />
         </>
       }>
