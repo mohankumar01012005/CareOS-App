@@ -5,9 +5,14 @@ import { apiRequest } from './client';
 /** The chat with the whole care group. Other chats are named by the user id of the other person. */
 export const EVERYONE = 'all';
 
+export type ChatFileKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT' | 'VOICE';
+export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null };
+
 export type ChatMessage = {
   id: string;
+  /** Empty when the message is a file. */
   text: string;
+  file?: ChatFile | null;
   sender: { id: string | null; name: string | null };
   createdAt: string;
   /** Only on my own messages. In the group it is true for everybody. */
@@ -42,8 +47,18 @@ export function listMessages(circleId: string, chatWith: string, before?: string
 }
 
 /** POST .../chat/:with/messages: sending the same id again never saves it twice. */
-export function sendMessage(circleId: string, chatWith: string, body: { id: string; text: string }) {
+export function sendMessage(circleId: string, chatWith: string, body: { id: string } & ({ text: string } | { file: true })) {
   return apiRequest<{ message: ChatMessage }>(`${base(circleId)}/${chatWith}/messages`, { method: 'POST', body });
+}
+
+/** POST .../chat/:with/files: where to send a file; null when the server already has it. */
+export function startUpload(circleId: string, chatWith: string, body: { id: string } & ChatFile) {
+  return apiRequest<{ uploadUrl: string | null; headers: Record<string, string> }>(`${base(circleId)}/${chatWith}/files`, { method: 'POST', body });
+}
+
+/** GET .../chat/:with/files/:messageId: a link that works for 15 minutes. */
+export function getChatFileLink(circleId: string, chatWith: string, messageId: string) {
+  return apiRequest<{ url: string; expiresAt: string }>(`${base(circleId)}/${chatWith}/files/${messageId}`);
 }
 
 /** POST .../chat/:with/read: I have seen everything up to this message. */

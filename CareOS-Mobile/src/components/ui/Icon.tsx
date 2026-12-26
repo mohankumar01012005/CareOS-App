@@ -120,6 +120,7 @@ const ICONS = {
   night: { ios: 'moon.stars.fill', android: 'bedtime', web: 'bedtime' },
   photo: { ios: 'photo.fill', android: 'image', web: 'image' },
   chat: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' },
+  video: { ios: 'video.fill', android: 'videocam', web: 'videocam' },
   tick: { ios: 'checkmark', android: 'check', web: 'check' },
   send: { ios: 'paperplane.fill', android: 'send', web: 'send' },
 } satisfies Record<string, SymbolName>;

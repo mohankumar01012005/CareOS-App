@@ -1553,7 +1553,7 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages you write in the chat. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages, photos, videos, documents and voice messages you send in the chat. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
       },
       "why": {
         "title": "Why we save it",
@@ -1561,7 +1561,7 @@
       },
       "see": {
         "title": "Who can see it",
-        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. They can also see when you last opened the app."
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. The person who sent a message sees when it was seen. They can also see when you last opened the app."
       },
       "companies": {
         "title": "Companies that help us run the app",
@@ -1914,6 +1914,23 @@
     "emergency": "In an emergency, do not wait for an answer here. Use SOS or call 112.",
     "sent": "Sent",
     "delivered": "Reached their phone",
-    "seen": "Seen"
+    "seen": "Seen",
+    "files": {
+      "attach": "Add photo, video or document",
+      "recordVideo": "Record video",
+      "gallery": "Photo or video from the phone",
+      "document": "Document (PDF, Word, Excel)",
+      "limits": "Videos up to 50 MB, documents up to 20 MB. Big files need good internet.",
+      "video": "Video",
+      "open": "Open",
+      "openPhoto": "Open photo",
+      "openFailed": "Could not open. Check internet and try again.",
+      "previewTitle": "Send this?",
+      "sendTo": "Send to {{name}}",
+      "tooBig": "This file is too big. Videos can be up to 50 MB and documents up to 20 MB. Try a shorter video.",
+      "unsupported": "This kind of file cannot be sent. Choose a photo, video, PDF, Word or Excel file.",
+      "gone": "This file is not on the phone any more. Delete it here and send it again.",
+      "failed": "This file could not be opened. Please try another one."
+    }
   }
 }

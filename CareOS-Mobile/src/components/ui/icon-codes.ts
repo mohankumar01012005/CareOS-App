@@ -105,4 +105,5 @@ export const ICON_CODES: Record<string, number> = {
   warning: 0xe002,
   wb_twilight: 0xe1c6,
   wifi_off: 0xe648,
+  videocam: 0xe04b,
 };

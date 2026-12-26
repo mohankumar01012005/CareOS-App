@@ -19,14 +19,19 @@ const PHOTO_MAX_PX = 1600;
 const folder = () => new Directory(Paths.document, 'note-files');
 const fileOf = (fileName: string) => new File(folder(), fileName);
 
+/** Bytes of a file on this phone. */
+export const sizeOf = (uri: string) => new File(uri).size;
+
 export const localUri = (fileName: string) => fileOf(fileName).uri;
 
 /** Moves a new photo or recording out of the cache, which Android may empty at any time. */
-export async function keepFile(uri: string, extension: '.jpg' | '.m4a') {
+export async function keepFile(uri: string, extension: string) {
   const dir = folder();
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   const fileName = `${Date.now()}-${Math.floor(Math.random() * 1e9)}${extension}`;
-  await new File(uri).move(fileOf(fileName));
+  // A file of another app (content:) is copied; the person's own file stays where it is.
+  if (uri.startsWith('content:')) await new File(uri).copy(fileOf(fileName));
+  else await new File(uri).move(fileOf(fileName));
   return fileName;
 }
 
@@ -54,6 +59,11 @@ export async function pickJpeg(from: 'camera' | 'gallery', maxPx: number, square
   const photo = picked.canceled ? null : picked.assets[0];
   if (!photo) return null;
 
+  return toJpeg(photo, maxPx);
+}
+
+/** Upright JPEG of at most `maxPx`, in the cache. */
+export async function toJpeg(photo: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'width' | 'height'>, maxPx = PHOTO_MAX_PX) {
   const context = ImageManipulator.manipulate(photo.uri);
   if (Math.max(photo.width, photo.height) > maxPx) {
     context.resize(photo.width >= photo.height ? { width: maxPx } : { height: maxPx });
