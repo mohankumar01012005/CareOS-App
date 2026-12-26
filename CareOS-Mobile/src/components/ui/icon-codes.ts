@@ -13,6 +13,7 @@ export const ICON_CODES: Record<string, number> = {
   calendar_month: 0xebcc,
   call: 0xe0b0,
   cancel: 0xe5c9,
+  check: 0xe5ca,
   check_circle: 0xe86c,
   chevron_right: 0xe5cc,
   clinical_notes: 0xe09e,

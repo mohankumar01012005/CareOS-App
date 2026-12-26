@@ -1593,3 +1593,6 @@ Log in or sign up with {{email}}.","CareOS இல் {{patient}} ஐக் க�
 "1578","chat","chat.nobodyTitle","Nobody to write to yet","எழுதுவதற்கு இன்னும் யாரும் இல்லை","","",""
 "1579","chat","chat.nobody","When family, a helper or a doctor joins, you can write to them here.","குடும்பத்தினர், உதவியாளர் அல்லது டாக்டர் சேரும்போது, இங்கே அவர்களுக்கு எழுதலாம்.","","",""
 "1580","chat","chat.emergency","In an emergency, do not wait for an answer here. Use SOS or call 112.","அவசரத்தில் இங்கே பதிலுக்குக் காத்திருக்க வேண்டாம். SOS அழுத்தவும் அல்லது 112 ஐ அழைக்கவும்.","","",""
+"1581","chat","chat.sent","Sent","அனுப்பப்பட்டது","","",""
+"1582","chat","chat.delivered","Reached their phone","அவர்களின் ஃபோனுக்குச் சென்றது","","",""
+"1583","chat","chat.seen","Seen","பார்த்துவிட்டார்","","",""

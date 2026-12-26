@@ -54,7 +54,7 @@ tags: [chat]
 - inputText: "Calling now"
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: "You, Calling now.*"
+    visible: "You, Calling now.*Sent"
     timeout: 20000
 - hideKeyboard
 - tapOn: "Back"
