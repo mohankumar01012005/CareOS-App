@@ -119,6 +119,8 @@ const ICONS = {
   evening: { ios: 'cloud.moon.fill', android: 'nights_stay', web: 'nights_stay' },
   night: { ios: 'moon.stars.fill', android: 'bedtime', web: 'bedtime' },
   photo: { ios: 'photo.fill', android: 'image', web: 'image' },
+  chat: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' },
+  send: { ios: 'paperplane.fill', android: 'send', web: 'send' },
 } satisfies Record<string, SymbolName>;
 
 export type IconName = keyof typeof ICONS;

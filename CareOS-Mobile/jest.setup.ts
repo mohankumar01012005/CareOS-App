@@ -7,4 +7,4 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('@/features/notes/files', () => ({ localUri: (name: string) => `file:///notes/${name}`, dropFile: jest.fn(), keepFile: jest.fn(), pickPhoto: jest.fn() }));
 
 /* Touches the phone's notification system as soon as it is imported. */
-jest.mock('@/features/notifications/device', () => ({ unregisterForPush: jest.fn(), setupMedicineChannel: jest.fn() }));
+jest.mock('@/features/notifications/device', () => ({ unregisterForPush: jest.fn(), setupMedicineChannel: jest.fn(), dismissChatNotifications: jest.fn() }));

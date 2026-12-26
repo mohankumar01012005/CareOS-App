@@ -120,7 +120,8 @@ function useIncoming(signedIn: boolean) {
 
   useEffect(() => {
     const sub = Notifications.addNotificationReceivedListener((n) => {
-      const { circleId, id } = n.request.content.data as NotificationTarget & { id?: string };
+      const { circleId, id, type } = n.request.content.data as NotificationTarget & { id?: string };
+      if (type === 'CHAT_MESSAGE') return void queryClient.invalidateQueries({ queryKey: ['chat', circleId] });
       if (!id) return; // a reminder from this phone, not news from the family
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
       if (circleId) void queryClient.invalidateQueries({ predicate: (q) => q.queryKey.includes(circleId) });

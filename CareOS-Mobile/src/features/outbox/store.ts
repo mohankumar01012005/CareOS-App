@@ -30,6 +30,8 @@ export type Jobs = {
   symptom: SymptomInput;
   task: TaskInput;
   taskStatus: { taskId: string; title: string; status: TaskStatus };
+  /** `chatWith`: `all`, or the user id of one person. */
+  chat: { chatWith: string; text: string };
 };
 export type JobKind = keyof Jobs;
 

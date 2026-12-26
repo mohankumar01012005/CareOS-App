@@ -125,6 +125,8 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
       return { icon: 'warning', text: t(`health.symptoms.${e.body.symptomCategory}`) };
     case 'task':
       return { icon: 'tasks', text: t('outbox.newTask', { title: e.body.title }) };
+    case 'chat':
+      return { icon: 'chat', text: e.body.text };
     case 'taskStatus':
       return { icon: 'tasks', text: t(e.body.status === 'COMPLETED' ? 'outbox.taskDone' : 'outbox.taskOpen', { title: e.body.title }) };
   }

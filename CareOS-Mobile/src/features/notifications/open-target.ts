@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import type { NotificationType } from '@/api/notifications.api';
 import { useSessionStore } from '@/store/session-store';
 
-export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; medicineId?: string | null; screen?: string };
+export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE' | 'CHAT_MESSAGE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; medicineId?: string | null; chatId?: string | null; screen?: string };
 
 /** Open the screen a notification is about, switching to that patient first. */
-export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId, screen }: NotificationTarget, myCircleIds: string[]) {
+export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId, chatId, screen }: NotificationTarget, myCircleIds: string[]) {
   if (!circleId || !myCircleIds.includes(circleId)) {
     router.navigate('/notifications');
     return;
@@ -49,6 +49,11 @@ export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId,
     case 'SOS_OVER':
       if (sosId) router.push({ pathname: '/sos/[id]', params: { id: sosId } });
       else router.navigate('/home');
+      break;
+    case 'CHAT_MESSAGE':
+      // navigate: when this chat is already open, it does not open a second time.
+      if (chatId) router.navigate({ pathname: '/chat/[id]', params: { id: chatId } });
+      else router.navigate('/chats');
       break;
     case 'MEMBER_JOINED':
       router.push('/circle/members');
