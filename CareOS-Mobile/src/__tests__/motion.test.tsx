@@ -16,20 +16,39 @@ describe('motion', () => {
     expect(nextStagger(5_000)).toBe(0);
   });
 
-  it('a button still works and tells its style when it is pressed', async () => {
+  it('a finger that rests or scrolls changes nothing; only a tap shows the pressed colour', async () => {
+    jest.useFakeTimers();
     const onPress = jest.fn();
-    const style = jest.fn(() => ({}));
+    const style = jest.fn((_: { pressed: boolean }) => ({}));
     const { getByRole } = await render(
       <Pressable accessibilityRole="button" onPress={onPress} style={style}>
         <Text>Give</Text>
       </Pressable>,
     );
     await fireEvent(getByRole('button'), 'pressIn', {});
+    await act(async () => void jest.advanceTimersByTime(1_000));
+    await fireEvent(getByRole('button'), 'pressOut', {});
+    expect(style).not.toHaveBeenCalledWith(expect.objectContaining({ pressed: true }));
+
+    await fireEvent.press(getByRole('button'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(style).toHaveBeenLastCalledWith(expect.objectContaining({ pressed: true }));
+    await act(async () => void jest.advanceTimersByTime(Motion.tapFlash + 50));
+    expect(style).toHaveBeenLastCalledWith(expect.objectContaining({ pressed: false }));
+    jest.useRealTimers();
+  });
+
+  it('a press-and-hold button reacts while it is held', async () => {
+    const style = jest.fn((_: { pressed: boolean }) => ({}));
+    const { getByRole } = await render(
+      <Pressable accessibilityRole="button" onLongPress={nothing} style={style}>
+        <Text>Exit</Text>
+      </Pressable>,
+    );
+    await fireEvent(getByRole('button'), 'pressIn', {});
     expect(style).toHaveBeenLastCalledWith(expect.objectContaining({ pressed: true }));
     await fireEvent(getByRole('button'), 'pressOut', {});
     expect(style).toHaveBeenLastCalledWith(expect.objectContaining({ pressed: false }));
-    await fireEvent.press(getByRole('button'));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('a toast keeps its words while it leaves, then it is gone', async () => {

@@ -9,8 +9,8 @@ export const Motion = {
   /** Button goes down / comes back up. */
   pressIn: 90,
   pressOut: 180,
-  /** A finger that starts to scroll should not make the card under it shrink. */
-  pressDelay: 40,
+  /** How long a tapped button or card keeps its pressed colour. */
+  tapFlash: 150,
   /** Cards and pages coming in, one shortly after the other. */
   appear: 280,
   stagger: 35,
