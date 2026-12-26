@@ -8,6 +8,7 @@ import { create } from 'zustand';
 
 import { ApiError } from '@/api/errors';
 import { registerDevice, removeDevice } from '@/api/notifications.api';
+import { sosAlarm, sosAlarmNeeds, type SosAlarmNeeds } from '@/features/sos/alarm';
 import type { LanguageCode } from '@/i18n';
 
 import { ADD_NOTE, CATEGORIES, GIVEN } from './actions';
@@ -17,7 +18,8 @@ import { medicineChannel, soundFile, type ReminderSound } from './sounds';
 
 export const notificationsSupported = Platform.OS !== 'web';
 
-export const CHANNELS = { family: 'family', sos: 'sos' } as const;
+/** The server names these in its messages (notify.util.js). Android never changes the sound or vibration of an existing channel. */
+export const CHANNELS = { family: 'family', sos: 'sos', missed: 'dose_missed' } as const;
 
 const PUSH_TOKEN_KEY = 'careos-push-token';
 
@@ -46,6 +48,8 @@ export const usePermissionStore = create<{
   permission: Permission;
   /** Android's "Alarms & reminders" permission. Without it a reminder can ring up to an hour late. */
   onTime: boolean | null;
+  /** What the SOS alarm still needs to fill the whole screen. */
+  sosNeeds: SosAlarmNeeds;
   refresh: () => Promise<void>;
   request: () => Promise<void>;
   /** Opens the phone's "Alarms & reminders" screen for CareOS. */
@@ -53,13 +57,14 @@ export const usePermissionStore = create<{
 }>((set) => ({
   permission: 'unknown',
   onTime: null,
+  sosNeeds: null,
   refresh: async () => {
     if (!notificationsSupported) return;
     const [permission, exact] = await Promise.all([
       Notifications.getPermissionsAsync(),
       Notifications.getExactAlarmPermissionsAsync(),
     ]);
-    set({ permission: toPermission(permission), onTime: exact.granted });
+    set({ permission: toPermission(permission), onTime: exact.granted, sosNeeds: sosAlarmNeeds() });
   },
   requestOnTime: async () => {
     if (!notificationsSupported) return;
@@ -104,6 +109,15 @@ export async function setupChannels(t: TFunction) {
     name: t('notif.channelSos'),
     importance: AndroidImportance.MAX,
     vibrationPattern: [0, 1000, 400, 1000, 400, 1000],
+    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+  });
+  sosAlarm?.setTexts({ open: t('sos.alarm.open'), stop: t('sos.alarm.stop'), channel: t('notif.channelSos') });
+  // A medicine nobody marked: five long vibrations and a long sound, but only a notification.
+  await Notifications.setNotificationChannelAsync(CHANNELS.missed, {
+    name: t('notif.channelMissed'),
+    importance: AndroidImportance.MAX,
+    vibrationPattern: [0, 1000, 400, 1000, 400, 1000, 400, 1000, 400, 1000],
+    sound: soundFile('long') ?? undefined,
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
 }

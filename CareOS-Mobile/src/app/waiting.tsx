@@ -2,9 +2,9 @@ import type { ParseKeys, TFunction } from 'i18next';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText, Button, EmptyState, Icon, type IconName, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { AppText, Button, EmptyState, Icon, type IconName, Pill, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -33,11 +33,15 @@ export default function WaitingScreen() {
     if (useOutbox.getState().entries.some((e) => e.state === 'waiting')) setToast(t('outbox.stillOffline'));
   };
 
+  const { ask, confirmDialog } = useConfirm();
   const confirmRemove = (entry: OutboxEntry) =>
-    Alert.alert(t('outbox.removeTitle'), t('outbox.removeConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('outbox.remove'), style: 'destructive', onPress: () => useOutbox.getState().remove([entry.id]) },
-    ]);
+    ask({
+      icon: 'delete',
+      title: t('outbox.removeTitle'),
+      message: t('outbox.removeConfirm'),
+      confirmLabel: t('outbox.remove'),
+      onConfirm: () => useOutbox.getState().remove([entry.id]),
+    });
 
   return (
     <View style={styles.root}>
@@ -96,6 +100,7 @@ export default function WaitingScreen() {
           );
         })}
       </Screen>
+      {confirmDialog}
       <Toast visible={!!toast} message={toast ?? ''} okLabel={t('common.ok')} onClose={closeToast} bottom={Spacing.xl * 4} />
     </View>
   );

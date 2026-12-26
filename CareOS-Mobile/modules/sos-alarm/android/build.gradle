@@ -1,0 +1,26 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.careos.sosalarm'
+version = '1.0.0'
+
+android {
+  namespace "com.careos.sosalarm"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// Our push service extends the one of expo-notifications, which Expo links as a project or as a ready-made library.
+def notifications = rootProject.findProject(':expo-notifications')
+def notificationsVersion = new groovy.json.JsonSlurper().parse(new File(rootDir, '../node_modules/expo-notifications/package.json')).version
+
+dependencies {
+  implementation(notifications ?: "host.exp.exponent:expo.modules.notifications:${notificationsVersion}")
+  implementation 'androidx.core:core-ktx:1.17.0'
+  // Same version as expo-notifications uses.
+  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+}

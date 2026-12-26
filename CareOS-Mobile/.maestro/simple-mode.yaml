@@ -45,8 +45,9 @@ tags: [simple]
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
 - scrollUntilVisible:
-    element: "Turn on simple mode"
-- tapOn: "Turn on simple mode"
+    element: "Simple mode for elders"
+    centerElement: true
+- tapOn: "Simple mode for elders"
 - assertVisible: "Turn on simple mode\\?"
 - tapOn: "Turn on simple mode|TURN ON SIMPLE MODE"
 - extendedWaitUntil:

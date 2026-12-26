@@ -40,7 +40,8 @@ tags: [circle]
 - assertVisible: "Helper • ends in .*"
 - tapOn: "Cancel invite for sunita@e2e.test"
 - assertVisible: "The invite sent to sunita@e2e.test will stop working."
-- tapOn: "(?i)cancel invite"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Invite cancelled"
     timeout: 20000
@@ -64,7 +65,8 @@ tags: [circle]
 - tapOn: "Priya Sharma, Doctor.*"
 - tapOn: "Remove from family"
 - assertVisible: "Remove Priya Sharma\\?"
-- tapOn: "(?i)remove from family"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Priya Sharma removed from the family"
     timeout: 20000

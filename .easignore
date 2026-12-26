@@ -12,3 +12,7 @@
 # Firebase: the app file comes from the EAS variable GOOGLE_SERVICES_JSON; the private key must never be uploaded.
 **/google-services.json
 **/*firebase-adminsdk*.json
+
+# Our own native modules have an "android" folder that is source code, not build output.
+!CareOS-Mobile/modules/*/android/
+**/modules/*/android/build/

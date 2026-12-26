@@ -19,7 +19,7 @@ import { HelperHome } from '@/components/home/HelperHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
-import { AppText, Icon, Toast } from '@/components/ui';
+import { Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { SafeArea } from '@/components/ui/SafeArea';
@@ -28,8 +28,6 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { lowStockMedicines, pendingDoses, useGiveDose, useToday } from '@/features/today/use-today';
-import { timeAgo } from '@/utils/time';
-
 
 /** An alert older than this is history, not something to act on now. */
 const ALERT_FRESH_MS = 24 * 60 * 60 * 1000;
@@ -57,7 +55,7 @@ function CaretakerHome() {
   const today = useToday(circleId);
   const give = useGiveDose(circleId);
 
-  // Re-render every minute so "Updated 2 min ago" and Due/Later stay correct.
+  // Re-render every minute so Due/Later and the health alert stay correct.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
@@ -78,8 +76,6 @@ function CaretakerHome() {
     can.addTask && { key: 'task', icon: 'addTask', label: t('today.quick.addTask'), tone: 'primary', onPress: () => router.push('/task/add') },
   ].filter(Boolean) as QuickAction[];
 
-  const updated = today.updatedAt > 0 ? timeAgo(today.updatedAt) : null;
-
   return (
     <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
       <AppTopBar />
@@ -95,14 +91,6 @@ function CaretakerHome() {
           />
         }>
         <View style={styles.content}>
-          <View style={styles.refreshHint}>
-            <Icon name="arrowDown" size={16} color="textSecondary" />
-            <AppText variant="small" color="textSecondary">
-              {t('today.pullToRefresh')}
-              {updated ? ` • ${t('today.updated', { ago: t(`today.ago.${updated.unit}`, { count: updated.value }) })}` : ''}
-            </AppText>
-          </View>
-
           <PatientSummary circle={circle} />
 
           <SosBanner circleId={circleId} />
@@ -171,11 +159,5 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     gap: Spacing.lg,
-  },
-  refreshHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
   },
 }));

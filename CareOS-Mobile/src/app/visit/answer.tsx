@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { DoctorVisit } from '@/api/visits.api';
 import { DateField } from '@/components/form/DateField';
 import { TimeSheet } from '@/components/form/TimeSheet';
-import { AppText, Button, ErrorState, Icon, Input, LoadingState, SaveError, Screen, TopBar } from '@/components/ui';
+import { AppText, Button, ErrorState, Icon, Input, LoadingState, SaveError, Screen, TopBar, useConfirm } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
@@ -81,12 +81,17 @@ function AnswerForm({
       },
     });
   };
+  const { ask, confirmDialog } = useConfirm();
   const submit = () =>
     cancel
-      ? Alert.alert(t('visits.cancelVisitTitle'), t('visits.cancelAsk'), [
-          { text: t('common.back'), style: 'cancel' },
-          { text: t('visits.sendCancel'), style: 'destructive', onPress: send },
-        ])
+      ? ask({
+          icon: 'cancel',
+          title: t('visits.cancelVisitTitle'),
+          message: t('visits.cancelAsk'),
+          confirmLabel: t('visits.sendCancel'),
+          cancelLabel: t('common.back'),
+          onConfirm: send,
+        })
       : send();
 
   return (
@@ -159,6 +164,7 @@ function AnswerForm({
           setTimeOpen(false);
         }}
       />
+      {confirmDialog}
     </Screen>
   );
 }

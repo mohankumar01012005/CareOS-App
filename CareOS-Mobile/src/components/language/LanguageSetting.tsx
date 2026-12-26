@@ -9,7 +9,7 @@ import { makeStyles } from '@/hooks/use-theme';
 
 import { LanguageOptions, useCurrentLanguage } from './LanguageOptions';
 
-/** Language choice in More: shows the language in use, a tap opens the list below it. */
+/** Language choice in More → App settings: shows the language in use, a tap opens the list below it. */
 export function LanguageSetting() {
   const styles = useStyles();
   const { t } = useTranslation();

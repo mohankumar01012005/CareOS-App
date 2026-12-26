@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { getLinkingURL } from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -29,6 +30,7 @@ export const LogoPlaying = createContext(false);
 /** Somebody who taps an SOS alert must see it at once. */
 export function openedBySos() {
   if (!notificationsSupported) return false;
+  if (getLinkingURL()?.includes('to=sos')) return true; // from the SOS alarm
   return Notifications.getLastNotificationResponse()?.notification.request.content.data?.type === 'SOS';
 }
 

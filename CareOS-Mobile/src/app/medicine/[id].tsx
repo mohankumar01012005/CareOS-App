@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedicationDetail } from '@/api/medicines.api';
 import type { DoseLog } from '@/api/today.api';
-import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
+import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Appear } from '@/components/ui/Appear';
 import { MedicinePhotoSheet, MedicineThumb } from '@/components/medicines/MedicinePhoto';
@@ -32,6 +32,7 @@ export default function MedicineDetailScreen() {
   const [toast, setToast] = useState<string | null>(photoFailed ? t('medPhoto.notSaved') : null);
   const [photoOpen, setPhotoOpen] = useState(false);
   const stop = useStopMedication(circleId, id ?? '');
+  const { ask, confirmDialog } = useConfirm();
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/medicines'));
   const header = <TopBar title={t('medDetail.title')} onBack={goBack} />;
@@ -55,18 +56,17 @@ export default function MedicineDetailScreen() {
   const canChange = can.manageMedicines && med.status !== 'DISCONTINUED';
 
   const confirmStop = () =>
-    Alert.alert(t('medDetail.stopTitle'), t('medDetail.stopConfirm', { name: med.name }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('medDetail.stop'),
-        style: 'destructive',
-        onPress: () =>
-          stop.mutate(undefined, {
-            onSuccess: goBack,
-            onError: (e) => setToast(t(getErrorMessageKey(e))),
-          }),
-      },
-    ]);
+    ask({
+      icon: 'cancel',
+      title: t('medDetail.stopTitle'),
+      message: t('medDetail.stopConfirm', { name: med.name }),
+      confirmLabel: t('medDetail.stop'),
+      onConfirm: () =>
+        stop.mutate(undefined, {
+          onSuccess: goBack,
+          onError: (e) => setToast(t(getErrorMessageKey(e))),
+        }),
+    });
 
   return (
     <View style={styles.flex}>
@@ -147,6 +147,7 @@ export default function MedicineDetailScreen() {
         />
       </Screen>
       {/* Outside the scrolling page, so it always shows at the bottom of the screen. */}
+      {confirmDialog}
       <Toast visible={!!toast} message={toast ?? ''} icon="check" okLabel={t('common.ok')} onClose={() => setToast(null)} />
     </View>
   );

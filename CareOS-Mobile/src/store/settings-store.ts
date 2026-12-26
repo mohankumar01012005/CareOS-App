@@ -44,6 +44,8 @@ type SettingsState = {
   setHideTurnOnCard: () => void;
   hideOnTimeCard: boolean;
   setHideOnTimeCard: () => void;
+  hideSosAlarmCard: boolean;
+  setHideSosAlarmCard: () => void;
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -59,6 +61,7 @@ export const useSettingsStore = create<SettingsState>()(
       reminderSound: 'phone',
       hideTurnOnCard: false,
       hideOnTimeCard: false,
+      hideSosAlarmCard: false,
       setTextSize: (textSize) => set({ textSize }),
       setTheme: (theme) => {
         applyTheme(theme);
@@ -75,6 +78,7 @@ export const useSettingsStore = create<SettingsState>()(
       setReminderSound: (reminderSound) => set({ reminderSound }),
       setHideTurnOnCard: () => set({ hideTurnOnCard: true }),
       setHideOnTimeCard: () => set({ hideOnTimeCard: true }),
+      setHideSosAlarmCard: () => set({ hideSosAlarmCard: true }),
     }),
     {
       name: 'careos-settings',

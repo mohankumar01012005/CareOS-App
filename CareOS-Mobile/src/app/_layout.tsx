@@ -11,6 +11,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { startsCovered } from '@/components/auth/cover';
 import { LogoIntro, LogoPlaying, openedBySos } from '@/components/brand/LogoIntro';
+import { AccountDeletedDialog } from '@/components/auth/AccountDeletedDialog';
 import { StatusBanner, useStatusBanner } from '@/components/outbox/StatusBanner';
 import { ICON_FONT } from '@/components/ui/Icon';
 import { TopIsTaken } from '@/components/ui/SafeArea';
@@ -78,6 +79,7 @@ export default function RootLayout() {
       <View style={styles.root}>
         <StatusBanner />
         <AfterLogout />
+        <AccountDeletedDialog />
         <NotificationsManager />
         <OutboxManager />
         <LiveUpdates />
@@ -137,6 +139,7 @@ export default function RootLayout() {
                 <Stack.Screen name="waiting" />
                 <Stack.Screen name="profile" />
                 <Stack.Screen name="help" />
+                <Stack.Screen name="settings" />
                 <Stack.Screen name="search" />
                 <Stack.Screen name="summary" />
                 <Stack.Screen name="open" options={fade} />

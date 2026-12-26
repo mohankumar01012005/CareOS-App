@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -21,6 +22,7 @@ export function NoteSheet({
   onEdit,
   onPin,
   onDelete,
+  confirmDialog,
 }: {
   circleId: string;
   note: Note | null;
@@ -31,6 +33,8 @@ export function NoteSheet({
   onEdit?: (n: Note) => void;
   onPin?: (n: Note) => void;
   onDelete?: (n: Note) => void;
+  /** The "Delete?" question, drawn on top of this sheet. */
+  confirmDialog?: ReactNode;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -75,6 +79,7 @@ export function NoteSheet({
           />
         ) : null}
         {canChange ? <Button title={t('notes.delete')} icon="delete" variant="dangerSoft" onPress={() => onDelete?.(note)} /> : null}
+        {confirmDialog}
       </View>
     </BottomSheet>
   );

@@ -85,7 +85,8 @@ tags: [visits]
 - hideKeyboard
 - tapOn: "Cancel this visit"
 - assertVisible: "Cancel this visit\\? The family will be told."
-- tapOn: "CANCEL THIS VISIT|Cancel this visit"
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Visit cancelled. The family has been told."
     timeout: 20000

@@ -330,8 +330,6 @@
     "moreTitle": "More"
   },
   "today": {
-    "pullToRefresh": "Pull down to refresh",
-    "updated": "Updated {{ago}}",
     "ago": {
       "now": "just now",
       "minutes_one": "{{count}} min ago",
@@ -693,10 +691,6 @@
     "readAloud": "Read aloud",
     "readAloudHelp": "The phone will read medicines and notes out loud.",
     "family": "Family & Caretakers",
-    "manage": "Manage",
-    "viewAll": "View all",
-    "andMore_one": "+ {{count}} more person",
-    "andMore_other": "+ {{count}} more people",
     "documents": "Documents",
     "emergency": "Emergency documents",
     "profile": "My profile",
@@ -714,7 +708,12 @@
     "themeAuto": "Auto",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeHelp": "Auto follows your phone. Dark is easier on the eyes at night."
+    "themeHelp": "Auto follows your phone. Dark is easier on the eyes at night.",
+    "settings": "App settings",
+    "settingsHelp": "Language, text size, dark screen, read aloud",
+    "sectionHealth": "Health and records",
+    "sectionFamily": "Family and patients",
+    "sectionApp": "Account and app"
   },
   "notes": {
     "title": "Duty Notes",
@@ -779,7 +778,8 @@
     "byWhen": "By {{name}} • {{when}}",
     "readingsOnly": "Readings recorded",
     "quick": {
-      "title": "Quick tap (no typing needed)",
+      "title": "How is the patient?",
+      "hint": "Just tap. No typing needed.",
       "food": "Food",
       "mood": "Mood",
       "toilet": "Toilet",
@@ -808,8 +808,8 @@
       "constipated": "Constipated"
     },
     "readings": {
-      "title": "Readings (optional)",
-      "fullKeypad": "Full keypad →",
+      "title": "Readings",
+      "add": "Add",
       "bp": "BP",
       "sugar": "Sugar",
       "spo2": "SpO₂",
@@ -821,9 +821,11 @@
       "notHere": "Readings cannot be changed here. If one is wrong, record it again in Health."
     },
     "form": {
-      "type": "Note type",
-      "shift": "Shift",
-      "urgency": "Urgency",
+      "type": "What is this note about?",
+      "shift": "Which time of the day?",
+      "urgency": "Is it urgent?",
+      "urgentHint": "The family gets an alert on their phones.",
+      "optional": "Optional",
       "text": "Write anything else",
       "textPlaceholder": "e.g., Ate half bowl of khichdi and rested well.",
       "empty": "Tap a quick chip, add a reading, a photo or a voice message, or write something."
@@ -1152,7 +1154,14 @@
     "overConfirm": "Everyone will be told that help is no longer needed.",
     "overYes": "Yes, it is over",
     "isOver": "This SOS is over",
-    "overBy": "{{name}} closed it at {{time}}."
+    "overBy": "{{name}} closed it at {{time}}.",
+    "alarm": {
+      "open": "See and help",
+      "stop": "Stop ringing",
+      "allowTitle": "Let SOS fill the whole screen",
+      "allowLockScreen": "When somebody needs help, CareOS rings like an alarm. On the next screen, allow CareOS to show on the full screen, also when the phone is locked.",
+      "allowOverApps": "When somebody needs help, CareOS rings like an alarm. On the next screen, turn on CareOS under “Display over other apps”, so you also see it while using another app."
+    }
   },
   "members": {
     "title": "Family",
@@ -1433,7 +1442,8 @@
       "ACCEPTED": "{{actor}} accepted {{patient}}'s visit",
       "RESCHEDULED": "{{actor}} moved {{patient}}'s visit",
       "CANCELLED": "{{actor}} cancelled {{patient}}'s visit"
-    }
+    },
+    "channelMissed": "Medicine not marked as given"
   },
   "account": {
     "title": "Delete account",
