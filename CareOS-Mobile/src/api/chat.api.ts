@@ -10,6 +10,8 @@ export type ChatMessage = {
   text: string;
   sender: { id: string | null; name: string | null };
   createdAt: string;
+  /** Only on my own messages. In the group it is true for everybody. */
+  status?: 'SENT' | 'DELIVERED' | 'SEEN';
 };
 
 export type ChatSummary = {

@@ -3,13 +3,20 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { AppText, Icon } from '@/components/ui';
+import { AppText, Icon, type IconName } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import type { Bubble } from '@/features/chat/bubbles';
 import { makeStyles } from '@/hooks/use-theme';
 import { dayLabel } from '@/utils/date-labels';
 import { formatTimeOfDay } from '@/utils/time';
+
+/** Clock: still on this phone. One tick: sent. Two: on their phone. Two in orange-yellow: seen. */
+const TICKS = {
+  SENT: { icon: 'tick', color: 'onPrimarySoft', label: 'chat.sent' },
+  DELIVERED: { icon: 'doneAll', color: 'onPrimarySoft', label: 'chat.delivered' },
+  SEEN: { icon: 'doneAll', color: 'warning', label: 'chat.seen' },
+} as const satisfies Record<string, { icon: IconName; color: string; label: string }>;
 
 /** One message: mine on the right in teal, others on the left. */
 export const MessageBubble = memo(function MessageBubble({ message }: { message: Bubble }) {
@@ -18,7 +25,8 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
   const { mine, state, name } = message;
   const color = mine ? 'onPrimarySoft' : 'textSecondary';
   const time = formatTimeOfDay(message.at) ?? '';
-  const status = state === 'failed' ? t('chat.failed') : state ? t('chat.waiting') : null;
+  const tick = TICKS[message.status ?? 'SENT'];
+  const status = !mine ? null : state === 'failed' ? t('chat.failed') : state ? t('chat.waiting') : t(tick.label);
 
   return (
     <View>
@@ -41,7 +49,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
           <AppText variant="small" color={color}>
             {time}
           </AppText>
-          {mine && state !== 'failed' ? <Icon name={state ? 'time' : 'check'} size={14} color={color} /> : null}
+          {mine && state !== 'failed' ? <Icon name={state ? 'time' : tick.icon} size={18} color={state ? color : tick.color} /> : null}
         </View>
       </View>
       {state === 'failed' ? (

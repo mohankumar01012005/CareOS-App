@@ -13,6 +13,8 @@ export type Bubble = {
   firstOfDay: boolean;
   /** Set while it is only on this phone. */
   state?: 'sending' | 'waiting' | 'failed';
+  /** Mine and on the server: one tick, two ticks, two coloured ticks. */
+  status?: ChatMessage['status'];
 };
 
 /**
@@ -23,12 +25,12 @@ export function toBubbles(saved: ChatMessage[], entries: OutboxEntry[], chatWith
   const known = new Set(saved.map((m) => m.id));
   const mine = entries.flatMap((e) =>
     e.kind === 'chat' && e.body.chatWith === chatWith && !known.has(e.id)
-      ? [{ id: e.id, text: e.body.text, at: e.at, sender: myId, name: null, state: e.state === 'sent' ? undefined : e.state }]
+      ? [{ id: e.id, text: e.body.text, at: e.at, sender: myId, name: null, state: e.state === 'sent' ? undefined : e.state, status: undefined }]
       : [],
   );
   const all = [
     ...mine.reverse(),
-    ...saved.map((m) => ({ id: m.id, text: m.text, at: m.createdAt, sender: m.sender.id, name: m.sender.name, state: undefined })),
+    ...saved.map((m) => ({ id: m.id, text: m.text, at: m.createdAt, sender: m.sender.id, name: m.sender.name, state: undefined, status: m.status })),
   ];
   const day = (iso: string) => localDateString(new Date(iso));
   return all.map(({ sender, name, ...m }, i) => {

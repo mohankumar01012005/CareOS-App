@@ -1593,3 +1593,6 @@ Log in or sign up with {{email}}.","CareOS ನಲ್ಲಿ {{patient}} ಅವರ
 "1578","chat","chat.nobodyTitle","Nobody to write to yet","ಬರೆಯಲು ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ","","",""
 "1579","chat","chat.nobody","When family, a helper or a doctor joins, you can write to them here.","ಕುಟುಂಬದವರು, ಸಹಾಯಕರು ಅಥವಾ ಡಾಕ್ಟರ್ ಸೇರಿದಾಗ, ಇಲ್ಲಿ ಅವರಿಗೆ ಬರೆಯಬಹುದು.","","",""
 "1580","chat","chat.emergency","In an emergency, do not wait for an answer here. Use SOS or call 112.","ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ ಇಲ್ಲಿ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಬೇಡಿ. SOS ಒತ್ತಿ ಅಥವಾ 112 ಗೆ ಕರೆ ಮಾಡಿ.","","",""
+"1581","chat","chat.sent","Sent","ಕಳುಹಿಸಲಾಗಿದೆ","","",""
+"1582","chat","chat.delivered","Reached their phone","ಅವರ ಫೋನ್‌ಗೆ ತಲುಪಿದೆ","","",""
+"1583","chat","chat.seen","Seen","ನೋಡಿದ್ದಾರೆ","","",""

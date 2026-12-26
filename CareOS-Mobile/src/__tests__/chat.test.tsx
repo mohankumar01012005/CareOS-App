@@ -7,6 +7,7 @@ import { listChats, listMessages, markChatRead, sendMessage, type ChatMessage } 
 import { ApiError } from '@/api/errors';
 import ChatScreen from '@/app/chat/[id]';
 import ChatsScreen from '@/app/chats';
+import { LightColors } from '@/constants/theme';
 import { toBubbles } from '@/features/chat/bubbles';
 import { closeChat, isOpenChat, openChat, useOpenChat } from '@/features/chat/open-chat';
 import { sendWaiting } from '@/features/outbox/outbox';
@@ -120,6 +121,19 @@ describe('chat screen', () => {
     send.mockResolvedValue({} as never);
     await act(async () => void (await sendWaiting()));
     expect(send).toHaveBeenCalledWith('c1', 'all', { id, text: 'Call me' });
+  });
+
+  it('ticks: one when sent, two when it reached them, two in orange-yellow when seen', async () => {
+    const mine = (id: string, status: ChatMessage['status']) => ({ ...message(id, 'asha', today('10:00')), status });
+    jest.mocked(listMessages).mockResolvedValue({ hasMore: false, messages: [mine('c', 'SENT'), mine('b', 'DELIVERED'), mine('a', 'SEEN')] });
+    const { findByLabelText } = await render(screen(<ChatScreen />));
+    const look = async (label: RegExp) => JSON.stringify((await findByLabelText(label)).toJSON());
+    const [one, two, seen] = [await look(/^You, c, .*, Sent$/), await look(/^You, b, .*, Reached their phone$/), await look(/^You, a, .*, Seen$/)];
+    expect(one).toContain('"checkmark"');
+    expect(two).toContain('"checklist.checked"');
+    expect(two).not.toContain(LightColors.warning);
+    expect(seen).toContain('"checklist.checked"');
+    expect(seen).toContain(LightColors.warning);
   });
 
   it('a refused message is kept and says so', async () => {

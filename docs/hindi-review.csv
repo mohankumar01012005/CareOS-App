@@ -1593,3 +1593,6 @@ Log in or sign up with {{email}}.","{{inviter}} ने आपको CareOS प�
 "1578","chat","chat.nobodyTitle","Nobody to write to yet","अभी लिखने के लिए कोई नहीं है","","",""
 "1579","chat","chat.nobody","When family, a helper or a doctor joins, you can write to them here.","जब परिवार, सहायक या डॉक्टर जुड़ेंगे, तब आप उन्हें यहाँ लिख सकते हैं।","","",""
 "1580","chat","chat.emergency","In an emergency, do not wait for an answer here. Use SOS or call 112.","इमरजेंसी में यहाँ जवाब का इंतज़ार न करें। SOS दबाएँ या 112 पर फ़ोन करें।","","",""
+"1581","chat","chat.sent","Sent","भेजा गया","","",""
+"1582","chat","chat.delivered","Reached their phone","उनके फ़ोन तक पहुँचा","","",""
+"1583","chat","chat.seen","Seen","देख लिया गया","","",""
