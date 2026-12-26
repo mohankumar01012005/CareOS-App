@@ -17,6 +17,8 @@ const COLOUR_FADE = {
 type Props = ComponentProps<typeof NativePressable> & {
   /** How small it gets when tapped. */
   pressScale?: number;
+  /** With onLongPress: stay still while held. For things in a list, where a finger often rests to scroll. */
+  quiet?: boolean;
   /** Fade and rise when it first shows (cards). */
   appear?: boolean;
 };
@@ -28,12 +30,12 @@ type Props = ComponentProps<typeof NativePressable> & {
  * see that holding works.
  * Only where nothing should move (the dark area behind a sheet) use the plain one.
  */
-export function Pressable({ pressScale = 0.97, appear = false, style, onPress, onPressIn, onPressOut, ...rest }: Props) {
+export function Pressable({ pressScale = 0.97, quiet = false, appear = false, style, onPress, onPressIn, onPressOut, ...rest }: Props) {
   const [pressed, setPressed] = useState(false);
   const scale = useSharedValue(1);
   const entering = useAppear({ enabled: appear });
   const byState = typeof style === 'function';
-  const hold = !!rest.onLongPress;
+  const hold = !!rest.onLongPress && !quiet;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 

@@ -122,6 +122,9 @@ const ICONS = {
   chat: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' },
   video: { ios: 'video.fill', android: 'videocam', web: 'videocam' },
   tick: { ios: 'checkmark', android: 'check', web: 'check' },
+  reply: { ios: 'arrowshape.turn.up.left.fill', android: 'reply', web: 'reply' },
+  forwardMessage: { ios: 'arrowshape.turn.up.right.fill', android: 'forward', web: 'forward' },
+  blocked: { ios: 'nosign', android: 'block', web: 'block' },
   send: { ios: 'paperplane.fill', android: 'send', web: 'send' },
 } satisfies Record<string, SymbolName>;
 

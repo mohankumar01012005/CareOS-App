@@ -1,22 +1,36 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { EVERYONE, listChats, listMessages, markChatRead, type ChatList } from '@/api/chat.api';
+import {
+  changeMessage,
+  deleteMessage,
+  EVERYONE,
+  getMessageInfo,
+  listChats,
+  listMessages,
+  listStarred,
+  markChatRead,
+  type ChatList,
+  type ChatMessage,
+  type MessagePage,
+} from '@/api/chat.api';
 import { dismissChatNotifications } from '@/features/notifications/device';
 import { saveEntry } from '@/features/outbox/outbox';
-import { useMyEntries } from '@/features/outbox/store';
+import { useMyEntries, type Jobs } from '@/features/outbox/store';
+import { queryClient as cache } from '@/lib/query-client';
 import { useSessionStore } from '@/store/session-store';
 
 import { toBubbles } from './bubbles';
-import type { LocalChatFile } from './files';
 import { closeChat, openChat } from './open-chat';
 
 export const chatKeys = {
   all: (circleId: string) => ['chat', circleId] as const,
   list: (circleId: string) => ['chat', circleId, 'list'] as const,
   messages: (circleId: string, chatWith: string) => ['chat', circleId, 'with', chatWith] as const,
+  info: (circleId: string, messageId: string) => ['chat', circleId, 'info', messageId] as const,
+  starred: (circleId: string) => ['chat', circleId, 'starred'] as const,
 };
 
 /** All chats of this patient's group with their unread numbers. Live updates load it again when needed. */
@@ -40,13 +54,57 @@ export function useMessages(circleId: string, chatWith: string) {
   const bubbles = useMemo(() => toBubbles(saved, entries, chatWith, myId, chatWith === EVERYONE), [saved, entries, chatWith, myId]);
   /** The newest message somebody else wrote: reading it means everything is read. */
   const lastFromOthers = saved.find((m) => m.sender.id !== myId)?.id;
-  return { ...query, bubbles, lastFromOthers };
+  return { ...query, bubbles, lastFromOthers, pinned: data?.pages[0]?.pinned ?? [] };
 }
 
 /** Kept on the phone and sent later when there is no internet, like doses and notes. */
-export function sendChat(circleId: string, chatWith: string, text: string, file?: LocalChatFile) {
+export function sendChat(circleId: string, message: Jobs['chat']) {
   // A refused message stays in the chat as "Not sent"; there is nothing more to say here.
-  return saveEntry(circleId, 'chat', { chatWith, text, file }).catch(() => undefined);
+  return saveEntry(circleId, 'chat', message).catch(() => undefined);
+}
+
+/** When a message reached and was seen by whom. */
+export function useMessageInfo(circleId: string, chatWith: string, messageId: string) {
+  return useQuery({ queryKey: chatKeys.info(circleId, messageId), queryFn: () => getMessageInfo(circleId, chatWith, messageId), staleTime: 0 });
+}
+
+export function useStarred(circleId: string) {
+  return useQuery({ queryKey: chatKeys.starred(circleId), queryFn: () => listStarred(circleId), enabled: !!circleId, staleTime: 0 });
+}
+
+export type MessageChange = { starred: boolean } | { pinned: boolean } | { deleteFor: 'me' | 'everyone' };
+
+const DELETED = { deleted: true, text: '', file: null, replyTo: null, forwarded: false, pinned: false, starred: false } as const;
+
+/**
+ * Star, pin or delete. The chat shows it at once; if the server cannot be reached or says no, it goes back
+ * to how it was and this throws. Not kept for later like messages are: it must be clear whether it is deleted.
+ */
+export async function editMessage(circleId: string, chatWith: string, messageId: string, change: MessageChange) {
+  const key = chatKeys.messages(circleId, chatWith);
+  await cache.cancelQueries({ queryKey: key });
+  const before = cache.getQueryData<InfiniteData<MessagePage>>(key);
+  const edit = (m: ChatMessage): ChatMessage[] => {
+    if (m.id !== messageId) return [m];
+    if (!('deleteFor' in change)) return [{ ...m, ...change }];
+    return change.deleteFor === 'me' ? [] : [{ ...m, ...DELETED }];
+  };
+  cache.setQueryData<InfiniteData<MessagePage>>(key, (old) => {
+    if (!old) return old;
+    const pages = old.pages.map((p) => ({ ...p, messages: p.messages.flatMap(edit) }));
+    const pinned = (pages[0]?.pinned ?? []).flatMap(edit).filter((m) => m.pinned);
+    const added = 'pinned' in change && change.pinned ? pages.flatMap((p) => p.messages).filter((m) => m.id === messageId) : [];
+    return { ...old, pages: pages.map((p, i) => (i ? p : { ...p, pinned: [...added, ...pinned.filter((m) => m.id !== added[0]?.id)] })) };
+  });
+  try {
+    if ('deleteFor' in change) await deleteMessage(circleId, chatWith, messageId, change.deleteFor);
+    else await changeMessage(circleId, chatWith, messageId, change);
+  } catch (error) {
+    cache.setQueryData(key, before);
+    throw error;
+  } finally {
+    void cache.invalidateQueries({ queryKey: chatKeys.all(circleId) });
+  }
 }
 
 /** While the chat is really on the screen: no push for it, and what arrives counts as read. */

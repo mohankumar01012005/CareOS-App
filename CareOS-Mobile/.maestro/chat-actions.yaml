@@ -1,0 +1,117 @@
+appId: host.exp.exponent
+name: Chat - hold a message to reply, star, pin, forward, see info and delete
+tags: [chat]
+---
+- runFlow: subflows/open-app.yaml
+- runScript:
+    file: subflows/chat-from-meena.js
+    env:
+      SAY: "Papa had his lunch|We need milk|The nurse comes at five"
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "New messages: 3"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "New messages: 3"
+- tapOn: "Everyone.*"
+- extendedWaitUntil:
+    visible: "Meena Kumari, Papa had his lunch.*"
+    timeout: 20000
+
+# Reply
+- longPressOn: "Meena Kumari, Papa had his lunch.*"
+- assertVisible: "Forward"
+- waitForAnimationToEnd
+- takeScreenshot: chat-menu
+- tapOn: "Reply"
+- assertVisible: "Do not answer this message"
+- tapOn: "Write a message"
+- inputText: "Thank you Meena"
+- waitForAnimationToEnd
+- takeScreenshot: chat-replying
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Meena Kumari: Papa had his lunch"
+    timeout: 20000
+- assertNotVisible: "Do not answer this message"
+- hideKeyboard
+
+# Star and pin
+- longPressOn: ".*We need milk.*"
+- tapOn: "Star"
+- extendedWaitUntil:
+    visible: ".*We need milk.*Starred"
+    timeout: 10000
+- longPressOn: ".*The nurse comes at five.*"
+- tapOn: "Pin for everyone"
+- extendedWaitUntil:
+    visible: "Pinned message: The nurse comes at five"
+    timeout: 10000
+
+# Info, after Meena has read the answer
+- runScript: subflows/chat-from-meena.js
+- longPressOn: "Thank you Meena"
+- tapOn: "Info"
+- extendedWaitUntil:
+    visible: "Seen: Today.*"
+    timeout: 20000
+- assertVisible: "Has not reached their phone yet"
+- waitForAnimationToEnd
+- takeScreenshot: chat-info
+- tapOn:
+    text: "Close"
+    index: 1
+
+# Forward
+- longPressOn: ".*We need milk.*"
+- tapOn: "Forward"
+- tapOn: "Ravi Kumar"
+- waitForAnimationToEnd
+- takeScreenshot: chat-forward
+- tapOn: "Send \\(1\\)"
+- assertVisible: "Forwarded ✓"
+
+# Delete: my own for everyone, somebody else's only for me
+- longPressOn: "Thank you Meena"
+- tapOn: "Delete"
+- assertVisible: "Delete for me"
+- waitForAnimationToEnd
+- takeScreenshot: chat-delete
+- tapOn: "Delete for everyone"
+- extendedWaitUntil:
+    visible: "You, This message was deleted.*"
+    timeout: 10000
+- longPressOn: "Meena Kumari, Papa had his lunch.*"
+- tapOn: "Delete"
+- assertNotVisible: "Delete for everyone"
+- tapOn: "Delete for me"
+- extendedWaitUntil:
+    notVisible: ".*Papa had his lunch.*"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: chat-after
+
+# Starred messages, and the forwarded one in the private chat
+- tapOn: "Back"
+- assertVisible: "Ravi Kumar.*You: We need milk"
+# The star on top sits under Expo Go's floating Tools button, so the page is opened by its link.
+- assertVisible: "Starred messages"
+- openLink: exp://127.0.0.1:8081/--/starred
+- tapOn: "Meena Kumari.*We need milk"
+- extendedWaitUntil:
+    visible: ".*We need milk.*Starred"
+    timeout: 20000
+- tapOn: "Back"
+- waitForAnimationToEnd
+- takeScreenshot: chat-starred
+- tapOn: "Back"
+- tapOn: "Ravi Kumar.*"
+- extendedWaitUntil:
+    visible: "You, We need milk.*Forwarded"
+    timeout: 20000
+- assertNotVisible: "Private.*"
+- waitForAnimationToEnd
+- takeScreenshot: chat-private

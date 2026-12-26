@@ -15,12 +15,14 @@ type ScreenHeaderProps = {
   /** Defaults to going back, or to the start screen if there is nothing to go back to. */
   onBack?: () => void;
   showBack?: boolean;
+  /** Between the back button and the title, e.g. the photo of a person. */
+  left?: ReactNode;
   /** Extra controls on the right. */
   right?: ReactNode;
 };
 
 /** Round back button + title. Used inside a page, or as the fixed top bar via `TopBar`. */
-export function ScreenHeader({ title, onBack, showBack = true, right }: ScreenHeaderProps) {
+export function ScreenHeader({ title, onBack, showBack = true, left, right }: ScreenHeaderProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
@@ -37,6 +39,7 @@ export function ScreenHeader({ title, onBack, showBack = true, right }: ScreenHe
           <Icon name="back" size={24} />
         </Pressable>
       ) : null}
+      {left}
       {title ? (
         <AppText variant="heading" style={styles.title} accessibilityRole="header">
           {title}

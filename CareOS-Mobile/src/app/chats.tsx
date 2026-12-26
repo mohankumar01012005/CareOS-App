@@ -4,14 +4,14 @@ import { View } from 'react-native';
 
 import type { ChatSummary } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { ChatPicture } from '@/components/chat/ChatPicture';
 import { UnreadBadge } from '@/components/chat/UnreadBadge';
-import { Avatar } from '@/components/home/TodayCards';
 import { AppText, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { PullRefresh } from '@/components/ui/PullRefresh';
-import { Spacing, cardSurface } from '@/constants/theme';
-import { fileLabel } from '@/features/chat/file-label';
+import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { messageLabel } from '@/features/chat/file-label';
 import { useChats } from '@/features/chat/use-chat';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -61,7 +61,17 @@ export default function ChatsScreen() {
 
   return (
     <Screen
-      header={<TopBar title={t('chat.title')} onBack={goBack} />}
+      header={
+        <TopBar
+          title={t('chat.title')}
+          onBack={goBack}
+          right={
+            <Pressable onPress={() => router.push('/starred')} accessibilityRole="button" accessibilityLabel={t('chat.stars.title')} style={styles.star}>
+              <Icon name="star" size={26} color="warning" />
+            </Pressable>
+          }
+        />
+      }
       refreshControl={<PullRefresh refreshing={chats.isRefetching} onRefresh={() => void chats.refetch()} colors={[colors.primary]} />}>
       {body}
     </Screen>
@@ -77,7 +87,7 @@ function ChatRow({ chat, patient, divider }: { chat: ChatSummary; patient: strin
   const last = chat.lastMessage;
   const about = everyone ? t('chat.everyoneHint', { patient }) : chat.role ? t(`roles.${chat.role}`) : t('chat.left');
   const from = last?.sender.id === myId ? t('chat.me') : everyone ? last?.sender.name : null;
-  const preview = last ? [from, fileLabel(t, last.file) ?? last.text].filter(Boolean).join(': ') : t('chat.start');
+  const preview = last ? [from, messageLabel(t, last)].filter(Boolean).join(': ') : t('chat.start');
 
   return (
     <Pressable
@@ -85,13 +95,7 @@ function ChatRow({ chat, patient, divider }: { chat: ChatSummary; patient: strin
       accessibilityRole="button"
       accessibilityLabel={[name, about, chat.unread ? t('chat.unread', { n: chat.unread }) : null, preview].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}>
-      {everyone ? (
-        <View style={styles.group}>
-          <Icon name="group" size={28} color="onPrimary" />
-        </View>
-      ) : (
-        <Avatar name={name} photo={chat.profilePhoto} size={AVATAR} />
-      )}
+      <ChatPicture name={name} photo={chat.profilePhoto} everyone={everyone} size={AVATAR} />
       <View style={styles.flex}>
         <AppText variant="label" numberOfLines={1}>
           {name}
@@ -135,12 +139,14 @@ const useStyles = makeStyles((colors) => ({
   pressed: {
     backgroundColor: colors.surfaceMuted,
   },
-  group: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
+  star: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
 }));

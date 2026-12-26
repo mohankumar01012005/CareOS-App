@@ -27,7 +27,7 @@ tags: [chat]
 - hideKeyboard
 - tapOn: "Back"
 - tapOn: "Asha Devi.*"
-- assertVisible: "Private: only you and Asha Devi see this chat in the app."
+- assertNotVisible: "Private.*"
 - tapOn: "Write a message"
 - inputText: "Please call me"
 - tapOn: "Send"

@@ -100,7 +100,9 @@
     "sosNotFound": "This SOS is no longer there.",
     "editConflict": "Not saved. Someone else changed this while you were typing. Look at the new version, then make your change again.",
     "tooManyFiles": "This note is full. Please write a new note for more photos or voice messages.",
-    "fileGone": "This photo or voice message was deleted."
+    "fileGone": "This photo or voice message was deleted.",
+    "messageGone": "This message is not there any more.",
+    "notYourMessage": "You can delete only your own messages for everyone."
   },
   "dev": {
     "componentsTitle": "Design preview",
@@ -1898,7 +1900,6 @@
     "everyone": "Everyone",
     "everyoneHint": "{{patient}}'s family, helpers and doctors",
     "everyoneReads": "Everyone in the group can read this chat.",
-    "privateReads": "Private: only you and {{name}} see this chat in the app.",
     "me": "You",
     "start": "Tap to write the first message",
     "placeholder": "Write a message",
@@ -1915,6 +1916,45 @@
     "sent": "Sent",
     "delivered": "Reached their phone",
     "seen": "Seen",
+    "deleted": "This message was deleted",
+    "forwarded": "Forwarded",
+    "pinned": "Pinned message",
+    "starred": "Starred",
+    "hold": "Hold for more options",
+    "far": "This message is far back. Scroll up to find it.",
+    "actions": {
+      "title": "Message",
+      "reply": "Reply",
+      "replyTo": "Reply to {{name}}",
+      "replyCancel": "Do not answer this message",
+      "forward": "Forward",
+      "star": "Star",
+      "unstar": "Remove star",
+      "pin": "Pin for everyone",
+      "unpin": "Unpin",
+      "info": "Info",
+      "delete": "Delete",
+      "deleteTitle": "Delete this message?",
+      "deleteMe": "Delete for me",
+      "deleteMeHint": "The others still see it.",
+      "deleteAll": "Delete for everyone",
+      "deleteAllHint": "Nobody can read it any more. They see “This message was deleted”.",
+      "forwardTitle": "Forward to",
+      "forwardSend": "Send ({{n}})",
+      "forwardDone": "Forwarded ✓"
+    },
+    "info": {
+      "title": "Message info",
+      "sent": "Sent",
+      "seen": "Seen",
+      "delivered": "Reached their phone",
+      "not": "Has not reached their phone yet"
+    },
+    "stars": {
+      "title": "Starred messages",
+      "empty": "No starred messages",
+      "hint": "Hold a message and tap Star. Then you find it here again."
+    },
     "files": {
       "attach": "Add photo, video or document",
       "recordVideo": "Record video",

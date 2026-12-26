@@ -9,16 +9,18 @@ import { fileSize } from '@/features/chat/files';
 import { clock } from '@/features/notes/file-labels';
 import { makeStyles } from '@/hooks/use-theme';
 
-type Props = { picture?: ImageSource | null; size: number; durationSeconds?: number | null; onPress: () => void; style?: StyleProp<ViewStyle> };
+type Props = { picture?: ImageSource | null; size: number; durationSeconds?: number | null; onPress: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle> };
 
 /** A video that is not playing: a picture from it, a big play button, how long and how big it is. */
-export function VideoTile({ picture, size, durationSeconds, onPress, style }: Props) {
+export function VideoTile({ picture, size, durationSeconds, onPress, onLongPress, style }: Props) {
   const styles = useStyles();
   const { t } = useTranslation();
   const details = [durationSeconds ? clock(durationSeconds) : null, fileSize(size)].filter(Boolean).join(' • ');
   return (
     <Pressable
+      quiet
       onPress={onPress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={[t('chat.files.video'), details, t('chat.files.open')].join(', ')}
       style={[styles.tile, style]}>

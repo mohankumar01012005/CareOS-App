@@ -74,10 +74,14 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
     case 'taskStatus':
       await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
       return undefined;
-    case 'chat':
-      if (job.body.file) await sendChatFile(circleId, job.body.chatWith, id, job.body.file);
-      else await sendMessage(circleId, job.body.chatWith, { id, text: job.body.text });
+    case 'chat': {
+      const { chatWith, text, file, forward } = job.body;
+      const replyTo = job.body.replyTo?.id;
+      if (file) await sendChatFile(circleId, chatWith, id, file, replyTo);
+      else if (forward) await sendMessage(circleId, chatWith, { id, forward: { from: forward.from, messageId: forward.messageId } });
+      else await sendMessage(circleId, chatWith, { id, text, replyTo });
       return undefined;
+    }
   }
 }
 

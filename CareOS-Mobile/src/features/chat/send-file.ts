@@ -17,14 +17,14 @@ const MAX_PREVIEW_CHARS = 200_000;
 export const useUploadProgress = create<Record<string, number>>(() => ({}));
 
 /** Sends the file straight to the storage, then makes it a message. Safe to call again: nothing is sent or saved twice. */
-export async function sendChatFile(circleId: string, chatWith: string, id: string, file: LocalChatFile) {
+export async function sendChatFile(circleId: string, chatWith: string, id: string, file: LocalChatFile, replyTo?: string) {
   const { fileName, previewName, kind, name, size, durationSeconds } = file;
   // Only something nice to have: the video goes without it if it is gone.
   const picture = previewName ? await new File(localUri(previewName)).base64().catch(() => undefined) : undefined;
   const preview = picture && picture.length <= MAX_PREVIEW_CHARS ? picture : undefined;
   const { uploadUrl, headers } = await startUpload(circleId, chatWith, { id, kind, name, size, durationSeconds, preview });
   if (uploadUrl) await upload(id, new File(localUri(fileName)), uploadUrl, headers);
-  await sendMessage(circleId, chatWith, { id, file: true });
+  await sendMessage(circleId, chatWith, { id, file: true, replyTo });
 }
 
 async function upload(id: string, file: File, url: string, headers: Record<string, string>) {

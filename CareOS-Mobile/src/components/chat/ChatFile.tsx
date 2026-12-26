@@ -21,7 +21,14 @@ import { VideoTile } from './VideoTile';
 /** Links work for 15 minutes; ask for a new one before that. */
 const LINK_FRESH_MS = 12 * 60 * 1000;
 
-type Props = { circleId: string; chatWith: string; id: string; file: FileInfo & { localName?: string; previewName?: string } };
+type Props = {
+  circleId: string;
+  chatWith: string;
+  id: string;
+  file: FileInfo & { localName?: string; previewName?: string };
+  /** Holding the file is holding the message. */
+  onLongPress?: () => void;
+};
 
 /** The file in a message. Only photos and the small picture of a video load by themselves; the rest waits for a tap, to save data. */
 export function ChatFile(props: Props) {
@@ -55,6 +62,8 @@ function Photo(props: Props) {
   return (
     <>
       <Pressable
+        quiet
+        onLongPress={props.onLongPress}
         onPress={() => {
           if (!unavailable) return setOpen(true);
           setBroken(false);
@@ -88,9 +97,9 @@ function Voice(props: Props) {
   return (
     <View style={styles.row}>
       {on && (uri || failed) ? (
-        <VoicePlayer uri={uri} seconds={seconds} failed={failed} onRetry={() => void refetch()} autoPlay />
+        <VoicePlayer uri={uri} seconds={seconds} failed={failed} onRetry={() => void refetch()} autoPlay onLongPress={props.onLongPress} />
       ) : (
-        <VoiceRow icon="play" label={t('notes.files.play')} position={0} length={seconds ?? 0} disabled={on} onPress={() => setOn(true)} />
+        <VoiceRow icon="play" label={t('notes.files.play')} position={0} length={seconds ?? 0} disabled={on} onPress={() => setOn(true)} onLongPress={props.onLongPress} />
       )}
     </View>
   );
@@ -109,6 +118,7 @@ function Video(props: Props) {
         size={file.size}
         durationSeconds={file.durationSeconds}
         onPress={() => setWatching(true)}
+        onLongPress={props.onLongPress}
       />
       {watching ? <VideoViewer uri={uri} failed={failed} onRetry={() => void refetch()} onClose={() => setWatching(false)} /> : null}
     </>
@@ -139,6 +149,8 @@ function Document(props: Props) {
 
   return (
     <Pressable
+      quiet
+      onLongPress={props.onLongPress}
       onPress={() => void open()}
       disabled={busy || !!localName}
       accessibilityRole="button"

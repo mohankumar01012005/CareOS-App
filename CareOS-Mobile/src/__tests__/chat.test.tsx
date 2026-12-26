@@ -1,12 +1,25 @@
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { getChatFileLink, listChats, listMessages, markChatRead, sendMessage, startUpload, type ChatMessage } from '@/api/chat.api';
+import {
+  changeMessage,
+  deleteMessage,
+  getChatFileLink,
+  getMessageInfo,
+  listChats,
+  listMessages,
+  listStarred,
+  markChatRead,
+  sendMessage,
+  startUpload,
+  type ChatMessage,
+} from '@/api/chat.api';
 import { ApiError } from '@/api/errors';
 import ChatScreen from '@/app/chat/[id]';
 import ChatsScreen from '@/app/chats';
+import StarredScreen from '@/app/starred';
 import { LightColors } from '@/constants/theme';
 import { toBubbles } from '@/features/chat/bubbles';
 import { closeChat, isOpenChat, openChat, useOpenChat } from '@/features/chat/open-chat';
@@ -20,9 +33,10 @@ import { useSessionStore } from '@/store/session-store';
 jest.mock('@react-native-community/netinfo', () => jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock'));
 let mockFocused = true;
 let mockChatWith = 'all';
+let mockMessage: string | undefined;
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
-  useLocalSearchParams: () => ({ id: mockChatWith }),
+  useLocalSearchParams: () => ({ id: mockChatWith, message: mockMessage }),
   useIsFocused: () => mockFocused,
 }));
 jest.mock('@/api/chat.api', () => ({
@@ -33,6 +47,10 @@ jest.mock('@/api/chat.api', () => ({
   sendMessage: jest.fn(),
   startUpload: jest.fn(),
   getChatFileLink: jest.fn(),
+  changeMessage: jest.fn(),
+  deleteMessage: jest.fn(),
+  getMessageInfo: jest.fn(),
+  listStarred: jest.fn(),
 }));
 const mockUpload = jest.fn();
 const mockPicture = jest.fn(async () => 'PICTURE');
@@ -67,6 +85,7 @@ beforeEach(() => {
   queryClient.clear();
   mockFocused = true;
   mockChatWith = 'all';
+  mockMessage = undefined;
   AppState.currentState = 'active';
   useOutbox.setState({ entries: [] });
   useSessionStore.setState({ status: 'signedIn', user: { id: 'asha', name: 'Asha' } as never });
@@ -113,6 +132,7 @@ describe('chat screen', () => {
     const { findByText, getByLabelText, getByText } = await render(screen(<ChatScreen />));
     await findByText('Papa ate well');
     getByText('Everyone in the group can read this chat.');
+    getByLabelText('ravi, Papa ate well, 10:05 AM');
     await waitFor(() => expect(read).toHaveBeenCalledWith('c1', 'all', 'm2'));
     expect(read).toHaveBeenCalledTimes(1);
 
@@ -168,6 +188,152 @@ describe('chat screen', () => {
     await findByText('Papa ate well');
     expect(read).not.toHaveBeenCalled();
     expect(useOpenChat.getState().circleId).toBeNull();
+  });
+});
+
+describe('holding a message', () => {
+  const change = jest.mocked(changeMessage);
+  const remove = jest.mocked(deleteMessage);
+  /** The server does what it is told, so the page loaded again after a change is right too. */
+  let server: ChatMessage[];
+  let pins: string[];
+  beforeEach(() => {
+    server = [message('m2', 'ravi', today('10:05'), 'Papa ate well'), { ...message('m1', 'asha', today('10:00'), 'Did he eat?'), status: 'SEEN' }];
+    pins = [];
+    jest.mocked(listMessages).mockImplementation(async () => ({ hasMore: false, messages: server, pinned: server.filter((m) => pins.includes(m.id)) }));
+    change.mockImplementation(async (_c, _w, id, body) => {
+      server = server.map((m) => (m.id === id ? { ...m, ...body } : m));
+      if ('pinned' in body) pins = body.pinned ? [id] : [];
+    });
+    remove.mockImplementation(async (_c, _w, id, who) => {
+      server = who === 'me' ? server.filter((m) => m.id !== id) : server.map((m) => (m.id === id ? { ...m, text: '', deleted: true } : m));
+    });
+    send.mockResolvedValue({} as never);
+  });
+  const open = async (label: RegExp) => {
+    const view = await render(screen(<ChatScreen />));
+    await fireEvent(await view.findByLabelText(label), 'longPress');
+    await view.findByText('Forward');
+    return view;
+  };
+
+  it('a private chat has no text about who reads it', async () => {
+    mockChatWith = 'rao';
+    const { findByText, queryByText } = await render(screen(<ChatScreen />));
+    await findByText('Dr Rao');
+    expect(queryByText(/Private|can read/)).toBeNull();
+  });
+
+  it('reply: the message is above the text box, goes along once, and is shown in the answer', async () => {
+    const view = await open(/^ravi, Papa ate well/);
+    await fireEvent.press(view.getByText('Reply'));
+    await view.findByLabelText('Do not answer this message');
+    await fireEvent.changeText(view.getByLabelText('Write a message'), 'Great');
+    onlineManager.setOnline(false);
+    await fireEvent.press(view.getByLabelText('Send'));
+    await view.findByLabelText('ravi: Papa ate well'); // waiting without internet, with what it answers
+    expect(view.queryByLabelText('Do not answer this message')).toBeNull();
+    onlineManager.setOnline(true);
+    await act(async () => void (await sendWaiting()));
+    expect(send).toHaveBeenCalledWith('c1', 'all', { id: expect.any(String), text: 'Great', replyTo: 'm2' });
+    await fireEvent.changeText(view.getByLabelText('Write a message'), 'Next');
+    await fireEvent.press(view.getByLabelText('Send'));
+    await waitFor(() => expect(send).toHaveBeenLastCalledWith('c1', 'all', { id: expect.any(String), text: 'Next' }));
+  });
+
+  it('forward to several chats', async () => {
+    const view = await open(/^ravi, Papa ate well/);
+    await fireEvent.press(view.getByText('Forward'));
+    await fireEvent.press(await view.findByRole('checkbox', { name: 'Dr Rao' }));
+    await fireEvent.press(view.getByRole('checkbox', { name: 'Everyone' }));
+    await fireEvent.press(view.getByText('Send (2)'));
+    await view.findByText('Forwarded ✓');
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    for (const to of ['rao', 'all']) expect(send).toHaveBeenCalledWith('c1', to, { id: expect.any(String), forward: { from: 'all', messageId: 'm2' } });
+  });
+
+  it('star and pin show at once; the pin is on top of the chat', async () => {
+    const view = await open(/^ravi, Papa ate well/);
+    await fireEvent.press(view.getByText('Star'));
+    await view.findByLabelText(/^ravi, Papa ate well.*Starred$/);
+    expect(change).toHaveBeenCalledWith('c1', 'all', 'm2', { starred: true });
+    await fireEvent(view.getByLabelText(/^ravi, Papa ate well/), 'longPress');
+    await view.findByText('Remove star');
+    await fireEvent.press(view.getByText('Pin for everyone'));
+    await view.findByLabelText('Pinned message: Papa ate well');
+    expect(change).toHaveBeenLastCalledWith('c1', 'all', 'm2', { pinned: true });
+  });
+
+  it('delete for everyone only for my own message; the others keep a note that it was deleted', async () => {
+    const view = await open(/^You, Did he eat/);
+    await fireEvent.press(view.getByText('Delete'));
+    expect(remove).not.toHaveBeenCalled();
+    await fireEvent.press(await view.findByText('Delete for everyone'));
+    await view.findByLabelText(/^You, This message was deleted/);
+    expect(remove).toHaveBeenCalledWith('c1', 'all', 'm1', 'everyone');
+    await fireEvent(view.getByLabelText(/^ravi, Papa ate well/), 'longPress');
+    await fireEvent.press(await view.findByText('Delete'));
+    await view.findByText('Delete for me');
+    expect(view.queryByText('Delete for everyone')).toBeNull();
+    await fireEvent.press(view.getByText('Delete for me'));
+    await waitFor(() => expect(view.queryByLabelText(/^ravi, Papa ate well/)).toBeNull());
+  });
+
+  it('when it cannot be deleted it comes back, and says why', async () => {
+    remove.mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', 'x'));
+    const view = await open(/^You, Did he eat/);
+    await fireEvent.press(view.getByText('Delete'));
+    await fireEvent.press(await view.findByText('Delete for everyone'));
+    await view.findByText(/Could not reach CareOS/);
+    await view.findByLabelText(/^You, Did he eat/);
+  });
+
+  it('info: when it was sent, seen and by whom', async () => {
+    jest.mocked(getMessageInfo).mockResolvedValue({
+      sentAt: today('10:00'),
+      people: [
+        { id: 'rao', name: 'Dr Rao', profilePhoto: null, status: 'SENT', deliveredAt: null, seenAt: null },
+        { id: 'ravi', name: 'Ravi', profilePhoto: null, status: 'SEEN', deliveredAt: today('10:01'), seenAt: today('10:04') },
+      ],
+    });
+    const view = await open(/^You, Did he eat/);
+    await fireEvent.press(view.getByText('Info'));
+    await view.findByLabelText(/^Sent: .*10:00 AM$/);
+    view.getByLabelText(/^Seen: .*10:04 AM$/);
+    view.getByLabelText(/^Reached their phone: .*10:01 AM$/);
+    view.getByLabelText('Has not reached their phone yet');
+  });
+
+  it('a message still on this phone has no menu; a deleted one can only be removed for me', async () => {
+    useOutbox.setState({ entries: [entry('w', 'Waiting', 'waiting')] });
+    server = [{ ...message('m1', 'asha', today('10:00'), ''), deleted: true }];
+    const view = await render(screen(<ChatScreen />));
+    await fireEvent(await view.findByLabelText(/^You, Waiting/), 'longPress');
+    expect(view.queryByText('Delete')).toBeNull();
+    await fireEvent(await view.findByLabelText(/^You, This message was deleted/), 'longPress');
+    await fireEvent.press(await view.findByText('Delete'));
+    await view.findByText('Delete for me');
+    expect(view.queryByText('Reply') ?? view.queryByText('Delete for everyone')).toBeNull();
+  });
+
+  it('going to an old message loads the pages before it', async () => {
+    mockMessage = 'old';
+    jest.mocked(listMessages).mockImplementation(async (_c, _w, before) =>
+      before ? { hasMore: false, messages: [message('old', 'ravi', today('08:00'), 'Long ago')] } : { hasMore: true, messages: server },
+    );
+    const view = await render(screen(<ChatScreen />));
+    await view.findByLabelText(/^ravi, Long ago/);
+    expect(listMessages).toHaveBeenCalledWith('c1', 'all', 'm1');
+  });
+
+  it('my starred messages of all chats, and taking a star away', async () => {
+    jest.mocked(listStarred).mockResolvedValueOnce({ messages: [{ ...message('s', 'rao', today('09:00'), 'Take it after food'), with: 'rao' }] }).mockResolvedValue({ messages: [] });
+    const view = await render(screen(<StarredScreen />));
+    const row = await view.findByLabelText(/Take it after food$/);
+    expect(within(row).getByText('Take it after food')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Remove star'));
+    expect(change).toHaveBeenCalledWith('c1', 'rao', 's', { starred: false });
+    await view.findByText('No starred messages');
   });
 });
 

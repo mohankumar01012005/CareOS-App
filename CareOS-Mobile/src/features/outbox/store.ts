@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ChatFile, ChatQuote, ForwardFrom } from '@/api/chat.api';
 import type { Measurements, SymptomInput } from '@/api/health.api';
 import type { NoteInput } from '@/api/notes.api';
 import type { TaskInput, TaskStatus } from '@/api/tasks.api';
@@ -32,7 +33,15 @@ export type Jobs = {
   task: TaskInput;
   taskStatus: { taskId: string; title: string; status: TaskStatus };
   /** `chatWith`: `all`, or the user id of one person. With a file, the text is empty. */
-  chat: { chatWith: string; text: string; file?: LocalChatFile };
+  chat: {
+    chatWith: string;
+    text: string;
+    file?: LocalChatFile;
+    /** The message it answers; the server only needs its id, the rest is shown while waiting. */
+    replyTo?: ChatQuote;
+    /** A copy of another message; its text or file is only for showing it while waiting. */
+    forward?: ForwardFrom & { file?: ChatFile };
+  };
 };
 export type JobKind = keyof Jobs;
 

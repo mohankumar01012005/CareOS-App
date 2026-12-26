@@ -127,7 +127,7 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
     case 'task':
       return { icon: 'tasks', text: t('outbox.newTask', { title: e.body.title }) };
     case 'chat':
-      return { icon: 'chat', text: fileLabel(t, e.body.file) ?? e.body.text };
+      return { icon: 'chat', text: fileLabel(t, e.body.file ?? e.body.forward?.file) ?? e.body.text };
     case 'taskStatus':
       return { icon: 'tasks', text: t(e.body.status === 'COMPLETED' ? 'outbox.taskDone' : 'outbox.taskOpen', { title: e.body.title }) };
   }

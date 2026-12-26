@@ -101,6 +101,7 @@ export function VoicePlayer({
   failed = false,
   onRetry,
   autoPlay = false,
+  onLongPress,
 }: {
   uri?: string;
   seconds?: number | null;
@@ -108,6 +109,8 @@ export function VoicePlayer({
   onRetry?: () => void;
   /** Starts by itself: the person already tapped play. */
   autoPlay?: boolean;
+  /** In the chat: opens the menu of the message. */
+  onLongPress?: () => void;
 }) {
   const { t } = useTranslation();
   const player = useAudioPlayer(uri ?? null, { updateInterval: 250 });
@@ -138,6 +141,7 @@ export function VoicePlayer({
       playing={playing}
       disabled={!uri && !failed}
       onPress={() => void toggle()}
+      onLongPress={onLongPress}
     />
   );
 }
@@ -151,6 +155,7 @@ export function VoiceRow({
   playing = false,
   disabled,
   onPress,
+  onLongPress,
 }: {
   icon: IconName;
   label: string;
@@ -159,12 +164,15 @@ export function VoiceRow({
   playing?: boolean;
   disabled: boolean;
   onPress: () => void;
+  onLongPress?: () => void;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Pressable
+      quiet
       onPress={onPress}
+      onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${t('notes.files.voiceLength', { time: clock(length) })}`}

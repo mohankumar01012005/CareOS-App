@@ -137,6 +137,7 @@ export default function RootLayout() {
                 <Stack.Screen name="circle/edit" options={form} />
                 <Stack.Screen name="chats" />
                 <Stack.Screen name="chat/[id]" />
+                <Stack.Screen name="starred" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="waiting" />
                 <Stack.Screen name="profile" />

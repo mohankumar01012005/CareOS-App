@@ -8,13 +8,25 @@ export const EVERYONE = 'all';
 export type ChatFileKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT' | 'VOICE';
 export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null; hasPreview?: boolean };
 
-export type ChatMessage = {
+/** What an answer shows of the message it answers. */
+export type ChatQuote = {
   id: string;
-  /** Empty when the message is a file. */
+  /** Empty when the message is a file, or deleted. */
   text: string;
   file?: ChatFile | null;
   sender: { id: string | null; name: string | null };
   createdAt: string;
+  /** Deleted for everyone: only this is left. */
+  deleted?: boolean;
+};
+
+export type ChatMessage = ChatQuote & {
+  replyTo?: ChatQuote | null;
+  forwarded?: boolean;
+  /** For everybody in this chat. */
+  pinned?: boolean;
+  /** Only for me. */
+  starred?: boolean;
   /** Only on my own messages. In the group it is true for everybody. */
   status?: 'SENT' | 'DELIVERED' | 'SEEN';
 };
@@ -32,7 +44,19 @@ export type ChatSummary = {
 };
 
 export type ChatList = { chats: ChatSummary[]; unreadCount: number };
-export type MessagePage = { messages: ChatMessage[]; hasMore: boolean };
+/** `pinned`: only on the first page, newest first. */
+export type MessagePage = { messages: ChatMessage[]; hasMore: boolean; pinned?: ChatMessage[] };
+
+/** Times are null when it happened before the server kept them. */
+export type MessageReader = {
+  id: string;
+  name: string;
+  profilePhoto: string | null;
+  status: 'SENT' | 'DELIVERED' | 'SEEN';
+  deliveredAt: string | null;
+  seenAt: string | null;
+};
+export type ForwardFrom = { from: string; messageId: string };
 
 const base = (circleId: string) => `/api/care-circles/${circleId}/chat`;
 
@@ -47,7 +71,7 @@ export function listMessages(circleId: string, chatWith: string, before?: string
 }
 
 /** POST .../chat/:with/messages: sending the same id again never saves it twice. */
-export function sendMessage(circleId: string, chatWith: string, body: { id: string } & ({ text: string } | { file: true })) {
+export function sendMessage(circleId: string, chatWith: string, body: { id: string; replyTo?: string } & ({ text: string } | { file: true } | { forward: ForwardFrom })) {
   return apiRequest<{ message: ChatMessage }>(`${base(circleId)}/${chatWith}/messages`, { method: 'POST', body });
 }
 
@@ -64,4 +88,24 @@ export function getChatFileLink(circleId: string, chatWith: string, messageId: s
 /** POST .../chat/:with/read: I have seen everything up to this message. */
 export function markChatRead(circleId: string, chatWith: string, lastId: string) {
   return apiRequest<{ read: boolean }>(`${base(circleId)}/${chatWith}/read`, { method: 'POST', body: { lastId } });
+}
+
+/** PATCH .../messages/:id: my star, or the pin on top of the chat for everybody. */
+export function changeMessage(circleId: string, chatWith: string, messageId: string, body: { starred: boolean } | { pinned: boolean }) {
+  return apiRequest<void>(`${base(circleId)}/${chatWith}/messages/${messageId}`, { method: 'PATCH', body });
+}
+
+/** DELETE .../messages/:id: for everyone only what I wrote myself. */
+export function deleteMessage(circleId: string, chatWith: string, messageId: string, who: 'me' | 'everyone') {
+  return apiRequest<void>(`${base(circleId)}/${chatWith}/messages/${messageId}`, { method: 'DELETE', query: { for: who } });
+}
+
+/** GET .../messages/:id/info: when it was sent, reached and seen. For a message from somebody else only my own times. */
+export function getMessageInfo(circleId: string, chatWith: string, messageId: string) {
+  return apiRequest<{ sentAt: string; people: MessageReader[] }>(`${base(circleId)}/${chatWith}/messages/${messageId}/info`);
+}
+
+/** GET .../chat/starred: my starred messages of all chats, newest first. */
+export function listStarred(circleId: string) {
+  return apiRequest<{ messages: (ChatMessage & { with: string })[] }>(`${base(circleId)}/starred`);
 }
