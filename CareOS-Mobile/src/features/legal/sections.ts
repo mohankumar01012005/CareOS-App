@@ -7,7 +7,7 @@ import { toLocalDate } from '@/utils/time';
  * Date of the current text. Change it whenever the meaning of the terms or the privacy policy changes, then
  * run `npm run legal:export` so the website shows the same text. The server saves it with each new account.
  */
-export const LEGAL_VERSION = '2026-12-25';
+export const LEGAL_VERSION = '2026-12-26';
 export const LEGAL_UPDATED = toLocalDate(LEGAL_VERSION);
 
 export type LegalTab = 'terms' | 'privacy';

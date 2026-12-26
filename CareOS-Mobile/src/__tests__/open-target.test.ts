@@ -37,6 +37,8 @@ describe('Tapping a notification opens the right screen', () => {
     ['SOS', { sosId: 's1' }, { pathname: '/sos/[id]', params: { id: 's1' } }],
     ['SOS_OVER', { sosId: 's1' }, { pathname: '/sos/[id]', params: { id: 's1' } }],
     ['SOS', {}, '/home'],
+    ['CHAT_MESSAGE', { chatId: 'all' }, { pathname: '/chat/[id]', params: { id: 'all' } }],
+    ['CHAT_MESSAGE', {}, '/chats'],
   ] as const)('%s %j', (type, extra, where) => {
     openTarget({ type, circleId: 'c1', ...extra }, mine);
     expect(went()).toEqual(where);

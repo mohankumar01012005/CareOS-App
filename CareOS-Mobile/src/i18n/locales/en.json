@@ -713,7 +713,8 @@
     "settingsHelp": "Language, text size, dark screen, read aloud",
     "sectionHealth": "Health and records",
     "sectionFamily": "Family and patients",
-    "sectionApp": "Account and app"
+    "sectionApp": "Account and app",
+    "chatHelp": "Write to the family, helpers and doctors"
   },
   "notes": {
     "title": "Duty Notes",
@@ -1552,7 +1553,7 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, and the papers you upload. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages you write in the chat. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
       },
       "why": {
         "title": "Why we save it",
@@ -1560,7 +1561,7 @@
       },
       "see": {
         "title": "Who can see it",
-        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. They can also see when you last opened the app."
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. They can also see when you last opened the app."
       },
       "companies": {
         "title": "Companies that help us run the app",
@@ -1891,5 +1892,25 @@
     "familyTold": "Your main caretakers get a message when you add, change or stop a medicine.",
     "howAreYou": "How are you?",
     "simpleHint": "Too much on the screen?"
+  },
+  "chat": {
+    "title": "Messages",
+    "everyone": "Everyone",
+    "everyoneHint": "{{patient}}'s family, helpers and doctors",
+    "everyoneReads": "Everyone in the group can read this chat.",
+    "privateReads": "Private: only you and {{name}} see this chat in the app.",
+    "me": "You",
+    "start": "Tap to write the first message",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "unread": "New messages: {{n}}",
+    "waiting": "Not sent yet",
+    "failed": "Not sent. Tap to see why.",
+    "left": "This person is no longer in the group.",
+    "emptyTitle": "No messages yet",
+    "empty": "Write the first message below.",
+    "nobodyTitle": "Nobody to write to yet",
+    "nobody": "When family, a helper or a doctor joins, you can write to them here.",
+    "emergency": "In an emergency, do not wait for an answer here. Use SOS or call 112."
   }
 }

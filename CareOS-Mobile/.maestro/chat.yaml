@@ -1,0 +1,62 @@
+appId: host.exp.exponent
+name: Chat - the helper writes to everyone and privately, the main caretaker reads and answers
+tags: [chat]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- tapOn: "Messages"
+- assertVisible: "In an emergency, do not wait for an answer here.*"
+- tapOn: "Everyone.*"
+- assertVisible: "No messages yet"
+- tapOn: "Write a message"
+- inputText: "Papa had his lunch"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "You, Papa had his lunch.*"
+    timeout: 20000
+# The text box and the message stay above the keyboard.
+- assertVisible: "Write a message"
+- hideKeyboard
+- tapOn: "Back"
+- tapOn: "Asha Devi.*"
+- assertVisible: "Private: only you and Asha Devi see this chat in the app."
+- tapOn: "Write a message"
+- inputText: "Please call me"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "You, Please call me.*"
+    timeout: 20000
+- hideKeyboard
+- tapOn: "Back"
+- tapOn: "Back"
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "New messages: 2"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "New messages: 2"
+- assertVisible: "Everyone.*New messages: 1.*Papa had his lunch"
+- tapOn: "Meena Kumari.*Please call me"
+- assertVisible: "Please call me.*"
+- tapOn: "Write a message"
+- inputText: "Calling now"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "You, Calling now.*"
+    timeout: 20000
+- hideKeyboard
+- tapOn: "Back"
+- assertVisible: "Meena Kumari.*You: Calling now"
+- assertNotVisible: "Meena Kumari.*New messages.*"

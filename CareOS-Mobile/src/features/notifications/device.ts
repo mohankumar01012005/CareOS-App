@@ -8,6 +8,7 @@ import { create } from 'zustand';
 
 import { ApiError } from '@/api/errors';
 import { registerDevice, removeDevice } from '@/api/notifications.api';
+import { isOpenChat } from '@/features/chat/open-chat';
 import { sosAlarm, sosAlarmNeeds, type SosAlarmNeeds } from '@/features/sos/alarm';
 import type { LanguageCode } from '@/i18n';
 
@@ -25,12 +26,10 @@ const PUSH_TOKEN_KEY = 'careos-push-token';
 
 if (notificationsSupported) {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async ({ request }) => {
+      const show = !isOpenChat(request.content.data);
+      return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: false };
+    },
   });
 }
 
@@ -154,6 +153,20 @@ export async function unregisterForPush() {
     await removeDevice(token);
   } catch {
     // Offline: the backend forgets the phone later, or when someone else logs in on it.
+  }
+}
+
+/** The chat was opened: its messages do not have to wait in the phone's list any more. */
+export async function dismissChatNotifications(circleId: string, chatWith: string) {
+  if (!notificationsSupported) return;
+  try {
+    for (const { request } of await Notifications.getPresentedNotificationsAsync()) {
+      const data = request.content.data;
+      if (data?.type === 'CHAT_MESSAGE' && data.circleId === circleId && data.chatId === chatWith)
+        await Notifications.dismissNotificationAsync(request.identifier);
+    }
+  } catch (error) {
+    if (__DEV__) console.log('[notifications] chat not dismissed:', error);
   }
 }
 

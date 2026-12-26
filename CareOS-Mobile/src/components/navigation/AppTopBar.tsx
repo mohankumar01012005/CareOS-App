@@ -1,23 +1,28 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
+import { UnreadBadge } from '@/components/chat/UnreadBadge';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
+import { useChats } from '@/features/chat/use-chat';
 import { useNotifications } from '@/features/notifications/use-notifications';
 import { useSessionStore } from '@/store/session-store';
 
-/** Kit top bar on the main tabs: "Papa ▾" patient switcher, bell, my avatar. */
+/** Kit top bar on the main tabs: "Papa ▾" patient switcher, search, messages, bell, my avatar. */
 export function AppTopBar() {
   const styles = useStyles();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const { circle } = useActiveCircle();
   const unread = useNotifications().data?.unreadCount ?? 0;
+  const newMessages = useChats(circle?.id ?? '').data?.unreadCount ?? 0;
+  // Very narrow phones have no room for all four; search is also in More.
+  const roomForSearch = useWindowDimensions().width >= 350;
   const patientName = circle?.careRecipient?.fullName ?? circle?.name ?? '';
 
   return (
@@ -32,8 +37,20 @@ export function AppTopBar() {
         </AppText>
       </Pressable>
       <View style={styles.actions}>
-        <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel={t('search.title')} style={styles.iconButton}>
-          <Icon name="search" size={24} />
+        {roomForSearch ? (
+          <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel={t('search.title')} style={styles.iconButton}>
+            <Icon name="search" size={24} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          onPress={() => router.push('/chats')}
+          accessibilityRole="button"
+          accessibilityLabel={newMessages ? t('chat.unread', { n: newMessages }) : t('chat.title')}
+          style={styles.iconButton}>
+          <Icon name="chat" size={24} />
+          <View style={styles.badge}>
+            <UnreadBadge count={newMessages} />
+          </View>
         </Pressable>
         <Pressable
           onPress={() => router.push('/notifications')}
@@ -41,13 +58,9 @@ export function AppTopBar() {
           accessibilityLabel={unread ? t('notif.bellUnread', { count: unread }) : t('today.notifications')}
           style={styles.iconButton}>
           <Icon name="bell" size={24} />
-          {unread ? (
-            <View style={styles.badge}>
-              <AppText variant="small" color="onPrimary" maxFontSizeMultiplier={1} style={styles.badgeText}>
-                {unread > 9 ? '9+' : unread}
-              </AppText>
-            </View>
-          ) : null}
+          <View style={styles.badge}>
+            <UnreadBadge count={unread} />
+          </View>
         </Pressable>
         <Pressable
           onPress={() => router.navigate('/more')}
@@ -91,7 +104,7 @@ const useStyles = makeStyles((colors) => ({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.xs,
   },
   iconButton: {
     width: TouchTarget.min,
@@ -107,17 +120,5 @@ const useStyles = makeStyles((colors) => ({
     position: 'absolute',
     top: -4,
     right: -4,
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 4,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.danger,
-  },
-  badgeText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'NotoSans_700Bold',
   },
 }));

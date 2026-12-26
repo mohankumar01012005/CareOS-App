@@ -1,5 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 
+import { sendMessage } from '@/api/chat.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { recordSymptom, recordVital, type VitalReading } from '@/api/health.api';
 import { updateDoseLog } from '@/api/medicines.api';
@@ -64,16 +65,21 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
     case 'taskStatus':
       await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
       return undefined;
+    case 'chat':
+      await sendMessage(circleId, job.body.chatWith, { id, text: job.body.text });
+      return undefined;
   }
 }
 
-const refresh = (circleId: string) => queryClient.invalidateQueries({ queryKey: ['today', circleId] });
+/** Chat messages are only in the chat; everything else is under 'today'. */
+const refresh = ({ kind, circleId }: OutboxEntry) =>
+  queryClient.invalidateQueries({ queryKey: [kind === 'chat' ? 'chat' : 'today', circleId] });
 
 /** Reload the lists, and only then forget the sent entries, so nothing jumps back on screen for a moment. */
 async function finish(sent: OutboxEntry[]) {
-  const circles = [...new Set(sent.map((e) => e.circleId))];
+  const lists = [...new Map(sent.map((e) => [`${e.kind === 'chat'}|${e.circleId}`, e])).values()];
   await Promise.race([
-    Promise.allSettled(circles.map(refresh)),
+    Promise.allSettled(lists.map(refresh)),
     new Promise((resolve) => setTimeout(resolve, REFRESH_MAX_MS)),
   ]);
   useOutbox.getState().remove(sent.map((e) => e.id));
@@ -132,10 +138,10 @@ async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
       downAt = Date.now();
       return keep();
     }
-    // Nobody is looking at the form any more while a file uploads: keep it and say so, do not lose it.
-    if (entry.kind === 'noteFile') update(entry.id, { state: 'failed', reason: getErrorMessageKey(error) });
+    // Nobody is looking at a form any more for files and chat messages: keep it and say so, do not lose it.
+    if (entry.kind === 'noteFile' || entry.kind === 'chat') update(entry.id, { state: 'failed', reason: getErrorMessageKey(error) });
     else remove([entry.id]);
-    void refresh(entry.circleId);
+    void refresh(entry);
     throw error;
   }
 }

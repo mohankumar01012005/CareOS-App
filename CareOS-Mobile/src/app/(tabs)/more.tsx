@@ -63,7 +63,8 @@ export default function MoreTab() {
 
       <Section title={t('more.sectionFamily')}>
         <View style={styles.list}>
-          <Row icon="group" label={t('more.family')} hint={names} hintLines={1} onPress={go('/circle/members')} />
+          <Row icon="chat" label={t('chat.title')} hint={t('more.chatHelp')} onPress={go('/chats')} />
+          <Row icon="group" label={t('more.family')} hint={names} hintLines={1} onPress={go('/circle/members')} divider />
           {can.editPatient ? <Row icon="heart" label={t(role === 'CARE_RECEIVER' ? 'own.myDetails' : 'more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
           {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
           <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />

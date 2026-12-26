@@ -39,6 +39,7 @@ describe('More', () => {
       ['Care summary', '/summary'],
       ['Search', '/search'],
       ['Normal ranges', '/health/ranges'],
+      ['Messages', '/chats'],
       ['Family & Caretakers', '/circle/members'],
       ['Patient details', '/circle/patient'],
       ['Switch patient', '/circle/choose'],
