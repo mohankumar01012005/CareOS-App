@@ -19,10 +19,11 @@ export default function PatientDetailsScreen() {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle, can, circles } = useActiveCircle();
+  const { circle, can, circles, role } = useActiveCircle();
+  const self = role === 'CARE_RECEIVER';
   const [toast, setToast] = useState<string | null>(null);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
-  const header = <TopBar title={t('patientDetails.title')} onBack={goBack} />;
+  const header = <TopBar title={t(self ? 'own.myDetails' : 'patientDetails.title')} onBack={goBack} />;
 
   const r = circle?.careRecipient;
   if (!circle || !r) {
@@ -61,7 +62,7 @@ export default function PatientDetailsScreen() {
         refreshControl={<PullRefresh refreshing={circles.isRefetching} onRefresh={() => void circles.refetch()} colors={[colors.primary]} />}>
         <View style={styles.top}>
           {can.changePatientPhoto ? (
-            <PatientPhotoBlock circle={circle} onSaved={setToast} />
+            <PatientPhotoBlock circle={circle} self={self} onSaved={setToast} />
           ) : (
             <Avatar name={r.fullName} photo={r.profilePhoto} size={112} />
           )}

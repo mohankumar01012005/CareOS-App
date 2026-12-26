@@ -22,13 +22,18 @@ export const ROLE_ICONS: Record<Role, IconName> = {
 };
 
 const CARETAKERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER'];
-const VISIT_PLANNERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER', 'FAMILY_MEMBER'];
-const MEDICINE_MANAGERS: readonly Role[] = ['MAIN_CARETAKER', 'SUB_CARETAKER', 'PAID_DOCTOR'];
+const CARETAKERS_AND_PATIENT: readonly Role[] = [...CARETAKERS, 'CARE_RECEIVER'];
+const VISIT_PLANNERS: readonly Role[] = [...CARETAKERS_AND_PATIENT, 'FAMILY_MEMBER'];
+const CARETAKERS_AND_DOCTOR: readonly Role[] = [...CARETAKERS, 'PAID_DOCTOR'];
+const MEDICINE_MANAGERS: readonly Role[] = [...CARETAKERS_AND_DOCTOR, 'CARE_RECEIVER'];
 
 /**
  * What a role is allowed to do — used to *hide* buttons the user can't use.
  * The backend still enforces every rule; this only keeps the UI honest.
  * Mirrors `docs/MOBILE_BACKEND_INTEGRATION_GUIDE.md` §3.4 and §5.3.
+ *
+ * The patient can do everything they may need when they are alone, for example at a hospital. Three things stay
+ * with the caretakers: who is in the family, the limits that alert the family, and what other people wrote.
  */
 export function getPermissions(role: Role | null | undefined) {
   const is = (roles: readonly Role[]) => !!role && roles.includes(role);
@@ -36,31 +41,32 @@ export function getPermissions(role: Role | null | undefined) {
     /** Invite people, change roles, remove members. */
     manageMembers: role === 'MAIN_CARETAKER',
     /** Edit the patient's details, emergency contact and group name. */
-    editPatient: is(CARETAKERS),
+    editPatient: is(CARETAKERS_AND_PATIENT),
     /** Add, change or remove the patient's photo: the main caretaker, or the patient on their own phone. */
     changePatientPhoto: role === 'MAIN_CARETAKER' || role === 'CARE_RECEIVER',
-    addTask: is(CARETAKERS),
+    addTask: is(CARETAKERS_AND_PATIENT),
     deleteAnyTask: is(CARETAKERS),
-    completeTask: !!role && role !== 'CARE_RECEIVER',
+    completeTask: !!role,
+    /** Add, change, stop, refill. The caretakers get a message when the patient does it. */
     manageMedicines: is(MEDICINE_MANAGERS),
-    recordDose: !!role && role !== 'CARE_RECEIVER',
-    addNote: !!role && role !== 'CARE_RECEIVER',
+    recordDose: !!role,
+    addNote: !!role,
     /** Pin a note to the top (backend: caretakers & doctors). */
-    pinNote: is(MEDICINE_MANAGERS),
+    pinNote: is(CARETAKERS_AND_DOCTOR),
     deleteAnyNote: is(CARETAKERS),
-    recordVitals: !!role && role !== 'CARE_RECEIVER',
-    editBaseline: is(MEDICINE_MANAGERS),
+    recordVitals: !!role,
+    /** The patient's normal ranges. They decide when the family is alerted. */
+    editBaseline: is(CARETAKERS_AND_DOCTOR),
     /** Edit / delete any document (uploaders can always change their own). */
     manageDocuments: is(CARETAKERS),
-    /** Any member except the patient can add documents. */
-    uploadDocument: !!role && role !== 'CARE_RECEIVER',
+    uploadDocument: !!role,
     /** Plan, change or cancel a doctor visit. */
     planVisit: is(VISIT_PLANNERS),
     /** Tick things off, add a question, write what the doctor said. */
-    helpVisit: !!role && role !== 'CARE_RECEIVER',
+    helpVisit: !!role,
     deleteAnyVisit: is(CARETAKERS),
-    /** Elder / patient: simple read-only experience. */
-    isReadOnly: role === 'CARE_RECEIVER',
+    /** "Seen" on a handover note is for the people who look after the patient. */
+    acknowledgeNote: !!role && role !== 'CARE_RECEIVER',
   };
 }
 

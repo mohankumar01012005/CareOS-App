@@ -67,11 +67,10 @@ export type Reminder = {
   category: string | null;
 };
 
-/** Patients may mark their own medicine (Simple Mode), but do not write notes. */
 export function reminderCategory(role?: Role) {
   const can = getPermissions(role ?? null);
-  if (can.recordDose) return can.addNote ? CATEGORIES.giveAndNote : CATEGORIES.give;
-  return role === 'CARE_RECEIVER' ? CATEGORIES.give : null;
+  if (!can.recordDose) return null;
+  return can.addNote ? CATEGORIES.giveAndNote : CATEGORIES.give;
 }
 
 export function planReminders(sources: ReminderSource[], now = new Date()): Reminder[] {

@@ -4,6 +4,7 @@ appId: host.exp.exponent
 - tapOn: "More"
 - scrollUntilVisible:
     element: "Log out"
+    centerElement: true # not behind the floating tab bar
 - tapOn: "Log out"
 - assertVisible: "Log out\\?"
 - tapOn:

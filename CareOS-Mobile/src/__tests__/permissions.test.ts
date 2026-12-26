@@ -7,14 +7,10 @@ describe('role permissions', () => {
     }
   });
 
-  it('the patient can only read', () => {
+  it('the patient can do what they need alone; people, alert limits and what others wrote stay with the caretakers', () => {
     const p = getPermissions('CARE_RECEIVER');
-    expect(p.isReadOnly).toBe(true);
-    expect(p.recordDose).toBe(false);
-    expect(p.completeTask).toBe(false);
-    expect(p.addNote).toBe(false);
-    expect(p.recordVitals).toBe(false);
-    expect(p.uploadDocument).toBe(false);
+    const no = Object.entries(p).filter(([, v]) => !v).map(([k]) => k);
+    expect(no.sort()).toEqual(['acknowledgeNote', 'deleteAnyNote', 'deleteAnyTask', 'deleteAnyVisit', 'editBaseline', 'manageDocuments', 'manageMembers', 'pinNote']);
   });
 
   it('a helper gives medicines, finishes work and writes notes, but cannot plan or manage', () => {

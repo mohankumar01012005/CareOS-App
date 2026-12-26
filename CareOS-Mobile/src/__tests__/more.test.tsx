@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), ca
 jest.mock('@/components/navigation/TabScreen', () => ({ TabScreen: ({ children }: { children: ReactNode }) => children }));
 jest.mock('@/components/auth/LogoutDialog', () => ({ useLogout: () => ({ askLogout: jest.fn(), logoutDialog: null }) }));
 jest.mock('@/features/circles/use-circles', () => ({
-  useActiveCircle: () => ({ circle: { id: 'c1' }, circles: { data: [{}, {}], refetch: jest.fn() }, can: mockCan(mockRole) }),
+  useActiveCircle: () => ({ circle: { id: 'c1' }, circles: { data: [{}, {}], refetch: jest.fn() }, can: mockCan(mockRole), role: mockRole }),
 }));
 jest.mock('@/features/circles/use-members', () => ({
   useCircleMembers: () => ({ data: { members: [{ id: 'm1', user: { id: 'u2', name: 'Ravi' } }] }, refetch: jest.fn(), isRefetching: false }),
@@ -65,6 +65,14 @@ describe('More', () => {
     const { queryByLabelText } = await render(<MoreTab />);
     expect(queryByLabelText('Normal ranges')).toBeNull();
     expect(queryByLabelText('Patient details')).toBeNull();
+  });
+
+  it('the patient finds everything except the alert limits', async () => {
+    mockRole = 'CARE_RECEIVER';
+    const { getByLabelText, queryByLabelText } = await render(<MoreTab />);
+    for (const label of ['Emergency documents', 'Doctor visits', 'Documents', 'Health Trends', 'Health alerts', "Doctor's Brief", 'Care summary', 'Search', 'Family & Caretakers', 'My details', 'Simple mode for elders', 'Log out'])
+      getByLabelText(label);
+    expect(queryByLabelText('Normal ranges')).toBeNull();
   });
 });
 

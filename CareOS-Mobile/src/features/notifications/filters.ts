@@ -10,6 +10,7 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   NOTE_URGENT: 'urgent',
   DOSE_MISSED: 'medicines',
   STOCK_LOW: 'medicines',
+  MEDICINE_CHANGED: 'medicines',
   VITAL_ABNORMAL: 'health',
   TASK_ASSIGNED: 'work',
   VISIT_SOON: 'visits',

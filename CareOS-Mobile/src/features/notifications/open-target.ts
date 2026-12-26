@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import type { NotificationType } from '@/api/notifications.api';
 import { useSessionStore } from '@/store/session-store';
 
-export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; screen?: string };
+export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; medicineId?: string | null; screen?: string };
 
 /** Open the screen a notification is about, switching to that patient first. */
-export function openTarget({ type, circleId, taskId, sosId, visitId, screen }: NotificationTarget, myCircleIds: string[]) {
+export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId, screen }: NotificationTarget, myCircleIds: string[]) {
   if (!circleId || !myCircleIds.includes(circleId)) {
     router.navigate('/notifications');
     return;
@@ -24,10 +24,12 @@ export function openTarget({ type, circleId, taskId, sosId, visitId, screen }: N
     case 'STOCK_LOW':
       router.push('/medicine/shopping');
       break;
+    case 'MEDICINE_CHANGED':
     case 'MEDICINE':
     case 'DOSE_MISSED':
-      // The push about finishing medicines comes as MEDICINE, so that older app versions understand it too.
-      if (screen === 'shopping') router.push('/medicine/shopping');
+      // Pushes about finishing or changed medicines come as MEDICINE, so that older app versions understand it too.
+      if (medicineId) router.push({ pathname: '/medicine/[id]', params: { id: medicineId } });
+      else if (screen === 'shopping') router.push('/medicine/shopping');
       else router.navigate('/medicines');
       break;
     case 'MEDICINE_NOTE':

@@ -1,0 +1,13 @@
+# Turns Simple Mode on from the More tab.
+appId: host.exp.exponent
+---
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Simple mode for elders"
+    centerElement: true
+- tapOn: "Simple mode for elders"
+- assertVisible: "Turn on simple mode\\?"
+- tapOn: "Turn on simple mode|TURN ON SIMPLE MODE"
+- extendedWaitUntil:
+    visible: "Today's medicines"
+    timeout: 20000

@@ -15,7 +15,7 @@
  *   Meena Kumari meena@e2e.test   Helper
  *   Priya Sharma doctor@e2e.test  Doctor
  *   Ravi Kumar   ravi@e2e.test    Family
- *   Ramesh Kumar papa@e2e.test    The patient (opens Simple Mode)
+ *   Ramesh Kumar papa@e2e.test    The patient (own Home "My day")
  * All passwords: Test1234
  */
 const path = require('path');

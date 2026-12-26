@@ -202,9 +202,7 @@ export default function TasksTab() {
           <FilterSheet
             kind={sheet}
             onClose={() => setSheet(null)}
-            members={(members.data ?? [])
-              .filter((m) => m.role !== 'CARE_RECEIVER')
-              .map((m) => ({ id: m.user!.id, name: m.user!.id === me?.id ? t('tasks.me') : (m.user!.name ?? '') }))}
+            members={(members.data ?? []).map((m) => ({ id: m.user!.id, name: m.user!.id === me?.id ? t('tasks.me') : (m.user!.name ?? '') }))}
             person={person}
             category={category}
             priority={priority}

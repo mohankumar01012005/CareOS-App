@@ -36,7 +36,7 @@ export default function NotesTab() {
   const bar = useTabBarSpace();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
-  const { circle, can, role } = useActiveCircle();
+  const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const today = localDateString();
 
@@ -185,7 +185,7 @@ export default function NotesTab() {
           note={pinned}
           seen={isSeenBy(pinned, me?.id) || (pinned.author?.id ?? pinned.author?._id) === me?.id}
           seenCount={pinned.acknowledgedBy?.length ?? 0}
-          canAcknowledge={role !== 'CARE_RECEIVER'}
+          canAcknowledge={can.acknowledgeNote}
           busy={ack.isPending}
           onSeen={() => ack.mutate(pinned.id, { onSuccess: () => setToast(t('notes.seenToast')), onError })}
           onPress={() => setOpen(pinned)}

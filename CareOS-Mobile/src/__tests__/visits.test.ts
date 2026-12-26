@@ -83,7 +83,7 @@ describe('doctor visits', () => {
   it('each role sees the right buttons', () => {
     expect(getPermissions('FAMILY_MEMBER')).toMatchObject({ planVisit: true, helpVisit: true, deleteAnyVisit: false });
     expect(getPermissions('PAID_CARETAKER')).toMatchObject({ planVisit: false, helpVisit: true });
-    expect(getPermissions('CARE_RECEIVER')).toMatchObject({ planVisit: false, helpVisit: false });
+    expect(getPermissions('CARE_RECEIVER')).toMatchObject({ planVisit: true, helpVisit: true, deleteAnyVisit: false });
   });
 });
 

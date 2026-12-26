@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { uploaderId, type CareDocument, type DocCategory } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
@@ -14,7 +14,7 @@ import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS, PRIVACY_ICONS, fileSize } from '@/features/documents/labels';
-import { chooseFile, takePhoto, type PickResult } from '@/features/documents/pick';
+import { useAddDocument } from '@/features/documents/use-add-document';
 import { useDeleteDocument, useDocuments, useExpiringDocuments, useOpenDocument } from '@/features/documents/use-documents';
 import { useShowMore } from '@/hooks/use-show-more';
 import { useSessionStore } from '@/store/session-store';
@@ -45,32 +45,8 @@ export default function DocumentsScreen() {
     return c;
   }, [all.data]);
 
-  const pick = async (how: 'camera' | 'file') => {
-    let result: PickResult;
-    try {
-      result = how === 'camera' ? await takePhoto() : await chooseFile();
-    } catch {
-      setToast(t('docs.pickFailed'));
-      return;
-    }
-    if (!result) return;
-    if ('error' in result) {
-      if (result.error === 'denied') {
-        Alert.alert(t('docs.cameraDeniedTitle'), t('docs.cameraDenied'), [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('docs.openSettings'), onPress: () => Linking.openSettings() },
-        ]);
-      } else {
-        setToast(t('docs.tooBig'));
-      }
-      return;
-    }
-    const f = result.file;
-    router.push({
-      pathname: '/documents/add',
-      params: { uri: f.uri, name: f.name, mime: f.mimeType, size: f.size ? String(f.size) : '', category: category ?? '' },
-    });
-  };
+  const addDocument = useAddDocument(setToast);
+  const pick = (how: 'camera' | 'file') => void addDocument(how, category);
 
   const openDoc = (doc: CareDocument) => {
     open.mutate(doc.id, {

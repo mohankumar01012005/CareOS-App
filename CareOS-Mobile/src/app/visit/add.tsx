@@ -50,7 +50,10 @@ function PlanForm({
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const members = useAssignableMembers(circleId);
+  // The patient goes in any case: choosing them means nobody goes along.
+  const members = useAssignableMembers(circleId)
+    .map((m) => (m.isPatient ? { ...m, name: t('visits.alone') } : m))
+    .sort((a, b) => Number(b.isPatient) - Number(a.isPatient));
   const doctors = (useMembers(circleId).data ?? [])
     .filter((m) => m.role === 'PAID_DOCTOR' && m.user)
     .map((m) => ({ id: m.user!.id, name: m.user!.name ?? '' }));

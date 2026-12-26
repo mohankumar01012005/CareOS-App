@@ -38,7 +38,7 @@ describe('medicine reminders', () => {
 describe('buttons under a reminder', () => {
   it('depend on what the person may do', () => {
     expect(reminderCategory('PAID_CARETAKER')).toBe('medicine_give_note');
-    expect(reminderCategory('CARE_RECEIVER')).toBe('medicine_give');
+    expect(reminderCategory('CARE_RECEIVER')).toBe('medicine_give_note');
     expect(reminderCategory(undefined)).toBeNull();
   });
 

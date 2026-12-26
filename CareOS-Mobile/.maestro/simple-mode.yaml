@@ -3,15 +3,13 @@ name: Simple Mode - patient takes a medicine and can call family; caretaker turn
 tags: [simple]
 ---
 - runFlow: subflows/open-app.yaml
-# The patient (Papa) always lands on the one big screen.
+# The patient (Papa) turns on the one big screen on their own phone.
 - runFlow:
     file: subflows/login.yaml
     env:
       EMAIL: papa@e2e.test
-- extendedWaitUntil:
-    visible: "Namaste, Ramesh"
-    timeout: 60000
-- runFlow: subflows/dismiss-popups.yaml
+- runFlow: subflows/patient-home.yaml
+- runFlow: subflows/simple-on.yaml
 - assertVisible: "Today's medicines"
 - assertVisible: "2 medicines still to take"
 - assertNotVisible: "Tasks"
@@ -21,19 +19,15 @@ tags: [simple]
 - assertVisible: "Taken ✓"
 - scrollUntilVisible:
     element: "Call Asha Devi"
-# A short tap only explains; press and hold logs the patient out.
+# A short tap only explains; press and hold goes back to the full app.
 - scrollUntilVisible:
-    element: "Log out"
-- tapOn: "Log out"
+    element: "Exit simple mode"
+- tapOn: "Exit simple mode"
 - assertVisible: "Press and hold to exit"
 - tapOn: "OK"
-- longPressOn: "Log out"
-- assertVisible: "Log out\\?"
-- tapOn:
-    id: "confirm-yes"
-- extendedWaitUntil:
-    visible: "Create account"
-    timeout: 20000
+- longPressOn: "Exit simple mode"
+- runFlow: subflows/patient-home.yaml
+- runFlow: subflows/logout.yaml
 # Shared phone: the main caretaker turns Simple Mode on from More, then holds to exit.
 - runFlow:
     file: subflows/login.yaml
@@ -43,16 +37,7 @@ tags: [simple]
     visible: "Medicines today.*"
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
-- tapOn: "More"
-- scrollUntilVisible:
-    element: "Simple mode for elders"
-    centerElement: true
-- tapOn: "Simple mode for elders"
-- assertVisible: "Turn on simple mode\\?"
-- tapOn: "Turn on simple mode|TURN ON SIMPLE MODE"
-- extendedWaitUntil:
-    visible: "Today's medicines"
-    timeout: 20000
+- runFlow: subflows/simple-on.yaml
 # Papa's own "I took it" reached the family.
 - assertVisible: "Taken ✓"
 - scrollUntilVisible:

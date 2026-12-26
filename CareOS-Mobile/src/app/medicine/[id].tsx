@@ -24,7 +24,7 @@ export default function MedicineDetailScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
   const { id, photoFailed } = useLocalSearchParams<{ id: string; photoFailed?: string }>();
-  const { circle, can } = useActiveCircle();
+  const { circle, can, role } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const detail = useMedicationDetail(circleId, id ?? '');
   const doses = useMedicationDoses(circleId, id ?? '');
@@ -59,7 +59,7 @@ export default function MedicineDetailScreen() {
     ask({
       icon: 'cancel',
       title: t('medDetail.stopTitle'),
-      message: t('medDetail.stopConfirm', { name: med.name }),
+      message: [t('medDetail.stopConfirm', { name: med.name }), role === 'CARE_RECEIVER' ? t('own.familyTold') : null].filter(Boolean).join('\n\n'),
       confirmLabel: t('medDetail.stop'),
       onConfirm: () =>
         stop.mutate(undefined, {

@@ -18,6 +18,7 @@ import { useActiveCircle } from '@/features/circles/use-circles';
 import { SLOT_ICONS } from '@/features/medicines/labels';
 import { doseKey, useInvalidateToday, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
 import { useSchedule, type DueDose } from '@/features/today/use-today';
+import { personId } from '@/features/visits/visits';
 import { useSessionStore } from '@/store/session-store';
 
 const SLOTS: MedSlot[] = ['morning', 'afternoon', 'evening', 'night', 'as_needed'];
@@ -39,7 +40,8 @@ export default function MedicinesTab() {
   const bar = useTabBarSpace();
   const { t } = useTranslation();
   const me = useSessionStore((s) => s.user);
-  const { circle, can } = useActiveCircle();
+  const { circle, can, role } = useActiveCircle();
+  const self = role === 'CARE_RECEIVER';
   const circleId = circle?.id ?? '';
   const schedule = useSchedule(circleId);
   const refreshAll = useInvalidateToday(circleId);
@@ -79,12 +81,12 @@ export default function MedicinesTab() {
     const p = doses.pending;
     if (p && doseKey(p.dose) === doseKey({ medicationId: item.medicationId, slot: s })) {
       if (p.kind === 'skip') return { state: 'skipped', reason: p.reason };
-      return { state: 'given', by: me?.name, at: new Date().toISOString() };
+      return { state: 'given', by: me?.name, byMe: true, at: new Date().toISOString() };
     }
     const log = item.doseLog;
     switch (item.logStatus) {
       case 'TAKEN':
-        return { state: 'given', by: log?.administeredBy?.name, at: log?.administeredAt };
+        return { state: 'given', by: log?.administeredBy?.name, byMe: !!me && personId(log?.administeredBy) === me.id, at: log?.administeredAt };
       case 'SKIPPED':
         return { state: 'skipped', reason: log?.skipReason, doseLogId: log?.id };
       case 'MISSED':
@@ -94,6 +96,7 @@ export default function MedicinesTab() {
     }
   };
 
+  const givenMessage = (dose: DueDose) => t(self ? 'simple.saved' : 'meds.givenToast', { name: dose.name });
   const act = (action: DoseAction, message: string) => {
     doses.start(action);
     setToast({ message, icon: action.kind === 'skip' ? 'cancel' : 'check', undo: true });
@@ -191,12 +194,13 @@ export default function MedicinesTab() {
               dose={dose}
               view={view}
               canRecord={can.recordDose}
+              self={self}
               onOpen={() => router.push({ pathname: '/medicine/[id]', params: { id: item.medicationId } })}
-              onGive={() => act({ kind: 'give', dose }, t('meds.givenToast', { name: dose.name }))}
+              onGive={() => act({ kind: 'give', dose }, givenMessage(dose))}
               onSkip={() => setSkipping(dose)}
               onGiveNow={() => {
                 if (view.state === 'skipped' || view.state === 'missed') {
-                  if (view.doseLogId) act({ kind: 'giveNow', dose, doseLogId: view.doseLogId }, t('meds.givenToast', { name: dose.name }));
+                  if (view.doseLogId) act({ kind: 'giveNow', dose, doseLogId: view.doseLogId }, givenMessage(dose));
                 }
               }}
             />
@@ -234,6 +238,7 @@ export default function MedicinesTab() {
           />
           <SkipSheet
             dose={skipping}
+            self={self}
             onClose={() => setSkipping(null)}
             onConfirm={(reason) => {
               if (skipping) act({ kind: 'skip', dose: skipping, reason }, t('meds.skippedToast', { name: skipping.name }));
