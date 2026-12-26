@@ -193,7 +193,19 @@ async function connect() {
         }
       });
       if (request.url.startsWith('/mock-files/')) {
-        const file = req('./src/utils/s3.util').mockFiles.get(request.url.slice('/mock-files/'.length));
+        const { mockFiles } = req('./src/utils/s3.util');
+        const key = request.url.slice('/mock-files/'.length);
+        // Chat files: the phone sends them straight to the storage, which is this program.
+        if (request.method === 'PUT') {
+          const parts = [];
+          request.on('data', (part) => parts.push(part));
+          request.on('end', () => {
+            mockFiles.set(key, { buffer: Buffer.concat(parts), contentType: request.headers['content-type'] });
+            response.writeHead(200).end();
+          });
+          return undefined;
+        }
+        const file = mockFiles.get(key);
         if (!file) return response.writeHead(404).end();
         return response.writeHead(200, { 'Content-Type': file.contentType, 'Content-Length': file.buffer.length }).end(file.buffer);
       }

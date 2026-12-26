@@ -11,6 +11,7 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Spacing, cardSurface } from '@/constants/theme';
+import { fileLabel } from '@/features/chat/file-label';
 import { useChats } from '@/features/chat/use-chat';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { makeStyles, useColors } from '@/hooks/use-theme';
@@ -76,7 +77,7 @@ function ChatRow({ chat, patient, divider }: { chat: ChatSummary; patient: strin
   const last = chat.lastMessage;
   const about = everyone ? t('chat.everyoneHint', { patient }) : chat.role ? t(`roles.${chat.role}`) : t('chat.left');
   const from = last?.sender.id === myId ? t('chat.me') : everyone ? last?.sender.name : null;
-  const preview = last ? [from, last.text].filter(Boolean).join(': ') : t('chat.start');
+  const preview = last ? [from, fileLabel(t, last.file) ?? last.text].filter(Boolean).join(': ') : t('chat.start');
 
   return (
     <Pressable

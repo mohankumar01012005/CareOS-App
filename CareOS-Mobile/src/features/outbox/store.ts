@@ -7,6 +7,7 @@ import type { Measurements, SymptomInput } from '@/api/health.api';
 import type { NoteInput } from '@/api/notes.api';
 import type { TaskInput, TaskStatus } from '@/api/tasks.api';
 import type { MedSlot, VitalType } from '@/api/today.api';
+import type { LocalChatFile } from '@/features/chat/files';
 import { dropFile, type LocalNoteFile } from '@/features/notes/files';
 import { useSessionStore } from '@/store/session-store';
 
@@ -30,8 +31,8 @@ export type Jobs = {
   symptom: SymptomInput;
   task: TaskInput;
   taskStatus: { taskId: string; title: string; status: TaskStatus };
-  /** `chatWith`: `all`, or the user id of one person. */
-  chat: { chatWith: string; text: string };
+  /** `chatWith`: `all`, or the user id of one person. With a file, the text is empty. */
+  chat: { chatWith: string; text: string; file?: LocalChatFile };
 };
 export type JobKind = keyof Jobs;
 
@@ -53,7 +54,11 @@ export type OutboxEntry = {
 }[JobKind];
 
 /** The files of these entries are not needed any more. */
-const dropFiles = (entries: OutboxEntry[]) => entries.forEach((e) => e.kind === 'noteFile' && dropFile(e.body.fileName));
+const dropFiles = (entries: OutboxEntry[]) =>
+  entries.forEach((e) => {
+    if (e.kind === 'noteFile') dropFile(e.body.fileName);
+    if (e.kind === 'chat' && e.body.file) dropFile(e.body.file.fileName);
+  });
 
 type OutboxState = {
   entries: OutboxEntry[];

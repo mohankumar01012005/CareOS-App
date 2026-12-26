@@ -1,10 +1,12 @@
-import type { ChatMessage } from '@/api/chat.api';
+import type { ChatFile, ChatMessage } from '@/api/chat.api';
 import type { OutboxEntry } from '@/features/outbox/store';
 import { localDateString } from '@/utils/time';
 
 export type Bubble = {
   id: string;
   text: string;
+  /** `localName`: still on this phone, not opened from the server. */
+  file?: (ChatFile & { localName?: string }) | null;
   at: string;
   mine: boolean;
   /** Only in the group, at the first message of a person in a row. */
@@ -25,12 +27,12 @@ export function toBubbles(saved: ChatMessage[], entries: OutboxEntry[], chatWith
   const known = new Set(saved.map((m) => m.id));
   const mine = entries.flatMap((e) =>
     e.kind === 'chat' && e.body.chatWith === chatWith && !known.has(e.id)
-      ? [{ id: e.id, text: e.body.text, at: e.at, sender: myId, name: null, state: e.state === 'sent' ? undefined : e.state, status: undefined }]
+      ? [{ id: e.id, text: e.body.text, file: e.body.file && { ...e.body.file, localName: e.body.file.fileName }, at: e.at, sender: myId, name: null, state: e.state === 'sent' ? undefined : e.state, status: undefined }]
       : [],
   );
   const all = [
     ...mine.reverse(),
-    ...saved.map((m) => ({ id: m.id, text: m.text, at: m.createdAt, sender: m.sender.id, name: m.sender.name, state: undefined, status: m.status })),
+    ...saved.map((m) => ({ id: m.id, text: m.text, file: m.file, at: m.createdAt, sender: m.sender.id, name: m.sender.name, state: undefined, status: m.status })),
   ];
   const day = (iso: string) => localDateString(new Date(iso));
   return all.map(({ sender, name, ...m }, i) => {

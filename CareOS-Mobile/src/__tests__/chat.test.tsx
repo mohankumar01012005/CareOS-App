@@ -3,14 +3,15 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { listChats, listMessages, markChatRead, sendMessage, type ChatMessage } from '@/api/chat.api';
+import { getChatFileLink, listChats, listMessages, markChatRead, sendMessage, startUpload, type ChatMessage } from '@/api/chat.api';
 import { ApiError } from '@/api/errors';
 import ChatScreen from '@/app/chat/[id]';
 import ChatsScreen from '@/app/chats';
 import { LightColors } from '@/constants/theme';
 import { toBubbles } from '@/features/chat/bubbles';
 import { closeChat, isOpenChat, openChat, useOpenChat } from '@/features/chat/open-chat';
-import { sendWaiting } from '@/features/outbox/outbox';
+import { fileSize, fileType, type LocalChatFile } from '@/features/chat/files';
+import { saveEntry, sendWaiting } from '@/features/outbox/outbox';
 import { useOutbox, type OutboxEntry } from '@/features/outbox/store';
 import '@/i18n';
 import { queryClient } from '@/lib/query-client';
@@ -30,7 +31,20 @@ jest.mock('@/api/chat.api', () => ({
   listMessages: jest.fn(),
   markChatRead: jest.fn(),
   sendMessage: jest.fn(),
+  startUpload: jest.fn(),
+  getChatFileLink: jest.fn(),
 }));
+const mockUpload = jest.fn();
+jest.mock('expo-file-system', () => ({
+  ...jest.requireActual('expo-file-system'),
+  File: class {
+    exists = true;
+    upload = mockUpload;
+  },
+  UploadType: { BINARY_CONTENT: 0 },
+}));
+const mockOpen = jest.fn(async (_url: string) => ({}));
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: (url: string) => mockOpen(url) }));
 jest.mock('@/features/circles/use-circles', () => ({
   useActiveCircle: () => ({ circle: { id: 'c1', careRecipient: { fullName: 'Ramesh' } }, can: { manageMembers: true } }),
 }));
@@ -100,7 +114,7 @@ describe('chat screen', () => {
     await waitFor(() => expect(read).toHaveBeenCalledWith('c1', 'all', 'm2'));
     expect(read).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(getByLabelText('Send')); // nothing written yet
+    getByLabelText('Record a voice message'); // nothing written yet: the button is the microphone
     await fireEvent.changeText(getByLabelText('Write a message'), '  Thank you  ');
     await fireEvent.press(getByLabelText('Send'));
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
@@ -152,6 +166,73 @@ describe('chat screen', () => {
     await findByText('Papa ate well');
     expect(read).not.toHaveBeenCalled();
     expect(useOpenChat.getState().circleId).toBeNull();
+  });
+});
+
+describe('files', () => {
+  const video: LocalChatFile = { kind: 'VIDEO', fileName: 'x.mp4', name: 'walk.mp4', size: 9_000_000, durationSeconds: 12 };
+  beforeEach(() => {
+    jest.mocked(startUpload).mockResolvedValue({ uploadUrl: 'https://storage/x', headers: { 'Content-Type': 'video/mp4' } });
+    mockUpload.mockResolvedValue({ status: 200, body: '', headers: {} });
+    send.mockResolvedValue({} as never);
+  });
+
+  it('goes straight to the storage, and only then becomes a message', async () => {
+    const { id, queued } = await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video });
+    expect(queued).toBe(false);
+    expect(startUpload).toHaveBeenCalledWith('c1', 'rao', { id, kind: 'VIDEO', name: 'walk.mp4', size: 9_000_000, durationSeconds: 12 });
+    expect(mockUpload).toHaveBeenCalledWith('https://storage/x', expect.objectContaining({ httpMethod: 'PUT', headers: { 'Content-Type': 'video/mp4' } }));
+    expect(send).toHaveBeenCalledWith('c1', 'rao', { id, file: true });
+  });
+
+  it('is not uploaded again when the server already has it', async () => {
+    jest.mocked(startUpload).mockResolvedValue({ uploadUrl: null, headers: {} });
+    await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video });
+    expect(mockUpload).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('a slow video does not hold up a text message', async () => {
+    let arrive = (_: unknown) => {};
+    mockUpload.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+    const file = saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video });
+    await saveEntry('c1', 'chat', { chatWith: 'rao', text: 'Quick' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('c1', 'rao', expect.objectContaining({ text: 'Quick' }));
+    arrive({ status: 200 });
+    await file;
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays on the phone when the upload breaks off; a refused one says so', async () => {
+    mockUpload.mockRejectedValueOnce(new Error('connection lost'));
+    expect((await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video })).queued).toBe(true);
+    await sendWaiting();
+    expect(send).toHaveBeenCalledTimes(1);
+    mockUpload.mockResolvedValue({ status: 403 });
+    await expect(saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video })).rejects.toMatchObject({ code: 'UPLOAD_REFUSED' });
+    expect(useOutbox.getState().entries.at(-1)).toMatchObject({ state: 'failed' });
+  });
+
+  it('a document opens with a tap, and nothing is loaded before that', async () => {
+    jest.mocked(listMessages).mockResolvedValue({
+      hasMore: false,
+      messages: [{ ...message('d', 'ravi', today('10:00'), ''), file: { kind: 'DOCUMENT', name: 'Blood report.pdf', size: 1_258_291 } }],
+    });
+    jest.mocked(getChatFileLink).mockResolvedValue({ url: 'https://link/d', expiresAt: '' });
+    const { findByLabelText } = await render(screen(<ChatScreen />));
+    const row = await findByLabelText('Blood report.pdf, 1.2 MB, Open');
+    expect(getChatFileLink).not.toHaveBeenCalled();
+    await fireEvent.press(row);
+    await waitFor(() => expect(mockOpen).toHaveBeenCalledWith('https://link/d'));
+  });
+
+  it('knows what may be sent, also when the phone gives no type', () => {
+    expect(fileType('Report.PDF')?.kind).toBe('DOCUMENT');
+    expect(fileType('clip', 'video/3gpp')).toEqual({ kind: 'VIDEO', extension: '.3gp' });
+    expect(fileType('photo.jpeg', 'application/octet-stream')?.kind).toBe('PHOTO');
+    expect(fileType('app.apk', 'application/vnd.android.package-archive')).toBeNull();
+    expect([fileSize(300), fileSize(2_200_000), fileSize(40_000_000)]).toEqual(['1 KB', '2.1 MB', '38 MB']);
   });
 });
 

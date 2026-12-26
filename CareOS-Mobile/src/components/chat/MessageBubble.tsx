@@ -7,9 +7,12 @@ import { AppText, Icon, type IconName } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import type { Bubble } from '@/features/chat/bubbles';
+import { useUploadProgress } from '@/features/chat/send-file';
 import { makeStyles } from '@/hooks/use-theme';
 import { dayLabel } from '@/utils/date-labels';
 import { formatTimeOfDay } from '@/utils/time';
+
+import { ChatFile } from './ChatFile';
 
 /** Clock: still on this phone. One tick: sent. Two: on their phone. Two in orange-yellow: seen. */
 const TICKS = {
@@ -19,10 +22,11 @@ const TICKS = {
 } as const satisfies Record<string, { icon: IconName; color: string; label: string }>;
 
 /** One message: mine on the right in teal, others on the left. */
-export const MessageBubble = memo(function MessageBubble({ message }: { message: Bubble }) {
+export const MessageBubble = memo(function MessageBubble({ message, circleId, chatWith }: { message: Bubble; circleId: string; chatWith: string }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { mine, state, name } = message;
+  const { mine, state, name, file } = message;
+  const sent = useUploadProgress((all) => all[message.id]);
   const color = mine ? 'onPrimarySoft' : 'textSecondary';
   const time = formatTimeOfDay(message.at) ?? '';
   const tick = TICKS[message.status ?? 'SENT'];
@@ -36,18 +40,23 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
         </AppText>
       ) : null}
       <View
-        accessible
-        accessibilityLabel={[mine ? t('chat.me') : name, message.text, time, status].filter(Boolean).join(', ')}
+        // A file has its own button, which must stay reachable.
+        accessible={!file}
+        accessibilityLabel={file ? undefined : [mine ? t('chat.me') : name, message.text, time, status].filter(Boolean).join(', ')}
         style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
         {name ? (
           <AppText variant="labelSm" color="primary">
             {name}
           </AppText>
         ) : null}
-        <AppText color={mine ? 'onPrimarySoft' : 'text'}>{message.text}</AppText>
-        <View style={styles.foot}>
+        {file ? (
+          <ChatFile circleId={circleId} chatWith={chatWith} id={message.id} file={file} />
+        ) : (
+          <AppText color={mine ? 'onPrimarySoft' : 'text'}>{message.text}</AppText>
+        )}
+        <View style={styles.foot} accessible={!!file} accessibilityLabel={file ? [time, status].filter(Boolean).join(', ') : undefined}>
           <AppText variant="small" color={color}>
-            {time}
+            {sent === undefined ? time : `${Math.round(sent * 100)}%`}
           </AppText>
           {mine && state !== 'failed' ? <Icon name={state ? 'time' : tick.icon} size={18} color={state ? color : tick.color} /> : null}
         </View>

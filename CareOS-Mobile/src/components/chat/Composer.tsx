@@ -1,31 +1,42 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { MaxContentWidth, MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import type { LocalChatFile } from '@/features/chat/files';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+
+import { FileSheets, type FileSheetsRef } from './FileSheets';
 
 /** The server takes at most this many letters. */
 const MAX_LETTERS = 2000;
 
-/** Text box that grows with the message, and a big send button. */
-export function Composer({ onSend }: { onSend: (text: string) => void }) {
+/** Text box that grows with the message; + for photos, videos and documents; the microphone becomes "send" when there is text. */
+export function Composer({ to, onSend, onSendFile }: { to: string; onSend: (text: string) => void; onSendFile: (file: LocalChatFile) => void }) {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const ready = !!text.trim();
+  const files = useRef<FileSheetsRef>(null);
 
   const send = () => {
-    if (!ready) return;
+    if (!ready) return files.current?.speak();
     setText('');
     onSend(text.trim());
   };
 
   return (
     <View style={styles.bar}>
+      <Pressable
+        onPress={() => files.current?.attach()}
+        accessibilityRole="button"
+        accessibilityLabel={t('chat.files.attach')}
+        style={[styles.send, styles.off]}>
+        <Icon name="add" size={28} color="primary" />
+      </Pressable>
       <TextInput
         value={text}
         onChangeText={setText}
@@ -39,13 +50,12 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
       />
       <Pressable
         onPress={send}
-        disabled={!ready}
         accessibilityRole="button"
-        accessibilityLabel={t('chat.send')}
-        accessibilityState={{ disabled: !ready }}
-        style={[styles.send, !ready && styles.off]}>
-        <Icon name="send" size={24} color={ready ? 'onPrimary' : 'textSecondary'} />
+        accessibilityLabel={t(ready ? 'chat.send' : 'notes.files.speak')}
+        style={styles.send}>
+        <Icon name={ready ? 'send' : 'mic'} size={24} color="onPrimary" />
       </Pressable>
+      <FileSheets ref={files} to={to} onSend={onSendFile} />
     </View>
   );
 }

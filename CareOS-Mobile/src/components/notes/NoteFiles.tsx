@@ -1,12 +1,12 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { Note, NoteFile } from '@/api/notes.api';
 import { PhotoViewer } from '@/components/photo/PhotoViewer';
-import { AppText, Icon, Pill, ProgressBar } from '@/components/ui';
+import { AppText, Icon, Pill, ProgressBar, type IconName } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -100,18 +100,26 @@ export function VoicePlayer({
   seconds,
   failed = false,
   onRetry,
+  autoPlay = false,
 }: {
   uri?: string;
   seconds?: number | null;
   failed?: boolean;
   onRetry?: () => void;
+  /** Starts by itself: the person already tapped play. */
+  autoPlay?: boolean;
 }) {
-  const styles = useStyles();
   const { t } = useTranslation();
   const player = useAudioPlayer(uri ?? null, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
   const length = status.duration || seconds || 0;
   const { playing } = status;
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoPlay || started.current || !status.isLoaded) return;
+    started.current = true;
+    player.play();
+  }, [autoPlay, status.isLoaded, player]);
 
   const toggle = async () => {
     if (failed) return onRetry?.();
@@ -122,21 +130,54 @@ export function VoicePlayer({
   const label = t(failed ? 'notes.files.tapToRetry' : playing ? 'notes.files.pause' : 'notes.files.play');
 
   return (
-    <Pressable
-      onPress={() => void toggle()}
+    <VoiceRow
+      icon={failed ? 'refresh' : playing ? 'pause' : 'play'}
+      label={label}
+      position={status.currentTime}
+      length={length}
+      playing={playing}
       disabled={!uri && !failed}
+      onPress={() => void toggle()}
+    />
+  );
+}
+
+/** How a voice message looks. */
+export function VoiceRow({
+  icon,
+  label,
+  position,
+  length,
+  playing = false,
+  disabled,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  position: number;
+  length: number;
+  playing?: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${t('notes.files.voiceLength', { time: clock(length) })}`}
       style={styles.voice}>
       <View style={styles.playButton}>
-        <Icon name={failed ? 'refresh' : playing ? 'pause' : 'play'} size={26} color="onPrimary" />
+        <Icon name={icon} size={26} color="onPrimary" />
       </View>
       <View style={styles.voiceBody}>
         <AppText variant="labelMd">{label}</AppText>
-        <ProgressBar value={status.currentTime} max={length} />
+        <ProgressBar value={position} max={length} />
       </View>
       <AppText variant="small" color="textSecondary" style={styles.time}>
-        {clock(playing || status.currentTime ? status.currentTime : length)}
+        {clock(playing || position ? position : length)}
       </AppText>
     </Pressable>
   );

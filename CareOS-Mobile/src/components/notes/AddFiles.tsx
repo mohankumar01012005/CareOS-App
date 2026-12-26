@@ -131,7 +131,7 @@ export function AddFiles({
 }
 
 /** Records as soon as it opens. Closing the sheet throws the recording away. */
-function Recorder({ onDone, onFailed }: { onDone: (voice: LocalNoteFile | null) => void; onFailed: () => void }) {
+export function Recorder({ onDone, onFailed }: { onDone: (voice: LocalNoteFile | null) => void; onFailed: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const recorder = useAudioRecorder(SPEECH);

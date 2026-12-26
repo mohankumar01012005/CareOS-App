@@ -1,0 +1,77 @@
+appId: host.exp.exponent
+name: Chat - a helper sends a voice message and a photo, the main caretaker opens them
+tags: [chat]
+---
+- runFlow: subflows/open-app.yaml
+- addMedia:
+    - ../assets/images/icon.png
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- tapOn: "Messages"
+- tapOn: "Asha Devi.*"
+- tapOn: "Record a voice message"
+- runFlow:
+    when:
+      visible: "(?i)while using the app"
+    commands:
+      - tapOn: "(?i)while using the app"
+- runFlow:
+    when:
+      visible: "(?i)allow careos to also use it.*|.*needs permissions for audio.*"
+    commands:
+      - tapOn: "(?i)^allow$"
+- assertVisible: "Speak now"
+- extendedWaitUntil:
+    visible: "0:03"
+    timeout: 20000
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Send this\\?"
+    timeout: 15000
+- tapOn: "Send to Asha Devi"
+- extendedWaitUntil:
+    visible: ".*, (Sent|Reached their phone)"
+    timeout: 30000
+- tapOn: "Add photo, video or document"
+- tapOn: "Photo or video from the phone"
+- runFlow: subflows/pick-photo.yaml
+- extendedWaitUntil:
+    visible: "Send to Asha Devi"
+    timeout: 30000
+- tapOn: "Send to Asha Devi"
+- extendedWaitUntil:
+    visible: "Open photo"
+    timeout: 30000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Asha Devi.*You: Photo"
+    timeout: 20000
+- tapOn: "Back"
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "New messages: 2"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "New messages: 2"
+- tapOn: "Meena Kumari.*Photo"
+- extendedWaitUntil:
+    visible: "Open photo"
+    timeout: 20000
+- tapOn: "Open photo"
+- tapOn: "Close photo"
+- tapOn: "Play, Voice.*"
+# It plays by itself after the tap; short messages end before the test can look.
+- extendedWaitUntil:
+    visible: "(Play|Pause), Voice 0:0.*"
+    timeout: 20000

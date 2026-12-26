@@ -10,6 +10,7 @@ import { useMyEntries } from '@/features/outbox/store';
 import { useSessionStore } from '@/store/session-store';
 
 import { toBubbles } from './bubbles';
+import type { LocalChatFile } from './files';
 import { closeChat, openChat } from './open-chat';
 
 export const chatKeys = {
@@ -43,9 +44,9 @@ export function useMessages(circleId: string, chatWith: string) {
 }
 
 /** Kept on the phone and sent later when there is no internet, like doses and notes. */
-export function sendChat(circleId: string, chatWith: string, text: string) {
+export function sendChat(circleId: string, chatWith: string, text: string, file?: LocalChatFile) {
   // A refused message stays in the chat as "Not sent"; there is nothing more to say here.
-  return saveEntry(circleId, 'chat', { chatWith, text }).catch(() => undefined);
+  return saveEntry(circleId, 'chat', { chatWith, text, file }).catch(() => undefined);
 }
 
 /** While the chat is really on the screen: no push for it, and what arrives counts as read. */

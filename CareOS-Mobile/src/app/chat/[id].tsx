@@ -49,7 +49,7 @@ export default function ChatScreen() {
         inverted
         data={bubbles}
         keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <MessageBubble message={item} />}
+        renderItem={({ item }) => <MessageBubble message={item} circleId={circleId} chatWith={id} />}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         onEndReachedThreshold={0.5}
@@ -83,7 +83,7 @@ export default function ChatScreen() {
               <Notice tone="info" message={t(everyone ? 'chat.nobodyTitle' : 'chat.left')} />
             </View>
           ) : (
-            <Composer onSend={(text) => void sendChat(circleId, id, text)} />
+            <Composer to={name} onSend={(text) => void sendChat(circleId, id, text)} onSendFile={(file) => void sendChat(circleId, id, '', file)} />
           )}
         </KeyboardAvoidingView>
       </SafeArea>

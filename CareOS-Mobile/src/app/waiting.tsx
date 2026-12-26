@@ -10,6 +10,7 @@ import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
 import { UNITS, formatReading } from '@/features/health/labels';
+import { fileLabel } from '@/features/chat/file-label';
 import { retryEntry, sendWaiting } from '@/features/outbox/outbox';
 import { useMyEntries, useOutbox, type OutboxEntry } from '@/features/outbox/store';
 import { dayTime } from '@/utils/date-labels';
@@ -126,7 +127,7 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
     case 'task':
       return { icon: 'tasks', text: t('outbox.newTask', { title: e.body.title }) };
     case 'chat':
-      return { icon: 'chat', text: e.body.text };
+      return { icon: 'chat', text: fileLabel(t, e.body.file) ?? e.body.text };
     case 'taskStatus':
       return { icon: 'tasks', text: t(e.body.status === 'COMPLETED' ? 'outbox.taskDone' : 'outbox.taskOpen', { title: e.body.title }) };
   }

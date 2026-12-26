@@ -7,6 +7,7 @@ import { updateDoseLog } from '@/api/medicines.api';
 import { addNoteFile, createNote } from '@/api/notes.api';
 import { createTask, setTaskStatus } from '@/api/tasks.api';
 import { recordDose } from '@/api/today.api';
+import { sendChatFile } from '@/features/chat/send-file';
 import { localUri } from '@/features/notes/files';
 import { queryClient } from '@/lib/query-client';
 import { useSessionStore } from '@/store/session-store';
@@ -36,7 +37,15 @@ export function newEntryId(now = Date.now()) {
 
 /** Worth trying again later: no internet, slow internet, or the server has a problem. */
 const isTemporary = (error: unknown) =>
-  error instanceof ApiError && (error.isNetworkError || error.status >= 500 || error.status === 429);
+  error instanceof ApiError &&
+  (error.isNetworkError || error.status >= 500 || error.status === 429 || error.code === 'FILE_NOT_UPLOADED');
+
+/**
+ * Files in the chat can take minutes. They have their own line, so a video never holds up a dose or an SOS note.
+ */
+const LANES = ['quick', 'files'] as const;
+type Lane = (typeof LANES)[number];
+const laneOf = (e: OutboxEntry): Lane => (e.kind === 'chat' && e.body.file ? 'files' : 'quick');
 
 async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalReading | undefined> {
   switch (job.kind) {
@@ -66,7 +75,8 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
       await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
       return undefined;
     case 'chat':
-      await sendMessage(circleId, job.body.chatWith, { id, text: job.body.text });
+      if (job.body.file) await sendChatFile(circleId, job.body.chatWith, id, job.body.file);
+      else await sendMessage(circleId, job.body.chatWith, { id, text: job.body.text });
       return undefined;
   }
 }
@@ -87,9 +97,9 @@ async function finish(sent: OutboxEntry[]) {
 
 /** After a failed try, keep new entries on the phone straight away for this long instead of waiting again. */
 const DOWN_MS = 30_000;
-let downAt = 0;
+const downAt = { quick: 0, files: 0 };
 /** Saves take turns, so "give now" never overtakes the skip it belongs to. */
-let turn: Promise<unknown> = Promise.resolve();
+const turn: Record<Lane, Promise<unknown>> = { quick: Promise.resolve(), files: Promise.resolve() };
 
 /**
  * Save something now, or keep it on the phone if it cannot be sent. Throws only when the server
@@ -110,22 +120,23 @@ export function saveEntry<K extends JobKind>(circleId: string, kind: K, body: Jo
   useOutbox.getState().add(entry);
   if (!online) return Promise.resolve({ queued: true, id: entry.id });
 
-  const result = turn.then(() => firstTry(entry));
-  turn = result.catch(() => {});
+  const lane = laneOf(entry);
+  const result = turn[lane].then(() => firstTry(entry, lane));
+  turn[lane] = result.catch(() => {});
   return result;
 }
 
-async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
+async function firstTry(entry: OutboxEntry, lane: Lane): Promise<SaveResult> {
   const { update, remove } = useOutbox.getState();
   const keep = () => {
     update(entry.id, { state: 'waiting' });
     return { queued: true, id: entry.id };
   };
-  if (Date.now() - downAt < DOWN_MS) return keep();
+  if (Date.now() - downAt[lane] < DOWN_MS) return keep();
   // Older entries go first.
-  const olderWaiting = () => useOutbox.getState().entries.some((e) => e.userId === entry.userId && e.state === 'waiting');
+  const olderWaiting = () => useOutbox.getState().entries.some((e) => e.userId === entry.userId && e.state === 'waiting' && laneOf(e) === lane);
   if (olderWaiting()) {
-    await sendWaiting();
+    await sendLane(lane);
     if (olderWaiting()) return keep();
   }
   try {
@@ -135,7 +146,7 @@ async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
     return { queued: false, id: entry.id, reading };
   } catch (error) {
     if (isTemporary(error)) {
-      downAt = Date.now();
+      downAt[lane] = Date.now();
       return keep();
     }
     // Nobody is looking at a form any more for files and chat messages: keep it and say so, do not lose it.
@@ -146,26 +157,29 @@ async function firstTry(entry: OutboxEntry): Promise<SaveResult> {
   }
 }
 
-let running: Promise<void> | null = null;
+const running: Record<Lane, Promise<void> | null> = { quick: null, files: null };
 
 /** Send everything that is waiting, oldest first. Stops at the first sign of no internet. */
-export function sendWaiting(): Promise<void> {
-  running ??= sendAll().finally(() => {
-    running = null;
-  });
-  return running;
+export async function sendWaiting(): Promise<void> {
+  await Promise.all(LANES.map(sendLane));
 }
 
-async function sendAll() {
+function sendLane(lane: Lane): Promise<void> {
+  return (running[lane] ??= sendAll(lane).finally(() => {
+    running[lane] = null;
+  }));
+}
+
+async function sendAll(lane: Lane) {
   const sent: OutboxEntry[] = [];
   for (;;) {
     const { status, user } = useSessionStore.getState();
     const { entries, update } = useOutbox.getState();
-    const next = entries.find((e) => e.userId === user?.id && e.state === 'waiting');
+    const next = entries.find((e) => e.userId === user?.id && e.state === 'waiting' && laneOf(e) === lane);
     if (status !== 'signedIn' || !next) break;
     try {
       await send(next);
-      downAt = 0;
+      downAt[lane] = 0;
       update(next.id, { state: 'sent' });
       sent.push(next);
     } catch (error) {
