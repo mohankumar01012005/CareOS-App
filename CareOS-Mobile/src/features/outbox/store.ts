@@ -7,7 +7,7 @@ import type { Measurements, SymptomInput } from '@/api/health.api';
 import type { NoteInput } from '@/api/notes.api';
 import type { TaskInput, TaskStatus } from '@/api/tasks.api';
 import type { MedSlot, VitalType } from '@/api/today.api';
-import type { LocalChatFile } from '@/features/chat/files';
+import { dropChatFile, type LocalChatFile } from '@/features/chat/files';
 import { dropFile, type LocalNoteFile } from '@/features/notes/files';
 import { useSessionStore } from '@/store/session-store';
 
@@ -57,7 +57,7 @@ export type OutboxEntry = {
 const dropFiles = (entries: OutboxEntry[]) =>
   entries.forEach((e) => {
     if (e.kind === 'noteFile') dropFile(e.body.fileName);
-    if (e.kind === 'chat' && e.body.file) dropFile(e.body.file.fileName);
+    if (e.kind === 'chat' && e.body.file) dropChatFile(e.body.file);
   });
 
 type OutboxState = {

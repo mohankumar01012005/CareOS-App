@@ -8,35 +8,39 @@ import { ActivityIndicator, View } from 'react-native';
 import { getChatFileLink, type ChatFile as FileInfo } from '@/api/chat.api';
 import { VoicePlayer, VoiceRow } from '@/components/notes/NoteFiles';
 import { PhotoViewer } from '@/components/photo/PhotoViewer';
+import { VideoViewer } from '@/components/photo/VideoViewer';
 import { AppText, Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { fileSize } from '@/features/chat/files';
-import { clock } from '@/features/notes/file-labels';
 import { localUri } from '@/features/notes/files';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+
+import { VideoTile } from './VideoTile';
 
 /** Links work for 15 minutes; ask for a new one before that. */
 const LINK_FRESH_MS = 12 * 60 * 1000;
 
-type Props = { circleId: string; chatWith: string; id: string; file: FileInfo & { localName?: string } };
+type Props = { circleId: string; chatWith: string; id: string; file: FileInfo & { localName?: string; previewName?: string } };
 
-/** The file in a message. Only photos load by themselves; the rest waits for a tap, to save data. */
+/** The file in a message. Only photos and the small picture of a video load by themselves; the rest waits for a tap, to save data. */
 export function ChatFile(props: Props) {
   if (props.file.kind === 'PHOTO') return <Photo {...props} />;
   if (props.file.kind === 'VOICE') return <Voice {...props} />;
-  return <OpenRow {...props} />;
+  if (props.file.kind === 'VIDEO') return <Video {...props} />;
+  return <Document {...props} />;
 }
 
 /** This phone's own copy while it is waiting, else a short-lived link. */
-function useLink({ circleId, chatWith, id, file }: Props, enabled: boolean) {
+function useLink({ circleId, chatWith, id, file }: Props, enabled: boolean, preview = false) {
+  const localName = preview ? file.previewName : file.localName;
   const link = useQuery({
-    queryKey: ['chat-file', circleId, id],
-    queryFn: () => getChatFileLink(circleId, chatWith, id),
+    queryKey: ['chat-file', circleId, id, preview],
+    queryFn: () => getChatFileLink(circleId, chatWith, id, preview),
     enabled: enabled && !file.localName,
     staleTime: LINK_FRESH_MS,
   });
-  return { ...link, uri: file.localName ? localUri(file.localName) : link.data?.url, failed: link.isError && !link.data };
+  return { ...link, uri: localName ? localUri(localName) : link.data?.url, failed: link.isError && !link.data };
 }
 
 function Photo(props: Props) {
@@ -92,18 +96,34 @@ function Voice(props: Props) {
   );
 }
 
-/** Videos and documents open in the phone's own viewer. */
-function OpenRow(props: Props) {
+/** Shows a picture from the video; a tap plays it on the whole screen. */
+function Video(props: Props) {
+  const { file, id } = props;
+  const [watching, setWatching] = useState(false);
+  const { uri, failed, refetch } = useLink(props, watching);
+  const { uri: picture } = useLink(props, !!file.hasPreview, true);
+  return (
+    <>
+      <VideoTile
+        picture={picture ? { uri: picture, cacheKey: `${id}-preview` } : null}
+        size={file.size}
+        durationSeconds={file.durationSeconds}
+        onPress={() => setWatching(true)}
+      />
+      {watching ? <VideoViewer uri={uri} failed={failed} onRetry={() => void refetch()} onClose={() => setWatching(false)} /> : null}
+    </>
+  );
+}
+
+/** Opens in the phone's own viewer. */
+function Document(props: Props) {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
   const { refetch } = useLink(props, false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { kind, name, size, durationSeconds, localName } = props.file;
-  const video = kind === 'VIDEO';
-  const title = video ? t('chat.files.video') : name;
-  const details = [durationSeconds ? clock(durationSeconds) : null, fileSize(size)].filter(Boolean).join(' • ');
+  const { name, size, localName } = props.file;
 
   const open = async () => {
     setFailed(false);
@@ -122,17 +142,15 @@ function OpenRow(props: Props) {
       onPress={() => void open()}
       disabled={busy || !!localName}
       accessibilityRole="button"
-      accessibilityLabel={[title, details, localName ? null : t('chat.files.open')].filter(Boolean).join(', ')}
+      accessibilityLabel={[name, fileSize(size), localName ? null : t('chat.files.open')].filter(Boolean).join(', ')}
       style={[styles.row, styles.open]}>
-      <View style={[styles.icon, video && styles.play]}>
-        {busy ? <ActivityIndicator color={video ? colors.onPrimary : colors.primary} /> : <Icon name={video ? 'play' : 'documents'} size={28} color={video ? 'onPrimary' : 'primary'} />}
-      </View>
+      <View style={styles.icon}>{busy ? <ActivityIndicator color={colors.primary} /> : <Icon name="documents" size={28} color="primary" />}</View>
       <View style={styles.flex}>
         <AppText variant="labelMd" numberOfLines={2}>
-          {title}
+          {name}
         </AppText>
         <AppText variant="small" color={failed ? 'danger' : 'textSecondary'}>
-          {failed ? t('chat.files.openFailed') : details}
+          {failed ? t('chat.files.openFailed') : fileSize(size)}
         </AppText>
       </View>
     </Pressable>
@@ -156,5 +174,4 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  play: { borderRadius: Radius.pill, borderWidth: 0, backgroundColor: colors.primary },
 }));

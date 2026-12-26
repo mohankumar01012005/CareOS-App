@@ -6,7 +6,7 @@ import { apiRequest } from './client';
 export const EVERYONE = 'all';
 
 export type ChatFileKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT' | 'VOICE';
-export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null };
+export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null; hasPreview?: boolean };
 
 export type ChatMessage = {
   id: string;
@@ -52,13 +52,13 @@ export function sendMessage(circleId: string, chatWith: string, body: { id: stri
 }
 
 /** POST .../chat/:with/files: where to send a file; null when the server already has it. */
-export function startUpload(circleId: string, chatWith: string, body: { id: string } & ChatFile) {
+export function startUpload(circleId: string, chatWith: string, body: { id: string; preview?: string } & Omit<ChatFile, 'hasPreview'>) {
   return apiRequest<{ uploadUrl: string | null; headers: Record<string, string> }>(`${base(circleId)}/${chatWith}/files`, { method: 'POST', body });
 }
 
-/** GET .../chat/:with/files/:messageId: a link that works for 15 minutes. */
-export function getChatFileLink(circleId: string, chatWith: string, messageId: string) {
-  return apiRequest<{ url: string; expiresAt: string }>(`${base(circleId)}/${chatWith}/files/${messageId}`);
+/** GET .../chat/:with/files/:messageId: a link that works for 15 minutes, to the file or to the small picture of a video. */
+export function getChatFileLink(circleId: string, chatWith: string, messageId: string, preview = false) {
+  return apiRequest<{ url: string; expiresAt: string }>(`${base(circleId)}/${chatWith}/files/${messageId}${preview ? '?preview=1' : ''}`);
 }
 
 /** POST .../chat/:with/read: I have seen everything up to this message. */

@@ -4,6 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import type { ChatFileKind } from '@/api/chat.api';
 import { dropFile, keepFile, localUri, sizeOf, toJpeg } from '@/features/notes/files';
 
+import { videoPicture } from './video-picture';
+
 /** A file picked for the chat, kept in the app's own folder until the server has it. */
 export type LocalChatFile = {
   kind: ChatFileKind;
@@ -13,7 +15,14 @@ export type LocalChatFile = {
   name: string;
   size: number;
   durationSeconds?: number;
+  /** Picture from a video, in the same folder. */
+  previewName?: string;
 };
+
+export function dropChatFile({ fileName, previewName }: LocalChatFile) {
+  dropFile(fileName);
+  if (previewName) dropFile(previewName);
+}
 
 const MB = 1024 * 1024;
 /** Same limits as the server (chatFile.controller.js). */
@@ -66,7 +75,8 @@ async function keep({ uri, name: givenName, mimeType, size: saidSize, millisecon
   // The server goes by the end of the name.
   const name = fileType(givenName)?.kind === type.kind ? givenName : givenName + type.extension;
   const durationSeconds = milliseconds ? Math.round(milliseconds / 100) / 10 : undefined;
-  return { kind: type.kind, fileName, name, size, durationSeconds };
+  const previewName = type.kind === 'VIDEO' ? await videoPicture(fileName, durationSeconds) : undefined;
+  return { kind: type.kind, fileName, name, size, durationSeconds, previewName };
 }
 
 export async function pickFile(from: Source): Promise<Picked> {

@@ -6,7 +6,7 @@ export type Bubble = {
   id: string;
   text: string;
   /** `localName`: still on this phone, not opened from the server. */
-  file?: (ChatFile & { localName?: string }) | null;
+  file?: (ChatFile & { localName?: string; previewName?: string }) | null;
   at: string;
   mine: boolean;
   /** Only in the group, at the first message of a person in a row. */

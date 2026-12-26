@@ -6,12 +6,14 @@ import { View } from 'react-native';
 
 import { Recorder } from '@/components/notes/AddFiles';
 import { VoicePlayer } from '@/components/notes/NoteFiles';
+import { VideoViewer } from '@/components/photo/VideoViewer';
 import { AppText, BottomSheet, Button, Icon, Notice } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { fileSize, pickFile, type LocalChatFile, type Source } from '@/features/chat/files';
-import { clock } from '@/features/notes/file-labels';
-import { dropFile, localUri, sizeOf } from '@/features/notes/files';
+import { dropChatFile, fileSize, pickFile, type LocalChatFile, type Source } from '@/features/chat/files';
+import { localUri, sizeOf } from '@/features/notes/files';
 import { makeStyles } from '@/hooks/use-theme';
+
+import { VideoTile } from './VideoTile';
 
 type Problem = 'camera' | 'mic' | 'failed' | 'tooBig' | 'unsupported';
 type Step = { name: 'menu' | 'record' } | { name: 'problem'; problem: Problem } | { name: 'preview'; file: LocalChatFile } | null;
@@ -41,7 +43,7 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
   };
 
   const cancel = () => {
-    if (step?.name === 'preview') dropFile(step.file.fileName);
+    if (step?.name === 'preview') dropChatFile(step.file);
     setStep(null);
   };
 
@@ -104,17 +106,31 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
 function Preview({ file }: { file: LocalChatFile }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const [watching, setWatching] = useState(false);
   const uri = localUri(file.fileName);
   if (file.kind === 'PHOTO') return <Image source={uri} style={styles.photo} contentFit="contain" accessibilityLabel={t('notes.files.photo')} />;
   if (file.kind === 'VOICE') return <VoicePlayer uri={uri} seconds={file.durationSeconds} />;
+  if (file.kind === 'VIDEO')
+    return (
+      <>
+        <VideoTile
+          picture={file.previewName ? { uri: localUri(file.previewName) } : null}
+          size={file.size}
+          durationSeconds={file.durationSeconds}
+          onPress={() => setWatching(true)}
+          style={styles.photo}
+        />
+        {watching ? <VideoViewer uri={uri} failed={false} onRetry={() => {}} onClose={() => setWatching(false)} /> : null}
+      </>
+    );
   return (
     <View style={styles.row}>
-      <Icon name={file.kind === 'VIDEO' ? 'video' : 'documents'} size={36} color="primary" />
+      <Icon name="documents" size={36} color="primary" />
       <View style={styles.flex}>
         <AppText variant="label" numberOfLines={2}>
-          {file.kind === 'VIDEO' ? t('chat.files.video') : file.name}
+          {file.name}
         </AppText>
-        <AppText color="textSecondary">{[file.durationSeconds ? clock(file.durationSeconds) : null, fileSize(file.size)].filter(Boolean).join(' • ')}</AppText>
+        <AppText color="textSecondary">{fileSize(file.size)}</AppText>
       </View>
     </View>
   );

@@ -1611,3 +1611,4 @@ Log in or sign up with {{email}}.","{{inviter}} ने आपको CareOS प�
 "1596","chat","chat.files.unsupported","This kind of file cannot be sent. Choose a photo, video, PDF, Word or Excel file.","इस तरह की फ़ाइल नहीं भेजी जा सकती। फ़ोटो, वीडियो, PDF, Word या Excel फ़ाइल चुनें।","","",""
 "1597","chat","chat.files.gone","This file is not on the phone any more. Delete it here and send it again.","यह फ़ाइल अब फ़ोन में नहीं है। इसे यहाँ हटाएँ और फिर से भेजें।","","",""
 "1598","chat","chat.files.failed","This file could not be opened. Please try another one.","यह फ़ाइल नहीं खुल सकी। कृपया दूसरी फ़ाइल चुनें।","","",""
+"1599","chat","chat.files.closeVideo","Close video","वीडियो बंद करें","","",""

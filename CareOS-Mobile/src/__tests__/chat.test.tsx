@@ -35,11 +35,13 @@ jest.mock('@/api/chat.api', () => ({
   getChatFileLink: jest.fn(),
 }));
 const mockUpload = jest.fn();
+const mockPicture = jest.fn(async () => 'PICTURE');
 jest.mock('expo-file-system', () => ({
   ...jest.requireActual('expo-file-system'),
   File: class {
     exists = true;
     upload = mockUpload;
+    base64 = () => mockPicture();
   },
   UploadType: { BINARY_CONTENT: 0 },
 }));
@@ -185,6 +187,31 @@ describe('files', () => {
     expect(send).toHaveBeenCalledWith('c1', 'rao', { id, file: true });
   });
 
+  it('a video takes its picture along', async () => {
+    await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: { ...video, previewName: 'x.jpg' } });
+    expect(startUpload).toHaveBeenCalledWith('c1', 'rao', expect.objectContaining({ kind: 'VIDEO', preview: 'PICTURE' }));
+    // A picture that is too big, or gone, must not stop the video.
+    for (const picture of [Promise.resolve('x'.repeat(200_001)), Promise.reject(new Error('gone'))]) {
+      mockPicture.mockReturnValueOnce(picture);
+      const { queued } = await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: { ...video, previewName: 'x.jpg' } });
+      expect(queued).toBe(false);
+      expect(jest.mocked(startUpload).mock.lastCall?.[2].preview).toBeUndefined();
+    }
+  });
+
+  it('the picture of a video is loaded by itself, the video is not', async () => {
+    jest.mocked(listMessages).mockResolvedValue({
+      hasMore: false,
+      messages: [{ ...message('p', 'ravi', today('10:00'), ''), file: { kind: 'VIDEO', name: 'walk.mp4', size: 9_000_000, durationSeconds: 12, hasPreview: true } }],
+    });
+    jest.mocked(getChatFileLink).mockClear();
+    jest.mocked(getChatFileLink).mockResolvedValue({ url: 'https://link/p', expiresAt: '' });
+    const { findByLabelText } = await render(screen(<ChatScreen />));
+    await findByLabelText('Video, 0:12 • 8.6 MB, Open');
+    await waitFor(() => expect(getChatFileLink).toHaveBeenCalledWith('c1', expect.anything(), 'p', true));
+    expect(getChatFileLink).toHaveBeenCalledTimes(1);
+  });
+
   it('is not uploaded again when the server already has it', async () => {
     jest.mocked(startUpload).mockResolvedValue({ uploadUrl: null, headers: {} });
     await saveEntry('c1', 'chat', { chatWith: 'rao', text: '', file: video });
@@ -225,6 +252,24 @@ describe('files', () => {
     expect(getChatFileLink).not.toHaveBeenCalled();
     await fireEvent.press(row);
     await waitFor(() => expect(mockOpen).toHaveBeenCalledWith('https://link/d'));
+  });
+
+  it('a video plays inside the app; if it cannot be loaded, trying again asks for a new link', async () => {
+    jest.mocked(listMessages).mockResolvedValue({
+      hasMore: false,
+      messages: [{ ...message('v', 'ravi', today('10:00'), ''), file: { kind: 'VIDEO', name: 'walk.mp4', size: 9_000_000, durationSeconds: 12 } }],
+    });
+    jest.mocked(getChatFileLink).mockRejectedValueOnce(new ApiError(404, 'FILE_NOT_FOUND', 'x')).mockResolvedValue({ url: 'https://link/v', expiresAt: '' });
+    const { findByLabelText, findByText, queryByText } = await render(screen(<ChatScreen />));
+    const row = await findByLabelText('Video, 0:12 • 8.6 MB, Open');
+    expect(getChatFileLink).not.toHaveBeenCalled();
+    mockOpen.mockClear();
+    await fireEvent.press(row);
+    await fireEvent.press(await findByText('Try again'));
+    await findByLabelText('Video');
+    expect(mockOpen).not.toHaveBeenCalled();
+    await fireEvent.press(await findByLabelText('Close video'));
+    await waitFor(() => expect(queryByText('Close video')).toBeNull());
   });
 
   it('knows what may be sent, also when the phone gives no type', () => {

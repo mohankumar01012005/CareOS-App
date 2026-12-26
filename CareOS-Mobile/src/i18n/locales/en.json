@@ -1930,7 +1930,8 @@
       "tooBig": "This file is too big. Videos can be up to 50 MB and documents up to 20 MB. Try a shorter video.",
       "unsupported": "This kind of file cannot be sent. Choose a photo, video, PDF, Word or Excel file.",
       "gone": "This file is not on the phone any more. Delete it here and send it again.",
-      "failed": "This file could not be opened. Please try another one."
+      "failed": "This file could not be opened. Please try another one.",
+      "closeVideo": "Close video"
     }
   }
 }

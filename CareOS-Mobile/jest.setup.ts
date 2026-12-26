@@ -20,3 +20,10 @@ jest.mock('expo-audio', () => ({
   useAudioRecorder: () => ({ prepareToRecordAsync: jest.fn(), record: jest.fn(), stop: jest.fn(), uri: null }),
   useAudioRecorderState: () => ({ durationMillis: 0 }),
 }));
+
+/* The video player needs the phone. */
+jest.mock('expo-video', () => ({
+  createVideoPlayer: jest.fn(),
+  useVideoPlayer: () => ({ status: 'readyToPlay', play: jest.fn(), replaceAsync: jest.fn(async () => undefined), addListener: () => ({ remove: jest.fn() }) }),
+  VideoView: jest.requireActual('react-native').View,
+}));

@@ -10,13 +10,19 @@ import type { LocalChatFile } from './files';
 /** No byte moved for this long: the internet is gone, try again later. */
 const STUCK_MS = 45_000;
 
+/** The server takes no bigger picture of a video (chat.validator.js). */
+const MAX_PREVIEW_CHARS = 200_000;
+
 /** How much of each file is sent, 0 to 1. */
 export const useUploadProgress = create<Record<string, number>>(() => ({}));
 
 /** Sends the file straight to the storage, then makes it a message. Safe to call again: nothing is sent or saved twice. */
 export async function sendChatFile(circleId: string, chatWith: string, id: string, file: LocalChatFile) {
-  const { fileName, kind, name, size, durationSeconds } = file;
-  const { uploadUrl, headers } = await startUpload(circleId, chatWith, { id, kind, name, size, durationSeconds });
+  const { fileName, previewName, kind, name, size, durationSeconds } = file;
+  // Only something nice to have: the video goes without it if it is gone.
+  const picture = previewName ? await new File(localUri(previewName)).base64().catch(() => undefined) : undefined;
+  const preview = picture && picture.length <= MAX_PREVIEW_CHARS ? picture : undefined;
+  const { uploadUrl, headers } = await startUpload(circleId, chatWith, { id, kind, name, size, durationSeconds, preview });
   if (uploadUrl) await upload(id, new File(localUri(fileName)), uploadUrl, headers);
   await sendMessage(circleId, chatWith, { id, file: true });
 }

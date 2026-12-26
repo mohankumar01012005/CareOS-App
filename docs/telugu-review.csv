@@ -1611,3 +1611,4 @@ Log in or sign up with {{email}}.","CareOS లో {{patient}}ను చూసు
 "1596","chat","chat.files.unsupported","This kind of file cannot be sent. Choose a photo, video, PDF, Word or Excel file.","ఈ రకమైన ఫైల్ పంపలేరు. ఫోటో, వీడియో, PDF, Word లేదా Excel ఫైల్ ఎంచుకోండి.","","",""
 "1597","chat","chat.files.gone","This file is not on the phone any more. Delete it here and send it again.","ఈ ఫైల్ ఇప్పుడు ఫోన్‌లో లేదు. దీన్ని ఇక్కడ తొలగించి మళ్ళీ పంపండి.","","",""
 "1598","chat","chat.files.failed","This file could not be opened. Please try another one.","ఈ ఫైల్ తెరవలేకపోయాం. దయచేసి మరొకటి ఎంచుకోండి.","","",""
+"1599","chat","chat.files.closeVideo","Close video","వీడియో మూసివేయండి","","",""
