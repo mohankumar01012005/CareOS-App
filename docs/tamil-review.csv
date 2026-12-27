@@ -1661,3 +1661,8 @@ Log in or sign up with {{email}}.","CareOS இல் {{patient}} ஐக் க�
 "1646","chat","chat.contact.work","Work today","இன்றைய வேலை","","",""
 "1647","chat","chat.contact.people","People in the group ({{n}})","குழுவில் உள்ளவர்கள் ({{n}})","","",""
 "1648","chat","chat.contact.manage","Change role or remove","பங்கை மாற்றவும் அல்லது நீக்கவும்","","",""
+"1649","chat","chat.notSent","Not sent","அனுப்பப்படவில்லை","","",""
+"1650","chat","chat.reactions.add","React with {{emoji}}","{{emoji}} மூலம் பதிலளிக்கவும்","","",""
+"1651","chat","chat.reactions.shown","Reactions: {{list}}","எதிர்வினைகள்: {{list}}","","",""
+"1652","chat","chat.reactions.title","Reactions","எதிர்வினைகள்","","",""
+"1653","chat","chat.reactions.remove","Tap to remove","நீக்க தட்டவும்","","",""

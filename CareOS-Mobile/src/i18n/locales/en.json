@@ -1989,6 +1989,13 @@
       "work": "Work today",
       "people": "People in the group ({{n}})",
       "manage": "Change role or remove"
+    },
+    "notSent": "Not sent",
+    "reactions": {
+      "add": "React with {{emoji}}",
+      "shown": "Reactions: {{list}}",
+      "title": "Reactions",
+      "remove": "Tap to remove"
     }
   }
 }

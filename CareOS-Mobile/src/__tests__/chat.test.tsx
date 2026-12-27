@@ -1,6 +1,8 @@
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { AppState } from 'react-native';
+import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
@@ -84,7 +86,9 @@ const message = (id: string, sender: string, at: string, text = id): ChatMessage
 const today = (time: string) => `2026-12-26T${time}:00`;
 const screen = (page: React.ReactNode) => (
   <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-    <QueryClientProvider client={queryClient}>{page}</QueryClientProvider>
+    <GestureHandlerRootView>
+      <QueryClientProvider client={queryClient}>{page}</QueryClientProvider>
+    </GestureHandlerRootView>
   </SafeAreaProvider>
 );
 const summary = { name: null, profilePhoto: null, role: null, active: true, lastMessage: null, unread: 0 };
@@ -220,7 +224,9 @@ describe('holding a message', () => {
     pins = [];
     jest.mocked(listMessages).mockImplementation(async () => ({ hasMore: false, messages: server, pinned: server.filter((m) => pins.includes(m.id)) }));
     change.mockImplementation(async (_c, _w, id, body) => {
-      server = server.map((m) => (m.id === id ? { ...m, ...body } : m));
+      const { reaction, ...marks } = body as { reaction?: string | null };
+      const reactions = reaction ? [{ emoji: reaction, id: 'asha', name: 'Asha' }] : [];
+      server = server.map((m) => (m.id === id ? { ...m, ...marks, ...(reaction === undefined ? {} : { reactions }) } : m));
       if ('pinned' in body) pins = body.pinned ? [id] : [];
     });
     remove.mockImplementation(async (_c, _w, id, who) => {
@@ -257,6 +263,41 @@ describe('holding a message', () => {
     await fireEvent.changeText(view.getByLabelText('Write a message'), 'Next');
     await fireEvent.press(view.getByLabelText('Send'));
     await waitFor(() => expect(send).toHaveBeenLastCalledWith('c1', 'all', { id: expect.any(String), text: 'Next' }));
+  });
+
+  it('swiping a message to the right answers it; a short pull does nothing', async () => {
+    const view = await render(screen(<ChatScreen />));
+    await view.findByLabelText(/^ravi, Papa ate well/);
+    const swipe = (far: number) =>
+      act(async () =>
+        fireGestureHandler(getByGestureTestId('swipe-m2') as never, [
+          { state: State.BEGAN, translationX: 0 },
+          { state: State.ACTIVE, translationX: 20 },
+          { translationX: far },
+          { state: State.END, translationX: far },
+        ] as never),
+      );
+    await swipe(30);
+    expect(view.queryByLabelText('Do not answer this message')).toBeNull();
+    await swipe(70);
+    await view.findByLabelText('Do not answer this message');
+  });
+
+  it('react, see who reacted, and take it away', async () => {
+    server[0].reactions = [{ emoji: '👍', id: 'rao', name: 'Dr Rao' }];
+    change.mockImplementation(async (_c, _w, id, body) => {
+      const { reaction } = body as { reaction: string | null };
+      server = server.map((m) => (m.id === id ? { ...m, reactions: [{ emoji: '👍', id: 'rao', name: 'Dr Rao' }, ...(reaction ? [{ emoji: reaction, id: 'asha', name: 'Asha' }] : [])] } : m));
+    });
+    const view = await open(/^ravi, Papa ate well/);
+    await fireEvent.press(view.getByLabelText('React with 👍'));
+    expect(change).toHaveBeenCalledWith('c1', 'all', 'm2', { reaction: '👍' });
+    await fireEvent.press(await view.findByLabelText('Reactions: Dr Rao 👍, Asha 👍'));
+    expect(view.getByText('👍 2')).toBeTruthy();
+    await view.findByText('Dr Rao');
+    await fireEvent.press(view.getByLabelText('You, 👍, Tap to remove'));
+    expect(change).toHaveBeenLastCalledWith('c1', 'all', 'm2', { reaction: null });
+    await view.findByLabelText('Reactions: Dr Rao 👍');
   });
 
   it('forward to several chats', async () => {

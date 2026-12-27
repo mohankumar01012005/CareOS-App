@@ -124,7 +124,7 @@ object SosAlarm {
   private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
   @SuppressLint("DiscouragedApi") // the icon is made by the expo-notifications plugin, so it has no R class here
-  private fun icon(context: Context): Int =
+  fun icon(context: Context): Int =
     context.resources.getIdentifier("notification_icon", "drawable", context.packageName)
       .takeIf { it != 0 } ?: android.R.drawable.stat_sys_warning
 

@@ -39,6 +39,41 @@ tags: [chat]
 - assertNotVisible: "Do not answer this message"
 - hideKeyboard
 
+# Swipe to reply; the list still scrolls up and down
+- swipe:
+    from: ".*We need milk.*"
+    direction: RIGHT
+- extendedWaitUntil:
+    visible: "Do not answer this message"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: chat-swiped
+- tapOn: "Do not answer this message"
+- hideKeyboard
+
+# Reactions: add, change, see who, take away
+- longPressOn: ".*We need milk.*"
+- tapOn: "React with 👍"
+- extendedWaitUntil:
+    visible: "Reactions: Asha.*👍"
+    timeout: 10000
+- longPressOn: ".*We need milk.*"
+- waitForAnimationToEnd
+- takeScreenshot: chat-reacting
+- tapOn: "React with 🙏"
+- extendedWaitUntil:
+    visible: "Reactions: Asha.*🙏"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: chat-reacted
+- tapOn: "Reactions: Asha.*🙏"
+- waitForAnimationToEnd
+- takeScreenshot: chat-who-reacted
+- tapOn: "You, 🙏, Tap to remove"
+- extendedWaitUntil:
+    notVisible: "Reactions: Asha.*"
+    timeout: 10000
+
 # Star and pin
 - longPressOn: ".*We need milk.*"
 - tapOn: "Star"

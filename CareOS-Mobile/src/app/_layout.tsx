@@ -6,7 +6,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { startsCovered } from '@/components/auth/cover';
@@ -76,7 +77,7 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style={dark && intro !== 'playing' ? 'light' : 'dark'} />
-      <View style={styles.root}>
+      <GestureHandlerRootView style={styles.root}>
         <StatusBanner />
         <AfterLogout />
         <AccountDeletedDialog />
@@ -155,7 +156,7 @@ export default function RootLayout() {
           </BelowBanner>
         </LogoPlaying>
         {intro !== 'done' && <LogoIntro onShown={hideSplash} onLeaving={introLeaving} onDone={introDone} />}
-      </View>
+      </GestureHandlerRootView>
     </AppProviders>
   );
 }

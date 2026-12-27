@@ -19,6 +19,11 @@
       </intent-filter>
     </service>
 
+    <!-- An answer typed into a chat notification. -->
+    <receiver
+      android:name=".ChatAnswerReceiver"
+      android:exported="false" />
+
     <service
       android:name=".SosAlarmService"
       android:exported="false"

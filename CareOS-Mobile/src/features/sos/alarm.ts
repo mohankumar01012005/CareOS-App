@@ -6,16 +6,23 @@ import { Platform } from 'react-native';
  * minutes with a red full screen, also while the phone is locked or CareOS is closed. All of that runs without
  * JavaScript. Null in Expo Go, on iPhones and in older APKs: there an SOS is a normal, loud notification.
  */
+export const sosAlarm = Platform.OS === 'android' ? requireOptionalNativeModule<SosAlarmModule>('SosAlarm') : null;
+
+/** Words and the key for chat notifications, which can be answered while CareOS is closed (from APK 14 on). */
+type ChatText = 'reply' | 'me' | 'everyone' | 'photo' | 'video' | 'voice' | 'notSent' | 'retry' | 'pushToken' | 'replyKey';
+
 type SosAlarmModule = {
   /** `server`: where the phone confirms a chat message that arrived while CareOS is closed (two ticks for the writer). */
-  setTexts(texts: Record<'open' | 'stop' | 'channel' | 'server', string>): void;
+  setTexts(texts: Partial<Record<'open' | 'stop' | 'channel' | 'server' | ChatText, string>>): void;
+  /** From APK 14 on: shows a message that just arrived, with "Reply". `received` comes with the push. */
+  showChat?(received: string): boolean;
+  /** From APK 14 on: takes the notification of this chat away. */
+  clearChat?(circleId: string, chatId: string): void;
   canShowOnLockScreen(): boolean;
   canShowOverApps(): boolean;
   openLockScreenSettings(): void;
   openOverAppsSettings(): void;
 };
-
-export const sosAlarm = Platform.OS === 'android' ? requireOptionalNativeModule<SosAlarmModule>('SosAlarm') : null;
 
 /** What the person still has to allow, the most important first. Null when the alarm can always fill the screen. */
 export type SosAlarmNeeds = 'lockScreen' | 'overApps' | null;

@@ -14,6 +14,8 @@ import { formatTimeOfDay } from '@/utils/time';
 
 import { ChatFile } from './ChatFile';
 import { Quote } from './Quote';
+import { ReactionChip } from './Reactions';
+import { SwipeToReply } from './SwipeToReply';
 
 /** Clock: still on this phone. One tick: sent. Two: on their phone. Two in orange-yellow: seen. */
 const TICKS = {
@@ -28,17 +30,21 @@ type Props = {
   chatWith: string;
   /** Somebody just jumped here from an answer, a pin or a star. */
   lit: boolean;
+  canReply: boolean;
   onHold: (message: Bubble) => void;
+  onReply: (message: Bubble) => void;
+  onReactions: (message: Bubble) => void;
   onOpenQuote: (id: string) => void;
 };
 
 /** One message: mine on the right in teal, others on the left. Holding it opens the menu. */
-export const MessageBubble = memo(function MessageBubble({ message, circleId, chatWith, lit, onHold, onOpenQuote }: Props) {
+export const MessageBubble = memo(function MessageBubble({ message, circleId, chatWith, lit, canReply, onHold, onReply, onReactions, onOpenQuote }: Props) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { mine, state, name, file, deleted, replyTo, fileFrom } = message;
   // Nothing can be done yet with a message that is still on this phone.
   const hold = state ? undefined : () => onHold(message);
+  const reactions = deleted ? [] : (message.reactions ?? []);
   const marks = [message.forwarded && t('chat.forwarded'), message.pinned && t('chat.pinned'), message.starred && t('chat.starred')];
   const sent = useUploadProgress((all) => all[message.id]);
   const color = mine ? 'onPrimarySoft' : 'textSecondary';
@@ -53,47 +59,54 @@ export const MessageBubble = memo(function MessageBubble({ message, circleId, ch
           {dayLabel(t, new Date(message.at))}
         </AppText>
       ) : null}
-      <Pressable
-        quiet
-        onLongPress={hold}
-        // A file and an answered message have their own button, which must stay reachable.
-        accessible={!file && !replyTo}
-        accessibilityLabel={[mine ? t('chat.me') : name, deleted ? t('chat.deleted') : message.text, time, status, ...marks].filter(Boolean).join(', ')}
-        accessibilityHint={hold && t('chat.hold')}
-        style={[styles.bubble, mine ? styles.mine : styles.theirs, lit && styles.lit]}>
-        {name ? (
-          <AppText variant="labelSm" color="primary">
-            {name}
-          </AppText>
-        ) : null}
-        {message.forwarded ? (
-          <View style={styles.forwarded}>
-            <Icon name="forwardMessage" size={16} color={color} />
-            <AppText variant="small" color={color}>
-              {t('chat.forwarded')}
+      <SwipeToReply id={message.id} enabled={canReply && !state && !deleted} onReply={() => onReply(message)}>
+        <Pressable
+          quiet
+          onLongPress={hold}
+          // A file and an answered message have their own button, which must stay reachable.
+          accessible={!file && !replyTo}
+          accessibilityLabel={[mine ? t('chat.me') : name, deleted ? t('chat.deleted') : message.text, time, status, ...marks].filter(Boolean).join(', ')}
+          accessibilityHint={hold && t('chat.hold')}
+          style={[styles.bubble, mine ? styles.mine : styles.theirs, lit && styles.lit]}>
+          {name ? (
+            <AppText variant="labelSm" color="primary">
+              {name}
             </AppText>
+          ) : null}
+          {message.forwarded ? (
+            <View style={styles.forwarded}>
+              <Icon name="forwardMessage" size={16} color={color} />
+              <AppText variant="small" color={color}>
+                {t('chat.forwarded')}
+              </AppText>
+            </View>
+          ) : null}
+          {replyTo ? <Quote message={replyTo} onPress={() => onOpenQuote(replyTo.id)} onLongPress={hold} /> : null}
+          {deleted ? (
+            <View style={styles.forwarded}>
+              <Icon name="blocked" size={18} color={color} />
+              <AppText color={color}>{t('chat.deleted')}</AppText>
+            </View>
+          ) : file ? (
+            <ChatFile circleId={circleId} chatWith={fileFrom?.chatWith ?? chatWith} id={fileFrom?.id ?? message.id} file={file} onLongPress={hold} />
+          ) : (
+            <AppText color={mine ? 'onPrimarySoft' : 'text'}>{message.text}</AppText>
+          )}
+          <View style={styles.foot} accessible={!!file} accessibilityLabel={file ? [time, status].filter(Boolean).join(', ') : undefined}>
+            {message.pinned ? <Icon name="pin" size={16} color={color} /> : null}
+            {message.starred ? <Icon name="star" size={16} color="warning" /> : null}
+            <AppText variant="small" color={color}>
+              {sent === undefined ? time : `${Math.round(sent * 100)}%`}
+            </AppText>
+            {mine && !deleted && state !== 'failed' ? <Icon name={state ? 'time' : tick.icon} size={18} color={state ? color : tick.color} /> : null}
+          </View>
+        </Pressable>
+        {reactions.length ? (
+          <View style={mine ? styles.right : styles.left}>
+            <ReactionChip reactions={reactions} onPress={() => onReactions(message)} />
           </View>
         ) : null}
-        {replyTo ? <Quote message={replyTo} onPress={() => onOpenQuote(replyTo.id)} onLongPress={hold} /> : null}
-        {deleted ? (
-          <View style={styles.forwarded}>
-            <Icon name="blocked" size={18} color={color} />
-            <AppText color={color}>{t('chat.deleted')}</AppText>
-          </View>
-        ) : file ? (
-          <ChatFile circleId={circleId} chatWith={fileFrom?.chatWith ?? chatWith} id={fileFrom?.id ?? message.id} file={file} onLongPress={hold} />
-        ) : (
-          <AppText color={mine ? 'onPrimarySoft' : 'text'}>{message.text}</AppText>
-        )}
-        <View style={styles.foot} accessible={!!file} accessibilityLabel={file ? [time, status].filter(Boolean).join(', ') : undefined}>
-          {message.pinned ? <Icon name="pin" size={16} color={color} /> : null}
-          {message.starred ? <Icon name="star" size={16} color="warning" /> : null}
-          <AppText variant="small" color={color}>
-            {sent === undefined ? time : `${Math.round(sent * 100)}%`}
-          </AppText>
-          {mine && !deleted && state !== 'failed' ? <Icon name={state ? 'time' : tick.icon} size={18} color={state ? color : tick.color} /> : null}
-        </View>
-      </Pressable>
+      </SwipeToReply>
       {state === 'failed' ? (
         <Pressable onPress={() => router.push('/waiting')} accessibilityRole="button" style={styles.failed}>
           <Icon name="error" size={18} color="danger" />
@@ -131,6 +144,8 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderColor: colors.border,
   },
+  right: { alignSelf: 'flex-end' },
+  left: { alignSelf: 'flex-start' },
   lit: {
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,

@@ -57,7 +57,7 @@ export async function markNotificationsRead(ids?: string[]) {
 
 /** POST /api/notifications/devices — this phone gets push messages for the logged-in user. */
 export function registerDevice(token: string, language: LanguageCode) {
-  return apiRequest<unknown>('/api/notifications/devices', { method: 'POST', body: { token, language } });
+  return apiRequest<{ replyKey?: string } | undefined>('/api/notifications/devices', { method: 'POST', body: { token, language } });
 }
 
 /** DELETE /api/notifications/devices — short timeout, because log out waits for it. */

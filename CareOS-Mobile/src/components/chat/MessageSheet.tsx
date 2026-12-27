@@ -10,12 +10,14 @@ import { Spacing, TouchTarget, type ColorName } from '@/constants/theme';
 import { toQuote, type Bubble } from '@/features/chat/bubbles';
 import { useMessageInfo, type MessageChange } from '@/features/chat/use-chat';
 import { makeStyles } from '@/hooks/use-theme';
+import { useSessionStore } from '@/store/session-store';
 import { dayTime } from '@/utils/date-labels';
 
 import { ChatPicture } from './ChatPicture';
 import { Quote } from './Quote';
+import { ReactionList, ReactionPicker } from './Reactions';
 
-export type SheetStep = 'menu' | 'delete' | 'forward' | 'info';
+export type SheetStep = 'reactions' | 'menu' | 'delete' | 'forward' | 'info';
 export type OpenMessage = { message: Bubble; step: SheetStep };
 
 type Props = {
@@ -32,7 +34,7 @@ type Props = {
   onClose: () => void;
 };
 
-const TITLES = { menu: 'chat.actions.title', delete: 'chat.actions.deleteTitle', forward: 'chat.actions.forwardTitle', info: 'chat.info.title' } as const;
+const TITLES = { reactions: 'chat.reactions.title', menu: 'chat.actions.title', delete: 'chat.actions.deleteTitle', forward: 'chat.actions.forwardTitle', info: 'chat.info.title' } as const;
 
 /** Holding a message opens this: what can be done with it, big and in words. */
 export function MessageSheet({ open, circleId, chatWith, chats, canReply, onStep, onReply, onForward, onChange, onClose }: Props) {
@@ -40,10 +42,14 @@ export function MessageSheet({ open, circleId, chatWith, chats, canReply, onStep
   const { t } = useTranslation();
   const message = open?.message;
 
+  const myId = useSessionStore((s) => s.user?.id);
   let body = null;
-  if (message && open.step === 'menu') {
+  if (message && open.step === 'reactions') {
+    body = <ReactionList reactions={message.reactions ?? []} onRemove={() => onChange(message, { reaction: null })} />;
+  } else if (message && open.step === 'menu') {
     body = message.deleted ? null : (
       <>
+        <ReactionPicker mine={message.reactions?.find((r) => r.id === myId)?.emoji} onPick={(reaction) => onChange(message, { reaction })} />
         {canReply ? <Row icon="reply" label={t('chat.actions.reply')} onPress={() => onReply(message)} /> : null}
         <Row icon="forwardMessage" label={t('chat.actions.forward')} onPress={() => onStep('forward')} />
         <Row icon="star" label={t(message.starred ? 'chat.actions.unstar' : 'chat.actions.star')} onPress={() => onChange(message, { starred: !message.starred })} />

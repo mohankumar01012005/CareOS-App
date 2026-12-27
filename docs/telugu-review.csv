@@ -1661,3 +1661,8 @@ Log in or sign up with {{email}}.","CareOS లో {{patient}}ను చూసు
 "1646","chat","chat.contact.work","Work today","ఈ రోజు పని","","",""
 "1647","chat","chat.contact.people","People in the group ({{n}})","గ్రూప్‌లోని వారు ({{n}})","","",""
 "1648","chat","chat.contact.manage","Change role or remove","పాత్ర మార్చండి లేదా తీసేయండి","","",""
+"1649","chat","chat.notSent","Not sent","పంపబడలేదు","","",""
+"1650","chat","chat.reactions.add","React with {{emoji}}","{{emoji}} తో స్పందించండి","","",""
+"1651","chat","chat.reactions.shown","Reactions: {{list}}","స్పందనలు: {{list}}","","",""
+"1652","chat","chat.reactions.title","Reactions","స్పందనలు","","",""
+"1653","chat","chat.reactions.remove","Tap to remove","తీసేయడానికి నొక్కండి","","",""

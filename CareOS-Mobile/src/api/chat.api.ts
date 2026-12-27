@@ -5,6 +5,11 @@ import { apiRequest } from './client';
 /** The chat with the whole care group. Other chats are named by the user id of the other person. */
 export const EVERYONE = 'all';
 
+/** The server takes only these. */
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+/** `id` and `name`: who reacted. One per person. */
+export type Reaction = { emoji: string; id: string; name: string };
+
 export type ChatFileKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT' | 'VOICE';
 export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null; hasPreview?: boolean };
 
@@ -23,6 +28,7 @@ export type ChatQuote = {
 export type ChatMessage = ChatQuote & {
   replyTo?: ChatQuote | null;
   forwarded?: boolean;
+  reactions?: Reaction[];
   /** For everybody in this chat. */
   pinned?: boolean;
   /** Only for me. */
@@ -95,8 +101,8 @@ export function markChatRead(circleId: string, chatWith: string, lastId: string)
   return apiRequest<{ read: boolean }>(`${base(circleId)}/${chatWith}/read`, { method: 'POST', body: { lastId } });
 }
 
-/** PATCH .../messages/:id: my star, or the pin on top of the chat for everybody. */
-export function changeMessage(circleId: string, chatWith: string, messageId: string, body: { starred: boolean } | { pinned: boolean }) {
+/** PATCH .../messages/:id: my star, the pin on top of the chat for everybody, or my reaction (null takes it away). */
+export function changeMessage(circleId: string, chatWith: string, messageId: string, body: { starred: boolean } | { pinned: boolean } | { reaction: string | null }) {
   return apiRequest<void>(`${base(circleId)}/${chatWith}/messages/${messageId}`, { method: 'PATCH', body });
 }
 

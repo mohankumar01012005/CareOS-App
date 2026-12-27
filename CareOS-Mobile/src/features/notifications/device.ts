@@ -28,7 +28,9 @@ const PUSH_TOKEN_KEY = 'careos-push-token';
 if (notificationsSupported) {
   Notifications.setNotificationHandler({
     handleNotification: async ({ request }) => {
-      const show = !isOpenChat(request.content.data);
+      const { data } = request.content;
+      // A chat message gets a notification that can be answered; it makes its own sound.
+      const show = !isOpenChat(data) && !(data?.type === 'CHAT_MESSAGE' && sosAlarm?.showChat?.(String(data.received)));
       return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: false };
     },
   });
@@ -112,6 +114,16 @@ export async function setupChannels(t: TFunction) {
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
   sosAlarm?.setTexts({ open: t('sos.alarm.open'), stop: t('sos.alarm.stop'), channel: t('notif.channelSos'), server: Env.apiUrl });
+  sosAlarm?.setTexts({
+    reply: t('chat.actions.reply'),
+    me: t('chat.me'),
+    everyone: t('chat.everyone'),
+    photo: t('notes.files.photo'),
+    video: t('chat.files.video'),
+    voice: t('notes.files.voice'),
+    notSent: t('chat.notSent'),
+    retry: t('common.tryAgain'),
+  });
   // A medicine nobody marked: five long vibrations and a long sound, but only a notification.
   await Notifications.setNotificationChannelAsync(CHANNELS.missed, {
     name: t('notif.channelMissed'),
@@ -134,19 +146,27 @@ export async function registerForPush(language: LanguageCode) {
   try {
     const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-    await registerDevice(token, language).catch((error) => {
+    const saved = await registerDevice(token, language).catch((error) => {
       // A server that does not know this language yet still sends its messages, in English.
       if (language !== 'en' && error instanceof ApiError && error.status === 400) return registerDevice(token, 'en');
       throw error;
     });
     await AsyncStorage.setItem(PUSH_TOKEN_KEY, token);
+    // With this the phone may answer a message from its notification. An older server does not send it.
+    if (saved?.replyKey) sosAlarm?.setTexts({ pushToken: token, replyKey: saved.replyKey });
   } catch (error) {
     if (__DEV__) console.log('[push] not registered:', error instanceof Error ? error.message : error);
   }
 }
 
+/** Nobody is logged in: messages can no longer be answered from a notification. */
+function forgetReplyKey() {
+  sosAlarm?.setTexts({ replyKey: '' });
+}
+
 /** Before logging out: stop push messages to this phone. Best effort, logging out must always work. */
 export async function unregisterForPush() {
+  forgetReplyKey();
   try {
     const token = await AsyncStorage.getItem(PUSH_TOKEN_KEY);
     if (!token) return;
@@ -160,6 +180,7 @@ export async function unregisterForPush() {
 /** The chat was opened: its messages do not have to wait in the phone's list any more. */
 export async function dismissChatNotifications(circleId: string, chatWith: string) {
   if (!notificationsSupported) return;
+  sosAlarm?.clearChat?.(circleId, chatWith);
   try {
     for (const { request } of await Notifications.getPresentedNotificationsAsync()) {
       const data = request.content.data;
@@ -171,8 +192,10 @@ export async function dismissChatNotifications(circleId: string, chatWith: strin
   }
 }
 
+/** After logging out, also when the login ended by itself. */
 export async function clearAllNotifications() {
   if (!notificationsSupported) return;
+  forgetReplyKey();
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.dismissAllNotificationsAsync();
 }

@@ -11,7 +11,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.lang.ref.WeakReference
 
-/** What the app itself needs: the words, and the two permissions for the full screen (src/features/sos/alarm.ts). */
+/** What the app itself needs: the words, chat notifications, and the two permissions for the full screen (src/features/sos/alarm.ts). */
 class SosAlarmModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -22,6 +22,12 @@ class SosAlarmModule : Module() {
     OnCreate { current = WeakReference(this@SosAlarmModule) }
 
     Function("setTexts") { texts: Map<String, String> -> SosTexts.save(context, texts) }
+
+    /** A message came while the app is open on another page: show it with "Reply". False when that is not possible. */
+    Function("showChat") { received: String -> ChatNotification.showWaiting(context, received) }
+
+    /** The chat was opened: its notification is not needed any more. */
+    Function("clearChat") { circleId: String, chatId: String -> ChatNotification.clear(context, circleId, chatId) }
 
     /** May it open over the lock screen? Always before Android 14. */
     Function("canShowOnLockScreen") {

@@ -1661,3 +1661,8 @@ Log in or sign up with {{email}}.","CareOS ನಲ್ಲಿ {{patient}} ಅವರ
 "1646","chat","chat.contact.work","Work today","ಇಂದಿನ ಕೆಲಸ","","",""
 "1647","chat","chat.contact.people","People in the group ({{n}})","ಗುಂಪಿನಲ್ಲಿರುವವರು ({{n}})","","",""
 "1648","chat","chat.contact.manage","Change role or remove","ಪಾತ್ರ ಬದಲಿಸಿ ಅಥವಾ ತೆಗೆಯಿರಿ","","",""
+"1649","chat","chat.notSent","Not sent","ಕಳುಹಿಸಲಾಗಿಲ್ಲ","","",""
+"1650","chat","chat.reactions.add","React with {{emoji}}","{{emoji}} ಮೂಲಕ ಪ್ರತಿಕ್ರಿಯಿಸಿ","","",""
+"1651","chat","chat.reactions.shown","Reactions: {{list}}","ಪ್ರತಿಕ್ರಿಯೆಗಳು: {{list}}","","",""
+"1652","chat","chat.reactions.title","Reactions","ಪ್ರತಿಕ್ರಿಯೆಗಳು","","",""
+"1653","chat","chat.reactions.remove","Tap to remove","ತೆಗೆಯಲು ಒತ್ತಿರಿ","","",""

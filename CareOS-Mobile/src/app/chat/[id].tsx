@@ -61,6 +61,11 @@ function Chat({ id, message }: { id: string; message?: string }) {
     setSheet({ message: m, step: 'menu' });
   };
 
+  const showReactions = (m: Bubble) => {
+    Keyboard.dismiss();
+    setSheet({ message: m, step: 'reactions' });
+  };
+
   // Going to a message: older pages are loaded until it is there.
   const list = useRef<FlatListInstance>(null);
   const [target, setTarget] = useState(message ?? null);
@@ -96,8 +101,13 @@ function Chat({ id, message }: { id: string; message?: string }) {
   const reply = (m: Bubble) => {
     setSheet(null);
     setReplyTo(m);
-    // Once the sheet is gone, else Android gives the keyboard to nobody.
-    setTimeout(() => input.current?.focus(), 350);
+    // Once the sheet is gone, else Android gives the keyboard to nobody. After a swipe there is no sheet.
+    const type = () => {
+      // The keyboard was put away but the box still has the cursor: Android would not bring it back.
+      if (!Keyboard.isVisible()) input.current?.blur();
+      input.current?.focus();
+    };
+    setTimeout(type, sheet ? 350 : 0);
   };
   const forward = ({ id: messageId, text, file, fileFrom }: Bubble, to: string[]) => {
     setSheet(null);
@@ -127,8 +137,8 @@ function Chat({ id, message }: { id: string; message?: string }) {
         inverted
         data={bubbles}
         keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <MessageBubble message={item} circleId={circleId} chatWith={id} lit={item.id === lit} onHold={hold} onOpenQuote={setTarget} />}
-        extraData={lit}
+        renderItem={({ item }) => <MessageBubble message={item} circleId={circleId} chatWith={id} lit={item.id === lit} canReply={!!chat?.active} onHold={hold} onReply={reply} onReactions={showReactions} onOpenQuote={setTarget} />}
+        extraData={`${lit}|${chat?.active}`}
         onScrollToIndexFailed={({ index: to, averageItemLength }) => {
           // Not drawn yet: go near it, then try again.
           list.current?.scrollToOffset({ offset: averageItemLength * to, animated: false });

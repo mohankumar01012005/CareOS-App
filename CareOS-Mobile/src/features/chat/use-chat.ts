@@ -86,20 +86,25 @@ export function useStarred(circleId: string) {
   return useQuery({ queryKey: chatKeys.starred(circleId), queryFn: () => listStarred(circleId), enabled: !!circleId, staleTime: 0 });
 }
 
-export type MessageChange = { starred: boolean } | { pinned: boolean } | { deleteFor: 'me' | 'everyone' };
+export type MessageChange = { starred: boolean } | { pinned: boolean } | { reaction: string | null } | { deleteFor: 'me' | 'everyone' };
 
-const DELETED = { deleted: true, text: '', file: null, replyTo: null, forwarded: false, pinned: false, starred: false } as const;
+const DELETED = { deleted: true, text: '', file: null, replyTo: null, forwarded: false, pinned: false, starred: false, reactions: [] };
 
 /**
- * Star, pin or delete. The chat shows it at once; if the server cannot be reached or says no, it goes back
+ * Star, pin, react or delete. The chat shows it at once; if the server cannot be reached or says no, it goes back
  * to how it was and this throws. Not kept for later like messages are: it must be clear whether it is deleted.
  */
 export async function editMessage(circleId: string, chatWith: string, messageId: string, change: MessageChange) {
   const key = chatKeys.messages(circleId, chatWith);
+  const me = useSessionStore.getState().user;
   await cache.cancelQueries({ queryKey: key });
   const before = cache.getQueryData<InfiniteData<MessagePage>>(key);
   const edit = (m: ChatMessage): ChatMessage[] => {
     if (m.id !== messageId) return [m];
+    if ('reaction' in change) {
+      const others = (m.reactions ?? []).filter((r) => r.id !== me?.id);
+      return [{ ...m, reactions: change.reaction && me ? [...others, { emoji: change.reaction, id: me.id, name: me.name }] : others }];
+    }
     if (!('deleteFor' in change)) return [{ ...m, ...change }];
     return change.deleteFor === 'me' ? [] : [{ ...m, ...DELETED }];
   };

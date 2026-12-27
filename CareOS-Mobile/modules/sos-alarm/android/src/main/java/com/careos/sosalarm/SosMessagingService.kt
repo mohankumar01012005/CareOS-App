@@ -8,7 +8,8 @@ import org.json.JSONObject
 
 /**
  * Turns an SOS push into an alarm; every other push goes on to expo-notifications as before.
- * The push of a chat message is also confirmed to the server (ChatReceived).
+ * The push of a chat message is also confirmed to the server (ChatReceived), and while the app is not on the screen it
+ * becomes a notification that can be answered (ChatNotification).
  *
  * `handleIntent` and not `onMessageReceived`: while the app is closed or in the background, Firebase shows a push with
  * a title by itself and never calls `onMessageReceived`. This way the server can keep sending the same push to
@@ -17,14 +18,15 @@ import org.json.JSONObject
 class SosMessagingService : ExpoFirebaseMessagingService() {
   override fun handleIntent(intent: Intent) {
     val data = dataOf(intent)
-    if (data != null) ChatReceived.confirm(applicationContext, data)
     val done = try {
-      data != null && handleSos(intent, data)
+      data != null && (handleSos(intent, data) || ChatNotification.show(applicationContext, intent.extras, data))
     } catch (error: Throwable) {
-      Log.e(TAG, "SOS alarm failed, showing the notification instead", error)
+      Log.e(TAG, "Own notification failed, showing the normal one instead", error)
       false
     }
     if (!done) super.handleIntent(intent)
+    // After the notification is there: the text of the message is then put into it.
+    if (data != null) ChatReceived.confirm(applicationContext, data)
   }
 
   /** Expo puts the `data` of a push into "body", as JSON. Null when this is not a push. */

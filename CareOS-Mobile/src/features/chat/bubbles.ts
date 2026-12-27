@@ -1,4 +1,4 @@
-import type { ChatFile, ChatMessage, ChatQuote } from '@/api/chat.api';
+import type { ChatFile, ChatMessage, ChatQuote, Reaction } from '@/api/chat.api';
 import type { OutboxEntry } from '@/features/outbox/store';
 import { localDateString } from '@/utils/time';
 
@@ -12,6 +12,7 @@ export type Bubble = {
   sender: ChatMessage['sender'];
   replyTo?: ChatQuote | null;
   forwarded?: boolean;
+  reactions?: Reaction[];
   pinned?: boolean;
   starred?: boolean;
   deleted?: boolean;
@@ -26,6 +27,13 @@ export type Bubble = {
   /** Mine and on the server: one tick, two ticks, two coloured ticks. */
   status?: ChatMessage['status'];
 };
+
+/** Each emoji once, the most used first. */
+export function countReactions(reactions: Reaction[]) {
+  const counts = new Map<string, number>();
+  for (const { emoji } of reactions) counts.set(emoji, (counts.get(emoji) ?? 0) + 1);
+  return [...counts].map(([emoji, n]) => ({ emoji, n })).sort((a, b) => b.n - a.n);
+}
 
 /** This message as an answer shows it. */
 export const toQuote = ({ id, text, file, sender, at, deleted }: Bubble): ChatQuote => ({
