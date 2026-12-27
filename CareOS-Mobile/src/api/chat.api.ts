@@ -70,6 +70,11 @@ export function listMessages(circleId: string, chatWith: string, before?: string
   return apiRequest<MessagePage>(`${base(circleId)}/${chatWith}/messages`, { query: { before } });
 }
 
+/** The photos, videos and documents of a chat, newest first, 30 at a time. */
+export function listChatFiles(circleId: string, chatWith: string, before?: string) {
+  return apiRequest<MessagePage>(`${base(circleId)}/${chatWith}/messages`, { query: { files: 1, before } });
+}
+
 /** POST .../chat/:with/messages: sending the same id again never saves it twice. */
 export function sendMessage(circleId: string, chatWith: string, body: { id: string; replyTo?: string } & ({ text: string } | { file: true } | { forward: ForwardFrom })) {
   return apiRequest<{ message: ChatMessage }>(`${base(circleId)}/${chatWith}/messages`, { method: 'POST', body });

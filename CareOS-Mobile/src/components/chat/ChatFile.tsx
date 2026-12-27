@@ -26,6 +26,8 @@ type Props = {
   chatWith: string;
   id: string;
   file: FileInfo & { localName?: string; previewName?: string };
+  /** A square in a grid of three. */
+  small?: boolean;
   /** Holding the file is holding the message. */
   onLongPress?: () => void;
 };
@@ -71,7 +73,7 @@ function Photo(props: Props) {
         }}
         accessibilityRole="imagebutton"
         accessibilityLabel={unavailable ? t('notes.files.tapToRetry') : t('chat.files.openPhoto')}
-        style={styles.photo}>
+        style={[styles.photo, props.small && styles.small]}>
         {unavailable ? (
           <View style={styles.center}>
             <Icon name="refresh" color="textSecondary" />
@@ -107,6 +109,7 @@ function Voice(props: Props) {
 
 /** Shows a picture from the video; a tap plays it on the whole screen. */
 function Video(props: Props) {
+  const styles = useStyles();
   const { file, id } = props;
   const [watching, setWatching] = useState(false);
   const { uri, failed, refetch } = useLink(props, watching);
@@ -117,6 +120,8 @@ function Video(props: Props) {
         picture={picture ? { uri: picture, cacheKey: `${id}-preview` } : null}
         size={file.size}
         durationSeconds={file.durationSeconds}
+        small={props.small}
+        style={props.small && styles.small}
         onPress={() => setWatching(true)}
         onLongPress={props.onLongPress}
       />
@@ -172,6 +177,7 @@ function Document(props: Props) {
 const useStyles = makeStyles((colors) => ({
   flex: { flex: 1 },
   photo: { width: 220, height: 220, borderRadius: Radius.md, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
+  small: { width: '31%', height: undefined, aspectRatio: 1 },
   fill: { flex: 1, width: '100%' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.sm },
   row: { width: 250, maxWidth: '100%' },

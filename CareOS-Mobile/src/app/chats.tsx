@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { ChatSummary } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { ChatPicture } from '@/components/chat/ChatPicture';
+import { ContactPopup } from '@/components/chat/ContactPopup';
 import { UnreadBadge } from '@/components/chat/UnreadBadge';
 import { AppText, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, TopBar } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
@@ -28,6 +30,7 @@ export default function ChatsScreen() {
   const { circle, can } = useActiveCircle();
   const chats = useChats(circle?.id ?? '');
   const patient = circle?.careRecipient?.fullName ?? '';
+  const [looking, setLooking] = useState<ChatSummary | null>(null);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   let body;
@@ -44,7 +47,7 @@ export default function ChatsScreen() {
         <Notice tone="info" message={t('chat.emergency')} />
         <Appear style={styles.card}>
           {list.map((c, i) => (
-            <ChatRow key={c.with} chat={c} patient={patient} divider={i > 0} />
+            <ChatRow key={c.with} chat={c} patient={patient} divider={i > 0} onPicture={() => setLooking(c)} />
           ))}
         </Appear>
       </>
@@ -60,25 +63,28 @@ export default function ChatsScreen() {
   }
 
   return (
-    <Screen
-      header={
-        <TopBar
-          title={t('chat.title')}
-          onBack={goBack}
-          right={
-            <Pressable onPress={() => router.push('/starred')} accessibilityRole="button" accessibilityLabel={t('chat.stars.title')} style={styles.star}>
-              <Icon name="star" size={26} color="warning" />
-            </Pressable>
-          }
-        />
-      }
-      refreshControl={<PullRefresh refreshing={chats.isRefetching} onRefresh={() => void chats.refetch()} colors={[colors.primary]} />}>
-      {body}
-    </Screen>
+    <>
+      <Screen
+        header={
+          <TopBar
+            title={t('chat.title')}
+            onBack={goBack}
+            right={
+              <Pressable onPress={() => router.push('/starred')} accessibilityRole="button" accessibilityLabel={t('chat.stars.title')} style={styles.star}>
+                <Icon name="star" size={26} color="warning" />
+              </Pressable>
+            }
+          />
+        }
+        refreshControl={<PullRefresh refreshing={chats.isRefetching} onRefresh={() => void chats.refetch()} colors={[colors.primary]} />}>
+        {body}
+      </Screen>
+      <ContactPopup chat={looking} onClose={() => setLooking(null)} />
+    </>
   );
 }
 
-function ChatRow({ chat, patient, divider }: { chat: ChatSummary; patient: string; divider: boolean }) {
+function ChatRow({ chat, patient, divider, onPicture }: { chat: ChatSummary; patient: string; divider: boolean; onPicture: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const myId = useSessionStore((s) => s.user?.id);
@@ -90,31 +96,35 @@ function ChatRow({ chat, patient, divider }: { chat: ChatSummary; patient: strin
   const preview = last ? [from, messageLabel(t, last)].filter(Boolean).join(': ') : t('chat.start');
 
   return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/chat/[id]', params: { id: chat.with } })}
-      accessibilityRole="button"
-      accessibilityLabel={[name, about, chat.unread ? t('chat.unread', { n: chat.unread }) : null, preview].filter(Boolean).join(', ')}
-      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}>
-      <ChatPicture name={name} photo={chat.profilePhoto} everyone={everyone} size={AVATAR} />
-      <View style={styles.flex}>
-        <AppText variant="label" numberOfLines={1}>
-          {name}
-        </AppText>
-        <AppText variant="small" color="textSecondary" numberOfLines={1}>
-          {about}
-        </AppText>
-        <AppText variant={chat.unread ? 'labelMd' : 'small'} color={chat.unread ? 'text' : 'textSecondary'} numberOfLines={1}>
-          {preview}
-        </AppText>
-        {last ? (
-          <AppText variant="small" color="textSecondary">
-            {dayTime(t, last.createdAt)}
+    <View style={[styles.line, divider && styles.divider]}>
+      <Pressable onPress={onPicture} accessibilityRole="button" accessibilityLabel={t('chat.contact.photoOf', { name })} style={styles.picture}>
+        <ChatPicture name={name} photo={chat.profilePhoto} everyone={everyone} size={AVATAR} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push({ pathname: '/chat/[id]', params: { id: chat.with } })}
+        accessibilityRole="button"
+        accessibilityLabel={[name, about, chat.unread ? t('chat.unread', { n: chat.unread }) : null, preview].filter(Boolean).join(', ')}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+        <View style={styles.flex}>
+          <AppText variant="label" numberOfLines={1}>
+            {name}
           </AppText>
-        ) : null}
-      </View>
-      <UnreadBadge count={chat.unread} max={99} />
-      <Icon name="chevronRight" size={22} color="textSecondary" />
-    </Pressable>
+          <AppText variant="small" color="textSecondary" numberOfLines={1}>
+            {about}
+          </AppText>
+          <AppText variant={chat.unread ? 'labelMd' : 'small'} color={chat.unread ? 'text' : 'textSecondary'} numberOfLines={1}>
+            {preview}
+          </AppText>
+          {last ? (
+            <AppText variant="small" color="textSecondary">
+              {dayTime(t, last.createdAt)}
+            </AppText>
+          ) : null}
+        </View>
+        <UnreadBadge count={chat.unread} max={99} />
+        <Icon name="chevronRight" size={22} color="textSecondary" />
+      </Pressable>
+    </View>
   );
 }
 
@@ -126,7 +136,15 @@ const useStyles = makeStyles((colors) => ({
     ...cardSurface(colors),
     overflow: 'hidden',
   },
+  line: {
+    flexDirection: 'row',
+  },
+  picture: {
+    justifyContent: 'center',
+    paddingLeft: Spacing.md,
+  },
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,

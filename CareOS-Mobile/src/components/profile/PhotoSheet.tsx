@@ -6,8 +6,8 @@ import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { circleKeys } from '@/features/circles/use-circles';
 import { useSessionStore } from '@/store/session-store';
 
-/** Shown at most 112 dp wide; 320 px is sharp there and only about 20 KB. */
-const PHOTO_PX = 320;
+/** People open it on the whole screen: still sharp there, and well under the 300 KB the server takes. */
+const PHOTO_PX = 640;
 
 /** Take, choose or remove my profile photo. */
 export function PhotoSheet({ visible, onClose, onSaved }: { visible: boolean; onClose: () => void; onSaved: (message: string) => void }) {

@@ -154,7 +154,16 @@ function Chat({ id, message }: { id: string; message?: string }) {
   return (
     <View ref={root} style={styles.flex} onLayout={() => root.current?.measureInWindow((_x, y) => setTop(y))}>
       <SafeArea style={styles.page}>
-        <TopBar title={name} onBack={goBack} left={name ? <ChatPicture name={name} photo={chat?.profilePhoto} everyone={everyone} size={44} /> : null} />
+        <TopBar
+          title={name}
+          onBack={goBack}
+          onTitlePress={() => {
+            Keyboard.dismiss();
+            router.push({ pathname: '/contact/[id]', params: { id } });
+          }}
+          titleLabel={t('chat.contact.open', { name })}
+          left={name ? <ChatPicture name={name} photo={chat?.profilePhoto} everyone={everyone} size={44} /> : null}
+        />
         {typing ? null : <PinnedBar messages={pinned} onOpen={setTarget} />}
         <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={top} style={styles.flex}>
           {everyone && !typing ? (

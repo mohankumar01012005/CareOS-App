@@ -17,15 +17,29 @@ type ScreenHeaderProps = {
   showBack?: boolean;
   /** Between the back button and the title, e.g. the photo of a person. */
   left?: ReactNode;
+  /** Makes the picture and the title one button, e.g. to see who this is. */
+  onTitlePress?: () => void;
+  titleLabel?: string;
   /** Extra controls on the right. */
   right?: ReactNode;
 };
 
 /** Round back button + title. Used inside a page, or as the fixed top bar via `TopBar`. */
-export function ScreenHeader({ title, onBack, showBack = true, left, right }: ScreenHeaderProps) {
+export function ScreenHeader({ title, onBack, showBack = true, left, onTitlePress, titleLabel, right }: ScreenHeaderProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
+
+  const heading = (
+    <>
+      {left}
+      {title ? (
+        <AppText variant="heading" style={styles.title} accessibilityRole="header">
+          {title}
+        </AppText>
+      ) : null}
+    </>
+  );
 
   return (
     <View style={styles.row}>
@@ -39,12 +53,13 @@ export function ScreenHeader({ title, onBack, showBack = true, left, right }: Sc
           <Icon name="back" size={24} />
         </Pressable>
       ) : null}
-      {left}
-      {title ? (
-        <AppText variant="heading" style={styles.title} accessibilityRole="header">
-          {title}
-        </AppText>
-      ) : null}
+      {onTitlePress ? (
+        <Pressable onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={titleLabel ?? title} style={[styles.row, styles.title]}>
+          {heading}
+        </Pressable>
+      ) : (
+        heading
+      )}
       {right}
     </View>
   );

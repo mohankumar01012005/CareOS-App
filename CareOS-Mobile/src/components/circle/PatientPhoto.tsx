@@ -11,8 +11,8 @@ import { Spacing } from '@/constants/theme';
 import { circleKeys } from '@/features/circles/use-circles';
 import { makeStyles } from '@/hooks/use-theme';
 
-/** Shown at most 112 dp wide; 320 px is sharp there and only about 20 KB. */
-const PHOTO_PX = 320;
+/** People open it on the whole screen: still sharp there, and well under the 300 KB the server takes. */
+const PHOTO_PX = 640;
 
 /**
  * Take, choose or remove the patient's photo (main caretaker, or the patient on their own phone).

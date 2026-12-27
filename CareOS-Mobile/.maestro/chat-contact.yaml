@@ -1,0 +1,69 @@
+appId: host.exp.exponent
+name: Chat - a tap on a picture, and the details of a person and of the group
+tags: [chat]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- runFlow: subflows/dismiss-popups.yaml
+- extendedWaitUntil:
+    visible: "Messages"
+    timeout: 60000
+- tapOn: "Messages"
+
+# The picture in the list
+- tapOn: "Photo of Meena Kumari"
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: contact-popup
+- tapOn: "Message"
+- assertVisible: "Write a message"
+
+# The name in the chat
+- tapOn: "Meena Kumari, see details"
+- extendedWaitUntil:
+    visible: "Phone number: Not added"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Give lunch"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: contact-person
+- scrollUntilVisible:
+    element: "Change role or remove"
+- assertVisible: "Nothing shared in this chat yet."
+- tapOn: "Change role or remove"
+- extendedWaitUntil:
+    visible: "Save role"
+    timeout: 20000
+- tapOn:
+    text: "Close"
+    index: 1
+- assertNotVisible: "Save role"
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: "Message"
+    direction: UP
+- tapOn: "Message"
+# Back in the same chat, not in a second one on top of it.
+- assertVisible: "Write a message"
+- tapOn: "Back"
+- assertVisible: "Photo of Meena Kumari"
+
+# The group
+- tapOn: "Everyone.*"
+- tapOn: "Everyone, see details"
+- extendedWaitUntil:
+    visible: "People in the group \\(5\\)"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: contact-group
+- scrollUntilVisible:
+    element: "Priya Sharma, Doctor"
+- tapOn: "Priya Sharma, Doctor"
+- scrollUntilVisible:
+    element: "Doctor visits"

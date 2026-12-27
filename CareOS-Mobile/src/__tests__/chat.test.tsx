@@ -9,6 +9,7 @@ import {
   getChatFileLink,
   getMessageInfo,
   listChats,
+  listChatFiles,
   listMessages,
   listStarred,
   markChatRead,
@@ -16,12 +17,16 @@ import {
   startUpload,
   type ChatMessage,
 } from '@/api/chat.api';
+import { getCircle } from '@/api/circles.api';
 import { ApiError } from '@/api/errors';
+import { listTasks } from '@/api/tasks.api';
 import ChatScreen from '@/app/chat/[id]';
 import ChatsScreen from '@/app/chats';
+import ContactScreen from '@/app/contact/[id]';
 import StarredScreen from '@/app/starred';
 import { LightColors } from '@/constants/theme';
 import { toBubbles } from '@/features/chat/bubbles';
+import { router } from 'expo-router';
 import { closeChat, isOpenChat, openChat, useOpenChat } from '@/features/chat/open-chat';
 import { fileSize, fileType, type LocalChatFile } from '@/features/chat/files';
 import { saveEntry, sendWaiting } from '@/features/outbox/outbox';
@@ -35,7 +40,7 @@ let mockFocused = true;
 let mockChatWith = 'all';
 let mockMessage: string | undefined;
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn(), dismissTo: jest.fn() },
   useLocalSearchParams: () => ({ id: mockChatWith, message: mockMessage }),
   useIsFocused: () => mockFocused,
 }));
@@ -51,7 +56,10 @@ jest.mock('@/api/chat.api', () => ({
   deleteMessage: jest.fn(),
   getMessageInfo: jest.fn(),
   listStarred: jest.fn(),
+  listChatFiles: jest.fn(),
 }));
+jest.mock('@/api/circles.api', () => ({ ...jest.requireActual('@/api/circles.api'), getCircle: jest.fn() }));
+jest.mock('@/api/tasks.api', () => ({ ...jest.requireActual('@/api/tasks.api'), listTasks: jest.fn() }));
 const mockUpload = jest.fn();
 const mockPicture = jest.fn(async () => 'PICTURE');
 jest.mock('expo-file-system', () => ({
@@ -66,6 +74,7 @@ jest.mock('expo-file-system', () => ({
 const mockOpen = jest.fn(async (_url: string) => ({}));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: (url: string) => mockOpen(url) }));
 jest.mock('@/features/circles/use-circles', () => ({
+  circleKeys: { detail: (id: string) => ['circles', id] },
   useActiveCircle: () => ({ circle: { id: 'c1', careRecipient: { fullName: 'Ramesh' } }, can: { manageMembers: true } }),
 }));
 
@@ -91,6 +100,15 @@ beforeEach(() => {
   useSessionStore.setState({ status: 'signedIn', user: { id: 'asha', name: 'Asha' } as never });
   onlineManager.setOnline(true);
   read.mockResolvedValue({ read: true });
+  jest.mocked(listTasks).mockResolvedValue([]);
+  jest.mocked(listChatFiles).mockResolvedValue({ hasMore: false, messages: [] });
+  jest.mocked(getCircle).mockResolvedValue({
+    members: [
+      { id: '1', role: 'MAIN_CARETAKER', user: { id: 'asha', name: 'Asha' } },
+      { id: '2', role: 'PAID_DOCTOR', joinedAt: '2026-12-01T10:00:00', user: { id: 'rao', name: 'Dr Rao', phone: '9876543210', profilePhoto: 'https://photos/rao.jpg' } },
+      { id: '3', role: 'PAID_CARETAKER', user: { id: 'meena', name: 'Meena' } },
+    ],
+  } as never);
   jest.mocked(listChats).mockResolvedValue({
     unreadCount: 2,
     chats: [
@@ -452,6 +470,87 @@ it('the list has everyone and each person, with what is new', async () => {
   await findByLabelText("Everyone, Ramesh's family, helpers and doctors, New messages: 2, ravi: Papa ate well");
   await findByLabelText('Dr Rao, Doctor, Tap to write the first message');
   getByText(/Use SOS or call 112/);
+});
+
+describe('who is this', () => {
+  it('a tap on the name in a chat opens the details', async () => {
+    mockChatWith = 'rao';
+    const view = await render(screen(<ChatScreen />));
+    await fireEvent.press(await view.findByLabelText('Dr Rao, see details'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/contact/[id]', params: { id: 'rao' } });
+  });
+
+  it('a tap on a picture in the list shows it bigger, the next tap on the whole screen', async () => {
+    jest.mocked(listChats).mockResolvedValue({
+      unreadCount: 0,
+      chats: [{ ...summary, with: 'all' }, { ...summary, with: 'rao', name: 'Dr Rao', role: 'PAID_DOCTOR', profilePhoto: 'https://photos/rao.jpg' }],
+    });
+    const view = await render(screen(<ChatsScreen />));
+    await fireEvent.press(await view.findByLabelText('Photo of Dr Rao'));
+    expect(router.push).not.toHaveBeenCalled();
+    await view.findByLabelText('Call');
+    await fireEvent.press(view.getByLabelText('Photo of Dr Rao, Open photo'));
+    await fireEvent.press(await view.findByLabelText('Close photo'));
+    await fireEvent.press(view.getByLabelText('Details'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/contact/[id]', params: { id: 'rao' } });
+  });
+
+  it('without a photo there is nothing to open, and nobody can call without a number', async () => {
+    const view = await render(screen(<ChatsScreen />));
+    await fireEvent.press(await view.findByLabelText('Photo of Everyone'));
+    await view.findByLabelText('Details');
+    expect(view.queryByLabelText(/Open photo/)).toBeNull();
+    expect(view.queryByLabelText('Call')).toBeNull();
+  });
+
+  it('the page of a doctor: role, number, shared files, visits, and changing the role for the main caretaker', async () => {
+    mockChatWith = 'rao';
+    jest.mocked(listChatFiles).mockResolvedValue({
+      hasMore: false,
+      messages: [{ ...message('d', 'rao', today('10:00'), ''), file: { kind: 'DOCUMENT', name: 'Blood report.pdf', size: 1_258_291 } }],
+    });
+    const view = await render(screen(<ContactScreen />));
+    await view.findByLabelText('Phone number: 9876543210');
+    view.getByText('Doctor');
+    view.getByLabelText('In the group since: 1 Dec 2026');
+    await view.findByLabelText('Blood report.pdf, 1.2 MB, Open');
+    view.getByLabelText('Doctor visits');
+    await fireEvent.press(view.getByLabelText('Change role or remove'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/circle/members', params: { manage: 'rao' } });
+    await fireEvent.press(view.getByLabelText('Message'));
+    expect(router.dismissTo).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'rao' } });
+  });
+
+  it('a helper: their work today', async () => {
+    mockChatWith = 'meena';
+    jest.mocked(listTasks).mockResolvedValue([{ id: 't', title: 'Give lunch', status: 'COMPLETED' }] as never);
+    const view = await render(screen(<ContactScreen />));
+    await view.findByLabelText('Give lunch, Done');
+    expect(listTasks).toHaveBeenCalledWith('c1', expect.objectContaining({ assignedTo: 'meena', tab: 'today' }));
+    view.getByLabelText('Phone number: Not added');
+    expect(view.queryByLabelText('Call')).toBeNull();
+    expect(view.queryByLabelText('Doctor visits')).toBeNull();
+  });
+
+  it('the group: everybody in it; a tap opens that person', async () => {
+    const view = await render(screen(<ContactScreen />));
+    await view.findByText('People in the group (3)');
+    await view.findByText('Nothing shared in this chat yet.');
+    await fireEvent.press(view.getByLabelText('Dr Rao, Doctor'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/contact/[id]', params: { id: 'rao' } });
+    await fireEvent.press(view.getByLabelText('Asha (You), Main caretaker'));
+    expect(router.push).toHaveBeenCalledTimes(1);
+  });
+
+  it('somebody who left: only what is still known', async () => {
+    mockChatWith = 'old';
+    jest.mocked(listChats).mockResolvedValue({ unreadCount: 0, chats: [{ ...summary, with: 'old', name: 'Old helper', active: false }] });
+    const view = await render(screen(<ContactScreen />));
+    await view.findByText('Old helper');
+    await view.findByText('This person is no longer in the group.');
+    expect(view.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(view.queryByLabelText('Change role or remove')).toBeNull();
+  });
 });
 
 it('the phone is quiet only for the chat on the screen', () => {

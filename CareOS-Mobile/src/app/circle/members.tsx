@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Share, View } from 'react-native';
@@ -46,10 +46,14 @@ export default function MembersScreen() {
   const invites = useInvitations(circleId, can.manageMembers);
   const revoke = useRevokeInvitation(circleId);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [managing, setManaging] = useState<CircleMember | null>(null);
+  /** Opened from a person's details: `manage` is their user id, until something else is chosen here. */
+  const { manage } = useLocalSearchParams<{ manage?: string }>();
+  const [chosen, setManaging] = useState<CircleMember | null>();
   const [toast, setToast] = useState<string | null>(null);
   /** Main caretaker can change anyone except themselves and the main caretaker. */
   const canManage = (m: CircleMember) => can.manageMembers && m.user?.id !== me?.id && m.role !== 'MAIN_CARETAKER';
+  const asked = manage ? members.data?.members.find((m) => m.user?.id === manage && canManage(m)) : null;
+  const managing = chosen === undefined ? (asked ?? null) : chosen;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
 
   const { ask, confirmDialog } = useConfirm();

@@ -1972,6 +1972,23 @@
       "gone": "This file is not on the phone any more. Delete it here and send it again.",
       "failed": "This file could not be opened. Please try another one.",
       "closeVideo": "Close video"
+    },
+    "contact": {
+      "title": "Details",
+      "group": "Group details",
+      "open": "{{name}}, see details",
+      "photoOf": "Photo of {{name}}",
+      "message": "Message",
+      "call": "Call",
+      "details": "Details",
+      "phone": "Phone number",
+      "since": "In the group since",
+      "files": "Photos, videos and documents",
+      "noFiles": "Nothing shared in this chat yet.",
+      "more": "Show more",
+      "work": "Work today",
+      "people": "People in the group ({{n}})",
+      "manage": "Change role or remove"
     }
   }
 }

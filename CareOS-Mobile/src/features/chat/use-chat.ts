@@ -8,6 +8,7 @@ import {
   deleteMessage,
   EVERYONE,
   getMessageInfo,
+  listChatFiles,
   listChats,
   listMessages,
   listStarred,
@@ -30,6 +31,7 @@ export const chatKeys = {
   list: (circleId: string) => ['chat', circleId, 'list'] as const,
   messages: (circleId: string, chatWith: string) => ['chat', circleId, 'with', chatWith] as const,
   info: (circleId: string, messageId: string) => ['chat', circleId, 'info', messageId] as const,
+  files: (circleId: string, chatWith: string) => ['chat', circleId, 'files', chatWith] as const,
   starred: (circleId: string) => ['chat', circleId, 'starred'] as const,
 };
 
@@ -66,6 +68,18 @@ export function sendChat(circleId: string, message: Jobs['chat']) {
 /** When a message reached and was seen by whom. */
 export function useMessageInfo(circleId: string, chatWith: string, messageId: string) {
   return useQuery({ queryKey: chatKeys.info(circleId, messageId), queryFn: () => getMessageInfo(circleId, chatWith, messageId), staleTime: 0 });
+}
+
+/** Photos, videos and documents of one chat. */
+export function useChatFiles(circleId: string, chatWith: string) {
+  return useInfiniteQuery({
+    queryKey: chatKeys.files(circleId, chatWith),
+    queryFn: ({ pageParam }) => listChatFiles(circleId, chatWith, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => (page.hasMore ? page.messages.at(-1)?.id : undefined),
+    enabled: !!circleId && !!chatWith,
+    staleTime: 0,
+  });
 }
 
 export function useStarred(circleId: string) {

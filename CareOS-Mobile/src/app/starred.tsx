@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -16,7 +16,7 @@ import { makeStyles } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
 import { dayTime } from '@/utils/date-labels';
 
-/** My starred messages of all chats. A tap opens the chat at that message; the star takes it off this page. */
+/** My starred messages of all chats, or only of the chat `only`. A tap opens the chat at that message; the star takes it off this page. */
 export default function StarredScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -25,6 +25,8 @@ export default function StarredScreen() {
   const myId = useSessionStore((s) => s.user?.id);
   const chats = useChats(circleId).data?.chats;
   const starred = useStarred(circleId);
+  const { only } = useLocalSearchParams<{ only?: string }>();
+  const messages = starred.data?.messages.filter((m) => !only || m.with === only);
   const [problem, setProblem] = useState<string | null>(null);
 
   const unstar = async (chatWith: string, id: string) => {
@@ -37,16 +39,16 @@ export default function StarredScreen() {
   };
 
   let body;
-  if (!starred.data) {
+  if (!messages) {
     body = starred.isError ? (
       <ErrorState message={t(getErrorMessageKey(starred.error))} onRetry={() => starred.refetch()} retrying={starred.isFetching} />
     ) : (
       <LoadingState />
     );
-  } else if (!starred.data.messages.length) {
+  } else if (!messages.length) {
     body = <EmptyState icon="star" title={t('chat.stars.empty')} message={t('chat.stars.hint')} />;
   } else {
-    body = starred.data.messages.map((m) => {
+    body = messages.map((m) => {
       const from = m.sender.id === myId ? t('chat.me') : m.sender.name;
       const chat = m.with === 'all' ? t('chat.everyone') : chats?.find((c) => c.with === m.with)?.name;
       const where = chat && chat !== from ? `${from} › ${chat}` : from;
