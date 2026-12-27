@@ -8,6 +8,7 @@ import { create } from 'zustand';
 
 import { ApiError } from '@/api/errors';
 import { registerDevice, removeDevice } from '@/api/notifications.api';
+import { Env } from '@/config/env';
 import { isOpenChat } from '@/features/chat/open-chat';
 import { sosAlarm, sosAlarmNeeds, type SosAlarmNeeds } from '@/features/sos/alarm';
 import type { LanguageCode } from '@/i18n';
@@ -110,7 +111,7 @@ export async function setupChannels(t: TFunction) {
     vibrationPattern: [0, 1000, 400, 1000, 400, 1000],
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
-  sosAlarm?.setTexts({ open: t('sos.alarm.open'), stop: t('sos.alarm.stop'), channel: t('notif.channelSos') });
+  sosAlarm?.setTexts({ open: t('sos.alarm.open'), stop: t('sos.alarm.stop'), channel: t('notif.channelSos'), server: Env.apiUrl });
   // A medicine nobody marked: five long vibrations and a long sound, but only a notification.
   await Notifications.setNotificationChannelAsync(CHANNELS.missed, {
     name: t('notif.channelMissed'),

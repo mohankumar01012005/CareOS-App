@@ -12,6 +12,10 @@ object SosTexts {
     edit.apply()
   }
 
+  /** Address of the CareOS server, saved with the words. Null until an app version that saves it was opened once. */
+  fun server(context: Context): String? =
+    context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("server", null)
+
   private fun get(context: Context, key: String, english: String): String =
     context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(key, null) ?: english
 

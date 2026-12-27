@@ -8,6 +8,7 @@ import org.json.JSONObject
 
 /**
  * Turns an SOS push into an alarm; every other push goes on to expo-notifications as before.
+ * The push of a chat message is also confirmed to the server (ChatReceived).
  *
  * `handleIntent` and not `onMessageReceived`: while the app is closed or in the background, Firebase shows a push with
  * a title by itself and never calls `onMessageReceived`. This way the server can keep sending the same push to
@@ -15,8 +16,10 @@ import org.json.JSONObject
  */
 class SosMessagingService : ExpoFirebaseMessagingService() {
   override fun handleIntent(intent: Intent) {
+    val data = dataOf(intent)
+    if (data != null) ChatReceived.confirm(applicationContext, data)
     val done = try {
-      handleSos(intent)
+      data != null && handleSos(intent, data)
     } catch (error: Throwable) {
       Log.e(TAG, "SOS alarm failed, showing the notification instead", error)
       false
@@ -24,12 +27,15 @@ class SosMessagingService : ExpoFirebaseMessagingService() {
     if (!done) super.handleIntent(intent)
   }
 
+  /** Expo puts the `data` of a push into "body", as JSON. Null when this is not a push. */
+  private fun dataOf(intent: Intent): JSONObject? {
+    if (intent.action != "com.google.android.c2dm.intent.RECEIVE") return null
+    return runCatching { intent.extras?.getString("body")?.let { JSONObject(it) } }.getOrNull()
+  }
+
   /** True when the alarm is ringing, so no second notification is needed. */
-  private fun handleSos(intent: Intent): Boolean {
+  private fun handleSos(intent: Intent, data: JSONObject): Boolean {
     val extras = intent.extras ?: return false
-    if (intent.action != "com.google.android.c2dm.intent.RECEIVE") return false
-    // Expo puts the `data` of a push into "body", as JSON.
-    val data = extras.getString("body")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return false
     val sosId = data.optString("sosId")
     if (sosId.isEmpty()) return false
 

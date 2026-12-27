@@ -7,7 +7,8 @@ import { Platform } from 'react-native';
  * JavaScript. Null in Expo Go, on iPhones and in older APKs: there an SOS is a normal, loud notification.
  */
 type SosAlarmModule = {
-  setTexts(texts: Record<'open' | 'stop' | 'channel', string>): void;
+  /** `server`: where the phone confirms a chat message that arrived while CareOS is closed (two ticks for the writer). */
+  setTexts(texts: Record<'open' | 'stop' | 'channel' | 'server', string>): void;
   canShowOnLockScreen(): boolean;
   canShowOverApps(): boolean;
   openLockScreenSettings(): void;
