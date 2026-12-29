@@ -42,6 +42,8 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
   VISIT_REQUEST: { icon: 'appointment', fg: 'onWarningSoft', bg: 'warningSoft' },
   VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
+  WITH_PATIENT_ASK: { icon: 'groupAdd', fg: 'onWarningSoft', bg: 'warningSoft' },
+  WITH_PATIENT_ANSWER: { icon: 'heart', fg: 'onPrimarySoft', bg: 'primarySoft' },
   EXPENSE_ADDED: { icon: 'rupee', fg: 'onPrimarySoft', bg: 'primarySoft' },
   MEDICINE_CHANGED: { icon: 'medicine', fg: 'onWarningSoft', bg: 'warningSoft' },
 };
@@ -210,6 +212,10 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
     case 'MEDICINE_CHANGED':
       return { title: t(`notif.medicineChange.${data.change ?? 'CHANGED'}`, names), detail: data.medicines };
+    case 'WITH_PATIENT_ASK':
+      return { title: t('with.notifAsk', { name: names.actor, patient: names.patient }), detail: t('with.notifTap') };
+    case 'WITH_PATIENT_ANSWER':
+      return { title: t(`with.notifAnswer.${data.mode ?? 'OFF'}`), detail: data.patientName };
     case 'EXPENSE_ADDED': {
       const money = { ...names, amount: rupees(data.amount ?? 0) };
       if (data.receiverName) return { title: t('notif.payment', money), detail: `${data.payerName ?? ''} → ${data.receiverName}` };

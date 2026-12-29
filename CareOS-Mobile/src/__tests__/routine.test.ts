@@ -60,6 +60,11 @@ describe('gentle reminders', () => {
     expect(plan(d, at(12, 50)).some((r) => r.at.getDate() === 30 && r.marks[0].what === 'LUNCH')).toBe(true);
   });
 
+  it('stop when "today only" is over', () => {
+    const source = { circleId: 'c', patientName: 'Papa', day: day([], { plan: usual }), until: at(4, 0, 30).toISOString() };
+    expect(planRoutine([source], at(19)).map((r) => r.at.getDate())).toEqual([29, 29]);
+  });
+
   it('stop when the glasses of the day are full', () => {
     const d = day([entry('WATER', at(8)), entry('WATER', at(9))], { plan: { ...NO_PLAN, waterEvery: 4, waterGoal: 2 } });
     expect(today(d, at(10))).toEqual([]);

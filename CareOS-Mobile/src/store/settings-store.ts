@@ -37,7 +37,7 @@ type SettingsState = {
   /** Medicine reminders on this phone. null = not chosen, so it depends on the person's role. */
   medicineReminders: boolean | null;
   setMedicineReminders: (on: boolean) => void;
-  /** Gentle reminders for meals, water… on this phone. null = depends on the role. */
+  /** Gentle reminders for meals, water… on this phone. null = never chosen, on. */
   routineReminders: boolean | null;
   setRoutineReminders: (on: boolean) => void;
   reminderSound: ReminderSound;

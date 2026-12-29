@@ -29,6 +29,8 @@ import {
   useRemoveMember,
   useRevokeInvitation,
 } from '@/features/circles/use-members';
+import { WithChoices } from '@/components/routine/WithPatient';
+import { canBeWith, isWith, useSetWithPatient } from '@/features/routine/with-patient';
 import { useSessionStore } from '@/store/session-store';
 import { daysFromToday } from '@/utils/time';
 
@@ -52,7 +54,9 @@ export default function MembersScreen() {
   const [toast, setToast] = useState<string | null>(null);
   /** Main caretaker can change anyone except themselves and the main caretaker. */
   const canManage = (m: CircleMember) => can.manageMembers && m.user?.id !== me?.id && m.role !== 'MAIN_CARETAKER';
-  const asked = manage ? members.data?.members.find((m) => m.user?.id === manage && canManage(m)) : null;
+  /** Both caretakers say who is with the patient, for themselves too. */
+  const canOpen = (m: CircleMember) => canManage(m) || (can.allowRoutine && canBeWith(m.role));
+  const asked = manage ? members.data?.members.find((m) => m.user?.id === manage && canOpen(m)) : null;
   const managing = chosen === undefined ? (asked ?? null) : chosen;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
 
@@ -89,13 +93,13 @@ export default function MembersScreen() {
               member={m}
               isMe={m.user?.id === me?.id}
               divider={i > 0}
-              onManage={canManage(m) ? () => setManaging(m) : undefined}
+              onManage={canOpen(m) ? () => setManaging(m) : undefined}
             />
           ))}
         </Appear>
-        {list.some(canManage) ? (
+        {list.some(canOpen) ? (
           <AppText variant="small" color="textSecondary">
-            {t('members.tapToChange')}
+            {list.some(canManage) ? t('members.tapToChange') : t('with.help', { name: circle?.careRecipient?.fullName ?? '' })}
           </AppText>
         ) : null}
       </>
@@ -170,6 +174,7 @@ export default function MembersScreen() {
       />
       <ManageSheet
         member={managing}
+        canManage={!!managing && canManage(managing)}
         circleId={circleId}
         patient={circle?.careRecipient?.fullName ?? ''}
         onClose={() => setManaging(null)}
@@ -219,6 +224,8 @@ function MemberRow({
         </AppText>
         <View style={styles.roleRow}>
           <Pill tone="primary" icon={ROLE_ICONS[member.role]} label={t(`roles.${member.role}`)} />
+          {isWith(member.withPatient) ? <Pill tone="success" icon="check" label={t('with.pill')} /> : null}
+          {member.withPatient?.asked ? <Pill tone="warning" label={t('with.pillAsks')} /> : null}
         </View>
         {active ? (
           <View style={styles.activeRow}>
@@ -243,15 +250,18 @@ function MemberRow({
   );
 }
 
-/** Main caretaker: change a member's role, hand over the main caretaker role, or remove them. */
+/** Caretakers: may this person mark the daily routine. Main caretaker: change a member's role, hand over the main caretaker role, or remove them. */
 function ManageSheet({
   member,
+  canManage,
   circleId,
   patient,
   onClose,
   onDone,
 }: {
   member: CircleMember | null;
+  /** False: only "with the patient" can be chosen (second caretaker, or my own entry). */
+  canManage: boolean;
   circleId: string;
   patient: string;
   onClose: () => void;
@@ -262,6 +272,7 @@ function ManageSheet({
   const changeRole = useChangeMemberRole(circleId);
   const remove = useRemoveMember(circleId);
   const makeMain = useMakeMainCaretaker(circleId);
+  const withPatient = useSetWithPatient(circleId);
   const [picked, setPicked] = useState<Role | null>(null);
   const name = member?.user?.name ?? t('members.unknown');
   const role = picked ?? member?.role ?? 'FAMILY_MEMBER';
@@ -271,6 +282,7 @@ function ManageSheet({
     changeRole.reset();
     remove.reset();
     makeMain.reset();
+    withPatient.reset();
   };
   const close = () => {
     reset();
@@ -280,7 +292,7 @@ function ManageSheet({
     reset();
     onDone(message);
   };
-  const busy = changeRole.isPending || remove.isPending || makeMain.isPending;
+  const busy = changeRole.isPending || remove.isPending || makeMain.isPending || withPatient.isPending;
 
   const saveRole = () => {
     if (!member || role === member.role) return close();
@@ -317,38 +329,55 @@ function ManageSheet({
     ]);
   };
 
-  const error = changeRole.error ?? remove.error ?? makeMain.error;
+  const error = changeRole.error ?? remove.error ?? makeMain.error ?? withPatient.error;
 
   return (
     <BottomSheet visible={!!member} title={name} onClose={close}>
-      <AppText variant="label">{t('members.changeRole')}</AppText>
-      <View style={styles.chips}>
-        {ASSIGNABLE_ROLES.map((r) => (
-          <Chip key={r} icon={ROLE_ICONS[r]} label={t(`roles.${r}`)} selected={r === role} onPress={() => setPicked(r)} />
-        ))}
-      </View>
-      <AppText variant="small" color="textSecondary">
-        {t(`members.roleHelp.${role as Exclude<Role, 'MAIN_CARETAKER'>}`)}
-      </AppText>
-      {error ? <Notice tone="danger" message={t(getErrorMessageKey(error))} /> : null}
-      <Button
-        title={t('members.saveRole')}
-        icon="check"
-        loading={changeRole.isPending}
-        disabled={busy || role === member?.role}
-        onPress={saveRole}
-      />
-      {member && member.role !== 'CARE_RECEIVER' ? (
-        <Button
-          title={t('members.makeMain')}
-          icon="verified"
-          variant="secondary"
-          loading={makeMain.isPending}
-          disabled={busy}
-          onPress={confirmMakeMain}
-        />
+      {member && canBeWith(member.role) ? (
+        <>
+          <AppText variant="label">{t('with.section', { name, patient })}</AppText>
+          <WithChoices
+            state={member.withPatient}
+            busy={busy}
+            onPick={(mode) => withPatient.mutate({ memberId: member.id, mode }, { onSuccess: () => finish(t('visits.saved')) })}
+          />
+          <AppText variant="small" color="textSecondary">
+            {t('with.help', { name: patient })}
+          </AppText>
+        </>
       ) : null}
-      <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={busy} onPress={confirmRemove} />
+      {error ? <Notice tone="danger" message={t(getErrorMessageKey(error))} /> : null}
+      {canManage ? (
+        <>
+          <AppText variant="label">{t('members.changeRole')}</AppText>
+          <View style={styles.chips}>
+            {ASSIGNABLE_ROLES.map((r) => (
+              <Chip key={r} icon={ROLE_ICONS[r]} label={t(`roles.${r}`)} selected={r === role} onPress={() => setPicked(r)} />
+            ))}
+          </View>
+          <AppText variant="small" color="textSecondary">
+            {t(`members.roleHelp.${role as Exclude<Role, 'MAIN_CARETAKER'>}`)}
+          </AppText>
+          <Button
+            title={t('members.saveRole')}
+            icon="check"
+            loading={changeRole.isPending}
+            disabled={busy || role === member?.role}
+            onPress={saveRole}
+          />
+          {member && member.role !== 'CARE_RECEIVER' ? (
+            <Button
+              title={t('members.makeMain')}
+              icon="verified"
+              variant="secondary"
+              loading={makeMain.isPending}
+              disabled={busy}
+              onPress={confirmMakeMain}
+            />
+          ) : null}
+          <Button title={t('members.remove')} icon="remove" variant="dangerSoft" loading={remove.isPending} disabled={busy} onPress={confirmRemove} />
+        </>
+      ) : null}
       {confirmDialog}
     </BottomSheet>
   );
@@ -548,6 +577,8 @@ const useStyles = makeStyles((colors) => ({
   },
   roleRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
     marginTop: 4,
   },
   iconBtn: {

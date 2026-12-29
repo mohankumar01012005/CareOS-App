@@ -7,12 +7,14 @@ import { getErrorMessageKey } from '@/api/errors';
 import { HOW, type RoutineEntry } from '@/api/routine.api';
 import { TimeSheet } from '@/components/form/TimeSheet';
 import { RoutineCard } from '@/components/routine/RoutineButtons';
+import { WithPatientCard } from '@/components/routine/WithPatient';
 import { AppText, BottomSheet, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, Notice, Screen, TopBar, useConfirm } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { howLabel, mealsOf, planIsOff, routineIcon, routineLabel, sleepOf } from '@/features/routine/routine';
+import { canMark } from '@/features/routine/with-patient';
 import { useChangeRoutine, useDeleteRoutine, useMark, useRoutineDay } from '@/features/routine/use-routine';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
@@ -35,6 +37,7 @@ export default function RoutineScreen() {
   const move = (days: number) => setDate(addDays(days, toLocalDate(date)));
   const sleep = sleepOf(day, 0);
   const isToday = date === today;
+  const mayMark = canMark(circle);
 
   return (
     <Screen
@@ -49,8 +52,9 @@ export default function RoutineScreen() {
         <Arrow icon="forward" label={t('routine.nextDay')} disabled={date >= today} onPress={() => move(1)} />
       </View>
 
-      {isToday ? <RoutineCard circleId={circleId} page /> : null}
-      {isToday ? <Others circleId={circleId} /> : null}
+      {isToday && mayMark ? <RoutineCard circleId={circleId} page /> : null}
+      {isToday && mayMark ? <Others circleId={circleId} /> : null}
+      {isToday ? <WithPatientCard /> : null}
 
       {day ? (
         <>
@@ -65,7 +69,7 @@ export default function RoutineScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState icon="meals" title={t('routine.emptyTitle')} message={t(isToday ? 'routine.emptyToday' : 'routine.emptyDay')} />
+            <EmptyState icon="meals" title={t('routine.emptyTitle')} message={t(isToday && mayMark ? 'routine.emptyToday' : 'routine.emptyDay')} />
           )}
           {isToday && planIsOff(day.plan) ? <Notice tone="info" icon="bell" message={t('routine.noReminders')} /> : null}
         </>
@@ -130,17 +134,17 @@ function EntryRow({ entry, divider, onPress }: { entry: RoutineEntry; divider: b
   );
 }
 
-/** How much, how long…, another time, or delete. Only for caretakers and who marked it. */
+/** How much, how long…, another time, or delete. Only for who is with the patient: caretakers, and who marked it. */
 function EntrySheet({ circleId, entry, onClose }: { circleId: string; entry: RoutineEntry; onClose: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { role } = useActiveCircle();
+  const { circle, role } = useActiveCircle();
   const me = useSessionStore((s) => s.user?.id);
   const change = useChangeRoutine(circleId);
   const remove = useDeleteRoutine(circleId);
   const { ask, confirmDialog } = useConfirm();
   const [picking, setPicking] = useState(false);
-  const mayChange = role === 'MAIN_CARETAKER' || role === 'SUB_CARETAKER' || entry.by?.id === me;
+  const mayChange = canMark(circle) && (role === 'MAIN_CARETAKER' || role === 'SUB_CARETAKER' || entry.by?.id === me);
   const choices = entry.kind === 'SLEEP' && entry.what === 'START' ? [] : HOW[entry.kind];
   const shownHow = change.isPending && change.variables.how !== undefined ? change.variables.how : entry.how;
   const at = new Date(entry.at);

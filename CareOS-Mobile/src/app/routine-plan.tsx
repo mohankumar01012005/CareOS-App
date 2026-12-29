@@ -13,6 +13,7 @@ import { Spacing, TouchTarget } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useRoutineRemindersOn } from '@/features/notifications/reminders';
 import { routineIcon, USUAL_PLAN } from '@/features/routine/routine';
+import { canMark } from '@/features/routine/with-patient';
 import { useRoutineDay, useSaveRoutinePlan } from '@/features/routine/use-routine';
 import { makeStyles } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings-store';
@@ -42,6 +43,7 @@ export default function RoutinePlanScreen() {
 function PlanForm({ header, circleId, plan: saved, canEdit, onReload, onSaved }: { header: ReactNode; circleId: string; plan: RoutinePlan; canEdit: boolean; onReload: () => Promise<unknown>; onSaved: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const { circle } = useActiveCircle();
   const save = useSaveRoutinePlan(circleId);
   const on = useRoutineRemindersOn();
   const setOn = useSettingsStore((s) => s.setRoutineReminders);
@@ -76,10 +78,15 @@ function PlanForm({ header, circleId, plan: saved, canEdit, onReload, onSaved }:
       <TurnOnCard always />
       <Card style={styles.card}>
         <AppText variant="label">{t('routine.onPhone')}</AppText>
-        <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={t('routine.onPhone')}>
-          <Chip label={t('more.on')} selected={on} onPress={() => setOn(true)} />
-          <Chip label={t('more.off')} selected={!on} onPress={() => setOn(false)} />
-        </View>
+        {canMark(circle) ? (
+          <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={t('routine.onPhone')}>
+            <Chip label={t('more.on')} selected={on} onPress={() => setOn(true)} />
+            <Chip label={t('more.off')} selected={!on} onPress={() => setOn(false)} />
+          </View>
+        ) : null}
+        <AppText variant="small" color="textSecondary">
+          {t('with.ringOnly')}
+        </AppText>
       </Card>
 
       {canEdit ? (

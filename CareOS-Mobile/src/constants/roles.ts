@@ -67,8 +67,10 @@ export function getPermissions(role: Role | null | undefined) {
     deleteAnyVisit: is(CARETAKERS),
     /** Who paid what, and who owes whom: not for paid helpers and doctors. */
     seeExpenses: is(VISIT_PLANNERS),
-    /** Reminder times for meals, water and the rest of the daily routine. Everybody can mark. */
+    /** Reminder times for meals, water and the rest of the daily routine. Who marks it: features/routine/with-patient. */
     planRoutine: is(MEDICINE_MANAGERS),
+    /** Say who is with the patient, for themselves too. */
+    allowRoutine: is(CARETAKERS),
     /** "Seen" on a handover note is for the people who look after the patient. */
     acknowledgeNote: !!role && role !== 'CARE_RECEIVER',
   };

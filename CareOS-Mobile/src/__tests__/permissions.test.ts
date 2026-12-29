@@ -10,7 +10,7 @@ describe('role permissions', () => {
   it('the patient can do what they need alone; people, alert limits and what others wrote stay with the caretakers', () => {
     const p = getPermissions('CARE_RECEIVER');
     const no = Object.entries(p).filter(([, v]) => !v).map(([k]) => k);
-    expect(no.sort()).toEqual(['acknowledgeNote', 'deleteAnyNote', 'deleteAnyTask', 'deleteAnyVisit', 'editBaseline', 'manageDocuments', 'manageMembers', 'pinNote']);
+    expect(no.sort()).toEqual(['acknowledgeNote', 'allowRoutine', 'deleteAnyNote', 'deleteAnyTask', 'deleteAnyVisit', 'editBaseline', 'manageDocuments', 'manageMembers', 'pinNote']);
   });
 
   it('only the family and the patient see what the care costs', () => {

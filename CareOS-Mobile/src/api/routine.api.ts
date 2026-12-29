@@ -1,6 +1,7 @@
+import type { WithMode } from './circles.api';
 import { apiRequest } from './client';
 
-/** Meals, water, sleep, toilet and walking (`/api/care-circles/:circleId/routine`). Everybody in the family can mark. */
+/** Meals, water, sleep, toilet and walking (`/api/care-circles/:circleId/routine`). Everybody sees it; who is with the patient marks. */
 
 export const MEALS = ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'] as const;
 export type Meal = (typeof MEALS)[number];
@@ -75,4 +76,13 @@ export function deleteRoutineEntry(circleId: string, id: string) {
 
 export function saveRoutinePlan(circleId: string, body: RoutinePlan) {
   return apiRequest<{ plan: RoutinePlan }>(`${base(circleId)}/plan`, { method: 'PUT', body });
+}
+
+/** "I am with the patient": the caretakers are asked. */
+export function askWithPatient(circleId: string) {
+  return apiRequest<unknown>(`${base(circleId)}/ask`, { method: 'POST' });
+}
+
+export function setWithPatient(circleId: string, memberId: string, mode: WithMode) {
+  return apiRequest<unknown>(`${base(circleId)}/with-patient/${memberId}`, { method: 'PUT', body: { mode } });
 }

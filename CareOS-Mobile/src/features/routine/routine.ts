@@ -100,7 +100,8 @@ const FROM_HOUR = 8;
 const TO_HOUR = 20;
 
 export type RoutineReminder = { circleId: string; patientName: string; at: Date; marks: Omit<RoutineInput, 'date'>[] };
-export type RoutineSource = { circleId: string; patientName: string; day: RoutineDay };
+/** `until`: with the patient "today only", so nothing rings after that. */
+export type RoutineSource = { circleId: string; patientName: string; day: RoutineDay; until?: string | null };
 
 const markOf = (key: PlanTime): Omit<RoutineInput, 'date'> =>
   key === 'WALK' ? { kind: 'WALK', what: null } : key === 'SLEEP' ? { kind: 'SLEEP', what: 'START' } : { kind: 'MEAL', what: key };
@@ -108,11 +109,11 @@ const markOf = (key: PlanTime): Omit<RoutineInput, 'date'> =>
 /** The next days, one reminder per moment. What is already marked today does not ring. */
 export function planRoutine(sources: RoutineSource[], now = new Date(), max = 150): RoutineReminder[] {
   const byMoment = new Map<string, RoutineReminder>();
-  for (const { circleId, patientName, day } of sources) {
+  for (const { circleId, patientName, day, until } of sources) {
     const { plan } = day;
     const today = day.date === localDateString(now) ? day : undefined;
     const add = (at: Date, mark: RoutineReminder['marks'][number]) => {
-      if (at <= now) return;
+      if (at <= now || (until && at >= new Date(until))) return;
       const key = `${circleId}|${at.getTime()}`;
       const reminder = byMoment.get(key) ?? { circleId, patientName, at, marks: [] };
       reminder.marks.push(mark);

@@ -31,6 +31,8 @@ describe('Tapping a notification opens the right screen', () => {
     ['EXPENSE_ADDED', { expenseId: 'e1' }, { pathname: '/expense/[id]', params: { id: 'e1' } }],
     ['EXPENSE_ADDED', {}, '/expenses'],
     ['ROUTINE', {}, '/routine'],
+    ['WITH_PATIENT_ANSWER', {}, '/routine'],
+    ['WITH_PATIENT_ASK', { personId: 'u2' }, { pathname: '/circle/members', params: { manage: 'u2' } }],
     ['STOCK_LOW', {}, '/medicine/shopping'],
     ['MEDICINE_NOTE', {}, { pathname: '/note/add', params: { category: 'MEDICATION_OBSERVATION' } }],
     ['VISIT_SOON', { visitId: 'v1' }, { pathname: '/visit/[id]', params: { id: 'v1' } }],

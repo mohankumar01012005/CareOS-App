@@ -18,6 +18,8 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   VISIT_REPLY: 'visits',
   EXPENSE_ADDED: 'expenses',
   MEMBER_JOINED: 'family',
+  WITH_PATIENT_ASK: 'family',
+  WITH_PATIENT_ANSWER: 'family',
 };
 
 /** Several groups or patients can be chosen: an entry shows when it fits any of them. Empty = no filter. */

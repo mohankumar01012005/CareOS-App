@@ -50,11 +50,9 @@ export function useRemindersOn() {
   return setting ?? (circles.data ?? []).some((c) => remindsByDefault(c.role));
 }
 
-/** Are the gentle reminders for meals, water… on for this phone? */
+/** Are the gentle reminders for meals, water… on for this phone? They ring only for who is with the patient. */
 export function useRoutineRemindersOn() {
-  const setting = useSettingsStore((s) => s.routineReminders);
-  const circles = useCircles();
-  return setting ?? (circles.data ?? []).some((c) => remindsByDefault(c.role));
+  return useSettingsStore((s) => s.routineReminders) ?? true;
 }
 
 export type ReminderSource = {

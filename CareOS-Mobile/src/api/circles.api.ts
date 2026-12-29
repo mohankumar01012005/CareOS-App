@@ -20,12 +20,20 @@ export type CareRecipient = {
   emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
 };
 
+export const WITH_MODES = ['TODAY', 'ALWAYS', 'OFF'] as const;
+export type WithMode = (typeof WITH_MODES)[number];
+/** Is this person with the patient? Then they mark the daily routine. `until`: end of "today only". */
+export type WithPatient = { can: boolean; mode: WithMode; until: string | null; asked: boolean };
+
 /** One entry of GET /api/care-circles — a circle plus *my* role in it. */
 export type CircleSummary = {
   id: string;
   name: string;
   status: 'ACTIVE' | 'ARCHIVED';
   role: Role;
+  /** My own membership. */
+  memberId?: string;
+  withPatient?: WithPatient;
   membershipStatus: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
   joinedAt?: string;
   createdAt?: string;
@@ -35,6 +43,7 @@ export type CircleSummary = {
 export type CircleMember = {
   id: string;
   role: Role;
+  withPatient?: WithPatient;
   membershipStatus: string;
   joinedAt?: string;
   user: User | null;

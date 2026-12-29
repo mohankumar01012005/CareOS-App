@@ -1,11 +1,12 @@
 import type { Role } from '@/constants/roles';
 import type { LanguageCode } from '@/i18n';
 
+import type { WithMode } from './circles.api';
 import { apiRequest } from './client';
 import type { ExpenseCategory } from './expenses.api';
 import type { VitalType } from './today.api';
 
-const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED'] as const;
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED', 'WITH_PATIENT_ASK', 'WITH_PATIENT_ANSWER'] as const;
 export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
@@ -28,6 +29,10 @@ export type AppNotification = {
     change?: 'ADDED' | 'CHANGED' | 'STOPPED' | null;
     /** EXPENSE_ADDED; with `receiverName` it is money given back. */
     expenseId?: string | null;
+    /** WITH_PATIENT_ASK: who asks. */
+    personId?: string | null;
+    /** WITH_PATIENT_ANSWER */
+    mode?: WithMode | null;
     /** Paise. */
     amount?: number | null;
     category?: ExpenseCategory | null;

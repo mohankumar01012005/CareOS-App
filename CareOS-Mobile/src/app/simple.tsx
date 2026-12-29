@@ -9,6 +9,7 @@ import { HospitalCard } from "@/components/home/HospitalCard";
 import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { RoutineCard } from "@/components/routine/RoutineButtons";
+import { canMark } from "@/features/routine/with-patient";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
@@ -158,7 +159,7 @@ export default function SimpleModeScreen() {
           ))}
         </Appear>
 
-        <RoutineCard circleId={circleId} large />
+        {canMark(circle) ? <RoutineCard circleId={circleId} large /> : null}
 
         {visit ? (
           <Appear style={styles.card} accessible>

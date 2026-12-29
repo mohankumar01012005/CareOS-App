@@ -12,6 +12,7 @@ import { useCircles } from '@/features/circles/use-circles';
 import { withDoses } from '@/features/outbox/overlay';
 import { useMyEntries } from '@/features/outbox/store';
 import { planRoutine, withRoutine } from '@/features/routine/routine';
+import { canMark } from '@/features/routine/with-patient';
 import { routineKeys } from '@/features/routine/use-routine';
 import { todayKeys } from '@/features/today/use-today';
 import { useLocalDay } from '@/hooks/use-local-day';
@@ -22,7 +23,7 @@ import { ADD_NOTE, GIVEN } from './actions';
 import { clearAllNotifications, notificationsSupported, registerForPush, setupChannels, setupQuickActions, usePermissionStore } from './device';
 import { openTarget, type NotificationTarget } from './open-target';
 import { canStillMark, markGiven, markRoutine, type ReminderData, type RoutineReminderData } from './quick-actions';
-import { MAX_ROUTINE, planReminders, remindsByDefault, syncReminders, syncRoutineReminders } from './reminders';
+import { MAX_ROUTINE, planReminders, remindsByDefault, syncReminders, syncRoutineReminders, useRoutineRemindersOn } from './reminders';
 import { notificationKeys, useMarkRead } from './use-notifications';
 
 /** Runs once for the whole app, shows nothing: channels, push registration, reminders and taps. */
@@ -111,14 +112,14 @@ function useMedicineReminders(active: boolean) {
   }, [signature, today, t, i18n.language, onTime, sound]);
 }
 
-/** Meals, water, sleep… as the family planned them. Off for this phone = all taken away. */
+/** Meals, water, sleep… as the family planned them, only for who is with the patient. Off for this phone = all taken away. */
 function useGentleReminders(active: boolean) {
   const { t, i18n } = useTranslation();
-  const setting = useSettingsStore((s) => s.routineReminders);
+  const on = useRoutineRemindersOn();
   const circles = useCircles();
   const today = useLocalDay();
   const entries = useMyEntries();
-  const mine = (circles.data ?? []).filter((c) => active && (setting ?? remindsByDefault(c.role)));
+  const mine = (circles.data ?? []).filter((c) => active && on && canMark(c));
   const days = useQueries({
     queries: mine.map((c) => ({ queryKey: routineKeys.day(c.id, today), queryFn: () => getRoutineDay(c.id, today) })),
   });
@@ -128,6 +129,7 @@ function useGentleReminders(active: boolean) {
         mine.map((c, i) => ({
           circleId: c.id,
           patientName: c.careRecipient?.fullName ?? c.name,
+          until: c.withPatient?.until ?? null,
           day: days[i].data && withRoutine(days[i].data, entries.filter((e) => e.circleId === c.id), null),
         })),
       )

@@ -2180,5 +2180,33 @@
     "notifTitle": "A gentle reminder",
     "notifBody": "{{name}}: {{what}}",
     "done": "Done ✓"
+  },
+  "with": {
+    "modes": {
+      "TODAY": "Today only",
+      "ALWAYS": "Always",
+      "OFF": "No"
+    },
+    "names": "Can mark now: {{names}}",
+    "nobody": "Nobody can mark now",
+    "help": "Only people who are with {{name}} mark the daily routine. Everyone in the family sees it.",
+    "question": "Are you with {{name}}?",
+    "ask": "I am with {{name}}",
+    "askHelp": "A caretaker has to say yes. Then you can mark meals, water and the rest.",
+    "waiting": "You asked. You can mark as soon as a caretaker says yes.",
+    "leave": "I am not with {{name}} any more",
+    "asks": "{{name}} asks to mark. Answer",
+    "section": "Is {{name}} with {{patient}} and may mark the daily routine?",
+    "pill": "Can mark",
+    "pillAsks": "Asks to mark",
+    "only": "Only people who are with the patient can mark the daily routine. Ask on the Daily routine page.",
+    "ringOnly": "Reminders ring only on the phones of people who are with the patient.",
+    "notifAsk": "{{name}} is with {{patient}} and asks to mark the daily routine",
+    "notifTap": "Tap to answer",
+    "notifAnswer": {
+      "TODAY": "You can mark the daily routine today",
+      "ALWAYS": "You can mark the daily routine now",
+      "OFF": "You can see the daily routine, but not mark it now"
+    }
   }
 }

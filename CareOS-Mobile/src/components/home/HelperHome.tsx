@@ -13,7 +13,8 @@ import {
 import { DosesCard, MyTasksCard } from '@/components/home/DutyCards';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
-import { RoutineStrip } from '@/components/routine/RoutineButtons';
+import { canMark } from '@/features/routine/with-patient';
+import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
@@ -108,7 +109,7 @@ export function HelperHome() {
           <VisitReminder circleId={circleId} />
 
           <DosesCard circleId={circleId} schedule={today.schedule} canRecord={can.recordDose} onToast={setToast} />
-          <RoutineStrip circleId={circleId} />
+          {canMark(circle) ? <RoutineStrip circleId={circleId} /> : <RoutineSummary circleId={circleId} />}
           <MyTasksCard circleId={circleId} tasks={today.tasks} canComplete={can.completeTask} onToast={setToast} />
 
           <QuickActions title={t('today.quick.title')} actions={actions} />

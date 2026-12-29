@@ -90,6 +90,7 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   SOS_NOT_FOUND: 'errors.sosNotFound',
   VISIT_NOT_FOUND: 'visits.gone',
   TOO_MANY_QUESTIONS: 'visits.tooMany',
+  WITH_PATIENT_ONLY: 'with.only',
   ROUTINE_NOT_FOUND: 'routine.gone',
   EXPENSE_NOT_FOUND: 'expenses.gone',
   PERSON_NOT_IN_FAMILY: 'expenses.notInFamily',

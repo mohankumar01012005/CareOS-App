@@ -20,6 +20,7 @@ import { PatientHome } from '@/components/home/PatientHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
 import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
+import { canMark } from '@/features/routine/with-patient';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
@@ -126,8 +127,8 @@ function CaretakerHome() {
             onOpen={() => router.navigate('/medicines')}
           />
 
-          {/* Family far away wants to know, not to mark all day. */}
-          {circle.role === 'FAMILY_MEMBER' ? <RoutineSummary circleId={circleId} /> : <RoutineStrip circleId={circleId} />}
+          {/* Who is not with the patient wants to know, and cannot mark. */}
+          {canMark(circle) ? <RoutineStrip circleId={circleId} /> : <RoutineSummary circleId={circleId} />}
 
           <TasksCard
             tasks={today.tasks.data}
