@@ -20,6 +20,10 @@ tags: [more]
     visible: "Profile"
     timeout: 20000
 - assertVisible: "Meena Kumari"
+- assertVisible: "Not added yet"
+# Only shown, until Edit is tapped.
+- assertNotVisible: "Save changes"
+- tapOn: "Edit"
 - assertVisible: "Not added"
 # Nothing changed yet: Save is off.
 - assertVisible:
@@ -53,9 +57,8 @@ tags: [more]
 - hideKeyboard
 - tapOn: "Save changes"
 - assertVisible: "Saved ✓"
-- assertVisible:
-    text: "Save changes"
-    enabled: false
+- assertVisible: "Edit"
+- assertNotVisible: "Save changes"
 # Log out and in again: the server has the new name and phone.
 - back
 - runFlow: subflows/logout.yaml

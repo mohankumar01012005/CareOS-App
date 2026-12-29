@@ -1,14 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 
 import { updateProfile, type HandOverCircle } from '@/api/auth.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { unlinkPhone } from '@/api/phone.api';
 import { LinkPhoneSheet } from '@/components/auth/LinkPhoneSheet';
 import { PhoneCode } from '@/components/auth/PhoneCode';
+import { DetailsSection, Fact } from '@/components/circle/DetailsSection';
 import { Avatar } from '@/components/home/TodayCards';
 import { PhotoSheet } from '@/components/profile/PhotoSheet';
 import { AppText, BottomSheet, Button, Input, Notice, PasswordInput, Pill, Screen, Toast, TopBar } from '@/components/ui';
@@ -25,7 +26,7 @@ import { useSessionStore } from '@/store/session-store';
 // Same rule as Create account.
 const PHONE = /^\+?[0-9][0-9\s-]{8,15}$/;
 
-/** My profile (kit screen 14): change name and phone, and delete my account. */
+/** My profile (kit screen 14): shows my details; "Edit" opens them for changing. Also phone login and deleting my account. */
 export default function ProfileScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export default function ProfileScreen() {
   const { role, circle } = useActiveCircle();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/more'));
 
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [submitted, setSubmitted] = useState(false);
@@ -58,9 +60,32 @@ export default function ProfileScreen() {
       setName(updated.name);
       setPhone(updated.phone ?? '');
       setSubmitted(false);
+      setEditing(false);
       setToast(t('profile.saved'));
     },
   });
+
+  const edit = () => {
+    setName(user?.name ?? '');
+    setPhone(user?.phone ?? '');
+    setSubmitted(false);
+    save.reset();
+    setToast(null);
+    setEditing(true);
+  };
+  const saving = save.isPending;
+  const stopEditing = () => {
+    if (!saving) setEditing(false);
+  };
+  // Android's back button leaves the editing first, then the page.
+  useEffect(() => {
+    if (!editing) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!saving) setEditing(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [editing, saving]);
 
   const cleanName = name.trim().replace(/\s+/g, ' ');
   const typedPhone = phone.trim();
@@ -78,26 +103,30 @@ export default function ProfileScreen() {
   return (
     <View style={styles.flex}>
       <Screen
-        header={<TopBar title={t('profile.title')} onBack={goBack} />}
+        header={<TopBar title={t('profile.title')} onBack={editing ? stopEditing : goBack} />}
         footer={
-          <Button
-            title={t('profile.save')}
-            icon="check"
-            loading={save.isPending}
-            disabled={!changed}
-            onPress={submit}
-          />
+          editing ? (
+            <>
+              {save.error ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
+              <Button title={t('profile.save')} icon="check" loading={saving} disabled={!changed} onPress={submit} />
+              <Button title={t('common.cancel')} variant="ghost" disabled={saving} onPress={stopEditing} />
+            </>
+          ) : (
+            <Button title={t('common.edit')} icon="edit" onPress={edit} />
+          )
         }>
         <View style={styles.hero}>
           <View style={styles.avatarRing}>
-            <Avatar name={cleanName || user?.name} photo={user?.profilePhoto} size={112} />
+            <Avatar name={(editing && cleanName) || user?.name} photo={user?.profilePhoto} size={112} />
           </View>
-          <Button
-            title={t(user?.profilePhoto ? 'profile.photo.change' : 'profile.photo.add')}
-            icon="camera"
-            variant="secondary"
-            onPress={() => setPhotoOpen(true)}
-          />
+          {editing ? (
+            <Button
+              title={t(user?.profilePhoto ? 'profile.photo.change' : 'profile.photo.add')}
+              icon="camera"
+              variant="secondary"
+              onPress={() => setPhotoOpen(true)}
+            />
+          ) : null}
           {role ? (
             <View style={styles.center}>
               <Pill tone="primary" icon={ROLE_ICONS[role]} label={t(`roles.${role}`)} />
@@ -110,36 +139,45 @@ export default function ProfileScreen() {
           ) : null}
         </View>
 
-        <Input
-          label={t('profile.name')}
-          value={name}
-          onChangeText={setName}
-          autoCapitalize="words"
-          autoComplete="name"
-          maxLength={100}
-          error={submitted ? nameError : undefined}
-        />
-        <Input
-          label={t('profile.phone')}
-          value={phone}
-          onChangeText={setPhone}
-          placeholder={t('profile.noPhone')}
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          maxLength={20}
-          error={submitted ? phoneError : undefined}
-        />
-        {user?.email ? (
+        {editing ? (
           <>
-            <Input label={t('profile.email')} value={user.email} editable={false} />
-            <AppText variant="small" color="textSecondary">
-              {t('profile.emailFixed')}
-            </AppText>
+            <Input
+              label={t('profile.name')}
+              value={name}
+              onChangeText={setName}
+              autoCapitalize="words"
+              autoComplete="name"
+              maxLength={100}
+              error={submitted ? nameError : undefined}
+            />
+            <Input
+              label={t('profile.phone')}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder={t('profile.noPhone')}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              maxLength={20}
+              error={submitted ? phoneError : undefined}
+            />
+            {user?.email ? (
+              <>
+                <Input label={t('profile.email')} value={user.email} editable={false} />
+                <AppText variant="small" color="textSecondary">
+                  {t('profile.emailFixed')}
+                </AppText>
+              </>
+            ) : null}
           </>
-        ) : null}
-        {save.error ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
+        ) : (
+          <DetailsSection icon="person" title={t('own.myDetails')}>
+            <Fact label={t('profile.name')} value={user?.name} />
+            <Fact label={t('profile.phone')} value={user?.phone} />
+            {user?.email ? <Fact label={t('profile.email')} value={user.email} /> : null}
+          </DetailsSection>
+        )}
 
-        {phoneLogin || user?.loginPhone ? (
+        {!editing && (phoneLogin || user?.loginPhone) ? (
           <View style={styles.section}>
             <AppText variant="label">{t('phoneLogin.title')}</AppText>
             <AppText variant="small" color="textSecondary">
@@ -160,13 +198,15 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
-        <View style={styles.section}>
-          <AppText variant="label">{t('account.title')}</AppText>
-          <AppText variant="small" color="textSecondary">
-            {t('account.intro')}
-          </AppText>
-          <Button title={t('account.delete')} icon="delete" variant="dangerSoft" onPress={() => setDeleteOpen(true)} />
-        </View>
+        {editing ? null : (
+          <View style={styles.section}>
+            <AppText variant="label">{t('account.title')}</AppText>
+            <AppText variant="small" color="textSecondary">
+              {t('account.intro')}
+            </AppText>
+            <Button title={t('account.delete')} icon="delete" variant="dangerSoft" onPress={() => setDeleteOpen(true)} />
+          </View>
+        )}
       </Screen>
       <LinkPhoneSheet
         visible={linkOpen}

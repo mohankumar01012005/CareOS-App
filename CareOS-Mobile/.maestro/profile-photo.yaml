@@ -12,8 +12,9 @@ tags: [more]
 - runFlow: subflows/dismiss-popups.yaml
 - openLink: exp://127.0.0.1:8081/--/profile
 - extendedWaitUntil:
-    visible: "Add photo"
+    visible: "Edit"
     timeout: 30000
+- tapOn: "Edit"
 - tapOn: "Add photo"
 - tapOn: "Gallery"
 - extendedWaitUntil:

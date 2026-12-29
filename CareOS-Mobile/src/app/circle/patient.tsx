@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
-import { DetailsSection } from '@/components/circle/DetailsSection';
+import { DetailsSection, Fact } from '@/components/circle/DetailsSection';
 import { PatientPhotoBlock } from '@/components/circle/PatientPhoto';
 import { Avatar } from '@/components/home/TodayCards';
 import { AppText, Button, ErrorState, Icon, LoadingState, Screen, Toast, TopBar } from '@/components/ui';
@@ -105,21 +105,6 @@ export default function PatientDetailsScreen() {
         </DetailsSection>
       </Screen>
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl} />
-    </View>
-  );
-}
-
-/** Small label with the saved value under it, or "Not added yet". */
-function Fact({ label, value }: { label: string; value?: string | null }) {
-  const { t } = useTranslation();
-  return (
-    <View accessible accessibilityLabel={`${label}: ${value || t('patientDetails.notAdded')}`}>
-      <AppText variant="small" color="textSecondary">
-        {label}
-      </AppText>
-      <AppText variant={value ? 'bodyStrong' : 'body'} color={value ? 'text' : 'textSecondary'}>
-        {value || t('patientDetails.notAdded')}
-      </AppText>
     </View>
   );
 }
