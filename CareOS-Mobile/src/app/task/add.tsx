@@ -33,7 +33,7 @@ export default function AddTaskScreen() {
       members={members}
       submitLabel={t('taskForm.save')}
       saving={save.isPending}
-      onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
+      onSubmit={(v) => save.mutate({ ...toTaskInput(v), repeat: v.repeatDays ? { days: v.repeatDays } : undefined }, { onSuccess: goBack })}
     />
   );
 }

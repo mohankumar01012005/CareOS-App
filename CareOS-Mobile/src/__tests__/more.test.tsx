@@ -32,6 +32,7 @@ describe('More', () => {
     const pages: [string, string][] = [
       ['Emergency documents', '/documents/emergency'],
       ['Doctor visits', '/visits'],
+      ['Daily routine', '/routine'],
       ['Documents', '/documents'],
       ['Health Trends', '/health/trends'],
       ['Health alerts', '/health/alerts'],
@@ -41,6 +42,7 @@ describe('More', () => {
       ['Normal ranges', '/health/ranges'],
       ['Messages', '/chats'],
       ['Family & Caretakers', '/circle/members'],
+      ['Expenses', '/expenses'],
       ['Patient details', '/circle/patient'],
       ['Switch patient', '/circle/choose'],
       ['Add a patient', '/circle/create'],

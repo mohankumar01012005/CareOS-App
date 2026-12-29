@@ -19,6 +19,7 @@ import { HelperHome } from '@/components/home/HelperHome';
 import { PatientHome } from '@/components/home/PatientHome';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner } from '@/components/sos/SosParts';
+import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
@@ -93,12 +94,11 @@ function CaretakerHome() {
           />
         }>
         <View style={styles.content}>
+          <SosBanner circleId={circleId} />
           <PatientSummary circle={circle} />
 
-          <SosBanner circleId={circleId} />
-          <TurnOnCard />
-
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
+          <TurnOnCard />
 
           {lowStock ? (
             <LowStockChip
@@ -109,8 +109,6 @@ function CaretakerHome() {
           ) : null}
 
           <VisitReminder circleId={circleId} />
-
-          <QuickActions title={t('today.quick.title')} actions={actions} />
 
           <MedicinesCard
             schedule={today.schedule.data}
@@ -128,12 +126,17 @@ function CaretakerHome() {
             onOpen={() => router.navigate('/medicines')}
           />
 
+          {/* Family far away wants to know, not to mark all day. */}
+          {circle.role === 'FAMILY_MEMBER' ? <RoutineSummary circleId={circleId} /> : <RoutineStrip circleId={circleId} />}
+
           <TasksCard
             tasks={today.tasks.data}
             loading={today.tasks.isPending}
             error={today.tasks.isError}
             onSeeAll={() => router.navigate('/tasks')}
           />
+
+          <QuickActions title={t('today.quick.title')} actions={actions} />
 
           {today.handover.data ? (
             <HandoverCard note={today.handover.data} onPress={() => router.navigate('/notes')} />

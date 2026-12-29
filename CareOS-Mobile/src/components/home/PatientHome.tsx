@@ -10,6 +10,7 @@ import { useSimpleModeSwitch } from '@/components/home/SimpleModeSwitch';
 import { LowStockChip, PatientSummary, QuickActions, type QuickAction } from '@/components/home/TodayCards';
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
+import { RoutineCard } from '@/components/routine/RoutineButtons';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, Toast } from '@/components/ui';
@@ -85,6 +86,7 @@ export function PatientHome() {
           <VisitReminder circleId={circleId} />
 
           <DosesCard circleId={circleId} schedule={today.schedule} canRecord={can.recordDose} self onToast={setToast} />
+          <RoutineCard circleId={circleId} />
           {lowStock ? (
             <LowStockChip name={lowStock.medication.name} daysLeft={lowStock.daysLeft} onPress={() => router.push('/medicine/shopping')} />
           ) : null}

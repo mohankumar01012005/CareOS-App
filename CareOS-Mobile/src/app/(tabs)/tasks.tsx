@@ -15,7 +15,7 @@ import { Pressable } from '@/components/ui/Pressable';
 import { Fonts, Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { TASK_ICONS, TASK_SLOTS } from '@/features/tasks/labels';
+import { nextOfEachRepeat, TASK_ICONS, TASK_SLOTS } from '@/features/tasks/labels';
 import { useMembers, useSetTaskStatus, useTaskList } from '@/features/tasks/use-tasks';
 import { useShowMore } from '@/hooks/use-show-more';
 import { useSessionStore } from '@/store/session-store';
@@ -103,7 +103,7 @@ export default function TasksTab() {
     const map = new Map<string, TaskDetail[]>();
     const rows =
       tab === 'upcoming'
-        ? tasks.filter((x) => x.dueDate > today)
+        ? nextOfEachRepeat(tasks.filter((x) => x.dueDate > today))
         : [...tasks].sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
     for (const task of rows) {
       const key = tab === 'upcoming' || !task.completedAt ? task.dueDate : localDateString(new Date(task.completedAt));

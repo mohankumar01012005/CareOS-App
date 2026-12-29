@@ -80,8 +80,9 @@ export function useSaveTask(circleId: string, taskId?: string) {
   const invalidate = useInvalidate(circleId);
   return useMutation({
     mutationFn: async (input: TaskInput) => {
-      if (taskId) await updateTask(circleId, taskId, input);
-      else await saveEntry(circleId, 'task', input);
+      if (taskId) return updateTask(circleId, taskId, input);
+      await saveEntry(circleId, 'task', input);
+      return null;
     },
     onSuccess: invalidate,
   });
@@ -90,7 +91,7 @@ export function useSaveTask(circleId: string, taskId?: string) {
 export function useDeleteTask(circleId: string) {
   const invalidate = useInvalidate(circleId);
   return useMutation({
-    mutationFn: (id: string) => deleteTask(circleId, id),
+    mutationFn: ({ id, following }: { id: string; following?: boolean }) => deleteTask(circleId, id, following),
     onSuccess: invalidate,
   });
 }

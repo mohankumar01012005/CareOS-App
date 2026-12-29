@@ -11,7 +11,9 @@ import { makeStyles } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
 import { UNITS, formatReading } from '@/features/health/labels';
 import { fileLabel } from '@/features/chat/file-label';
+import { rupees } from '@/features/expenses/money';
 import { retryEntry, sendWaiting } from '@/features/outbox/outbox';
+import { routineIcon, routineLabel } from '@/features/routine/routine';
 import { useMyEntries, useOutbox, type OutboxEntry } from '@/features/outbox/store';
 import { dayTime } from '@/utils/date-labels';
 
@@ -41,7 +43,8 @@ export default function WaitingScreen() {
       title: t('outbox.removeTitle'),
       message: t('outbox.removeConfirm'),
       confirmLabel: t('outbox.remove'),
-      onConfirm: () => useOutbox.getState().remove([entry.id]),
+      // Without its expense, the photo of the bill has no place to go.
+      onConfirm: () => useOutbox.getState().remove([entry.id, ...entries.filter((e) => e.kind === 'expenseBill' && e.body.expenseId === entry.id).map((e) => e.id)]),
     });
 
   return (
@@ -126,6 +129,14 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
       return { icon: 'warning', text: t(`health.symptoms.${e.body.symptomCategory}`) };
     case 'task':
       return { icon: 'tasks', text: t('outbox.newTask', { title: e.body.title }) };
+    case 'routine':
+      return { icon: routineIcon(e.body), text: routineLabel(t, e.body) };
+    case 'expense':
+      return { icon: 'rupee', text: [rupees(e.body.amount), t(`expenses.categories.${e.body.category}`), e.body.note].filter(Boolean).join(' • ') };
+    case 'expenseBill':
+      return { icon: 'photo', text: t('expenses.bill') };
+    case 'expensePayment':
+      return { icon: 'swap', text: `${t('expenses.payment')}: ${rupees(e.body.amount)}` };
     case 'chat':
       return { icon: 'chat', text: fileLabel(t, e.body.file ?? e.body.forward?.file) ?? e.body.text };
     case 'taskStatus':

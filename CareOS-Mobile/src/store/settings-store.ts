@@ -37,6 +37,9 @@ type SettingsState = {
   /** Medicine reminders on this phone. null = not chosen, so it depends on the person's role. */
   medicineReminders: boolean | null;
   setMedicineReminders: (on: boolean) => void;
+  /** Gentle reminders for meals, water… on this phone. null = depends on the role. */
+  routineReminders: boolean | null;
+  setRoutineReminders: (on: boolean) => void;
   reminderSound: ReminderSound;
   setReminderSound: (sound: ReminderSound) => void;
   /** "Not now" was tapped on Home's notification cards. */
@@ -58,6 +61,7 @@ export const useSettingsStore = create<SettingsState>()(
       readAloud: true,
       simpleMode: false,
       medicineReminders: null,
+      routineReminders: null,
       reminderSound: 'phone',
       hideTurnOnCard: false,
       hideOnTimeCard: false,
@@ -75,6 +79,7 @@ export const useSettingsStore = create<SettingsState>()(
       setReadAloud: (readAloud) => set({ readAloud }),
       setSimpleMode: (simpleMode) => set({ simpleMode }),
       setMedicineReminders: (medicineReminders) => set({ medicineReminders }),
+      setRoutineReminders: (routineReminders) => set({ routineReminders }),
       setReminderSound: (reminderSound) => set({ reminderSound }),
       setHideTurnOnCard: () => set({ hideTurnOnCard: true }),
       setHideOnTimeCard: () => set({ hideOnTimeCard: true }),
@@ -91,6 +96,7 @@ export const useSettingsStore = create<SettingsState>()(
         readAloud: state.readAloud,
         simpleMode: state.simpleMode,
         medicineReminders: state.medicineReminders,
+        routineReminders: state.routineReminders,
         reminderSound: state.reminderSound,
         hideTurnOnCard: state.hideTurnOnCard,
         hideOnTimeCard: state.hideOnTimeCard,

@@ -90,6 +90,9 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   SOS_NOT_FOUND: 'errors.sosNotFound',
   VISIT_NOT_FOUND: 'visits.gone',
   TOO_MANY_QUESTIONS: 'visits.tooMany',
+  ROUTINE_NOT_FOUND: 'routine.gone',
+  EXPENSE_NOT_FOUND: 'expenses.gone',
+  PERSON_NOT_IN_FAMILY: 'expenses.notInFamily',
   VISIT_NOT_PLANNED: 'visits.notPlanned',
   DATE_IN_PAST: 'visits.pastDay',
   SAME_TIME: 'visits.sameTime',
@@ -114,6 +117,7 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
 const FIELD_MESSAGES: Record<string, ParseKeys> = {
   name: 'errors.field.name',
   fullName: 'errors.field.name',
+  amount: 'expenses.amountError',
   doctorName: 'errors.field.name',
   date: 'errors.field.date',
   email: 'errors.field.email',

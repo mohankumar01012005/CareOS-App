@@ -2,9 +2,11 @@ import { onlineManager } from '@tanstack/react-query';
 
 import { sendMessage } from '@/api/chat.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { createExpense, saveBill, savePayment } from '@/api/expenses.api';
 import { recordSymptom, recordVital, type VitalReading } from '@/api/health.api';
 import { updateDoseLog } from '@/api/medicines.api';
 import { addNoteFile, createNote } from '@/api/notes.api';
+import { createRoutineEntry } from '@/api/routine.api';
 import { createTask, setTaskStatus } from '@/api/tasks.api';
 import { recordDose } from '@/api/today.api';
 import { sendChatFile } from '@/features/chat/send-file';
@@ -71,6 +73,18 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
     case 'task':
       await createTask(circleId, { ...job.body, id });
       return undefined;
+    case 'routine':
+      await createRoutineEntry(circleId, { ...job.body, id, at });
+      return undefined;
+    case 'expense':
+      await createExpense(circleId, { ...job.body, id });
+      return undefined;
+    case 'expenseBill':
+      await saveBill(circleId, job.body.expenseId, localUri(job.body.fileName));
+      return undefined;
+    case 'expensePayment':
+      await savePayment(circleId, { ...job.body, id });
+      return undefined;
     case 'taskStatus':
       await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
       return undefined;
@@ -85,13 +99,13 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
   }
 }
 
-/** Chat messages are only in the chat; everything else is under 'today'. */
-const refresh = ({ kind, circleId }: OutboxEntry) =>
-  queryClient.invalidateQueries({ queryKey: [kind === 'chat' ? 'chat' : 'today', circleId] });
+/** Chat messages, expenses and the daily routine have their own lists; everything else is under 'today'. */
+const listOf = (kind: JobKind) => (kind === 'chat' || kind === 'routine' ? kind : kind.startsWith('expense') ? 'expenses' : 'today');
+const refresh = ({ kind, circleId }: OutboxEntry) => queryClient.invalidateQueries({ queryKey: [listOf(kind), circleId] });
 
 /** Reload the lists, and only then forget the sent entries, so nothing jumps back on screen for a moment. */
 async function finish(sent: OutboxEntry[]) {
-  const lists = [...new Map(sent.map((e) => [`${e.kind === 'chat'}|${e.circleId}`, e])).values()];
+  const lists = [...new Map(sent.map((e) => [`${listOf(e.kind)}|${e.circleId}`, e])).values()];
   await Promise.race([
     Promise.allSettled(lists.map(refresh)),
     new Promise((resolve) => setTimeout(resolve, REFRESH_MAX_MS)),
@@ -154,7 +168,7 @@ async function firstTry(entry: OutboxEntry, lane: Lane): Promise<SaveResult> {
       return keep();
     }
     // Nobody is looking at a form any more for files and chat messages: keep it and say so, do not lose it.
-    if (entry.kind === 'noteFile' || entry.kind === 'chat') update(entry.id, { state: 'failed', reason: getErrorMessageKey(error) });
+    if (entry.kind === 'noteFile' || entry.kind === 'expenseBill' || entry.kind === 'chat') update(entry.id, { state: 'failed', reason: getErrorMessageKey(error) });
     else remove([entry.id]);
     void refresh(entry);
     throw error;

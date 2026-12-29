@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import type { NotificationType } from '@/api/notifications.api';
 import { useSessionStore } from '@/store/session-store';
 
-export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE' | 'CHAT_MESSAGE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; medicineId?: string | null; chatId?: string | null; screen?: string };
+export type NotificationTarget = { type?: NotificationType | 'MEDICINE' | 'MEDICINE_NOTE' | 'ROUTINE' | 'CHAT_MESSAGE'; circleId?: string; taskId?: string | null; sosId?: string | null; visitId?: string | null; medicineId?: string | null; expenseId?: string | null; chatId?: string | null; screen?: string };
 
 /** Open the screen a notification is about, switching to that patient first. */
-export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId, chatId, screen }: NotificationTarget, myCircleIds: string[]) {
+export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId, expenseId, chatId, screen }: NotificationTarget, myCircleIds: string[]) {
   if (!circleId || !myCircleIds.includes(circleId)) {
     router.navigate('/notifications');
     return;
@@ -34,6 +34,13 @@ export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId,
       break;
     case 'MEDICINE_NOTE':
       router.push({ pathname: '/note/add', params: { category: 'MEDICATION_OBSERVATION' } });
+      break;
+    case 'ROUTINE':
+      router.navigate('/routine');
+      break;
+    case 'EXPENSE_ADDED':
+      if (expenseId) router.push({ pathname: '/expense/[id]', params: { id: expenseId } });
+      else router.push('/expenses');
       break;
     case 'TASK_ASSIGNED':
       if (taskId) router.push({ pathname: '/task/[id]', params: { id: taskId } });

@@ -17,6 +17,7 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+import { rupees } from '@/features/expenses/money';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { notificationsSupported } from '@/features/notifications/device';
 import { filterNotifications, isFiltered, type NotificationFilter } from '@/features/notifications/filters';
@@ -41,6 +42,7 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   SOS_OVER: { icon: 'check', fg: 'onSuccessSoft', bg: 'successSoft' },
   VISIT_REQUEST: { icon: 'appointment', fg: 'onWarningSoft', bg: 'warningSoft' },
   VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
+  EXPENSE_ADDED: { icon: 'rupee', fg: 'onPrimarySoft', bg: 'primarySoft' },
   MEDICINE_CHANGED: { icon: 'medicine', fg: 'onWarningSoft', bg: 'warningSoft' },
 };
 
@@ -68,7 +70,7 @@ export default function NotificationsScreen() {
 
   const open = (n: AppNotification) => {
     if (!n.readAt) markRead.mutate([n.id]);
-    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId, visitId: n.data.visitId, medicineId: n.data.medicineId }, circleIds);
+    openTarget({ type: n.type, circleId: n.careCircle, taskId: n.data.taskId, sosId: n.data.sosId, visitId: n.data.visitId, medicineId: n.data.medicineId, expenseId: n.data.expenseId }, circleIds);
   };
 
   return (
@@ -166,6 +168,7 @@ function ReminderSwitch() {
         {t('notif.remindersHelp')}
       </AppText>
       {on ? <SoundPicker /> : null}
+      <Button title={`${t('routine.title')}: ${t('routine.reminders')}`} icon="meals" variant="secondary" onPress={() => router.push('/routine-plan')} />
     </Appear>
   );
 }
@@ -207,6 +210,14 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
     case 'MEDICINE_CHANGED':
       return { title: t(`notif.medicineChange.${data.change ?? 'CHANGED'}`, names), detail: data.medicines };
+    case 'EXPENSE_ADDED': {
+      const money = { ...names, amount: rupees(data.amount ?? 0) };
+      if (data.receiverName) return { title: t('notif.payment', money), detail: `${data.payerName ?? ''} → ${data.receiverName}` };
+      return {
+        title: t('notif.expense', money),
+        detail: [t(`expenses.categories.${data.category ?? 'OTHER'}`), t('expenses.paidByName', { name: data.payerName ?? '' })].join(' • '),
+      };
+    }
     case 'STOCK_LOW':
       return { title: t('notif.stock', names), detail: data.medicines };
     case 'DOSE_MISSED':

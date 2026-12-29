@@ -25,6 +25,8 @@ type ConfirmDialogProps = {
   cancelLabel?: string;
   /** Only tells something: one normal button, no question. */
   notice?: boolean;
+  /** A second red choice, e.g. "This and all coming days". */
+  more?: { label: string; onPress: () => void };
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -39,6 +41,7 @@ export function ConfirmDialog({
   working = false,
   cancelLabel,
   notice = false,
+  more,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -76,6 +79,7 @@ export function ConfirmDialog({
                   loading={working}
                   onPress={onConfirm}
                 />
+                {more ? <Button testID="confirm-more" title={more.label} icon={icon} variant="danger" disabled={working} onPress={more.onPress} /> : null}
                 {notice ? null : (
                   <Button title={cancelLabel ?? t('common.cancel')} variant="secondary" disabled={working} onPress={cancel} />
                 )}
@@ -88,7 +92,7 @@ export function ConfirmDialog({
   );
 }
 
-type Question = Pick<ConfirmDialogProps, 'icon' | 'title' | 'message' | 'confirmLabel' | 'cancelLabel'> & { onConfirm: () => void };
+type Question = Pick<ConfirmDialogProps, 'icon' | 'title' | 'message' | 'confirmLabel' | 'cancelLabel' | 'more'> & { onConfirm: () => void };
 
 /**
  * Ask before deleting or stopping something: call `ask({...})` and draw `confirmDialog` on the page.
@@ -102,6 +106,15 @@ export function useConfirm() {
     <ConfirmDialog
       {...question}
       visible={visible}
+      more={
+        question.more && {
+          label: question.more.label,
+          onPress: () => {
+            close();
+            question.more?.onPress();
+          },
+        }
+      }
       onConfirm={() => {
         close();
         question.onConfirm();

@@ -65,6 +65,10 @@ export function getPermissions(role: Role | null | undefined) {
     /** Tick things off, add a question, write what the doctor said. */
     helpVisit: !!role,
     deleteAnyVisit: is(CARETAKERS),
+    /** Who paid what, and who owes whom: not for paid helpers and doctors. */
+    seeExpenses: is(VISIT_PLANNERS),
+    /** Reminder times for meals, water and the rest of the daily routine. Everybody can mark. */
+    planRoutine: is(MEDICINE_MANAGERS),
     /** "Seen" on a handover note is for the people who look after the patient. */
     acknowledgeNote: !!role && role !== 'CARE_RECEIVER',
   };

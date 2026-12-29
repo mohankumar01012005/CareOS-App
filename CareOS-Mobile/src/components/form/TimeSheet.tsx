@@ -9,17 +9,23 @@ import { makeStyles } from '@/hooks/use-theme';
 import { formatClock } from '@/utils/time';
 
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 5); // 5 AM … 10 PM
+const ALL_HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = ['00', '15', '30', '45'];
 
 /** Pick a time with two taps: the hour, then the quarter. */
 export function TimeSheet({
   visible,
   value,
+  allDay = false,
+  clearLabel,
   onClose,
   onPick,
 }: {
   visible: boolean;
   value: string | null;
+  /** When something happened: every hour, and there is always a time. */
+  allDay?: boolean;
+  clearLabel?: string;
   onClose: () => void;
   onPick: (time: string | null) => void;
 }) {
@@ -33,7 +39,7 @@ export function TimeSheet({
     <BottomSheet visible={visible} title={t('taskForm.pickTime')} onClose={onClose}>
       <AppText variant="labelMd">{t('taskForm.hour')}</AppText>
       <View style={styles.hours}>
-        {HOURS.map((h) => {
+        {(allDay ? ALL_HOURS : HOURS).map((h) => {
           const label = formatClock(`${h}:00`)?.replace(':00', '') ?? '';
           const selected = hour === h;
           return (
@@ -71,7 +77,7 @@ export function TimeSheet({
         disabled={!time}
         onPress={() => onPick(time)}
       />
-      <Button title={t('taskForm.clearTime')} variant="ghost" onPress={() => onPick(null)} />
+      {allDay ? null : <Button title={clearLabel ?? t('taskForm.clearTime')} variant="ghost" onPress={() => onPick(null)} />}
     </BottomSheet>
   );
 }

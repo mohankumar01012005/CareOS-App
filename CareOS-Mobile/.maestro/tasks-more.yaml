@@ -121,7 +121,9 @@ tags: [tasks]
     visible: "No finished tasks yet"
     timeout: 20000
 # Mark "Give lunch" done on Today; it moves to Done with who did it.
-- tapOn: "Today"
+- tapOn:
+    text: "Today"
+    above: "Search tasks.*" # not the tab in the bottom bar
 - tapOn: "Search tasks..."
 - inputText: "lunch"
 - hideKeyboard
@@ -142,7 +144,9 @@ tags: [tasks]
 - extendedWaitUntil:
     visible: "No finished tasks yet"
     timeout: 20000
-- tapOn: "Today"
+- tapOn:
+    text: "Today"
+    above: "Search tasks.*" # not the tab in the bottom bar
 - tapOn: "Search tasks..."
 - inputText: "lunch"
 - hideKeyboard

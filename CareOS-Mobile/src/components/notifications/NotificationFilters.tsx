@@ -21,6 +21,7 @@ const ICONS: Record<NotificationGroup, IconName> = {
   health: 'health',
   work: 'tasks',
   visits: 'appointment',
+  expenses: 'rupee',
   family: 'groupAdd',
 };
 

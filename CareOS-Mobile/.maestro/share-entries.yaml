@@ -1,0 +1,89 @@
+appId: host.exp.exponent
+name: Share a medicine and a task with the helper - by holding it, and with + in the chat - and the helper opens the complete page
+tags: [chat]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+
+# Hold a task in the list, and share it.
+- tapOn: "Tasks"
+- extendedWaitUntil:
+    visible: "Search tasks.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Give lunch"
+    centerElement: true
+- longPressOn: "Give lunch"
+- extendedWaitUntil:
+    visible: "Share in chat"
+    timeout: 10000
+- tapOn: "Share in chat"
+- extendedWaitUntil:
+    visible: "Meena Kumari"
+    timeout: 20000
+- takeScreenshot: share-1-with
+- tapOn: "Meena Kumari"
+- tapOn: "Send \\(1\\)"
+- extendedWaitUntil:
+    visible: "Task, Give lunch.*"
+    timeout: 20000
+
+# In the chat: + and Medicine.
+- tapOn: "Add photo, video or document"
+- extendedWaitUntil:
+    visible: "Medicine"
+    timeout: 10000
+- takeScreenshot: share-2-plus
+- tapOn: "Medicine"
+- extendedWaitUntil:
+    visible: "Choose a medicine"
+    timeout: 20000
+- tapOn: "Medicine, Metformin.*"
+- tapOn: "Send to.*"
+- extendedWaitUntil:
+    visible: "Medicine, Metformin.*"
+    timeout: 20000
+- takeScreenshot: share-3-chat
+- tapOn: "Back"
+- runFlow:
+    when:
+      notVisible: "More"
+    commands:
+      - tapOn: "Back"
+- runFlow: subflows/logout.yaml
+
+# The helper gets both cards, and each opens its complete page.
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "New messages: 2"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "New messages: 2"
+- tapOn: "Asha Devi.*"
+- extendedWaitUntil:
+    visible: "Medicine, Metformin.*"
+    timeout: 20000
+- takeScreenshot: share-4-received
+- tapOn: "Medicine, Metformin.*"
+- extendedWaitUntil:
+    visible: "30 left.*"
+    timeout: 20000
+- takeScreenshot: share-5-medicine
+- tapOn: "Back"
+- tapOn: "Task, Give lunch.*"
+- extendedWaitUntil:
+    visible: "Not done yet"
+    timeout: 20000
+- assertVisible: "Give lunch"
+- assertVisible: "Meena Kumari"
+- takeScreenshot: share-6-task

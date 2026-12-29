@@ -97,6 +97,7 @@ export const ICON_CODES: Record<string, number> = {
   task_alt: 0xe2e6,
   today: 0xe8df,
   translate: 0xe8e2,
+  repeat: 0xe040,
   undo: 0xe166,
   upload_file: 0xe9fc,
   verified_user: 0xe8e8,
@@ -109,4 +110,10 @@ export const ICON_CODES: Record<string, number> = {
   wb_twilight: 0xe1c6,
   wifi_off: 0xe648,
   videocam: 0xe04b,
+  water_drop: 0xe798,
+  wc: 0xe63d,
+  local_cafe: 0xe541,
+  wb_sunny: 0xe430,
+  currency_rupee: 0xeaf7,
+  directions_car: 0xe531,
 };

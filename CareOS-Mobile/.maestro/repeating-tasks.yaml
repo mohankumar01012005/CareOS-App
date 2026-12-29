@@ -1,0 +1,152 @@
+appId: host.exp.exponent
+name: Repeating tasks - every day, some days, change one day or all coming days, delete all coming days
+tags: [tasks]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "Tasks"
+- extendedWaitUntil:
+    visible: "Search tasks.*"
+    timeout: 20000
+
+# Bath, every day.
+- tapOn: "Add task"
+- tapOn: "Example: Evening walk in courtyard"
+- inputText: "Morning bath"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Some days"
+    centerElement: true
+- assertVisible: "Repeats"
+- tapOn: "Some days"
+- assertVisible: "Mon"
+- assertVisible: "Starts on"
+- tapOn: "Every day"
+- assertNotVisible: "Mon"
+- takeScreenshot: repeat-1-form
+- tapOn: "Save task"
+- extendedWaitUntil:
+    visible: "Search tasks.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Morning bath"
+- assertVisible: "Every day"
+- takeScreenshot: repeat-2-today
+
+# Upcoming has it once, although it is there for each of the next 7 days.
+- scrollUntilVisible:
+    element: "Upcoming"
+    direction: UP
+- tapOn: "Upcoming"
+- extendedWaitUntil:
+    visible: "Morning bath"
+    timeout: 20000
+- assertVisible: "Tomorrow"
+- assertNotVisible:
+    text: "Morning bath"
+    index: 1
+- takeScreenshot: repeat-3-upcoming
+
+# Only this day: the form has a date and nothing about repeating.
+- tapOn: "Morning bath"
+- extendedWaitUntil:
+    visible: "Not done yet"
+    timeout: 20000
+- assertVisible: "Every day"
+- takeScreenshot: repeat-4-details
+- scrollUntilVisible:
+    element: "Edit task"
+- tapOn: "Edit task"
+- extendedWaitUntil:
+    visible: "What do you want to change?"
+    timeout: 20000
+- takeScreenshot: repeat-5-which
+- tapOn: "Only this day"
+- extendedWaitUntil:
+    visible: "Save changes"
+    timeout: 20000
+- tapOn: "Morning bath"
+- eraseText: 30
+- inputText: "Bath at the hospital"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Date"
+- assertNotVisible: "Repeats"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Bath at the hospital"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Upcoming"
+    timeout: 20000
+- tapOn:
+    text: "Today"
+    above: "Search tasks.*"
+- scrollUntilVisible:
+    element: "Morning bath"
+
+# This and all coming days, from today: no date, other days.
+- tapOn: "Morning bath"
+- scrollUntilVisible:
+    element: "Edit task"
+- tapOn: "Edit task"
+- extendedWaitUntil:
+    visible: "What do you want to change?"
+    timeout: 20000
+- tapOn: "This and all coming days"
+- extendedWaitUntil:
+    visible: "Save changes"
+    timeout: 20000
+- tapOn: "Morning bath"
+- eraseText: 30
+- inputText: "Warm bath"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Repeats"
+- assertNotVisible: "Date"
+- assertNotVisible: "Starts on"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Warm bath"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Upcoming"
+    timeout: 20000
+- tapOn: "Upcoming"
+- extendedWaitUntil:
+    visible: "Warm bath"
+    timeout: 20000
+- assertNotVisible: "Bath at the hospital"
+
+# Hold it: delete all coming days. Today's stays, and does not repeat any more.
+- longPressOn: "Warm bath"
+- extendedWaitUntil:
+    visible: "Share in chat"
+    timeout: 10000
+- takeScreenshot: repeat-6-hold
+- tapOn: "Delete task"
+- extendedWaitUntil:
+    visible: "Delete this task\\?"
+    timeout: 10000
+- assertVisible: "Only this day"
+- takeScreenshot: repeat-7-delete
+- tapOn:
+    id: "confirm-more"
+- extendedWaitUntil:
+    visible: "Nothing coming up"
+    timeout: 20000
+- tapOn:
+    text: "Today"
+    above: "Search tasks.*"
+- scrollUntilVisible:
+    element: "Warm bath"
+- assertNotVisible: "Every day"

@@ -4,9 +4,11 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { ChatFile, ChatQuote, ForwardFrom, SharedItem } from '@/api/chat.api';
+import type { ExpenseInput, Settlement } from '@/api/expenses.api';
 import type { Measurements, SymptomInput } from '@/api/health.api';
 import type { NoteInput } from '@/api/notes.api';
 import type { TaskInput, TaskStatus } from '@/api/tasks.api';
+import type { RoutineInput } from '@/api/routine.api';
 import type { MedSlot, VitalType } from '@/api/today.api';
 import { dropChatFile, type LocalChatFile } from '@/features/chat/files';
 import { dropFile, type LocalNoteFile } from '@/features/notes/files';
@@ -31,6 +33,13 @@ export type Jobs = {
   vital: { vitalType: VitalType; measurements: Measurements };
   symptom: SymptomInput;
   task: TaskInput;
+  /** A meal, a glass of water, sleep, toilet or a walk. */
+  routine: RoutineInput;
+  expense: ExpenseInput;
+  /** Photo of the bill of an expense, sent after it; the file stays in the app's folder until then. */
+  expenseBill: { expenseId: string; fileName: string };
+  /** `from` gave this money back to `to`. */
+  expensePayment: Settlement & { date: string };
   taskStatus: { taskId: string; title: string; status: TaskStatus };
   /** `chatWith`: `all`, or the user id of one person. With a file, the text is empty. */
   chat: {
@@ -67,7 +76,7 @@ export type OutboxEntry = {
 /** The files of these entries are not needed any more. */
 const dropFiles = (entries: OutboxEntry[]) =>
   entries.forEach((e) => {
-    if (e.kind === 'noteFile') dropFile(e.body.fileName);
+    if (e.kind === 'noteFile' || e.kind === 'expenseBill') dropFile(e.body.fileName);
     if (e.kind === 'chat' && e.body.file) dropChatFile(e.body.file);
   });
 

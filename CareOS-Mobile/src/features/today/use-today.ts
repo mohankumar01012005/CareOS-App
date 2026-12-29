@@ -14,6 +14,7 @@ import {
   type TodayTasks,
 } from '@/api/today.api';
 import { saveEntry } from '@/features/outbox/outbox';
+import { useRoutineDay } from '@/features/routine/use-routine';
 import { withDoses, withTodayTasks } from '@/features/outbox/overlay';
 import { useMyEntries } from '@/features/outbox/store';
 import { useSessionStore } from '@/store/session-store';
@@ -58,7 +59,9 @@ export function useToday(circleId: string) {
   const alert = useQuery({ queryKey: todayKeys.alert(circleId), queryFn: () => getLatestAlert(circleId), enabled });
   const medications = useQuery({ queryKey: todayKeys.medications(circleId), queryFn: () => listMedications(circleId), enabled });
 
-  const all = [schedule, tasks, handover, alert, medications];
+  const routine = useRoutineDay(circleId);
+
+  const all = [schedule, tasks, handover, alert, medications, routine];
   return {
     date,
     schedule,

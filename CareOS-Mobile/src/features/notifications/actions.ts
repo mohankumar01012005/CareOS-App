@@ -3,4 +3,4 @@ export const GIVEN = 'given';
 export const ADD_NOTE = 'note';
 
 /** Which buttons a person gets. Android category names may not contain ":" or "-". */
-export const CATEGORIES = { giveAndNote: 'medicine_give_note', give: 'medicine_give' } as const;
+export const CATEGORIES = { giveAndNote: 'medicine_give_note', give: 'medicine_give', routine: 'routine_done' } as const;

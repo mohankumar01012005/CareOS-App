@@ -21,6 +21,8 @@ describe('what is loaded again', () => {
     expect(isAffected(['sos', c, 'open'], c, ['sos'])).toBe(true);
     expect(isAffected(['visits', c], c, ['visits'])).toBe(true);
     expect(isAffected(['visits', c], c, ['documents'])).toBe(false);
+    expect(isAffected(['routine', c, 'day', '2026-12-29'], c, ['routine'])).toBe(true);
+    expect(isAffected(['expenses', c, 'month', '2026-12'], c, ['expenses'])).toBe(true);
     expect(isAffected(['chat', c, 'with', 'all'], c, ['chat'])).toBe(true);
     expect(isAffected(['chat', c, 'list'], c, ['notes'])).toBe(false);
     expect(isAffected(['circles'], c, ['circle'])).toBe(true);

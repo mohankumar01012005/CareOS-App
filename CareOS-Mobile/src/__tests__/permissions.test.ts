@@ -13,6 +13,10 @@ describe('role permissions', () => {
     expect(no.sort()).toEqual(['acknowledgeNote', 'deleteAnyNote', 'deleteAnyTask', 'deleteAnyVisit', 'editBaseline', 'manageDocuments', 'manageMembers', 'pinNote']);
   });
 
+  it('only the family and the patient see what the care costs', () => {
+    for (const role of ROLES) expect(getPermissions(role).seeExpenses).toBe(!role.startsWith('PAID_'));
+  });
+
   it('a helper gives medicines, finishes work and writes notes, but cannot plan or manage', () => {
     const p = getPermissions('PAID_CARETAKER');
     expect(p.recordDose).toBe(true);

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onlineManager } from '@tanstack/react-query';
 
 import { ApiError } from '@/api/errors';
+import { createExpense, saveBill } from '@/api/expenses.api';
 import { recordVital } from '@/api/health.api';
 import { updateDoseLog } from '@/api/medicines.api';
 import { addNoteFile, createNote } from '@/api/notes.api';
@@ -16,6 +17,7 @@ import { useSessionStore } from '@/store/session-store';
 jest.mock('@/api/today.api', () => ({ ...jest.requireActual('@/api/today.api'), recordDose: jest.fn() }));
 jest.mock('@/api/medicines.api', () => ({ ...jest.requireActual('@/api/medicines.api'), updateDoseLog: jest.fn() }));
 jest.mock('@/api/notes.api', () => ({ ...jest.requireActual('@/api/notes.api'), createNote: jest.fn(), addNoteFile: jest.fn() }));
+jest.mock('@/api/expenses.api', () => ({ ...jest.requireActual('@/api/expenses.api'), createExpense: jest.fn(), saveBill: jest.fn() }));
 jest.mock('@/api/health.api', () => ({ ...jest.requireActual('@/api/health.api'), recordVital: jest.fn() }));
 
 const sendDose = jest.mocked(recordDose);
@@ -45,6 +47,26 @@ beforeEach(() => {
   useOutbox.setState({ entries: [] });
   onlineManager.setOnline(true);
   login('asha');
+});
+
+describe('an expense without internet', () => {
+  it('waits on the phone, and goes before the photo of its bill', async () => {
+    const order: string[] = [];
+    jest.mocked(createExpense).mockImplementation(async () => order.push('expense') as never);
+    jest.mocked(saveBill).mockImplementation(async () => order.push('bill') as never);
+    onlineManager.setOnline(false);
+    const { id, queued } = await saveEntry('c1', 'expense', { amount: 100, category: 'TESTS', paidBy: 'asha', splitBetween: ['asha'], shares: null, date: day, note: null });
+    await saveEntry('c1', 'expenseBill', { expenseId: id, fileName: 'b.jpg' });
+    expect([queued, order]).toEqual([true, []]);
+    onlineManager.setOnline(true);
+    await sendWaiting();
+    expect(order).toEqual(['expense', 'bill']);
+    expect(createExpense).toHaveBeenCalledWith('c1', expect.objectContaining({ id, paidBy: 'asha' }));
+    expect(saveBill).toHaveBeenCalledWith('c1', id, 'file:///notes/b.jpg');
+    await settle();
+    expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['expenses', 'c1'] });
+    expect(dropFile).toHaveBeenCalledWith('b.jpg');
+  });
 });
 
 describe('photos and voice messages of a note', () => {

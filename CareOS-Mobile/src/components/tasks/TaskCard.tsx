@@ -9,7 +9,7 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
-import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
+import { PRIORITY_STYLE, repeatLabel, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
 import { dayTime } from '@/utils/date-labels';
 
 /** One task (kit screen 4): type + priority pills, title, time, who, and a big "Mark done". */
@@ -49,6 +49,7 @@ export function TaskCard({
           <View style={styles.pills}>
             <Pill tone="primary" icon={TASK_ICONS[task.category] ?? 'tasks'} iconSize={14} label={t(`tasks.categories.${task.category}`)} />
             <Pill tone={prio.tone} icon={prio.icon} iconSize={14} label={t(`tasks.priorities.${task.priority}`)} />
+            {task.repeat?.active ? <Pill tone="muted" icon="repeat" iconSize={14} label={repeatLabel(t, task.repeat.days)} /> : null}
           </View>
           <AppText variant="titleMd" style={done && styles.doneTitle}>
             {task.title}

@@ -41,6 +41,7 @@ export default function MoreTab() {
   const tiles: Tile[] = [
     { icon: 'emergency', label: t('more.emergency'), href: '/documents/emergency', danger: true },
     { icon: 'doctor', label: t('visits.title'), href: '/visits' },
+    { icon: 'meals', label: t('routine.title'), href: '/routine' },
     { icon: 'folder', label: t('more.documents'), href: '/documents' },
     { icon: 'trend', label: t('more.healthTrends'), href: '/health/trends' },
     { icon: 'warning', label: t('more.healthAlerts'), href: '/health/alerts' },
@@ -65,6 +66,7 @@ export default function MoreTab() {
         <View style={styles.list}>
           <Row icon="chat" label={t('chat.title')} hint={t('more.chatHelp')} onPress={go('/chats')} />
           <Row icon="group" label={t('more.family')} hint={names} hintLines={1} onPress={go('/circle/members')} divider />
+          {can.seeExpenses ? <Row icon="rupee" label={t('expenses.title')} hint={t('expenses.moreHelp')} onPress={go('/expenses')} divider /> : null}
           {can.editPatient ? <Row icon="heart" label={t(role === 'CARE_RECEIVER' ? 'own.myDetails' : 'more.patientDetails')} onPress={go('/circle/patient')} divider /> : null}
           {many ? <Row icon="swap" label={t('home.switchPatient')} onPress={go('/circle/choose')} divider /> : null}
           <Row icon="add" label={t('circle.addPatient')} onPress={go('/circle/create')} divider />

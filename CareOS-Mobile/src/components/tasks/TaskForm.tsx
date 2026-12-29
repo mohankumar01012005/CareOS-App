@@ -10,9 +10,9 @@ import { AppText, Button, FieldError, Icon, Input, Screen } from '@/components/u
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
-import { slotForTime, TASK_ICONS } from '@/features/tasks/labels';
+import { slotForTime, TASK_ICONS, WEEKDAYS } from '@/features/tasks/labels';
 import { dayLabel } from '@/utils/date-labels';
-import { addDays, formatClock } from '@/utils/time';
+import { addDays, formatClock, toLocalDate } from '@/utils/time';
 
 export type TaskFormValues = {
   title: string;
@@ -23,6 +23,8 @@ export type TaskFormValues = {
   timeSlot: TaskSlot;
   location: string;
   assignedTo: string | null;
+  /** Weekdays, 0 = Sunday; null = only once. */
+  repeatDays: number[] | null;
   /** The version this form was filled from. */
   editVersion?: number;
 };
@@ -36,6 +38,7 @@ export const emptyTask = (): TaskFormValues => ({
   timeSlot: 'morning',
   location: '',
   assignedTo: null,
+  repeatDays: null,
 });
 
 export function toTaskInput(v: TaskFormValues): TaskInput {
@@ -54,6 +57,7 @@ export function toTaskInput(v: TaskFormValues): TaskInput {
 
 /** Kit types in kit order; "Other" (GENERAL) last. */
 const TYPES: TaskCategory[] = [...TASK_CATEGORIES.filter((c) => c !== 'GENERAL'), 'GENERAL'];
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 const SLOTS: TaskSlot[] = ['morning', 'afternoon', 'evening', 'night', 'anytime'];
 
 /** Add / edit task page (kit screen 5): chips for everything, typing only for the title and place. Save stays at the bottom. */
@@ -66,6 +70,8 @@ export function TaskForm({
   members,
   submitLabel,
   saving,
+  hideDate = false,
+  hideRepeat = false,
   onSubmit,
 }: {
   header: ReactNode;
@@ -78,6 +84,9 @@ export function TaskForm({
   members: { id: string; name: string; fullName: string; photo?: string | null }[];
   submitLabel: string;
   saving: boolean;
+  /** For changing all coming days, or only one day, of a repeating task. */
+  hideDate?: boolean;
+  hideRepeat?: boolean;
   onSubmit: (values: TaskFormValues) => void;
 }) {
   const styles = useStyles();
@@ -89,13 +98,25 @@ export function TaskForm({
   const set = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]) => setV((cur) => ({ ...cur, [key]: value }));
 
   const titleError = v.title.trim().length < 2 ? t('taskForm.titleRequired') : undefined;
+  const repeatError = !hideRepeat && v.repeatDays?.length === 0 ? t('repeat.pickDay') : undefined;
+  const [someDays, setSomeDays] = useState(!!initial.repeatDays && initial.repeatDays.length < 7);
+  const repeatChoice = !v.repeatDays ? 'once' : someDays ? 'someDays' : 'everyDay';
+  const chooseRepeat = (choice: 'once' | 'everyDay' | 'someDays') => {
+    if (choice === repeatChoice) return;
+    setSomeDays(choice === 'someDays');
+    set('repeatDays', choice === 'once' ? null : choice === 'everyDay' ? EVERY_DAY : [toLocalDate(v.dueDate).getDay()]);
+  };
+  const toggleDay = (day: number) => {
+    const days = v.repeatDays ?? [];
+    set('repeatDays', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]);
+  };
   const dates = Array.from({ length: 7 }, (_, i) => addDays(i));
   if (!dates.includes(v.dueDate)) dates.unshift(v.dueDate);
 
   const submit = () => {
     setTried(true);
     if (titleError) titleBox.current?.focus(); // also brings it back into view
-    else onSubmit(v);
+    else if (!repeatError) onSubmit(v);
   };
 
   return (
@@ -103,7 +124,7 @@ export function TaskForm({
       header={header}
       footer={
         <>
-          {tried && titleError ? <FieldError message={t('taskForm.fixErrors')} /> : null}
+          {tried && titleError ? <FieldError message={t('taskForm.fixErrors')} /> : tried && repeatError ? <FieldError message={repeatError} /> : null}
           {problem}
           <Button title={submitLabel} icon="check" loading={saving} onPress={submit} />
         </>
@@ -151,13 +172,32 @@ export function TaskForm({
         </View>
       </Field>
 
-      <Field label={t('taskForm.date')}>
-        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-          {dates.map((d) => (
-            <SmallChip key={d} label={dayLabel(t, d)} selected={v.dueDate === d} onPress={() => set('dueDate', d)} />
-          ))}
-        </ScrollView>
-      </Field>
+      {hideRepeat ? null : (
+        <Field label={t('repeat.title')}>
+          <View style={styles.wrap} accessibilityRole="radiogroup">
+            {(['once', 'everyDay', 'someDays'] as const).map((choice) => (
+              <SmallChip key={choice} label={t(`repeat.${choice}`)} selected={repeatChoice === choice} onPress={() => chooseRepeat(choice)} />
+            ))}
+          </View>
+          {repeatChoice === 'someDays' ? (
+            <View style={styles.wrap}>
+              {WEEKDAYS.map((day) => (
+                <SmallChip key={day} many label={t(`dates.weekday.${day}`)} selected={!!v.repeatDays?.includes(day)} onPress={() => toggleDay(day)} />
+              ))}
+            </View>
+          ) : null}
+        </Field>
+      )}
+
+      {hideDate ? null : (
+        <Field label={t(v.repeatDays && !hideRepeat ? 'repeat.from' : 'taskForm.date')}>
+          <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+            {dates.map((d) => (
+              <SmallChip key={d} label={dayLabel(t, d)} selected={v.dueDate === d} onPress={() => set('dueDate', d)} />
+            ))}
+          </ScrollView>
+        </Field>
+      )}
 
       <Field label={t('taskForm.exactTime')}>
         <Pressable
@@ -265,13 +305,14 @@ function TypeChip({ icon, label, selected, onPress }: { icon: Parameters<typeof 
   );
 }
 
-function SmallChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+/** `many`: more than one can be chosen. */
+function SmallChip({ label, selected, many = false, onPress }: { label: string; selected: boolean; many?: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={many ? 'checkbox' : 'radio'}
+      accessibilityState={many ? { checked: selected } : { selected }}
       style={[styles.smallChip, selected ? styles.on : styles.off]}>
       <AppText variant="labelMd" color={selected ? 'onPrimary' : 'text'}>
         {label}
@@ -332,7 +373,7 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
   },
   smallChip: {
-    minHeight: 40,
+    minHeight: TouchTarget.min,
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,

@@ -32,7 +32,9 @@ tags: [tasks]
 - tapOn: "Clear"
 - tapOn: "Done"
 - assertVisible: "Give lunch"
-- tapOn: "Today"
+- tapOn:
+    text: "Today"
+    above: "Search tasks.*" # not the tab in the bottom bar
 # Add a task: empty title is refused first.
 - tapOn: "Add task"
 - assertVisible: "Add Task"

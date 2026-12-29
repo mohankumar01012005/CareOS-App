@@ -6,10 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { Alert, AppState } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
+import { getRoutineDay } from '@/api/routine.api';
 import { getTodaySchedule, listMedications } from '@/api/today.api';
 import { useCircles } from '@/features/circles/use-circles';
 import { withDoses } from '@/features/outbox/overlay';
 import { useMyEntries } from '@/features/outbox/store';
+import { planRoutine, withRoutine } from '@/features/routine/routine';
+import { routineKeys } from '@/features/routine/use-routine';
 import { todayKeys } from '@/features/today/use-today';
 import { useLocalDay } from '@/hooks/use-local-day';
 import { useSessionStore } from '@/store/session-store';
@@ -18,8 +21,8 @@ import { useSettingsStore } from '@/store/settings-store';
 import { ADD_NOTE, GIVEN } from './actions';
 import { clearAllNotifications, notificationsSupported, registerForPush, setupChannels, setupQuickActions, usePermissionStore } from './device';
 import { openTarget, type NotificationTarget } from './open-target';
-import { canStillMark, markGiven, type ReminderData } from './quick-actions';
-import { planReminders, remindsByDefault, syncReminders } from './reminders';
+import { canStillMark, markGiven, markRoutine, type ReminderData, type RoutineReminderData } from './quick-actions';
+import { MAX_ROUTINE, planReminders, remindsByDefault, syncReminders, syncRoutineReminders } from './reminders';
 import { notificationKeys, useMarkRead } from './use-notifications';
 
 /** Runs once for the whole app, shows nothing: channels, push registration, reminders and taps. */
@@ -61,10 +64,11 @@ function Manager() {
 
   // Logged out (by the user or because the login ended): no more reminders on this phone.
   useEffect(() => {
-    if (status === 'signedOut') void syncReminders([], t).then(clearAllNotifications);
+    if (status === 'signedOut') void Promise.all([syncReminders([], t), syncRoutineReminders([], t)]).then(clearAllNotifications);
   }, [status, t]);
 
   useMedicineReminders(signedIn && permission === 'granted');
+  useGentleReminders(signedIn && permission === 'granted');
   useIncoming(signedIn);
   return null;
 }
@@ -105,6 +109,33 @@ function useMedicineReminders(active: boolean) {
   useEffect(() => {
     if (signature && onTime !== null) void syncReminders(planReminders(JSON.parse(signature)), t, onTime, sound);
   }, [signature, today, t, i18n.language, onTime, sound]);
+}
+
+/** Meals, water, sleep… as the family planned them. Off for this phone = all taken away. */
+function useGentleReminders(active: boolean) {
+  const { t, i18n } = useTranslation();
+  const setting = useSettingsStore((s) => s.routineReminders);
+  const circles = useCircles();
+  const today = useLocalDay();
+  const entries = useMyEntries();
+  const mine = (circles.data ?? []).filter((c) => active && (setting ?? remindsByDefault(c.role)));
+  const days = useQueries({
+    queries: mine.map((c) => ({ queryKey: routineKeys.day(c.id, today), queryFn: () => getRoutineDay(c.id, today) })),
+  });
+  const ready = active && circles.isSuccess && days.every((q) => q.data);
+  const signature = ready
+    ? JSON.stringify(
+        mine.map((c, i) => ({
+          circleId: c.id,
+          patientName: c.careRecipient?.fullName ?? c.name,
+          day: days[i].data && withRoutine(days[i].data, entries.filter((e) => e.circleId === c.id), null),
+        })),
+      )
+    : null;
+
+  useEffect(() => {
+    if (signature) void syncRoutineReminders(planRoutine(JSON.parse(signature), new Date(), MAX_ROUTINE), t);
+  }, [signature, today, t, i18n.language]);
 }
 
 /** A notification arrived while the app is open, or the user tapped one. */
@@ -155,12 +186,12 @@ function useIncoming(signedIn: boolean) {
     }
     openTarget(data, circleIds);
     if (action !== GIVEN) return;
-    const reminder = data as ReminderData;
+    const reminder = data as unknown as ReminderData | RoutineReminderData;
     if (!canStillMark(reminder.at)) {
       Alert.alert(t('notif.tooOldTitle'), t('notif.tooOld'));
       return;
     }
-    void markGiven(reminder).then((error) => {
+    void (reminder.type === 'ROUTINE' ? markRoutine(reminder) : markGiven(reminder)).then((error) => {
       if (error) Alert.alert(t('notif.notSavedTitle'), t(getErrorMessageKey(error)));
     });
   }, [ready, circleIds, response, markRead, queryClient, t]);

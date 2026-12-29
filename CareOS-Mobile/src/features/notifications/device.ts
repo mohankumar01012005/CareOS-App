@@ -21,7 +21,7 @@ import { medicineChannel, soundFile, type ReminderSound } from './sounds';
 export const notificationsSupported = Platform.OS !== 'web';
 
 /** The server names these in its messages (notify.util.js). Android never changes the sound or vibration of an existing channel. */
-export const CHANNELS = { family: 'family', sos: 'sos', missed: 'dose_missed' } as const;
+export const CHANNELS = { family: 'family', sos: 'sos', missed: 'dose_missed', routine: 'routine' } as const;
 
 const PUSH_TOKEN_KEY = 'careos-push-token';
 
@@ -98,6 +98,7 @@ export async function setupQuickActions(t: TFunction) {
   const note = { identifier: ADD_NOTE, buttonTitle: t('notif.actionNote'), options };
   await Notifications.setNotificationCategoryAsync(CATEGORIES.giveAndNote, [given, note]);
   await Notifications.setNotificationCategoryAsync(CATEGORIES.give, [given]);
+  await Notifications.setNotificationCategoryAsync(CATEGORIES.routine, [{ identifier: GIVEN, buttonTitle: t('routine.done'), options }]);
 }
 
 /** Android needs channels before it shows anything. Calling again only updates the names (language change). */
@@ -123,6 +124,13 @@ export async function setupChannels(t: TFunction) {
     voice: t('notes.files.voice'),
     notSent: t('chat.notSent'),
     retry: t('common.tryAgain'),
+  });
+  // Gentle: a soft tune, no vibration, and it does not pop up over other apps.
+  await Notifications.setNotificationChannelAsync(CHANNELS.routine, {
+    name: t('routine.title'),
+    importance: AndroidImportance.DEFAULT,
+    enableVibrate: false,
+    sound: soundFile('chime') ?? undefined,
   });
   // A medicine nobody marked: five long vibrations and a long sound, but only a notification.
   await Notifications.setNotificationChannelAsync(CHANNELS.missed, {

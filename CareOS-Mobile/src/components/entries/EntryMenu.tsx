@@ -15,6 +15,7 @@ import { entryRights, type Entry } from '@/features/entries/entries';
 import { useDeleteReading } from '@/features/health/use-health';
 import { useStopMedication } from '@/features/medicines/use-medicines';
 import { useDeleteNote } from '@/features/notes/use-notes';
+import { deleteTaskQuestion } from '@/features/tasks/delete-question';
 import { useDeleteTask } from '@/features/tasks/use-tasks';
 import { useDeleteVisit } from '@/features/visits/use-visits';
 import { useSessionStore } from '@/store/session-store';
@@ -69,7 +70,7 @@ export function useEntryActions(entry: Entry | null, onRemoved?: () => void) {
           onConfirm: () => stopMedicine.mutate(undefined, result),
         };
       case 'TASK':
-        return { icon, title: t('taskForm.deleteTitle'), message: t('taskForm.deleteConfirm'), confirmLabel: t('taskForm.delete'), onConfirm: () => deleteTask.mutate(id, result) };
+        return { ...deleteTaskQuestion(t, e.record, (following) => deleteTask.mutate({ id, following }, result)), button: t('taskForm.delete') };
       case 'NOTE':
         return { icon, title: t('notes.deleteTitle'), message: t('notes.deleteConfirm'), confirmLabel: t('notes.delete'), onConfirm: () => deleteNote.mutate(id, result) };
       case 'VISIT':
@@ -102,7 +103,8 @@ export function useEntryActions(entry: Entry | null, onRemoved?: () => void) {
     if (canShare) actions.push({ icon: 'forwardMessage', label: t('chat.share.button'), onPress: () => share(shared) });
     if (edit) actions.push({ icon: 'edit', label: editLabels[entry.kind], onPress: () => router.push(edit) });
     if (canDelete) {
-      const { confirmLabel: label } = question(entry);
+      const asked = question(entry);
+      const label = 'button' in asked ? asked.button : asked.confirmLabel;
       actions.push({ icon: entry.kind === 'MEDICINE' ? 'cancel' : 'delete', label, danger: true, onPress: () => ask(question(entry)) });
     }
   }

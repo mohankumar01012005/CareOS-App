@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
-import type { TaskDetail } from '@/api/tasks.api';
+import type { TaskDetail, TaskInput } from '@/api/tasks.api';
 import { useShareInChat } from '@/components/chat/ShareInChat';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
 import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload, useConfirm } from '@/components/ui';
@@ -12,7 +13,8 @@ import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { shareTask } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
+import { deleteTaskQuestion } from '@/features/tasks/delete-question';
+import { PRIORITY_STYLE, repeatLabel, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
 import { useAssignableMembers } from '@/features/tasks/use-assignable';
 import { useDeleteTask, useSaveTask, useSetTaskStatus, useTask } from '@/features/tasks/use-tasks';
 import { useSessionStore } from '@/store/session-store';
@@ -30,6 +32,7 @@ function toForm(task: TaskDetail): TaskFormValues {
     timeSlot: task.timeSlot ?? 'anytime',
     location: task.location ?? '',
     assignedTo: idOf(task.assignedTo),
+    repeatDays: task.repeat?.active ? task.repeat.days : null,
     editVersion: task.editVersion,
   };
 }
@@ -48,6 +51,8 @@ export default function TaskDetailScreen() {
   const status = useSetTaskStatus(circleId);
   const remove = useDeleteTask(circleId);
   const { ask, confirmDialog } = useConfirm();
+  // Of a repeating task: what the form is for.
+  const [which, setWhich] = useState<'one' | 'following' | null>(null);
   const { share, shareSheet } = useShareInChat();
   const members = useAssignableMembers(circleId);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tasks'));
@@ -75,13 +80,7 @@ export default function TaskDetailScreen() {
   const done = data.status === 'COMPLETED';
 
   const confirmDelete = () =>
-    ask({
-      icon: 'delete',
-      title: t('taskForm.deleteTitle'),
-      message: t('taskForm.deleteConfirm'),
-      confirmLabel: t('taskForm.delete'),
-      onConfirm: () => remove.mutate(data.id, { onSuccess: goBack }),
-    });
+    ask(deleteTaskQuestion(t, data, (following) => remove.mutate({ id: data.id, following }, { onSuccess: goBack })));
 
   const statusBlock = (
     <View style={[styles.status, done ? styles.statusDone : styles.statusOpen]}>
@@ -146,6 +145,29 @@ export default function TaskDetailScreen() {
       </Screen>
     );
   }
+  const repeating = !!data.repeat?.active;
+  if (repeating && !which) {
+    return (
+      <Screen header={header}>
+        <Details task={data} />
+        <AppText variant="titleMd">{t('repeat.changeWhich')}</AppText>
+        <Button title={t('repeat.onlyThis')} icon="today" variant="secondary" onPress={() => setWhich('one')} />
+        <Button title={t('repeat.following')} icon="repeat" variant="secondary" onPress={() => setWhich('following')} />
+      </Screen>
+    );
+  }
+  const submit = (v: TaskFormValues) => {
+    const days = v.repeatDays ? { days: v.repeatDays } : null;
+    // Only this day; all coming days; or a normal task that may start to repeat.
+    const more: Partial<TaskInput> = which === 'one' || (!repeating && !days) ? {} : { scope: 'following', repeat: days };
+    save.mutate(
+      { ...toTaskInput(v), ...more },
+      {
+        // This day is not among the chosen days any more, so its page is gone too.
+        onSuccess: (saved) => (saved && saved.id !== data.id ? router.dismissTo('/tasks') : goBack()),
+      },
+    );
+  };
   return (
     <TaskForm
       key={`${data.id}-${formKey}`}
@@ -155,7 +177,9 @@ export default function TaskDetailScreen() {
       members={members}
       submitLabel={t('taskForm.saveChanges')}
       saving={save.isPending}
-      onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
+      hideDate={repeating && which === 'following'}
+      hideRepeat={repeating && which === 'one'}
+      onSubmit={submit}
     />
   );
 }
@@ -166,6 +190,7 @@ function Details({ task }: { task: TaskDetail }) {
   const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
   const rows: [string, string][] = [
     [t('taskForm.when'), taskWhen(t, task, true)],
+    ...(task.repeat?.active ? ([[t('repeat.title'), repeatLabel(t, task.repeat.days)]] as [string, string][]) : []),
     [t('taskForm.assign'), task.assignedTo?.name ?? t('today.tasks.anyone')],
     ...(task.location ? ([[t('taskForm.place'), task.location]] as [string, string][]) : []),
     ...(task.createdBy?.name ? ([[t('taskForm.addedBy'), task.createdBy.name]] as [string, string][]) : []),

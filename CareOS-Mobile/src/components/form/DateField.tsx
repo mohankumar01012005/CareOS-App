@@ -9,8 +9,8 @@ import { makeStyles } from '@/hooks/use-theme';
 import { dayLabel, fullDate, monthDays, monthName, weekdayLetter } from '@/utils/date-labels';
 import { localDateString, toLocalDate } from '@/utils/time';
 
-/** A day from today on, picked from a month calendar with big squares. */
-export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (date: string) => void }) {
+/** A day from today on (`past`: up to today), picked from a month calendar with big squares. */
+export function DateField({ label, value, onChange, past = false }: { label: string; value: string; onChange: (date: string) => void; past?: boolean }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -30,6 +30,7 @@ export function DateField({ label, value, onChange }: { label: string; value: st
       <BottomSheet visible={open} title={label} onClose={() => setOpen(false)}>
         <Month
           value={value}
+          past={past}
           onPick={(date) => {
             onChange(date);
             setOpen(false);
@@ -40,14 +41,15 @@ export function DateField({ label, value, onChange }: { label: string; value: st
   );
 }
 
-function Month({ value, onPick }: { value: string; onPick: (date: string) => void }) {
+function Month({ value, past, onPick }: { value: string; past: boolean; onPick: (date: string) => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const start = toLocalDate(value);
   const [shown, setShown] = useState({ year: start.getFullYear(), month: start.getMonth() });
   const now = new Date();
   const today = localDateString(now);
-  const noEarlier = new Date(shown.year, shown.month, 1) <= now;
+  const noEarlier = !past && new Date(shown.year, shown.month, 1) <= now;
+  const noLater = past && new Date(shown.year, shown.month + 1, 1) > now;
   const go = (by: 1 | -1) => {
     const d = new Date(shown.year, shown.month + by, 1);
     setShown({ year: d.getFullYear(), month: d.getMonth() });
@@ -68,7 +70,13 @@ function Month({ value, onPick }: { value: string; onPick: (date: string) => voi
         <AppText variant="titleMd" align="center" style={styles.flex}>
           {`${monthName(t, shown.month)} ${shown.year}`}
         </AppText>
-        <Pressable onPress={() => go(1)} accessibilityRole="button" accessibilityLabel={t('dates.nextMonth')} style={styles.arrow}>
+        <Pressable
+          onPress={() => go(1)}
+          disabled={noLater}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: noLater }}
+          accessibilityLabel={t('dates.nextMonth')}
+          style={[styles.arrow, noLater && styles.off]}>
           <Icon name="forward" size={24} color="primary" />
         </Pressable>
       </View>
@@ -84,18 +92,18 @@ function Month({ value, onPick }: { value: string; onPick: (date: string) => voi
         {monthDays(shown.year, shown.month).map((date, i) => {
           if (!date) return <View key={`e${i}`} style={styles.day} />;
           const selected = date === value;
-          const past = date < today;
+          const off = past ? date > today : date < today;
           return (
             <Pressable
               key={date}
               onPress={() => onPick(date)}
-              disabled={past}
+              disabled={off}
               accessibilityRole="button"
-              accessibilityState={{ selected, disabled: past }}
+              accessibilityState={{ selected, disabled: off }}
               accessibilityLabel={fullDate(t, date)}
               style={styles.day}>
               <View style={[styles.circle, date === today && styles.today, selected && styles.selected]}>
-                <AppText variant="label" color={selected ? 'onPrimary' : 'text'} style={past && !selected ? styles.off : undefined}>
+                <AppText variant="label" color={selected ? 'onPrimary' : 'text'} style={off && !selected ? styles.off : undefined}>
                   {Number(date.slice(8))}
                 </AppText>
               </View>

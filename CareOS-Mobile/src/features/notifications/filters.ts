@@ -1,7 +1,7 @@
 import type { AppNotification, NotificationType } from '@/api/notifications.api';
 
 /** What people look for behind the bell. Every notification type belongs to exactly one group. */
-export const NOTIFICATION_GROUPS = ['urgent', 'medicines', 'health', 'work', 'visits', 'family'] as const;
+export const NOTIFICATION_GROUPS = ['urgent', 'medicines', 'health', 'work', 'visits', 'expenses', 'family'] as const;
 export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
 
 export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
@@ -16,6 +16,7 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   VISIT_SOON: 'visits',
   VISIT_REQUEST: 'visits',
   VISIT_REPLY: 'visits',
+  EXPENSE_ADDED: 'expenses',
   MEMBER_JOINED: 'family',
 };
 

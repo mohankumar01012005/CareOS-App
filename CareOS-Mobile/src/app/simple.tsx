@@ -8,6 +8,7 @@ import type { ScheduleItem, MedSlot } from "@/api/today.api";
 import { HospitalCard } from "@/components/home/HospitalCard";
 import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
+import { RoutineCard } from "@/components/routine/RoutineButtons";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
@@ -156,6 +157,8 @@ export default function SimpleModeScreen() {
             />
           ))}
         </Appear>
+
+        <RoutineCard circleId={circleId} large />
 
         {visit ? (
           <Appear style={styles.card} accessible>

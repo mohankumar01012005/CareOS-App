@@ -9,7 +9,11 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 export type TaskStatus = CareTask['status'];
 export type TaskTab = 'today' | 'upcoming' | 'completed';
 
+/** This task is one day of a repeating one. `days`: 0 = Sunday. More days follow while `active`. */
+export type TaskRepeat = { id: string; days: number[]; active: boolean };
+
 export type TaskDetail = CareTask & {
+  repeat?: TaskRepeat | null;
   /** Number of edits so far; sent back when saving an edit so nobody overwrites a newer one. */
   editVersion?: number;
   description?: string | null;
@@ -38,7 +42,8 @@ export async function listTasks(circleId: string, filters: TaskFilters) {
       assignedTo: filters.assignedTo,
       category: filters.category,
       priority: filters.priority,
-      limit: 100,
+      // Repeating tasks have an entry for each day of the coming week.
+      limit: filters.tab === 'upcoming' ? 300 : 100,
     },
   });
   return data.tasks ?? [];
@@ -59,6 +64,10 @@ export type TaskInput = {
   location?: string | null;
   assignedTo?: string | null;
   editVersion?: number;
+  /** The weekdays on which it repeats; null = stop repeating. */
+  repeat?: { days: number[] } | null;
+  /** "following": also changes all coming days of a repeating task. */
+  scope?: 'following';
 };
 
 export async function createTask(circleId: string, body: TaskInput & { id?: string }) {
@@ -82,6 +91,10 @@ export async function setTaskStatus(circleId: string, taskId: string, status: Ta
   return data.task;
 }
 
-export function deleteTask(circleId: string, taskId: string) {
-  return apiRequest<{ taskId: string }>(`/api/care-circles/${circleId}/tasks/${taskId}`, { method: 'DELETE' });
+/** `following`: also all coming days of a repeating task. */
+export function deleteTask(circleId: string, taskId: string, following = false) {
+  return apiRequest<{ taskId: string }>(`/api/care-circles/${circleId}/tasks/${taskId}`, {
+    method: 'DELETE',
+    query: following ? { scope: 'following' } : undefined,
+  });
 }

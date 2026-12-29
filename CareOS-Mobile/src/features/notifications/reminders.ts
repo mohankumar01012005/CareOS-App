@@ -5,12 +5,13 @@ import { Platform } from 'react-native';
 import type { Medication, MedSlot, TodaySchedule } from '@/api/today.api';
 import { getPermissions, type Role } from '@/constants/roles';
 import { useCircles } from '@/features/circles/use-circles';
+import { routineLabel, type RoutineReminder } from '@/features/routine/routine';
 import { useSettingsStore } from '@/store/settings-store';
 import { formatClock, localDateString, toLocalDate } from '@/utils/time';
 
-import { setupMedicineChannel } from './device';
+import { CHANNELS, setupMedicineChannel } from './device';
 import { CATEGORIES } from './actions';
-import type { ReminderData, ReminderDose } from './quick-actions';
+import type { ReminderData, ReminderDose, RoutineReminderData } from './quick-actions';
 import { medicineChannel, soundFile, type ReminderSound } from './sounds';
 
 /**
@@ -25,6 +26,9 @@ const DAYS_AHEAD = 14;
 /** iOS keeps at most 64 scheduled notifications per app, Android 500. */
 const MAX_REMINDERS = Platform.OS === 'ios' ? 60 : 300;
 const ID_PREFIX = 'med|';
+const ROUTINE_PREFIX = 'routine|';
+/** Medicines go first when a phone keeps only a few. */
+export const MAX_ROUTINE = Platform.OS === 'ios' ? 4 : 150;
 
 /** Same times the backend uses when a medicine has no exact time. */
 const SLOT_TIMES: Partial<Record<MedSlot, string>> = {
@@ -42,6 +46,13 @@ export const remindsByDefault = (role: Role) => REMIND_BY_DEFAULT.includes(role)
 /** Are medicine reminders on for this phone? */
 export function useRemindersOn() {
   const setting = useSettingsStore((s) => s.medicineReminders);
+  const circles = useCircles();
+  return setting ?? (circles.data ?? []).some((c) => remindsByDefault(c.role));
+}
+
+/** Are the gentle reminders for meals, water… on for this phone? */
+export function useRoutineRemindersOn() {
+  const setting = useSettingsStore((s) => s.routineReminders);
   const circles = useCircles();
   return setting ?? (circles.data ?? []).some((c) => remindsByDefault(c.role));
 }
@@ -123,6 +134,13 @@ export function planReminders(sources: ReminderSource[], now = new Date()): Remi
   return [...byMoment.values()].sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REMINDERS);
 }
 
+/** Takes away the reminders that are not wanted any more; returns the ones that are already there. */
+async function keepOnly(prefix: string, wanted: Map<string, unknown>) {
+  const existing = (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier).filter((id) => id.startsWith(prefix));
+  for (const id of existing) if (!wanted.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
+  return new Set(existing);
+}
+
 async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean, sound: ReminderSound) {
   if (plan.length) await setupMedicineChannel(t, sound);
   const wanted = new Map<string, { r: Reminder; title: string; body: string }>(
@@ -136,14 +154,7 @@ async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean, sound:
     }),
   );
 
-  const existing = (await Notifications.getAllScheduledNotificationsAsync())
-    .map((n) => n.identifier)
-    .filter((id) => id.startsWith(ID_PREFIX));
-
-  for (const id of existing) {
-    if (!wanted.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
-  }
-  const kept = new Set(existing);
+  const kept = await keepOnly(ID_PREFIX, wanted);
   for (const [identifier, { r, title, body }] of wanted) {
     if (kept.has(identifier)) continue;
     await Notifications.scheduleNotificationAsync({
@@ -167,6 +178,32 @@ async function applyPlan(plan: Reminder[], t: TFunction, onTime: boolean, sound:
   }
 }
 
+async function applyRoutine(plan: RoutineReminder[], t: TFunction) {
+  const wanted = new Map(
+    plan.map((r) => {
+      const title = t('routine.notifTitle');
+      const body = t('routine.notifBody', { name: r.patientName, what: r.marks.map((m) => routineLabel(t, m)).join(', ') });
+      return [`${ROUTINE_PREFIX}${[r.circleId, r.at.getTime(), title, body].join('|')}`, { r, title, body }] as const;
+    }),
+  );
+  const kept = await keepOnly(ROUTINE_PREFIX, wanted);
+  for (const [identifier, { r, title, body }] of wanted) {
+    if (kept.has(identifier)) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: {
+        title,
+        body,
+        sound: soundFile('chime') ?? true,
+        data: { type: 'ROUTINE', circleId: r.circleId, at: r.at.getTime(), marks: r.marks } satisfies RoutineReminderData,
+        categoryIdentifier: CATEGORIES.routine,
+      },
+      // Around that time is good enough; only medicines ring at the exact minute.
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNELS.routine },
+    });
+  }
+}
+
 let queue: Promise<void> = Promise.resolve();
 
 /** Make the phone's scheduled reminders match the plan. Runs one at a time, in order. */
@@ -175,6 +212,16 @@ export function syncReminders(plan: Reminder[], t: TFunction, onTime = false, so
     .then(() => applyPlan(plan, t, onTime, sound))
     .catch((error) => {
       if (__DEV__) console.warn('[reminders] could not schedule:', error);
+    });
+  return queue;
+}
+
+/** The same for the gentle reminders of the daily routine. */
+export function syncRoutineReminders(plan: RoutineReminder[], t: TFunction) {
+  queue = queue
+    .then(() => applyRoutine(plan, t))
+    .catch((error) => {
+      if (__DEV__) console.warn('[reminders] routine not scheduled:', error);
     });
   return queue;
 }
