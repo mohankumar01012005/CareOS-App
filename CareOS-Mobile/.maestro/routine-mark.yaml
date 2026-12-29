@@ -1,0 +1,102 @@
+appId: host.exp.exponent
+name: Daily routine, helper marks and corrects, doctor reads and sets reminders
+tags: [routine, helper, doctor]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Water, Glasses: 0"
+    centerElement: true
+- takeScreenshot: helper-1-strip
+- tapOn: "Water, Glasses: 0"
+- assertVisible: "Water: marked ✓"
+- assertVisible: "Water, Glasses: 1"
+- tapOn: "Undo"
+- assertVisible: "Water, Glasses: 0"
+- tapOn: "Water, Glasses: 0"
+- assertVisible: "Water, Glasses: 1"
+- extendedWaitUntil: # "Undo" goes away by itself
+    notVisible: "Undo"
+    timeout: 15000
+- tapOn: "Walk, Today: 0"
+- assertVisible: "Walk, Today: 1"
+- takeScreenshot: helper-2-marked
+- extendedWaitUntil:
+    notVisible: "Undo"
+    timeout: 15000
+- tapOn:
+    id: "routine-all"
+- assertVisible: "Tap once to mark it"
+- assertVisible: "Something else, or forgotten earlier"
+- takeScreenshot: helper-3-page
+- scrollUntilVisible:
+    element: "Walk, .*Me.*"
+    centerElement: true
+- takeScreenshot: helper-4-list
+- tapOn: "Walk, .*Me.*"
+- assertVisible: "How long\\?"
+- takeScreenshot: helper-5-sheet
+- tapOn:
+    text: ".* minutes"
+    index: 0
+- tapOn: "Done"
+- assertVisible: "Walk • .* minutes, .*"
+- tapOn: "Walk • .* minutes, .*"
+- tapOn: "Delete entry"
+- assertVisible: "It is deleted for everyone\\."
+- takeScreenshot: helper-6-delete
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible: "Walk • .* minutes, .*"
+    timeout: 10000
+- assertNotVisible: "I am with Ramesh Kumar"
+- scrollUntilVisible:
+    element: "Day before"
+    direction: UP
+- tapOn: "Day before"
+- assertVisible: "Nobody marked anything on this day\\."
+- assertNotVisible: "Tap once to mark it"
+- takeScreenshot: helper-7-yesterday
+- back
+- runFlow: subflows/logout.yaml
+
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: doctor@e2e.test
+- extendedWaitUntil:
+    visible: "Patient summary"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertNotVisible: "Daily routine"
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Daily routine"
+    centerElement: true
+- tapOn: "Daily routine"
+- assertVisible: "What was marked"
+- assertVisible: "Water, .*Meena Kumari.*"
+- assertNotVisible: "Tap once to mark it"
+- assertNotVisible: "I am with Ramesh Kumar"
+- takeScreenshot: doctor-1-page
+- tapOn: "Water, .*Meena Kumari.*"
+- assertNotVisible: "Change time"
+- assertNotVisible: "Delete entry"
+- tapOn: "Done"
+- tapOn: "Gentle reminders"
+- assertVisible: "Remind on this phone"
+- tapOn: "Use usual times"
+- takeScreenshot: doctor-2-plan
+- tapOn: "Save"
+- assertVisible: "What was marked"
+- tapOn: "Gentle reminders"
+- scrollUntilVisible:
+    element: "Lunch, 1:00 PM"

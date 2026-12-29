@@ -1,0 +1,53 @@
+# Gentle reminder of the daily routine, with its "Done" button. Needs the app itself, not Expo Go (see TESTING.md):
+# npm run e2e:native -- routine-reminder
+appId: com.careos.app
+name: Daily routine, a gentle reminder rings and Done marks it
+tags: [native, routine]
+---
+- runScript: ../subflows/reset-data.js
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 240000
+- extendedWaitUntil: # the logo animation
+    notVisible:
+      id: "logo-intro"
+    timeout: 20000
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 90000
+- runFlow: ../subflows/dismiss-popups.yaml
+# Asha sets the time for the walk on another phone. This phone hears about it and plans the reminder by itself.
+- runScript:
+    file: ../subflows/as-other-phone.js
+    env:
+      ACTION: planWalk
+- extendedWaitUntil: # live updates come every 15 seconds
+    visible: "Never there"
+    timeout: 40000
+    optional: true
+- pressKey: Home
+- swipe:
+    start: 50%,0%
+    end: 50%,70%
+- extendedWaitUntil:
+    visible: "Ramesh Kumar: Walk"
+    timeout: 600000 # Android may ring some minutes late
+- takeScreenshot: routine-reminder
+- tapOn: "Done ✓"
+- waitForAnimationToEnd
+- launchApp:
+    stopApp: false
+- scrollUntilVisible:
+    element: "Walk, Today: 1"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: routine-reminder-done

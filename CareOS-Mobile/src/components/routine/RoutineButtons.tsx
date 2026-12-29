@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
@@ -13,8 +14,8 @@ import { makeStyles } from '@/hooks/use-theme';
 import { TEXT_SCALE, useSettingsStore } from '@/store/settings-store';
 import { formatTimeOfDay } from '@/utils/time';
 
-/** Five buttons: the meal of this time of the day, water, sleep, toilet, walk. One tap saves. `slim`: all in one row. */
-function RoutineButtons({ day, large, slim, onMark, onDone }: { day?: RoutineDay; large?: boolean; slim?: boolean; onMark: (m: Omit<RoutineInput, 'date'>) => void; onDone: () => void }) {
+/** Five buttons: the meal of this time of the day, water, sleep, toilet, walk. One tap saves. `slim`: all in one row. `below`: shown under the row of that button. */
+function RoutineButtons({ day, large, slim, below, onMark, onDone }: { day?: RoutineDay; large?: boolean; slim?: boolean; below?: { kind?: RoutineInput['kind']; line: ReactNode }; onMark: (m: Omit<RoutineInput, 'date'>) => void; onDone: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
@@ -47,36 +48,39 @@ function RoutineButtons({ day, large, slim, onMark, onDone }: { day?: RoutineDay
   const rows = Array.from({ length: Math.ceil(buttons.length / perRow) }, (_, i) => buttons.slice(i * perRow, (i + 1) * perRow));
 
   return rows.map((row, i) => (
-    <View key={i} style={styles.row}>
-      {row.map(({ mark, state, short, done }) => {
-        const label = routineLabel(t, mark);
-        return (
-          <Pressable
-            key={mark.kind}
-            onPress={() => (done ? onDone() : onMark(mark))}
-            accessibilityRole="button"
-            accessibilityLabel={`${label}, ${state}`}
-            style={({ pressed }) => [styles.tile, slim && styles.tileSlim, large && styles.tileLarge, done && styles.done, pressed && styles.pressed]}>
-            <View style={[styles.icon, slim && styles.iconSlim, large && styles.iconLarge]}>
-              <Icon name={done ? 'check' : routineIcon(mark)} size={large ? 36 : slim ? 22 : 26} color={done ? 'onSuccessSoft' : 'onPrimarySoft'} />
-            </View>
-            <View style={large ? styles.flex : styles.text}>
-              <AppText variant={large ? 'title' : slim ? 'labelSm' : 'labelMd'} align={large ? undefined : 'center'} {...(slim && { numberOfLines: 2, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })}>
-                {label}
-              </AppText>
-              {slim && !short ? null : (
-                <AppText variant={large ? 'heading' : slim ? 'labelSm' : 'small'} align={large ? undefined : 'center'} color="textSecondary">
-                  {slim ? short : state}
+    <Fragment key={i}>
+      <View style={styles.row}>
+        {row.map(({ mark, state, short, done }) => {
+          const label = routineLabel(t, mark);
+          return (
+            <Pressable
+              key={mark.kind}
+              onPress={() => (done ? onDone() : onMark(mark))}
+              accessibilityRole="button"
+              accessibilityLabel={`${label}, ${state}`}
+              style={({ pressed }) => [styles.tile, slim && styles.tileSlim, large && styles.tileLarge, done && styles.done, pressed && styles.pressed]}>
+              <View style={[styles.icon, slim && styles.iconSlim, large && styles.iconLarge]}>
+                <Icon name={done ? 'check' : routineIcon(mark)} size={large ? 36 : slim ? 22 : 26} color={done ? 'onSuccessSoft' : 'onPrimarySoft'} />
+              </View>
+              <View style={large ? styles.flex : styles.text}>
+                <AppText variant={large ? 'title' : slim ? 'labelSm' : 'labelMd'} align={large ? undefined : 'center'} {...(slim && { numberOfLines: 2, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })}>
+                  {label}
                 </AppText>
-              )}
-            </View>
-          </Pressable>
-        );
-      })}
-      {Array.from({ length: perRow - row.length }, (_, k) => (
-        <View key={k} style={styles.flex} />
-      ))}
-    </View>
+                {slim && !short ? null : (
+                  <AppText variant={large ? 'heading' : slim ? 'labelSm' : 'small'} align={large ? undefined : 'center'} color="textSecondary">
+                    {slim ? short : state}
+                  </AppText>
+                )}
+              </View>
+            </Pressable>
+          );
+        })}
+        {Array.from({ length: perRow - row.length }, (_, k) => (
+          <View key={k} style={styles.filler} />
+        ))}
+      </View>
+      {row.some(({ mark }) => mark.kind === below?.kind) ? below?.line : null}
+    </Fragment>
   ));
 }
 
@@ -85,8 +89,22 @@ export function RoutineCard({ circleId, large = false, page = false }: { circleI
   const styles = useStyles();
   const { t } = useTranslation();
   const { data: day } = useRoutineDay(circleId);
-  const { mark, message, failed, undo } = useMark(circleId);
+  const { mark, kind, message, failed, undo } = useMark(circleId);
   const open = () => router.push('/routine');
+  const line = message ? (
+    <View style={styles.row} accessibilityLiveRegion="polite">
+      <AppText variant={large ? 'heading' : 'label'} color={failed ? 'danger' : 'success'} style={styles.flex}>
+        {message}
+      </AppText>
+      {undo ? (
+        <Pressable onPress={() => void undo()} accessibilityRole="button" style={styles.link}>
+          <AppText variant={large ? 'heading' : 'label'} color="primary">
+            {t('common.undo')}
+          </AppText>
+        </Pressable>
+      ) : null}
+    </View>
+  ) : null;
 
   return (
     <Appear style={styles.card}>
@@ -108,21 +126,9 @@ export function RoutineCard({ circleId, large = false, page = false }: { circleI
           </Pressable>
         )}
       </View>
-      <RoutineButtons day={day} large={large} onMark={(m) => void mark(m)} onDone={page || large ? () => {} : open} />
-      {message ? (
-        <View style={styles.row} accessibilityLiveRegion="polite">
-          <AppText variant={large ? 'heading' : 'label'} color={failed ? 'danger' : 'success'} style={styles.flex}>
-            {message}
-          </AppText>
-          {undo ? (
-            <Pressable onPress={() => void undo()} accessibilityRole="button" style={styles.link}>
-              <AppText variant={large ? 'heading' : 'label'} color="primary">
-                {t('common.undo')}
-              </AppText>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
+      {/* Simple Mode: right under the tapped button, the end of the card can be off the screen */}
+      <RoutineButtons day={day} large={large} below={large ? { kind, line } : undefined} onMark={(m) => void mark(m)} onDone={page || large ? () => {} : open} />
+      {large ? null : line}
     </Appear>
   );
 }
@@ -144,6 +150,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  // As wide as a tile
+  filler: { flex: 1, paddingHorizontal: Spacing.xs, borderWidth: 1, borderColor: 'transparent' },
   tileSlim: { paddingVertical: Spacing.xs, paddingHorizontal: 2, gap: 2, borderColor: 'transparent' },
   tileLarge: { flexDirection: 'row', gap: Spacing.md, padding: Spacing.lg },
   done: { backgroundColor: colors.successSoft, borderColor: colors.successSoft },
@@ -170,7 +178,7 @@ export function RoutineStrip({ circleId }: { circleId: string }) {
         <AppText variant="label" color={message ? (failed ? 'danger' : 'success') : 'text'} style={styles.flex}>
           {message ?? t('routine.title')}
         </AppText>
-        <Pressable onPress={undo ? () => void undo() : open} accessibilityRole={undo ? 'button' : 'link'} style={styles.link}>
+        <Pressable onPress={undo ? () => void undo() : open} accessibilityRole={undo ? 'button' : 'link'} style={styles.link} testID="routine-all">
           <AppText variant="labelMd" color="primary">
             {t(undo ? 'common.undo' : 'today.seeAll')}
           </AppText>

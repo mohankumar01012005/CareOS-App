@@ -1,0 +1,33 @@
+appId: host.exp.exponent
+name: Daily routine, the patient marks on My day and in Simple Mode
+tags: [routine, patient]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- runFlow: subflows/patient-home.yaml
+- scrollUntilVisible:
+    element: "Water, Glasses: 0"
+    centerElement: true
+- takeScreenshot: patient-1-home
+- tapOn: "Water, Glasses: 0"
+- assertVisible: "Water: marked ✓"
+- assertVisible: "Water, Glasses: 1"
+- tapOn: "Undo"
+- assertVisible: "Water, Glasses: 0"
+- tapOn: "Water, Glasses: 0"
+- assertVisible: "Water, Glasses: 1"
+- runFlow: subflows/simple-on.yaml
+- takeScreenshot: patient-2-simple
+- scrollUntilVisible:
+    element: "Water, Glasses: 1"
+    centerElement: true
+- takeScreenshot: patient-3-simple-routine
+- tapOn: "Water, Glasses: 1"
+- assertVisible: "Water, Glasses: 2"
+- takeScreenshot: patient-3b-undo
+- tapOn: "Undo" # right under the button, without scrolling
+- assertVisible: "Water, Glasses: 1"
+- takeScreenshot: patient-4-undone

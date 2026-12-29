@@ -1,0 +1,96 @@
+appId: host.exp.exponent
+name: Daily routine, family asks to mark, the caretaker answers, then family marks
+tags: [routine, family, caretaker]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Daily routine: Nothing marked"
+    centerElement: true
+- takeScreenshot: family-1-line
+- tapOn: "Daily routine: Nothing marked"
+- assertNotVisible: "Tap once to mark it"
+- assertNotVisible: "Reminders for meals and water are off.*"
+- takeScreenshot: family-2-page
+- tapOn: "I am with Ramesh Kumar"
+- assertVisible: "You asked\\. You can mark as soon as a caretaker says yes\\."
+- takeScreenshot: family-3-asked
+- back
+- runFlow: subflows/logout.yaml
+
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Daily routine: Nothing marked"
+    centerElement: true
+- tapOn: "Daily routine: Nothing marked"
+- assertVisible: "Are you with Ramesh Kumar\\?"
+- takeScreenshot: main-1-page
+- tapOn: "Ravi Kumar asks to mark\\. Answer"
+- assertVisible: "Is Ravi Kumar with Ramesh Kumar and may mark the daily routine\\?"
+- takeScreenshot: main-2-answer
+- tapOn: "Today only"
+- waitForAnimationToEnd
+- takeScreenshot: main-3-answered
+- back
+- runFlow:
+    when:
+      visible: "Asha Devi"
+    commands:
+      - takeScreenshot: main-4-family
+      - back
+- assertVisible: "Can mark now: .*Ravi Kumar.*"
+- assertNotVisible: "Ravi Kumar asks to mark\\. Answer"
+- tapOn: "Always"
+- assertVisible: "Tap once to mark it"
+- tapOn: "Water, Glasses: 0"
+- assertVisible: "Water, Glasses: 1"
+- takeScreenshot: main-5-marks
+- back
+- extendedWaitUntil:
+    visible: "Water, Glasses: 1"
+    timeout: 10000
+- takeScreenshot: main-6-home
+- runFlow: subflows/logout.yaml
+
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- scrollUntilVisible:
+    element: "Water, Glasses: 1"
+    centerElement: true
+- tapOn: "Water, Glasses: 1"
+- assertVisible: "Water, Glasses: 2"
+- takeScreenshot: family-4-marks
+- extendedWaitUntil:
+    notVisible: "Undo"
+    timeout: 15000
+- tapOn:
+    id: "routine-all"
+- scrollUntilVisible:
+    element: "I am not with Ramesh Kumar any more"
+    centerElement: true
+- tapOn: "I am not with Ramesh Kumar any more"
+- extendedWaitUntil:
+    visible: "I am with Ramesh Kumar"
+    timeout: 10000
+- assertNotVisible: "Tap once to mark it"
+- takeScreenshot: family-5-ended

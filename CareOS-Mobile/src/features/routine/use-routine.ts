@@ -46,7 +46,7 @@ const DOUBLE_TAP_MS = 1200;
 export function useMark(circleId: string) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [last, setLast] = useState<{ message: string; failed?: boolean; undoId?: string } | null>(null);
+  const [last, setLast] = useState<{ kind?: RoutineInput['kind']; message: string; failed?: boolean; undoId?: string } | null>(null);
   const tapped = useRef({ key: '', at: 0 });
 
   useEffect(() => {
@@ -61,9 +61,9 @@ export function useMark(circleId: string) {
     tapped.current = { key, at: Date.now() };
     try {
       const { id } = await saveEntry(circleId, 'routine', { ...what, date: routineDate(what.what) });
-      setLast({ message: t('routine.marked', { what: routineLabel(t, what) }), undoId: id });
+      setLast({ kind: what.kind, message: t('routine.marked', { what: routineLabel(t, what) }), undoId: id });
     } catch (error) {
-      setLast({ message: t(getErrorMessageKey(error)), failed: true });
+      setLast({ kind: what.kind, message: t(getErrorMessageKey(error)), failed: true });
     }
   };
 
@@ -75,13 +75,13 @@ export function useMark(circleId: string) {
         try {
           await forget(circleId, undoId);
         } catch (error) {
-          setLast({ message: t(getErrorMessageKey(error)), failed: true });
+          setLast({ kind: last?.kind, message: t(getErrorMessageKey(error)), failed: true });
         }
         void qc.invalidateQueries({ queryKey: routineKeys.all(circleId) });
       }
     : undefined;
 
-  return { mark, message: last?.message ?? null, failed: !!last?.failed, undo };
+  return { mark, kind: last?.kind, message: last?.message ?? null, failed: !!last?.failed, undo };
 }
 
 export function useChangeRoutine(circleId: string) {

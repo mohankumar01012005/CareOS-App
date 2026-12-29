@@ -26,7 +26,7 @@ export default function RoutineScreen() {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle } = useActiveCircle();
+  const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const today = localDateString();
   const [date, setDate] = useState(today);
@@ -71,7 +71,7 @@ export default function RoutineScreen() {
           ) : (
             <EmptyState icon="meals" title={t('routine.emptyTitle')} message={t(isToday && mayMark ? 'routine.emptyToday' : 'routine.emptyDay')} />
           )}
-          {isToday && planIsOff(day.plan) ? <Notice tone="info" icon="bell" message={t('routine.noReminders')} /> : null}
+          {isToday && can.planRoutine && planIsOff(day.plan) ? <Notice tone="info" icon="bell" message={t('routine.noReminders')} /> : null}
         </>
       ) : query.isPending ? (
         <LoadingState />
