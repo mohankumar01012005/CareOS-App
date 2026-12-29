@@ -117,6 +117,17 @@ The older tests (`test-auth`, `test-care-tasks`, …) use the database in `MONGO
 Run the screen tests in the cloud on every pull request with EAS Workflows (`type: maestro`) and an
 `e2e-test` build profile pointing at a test backend. See https://docs.expo.dev/eas/workflows/examples/e2e-tests/.
 
+## Try the app on a phone with a USB cable (CareOS Dev)
+
+A test app beside the installed CareOS, with everything Expo Go does not have (chat notifications, SOS alarm, widgets).
+It uses the backend and the code of this PC; changes show at once.
+
+1. Phone: turn on USB debugging (Developer options), connect the cable, tap Allow.
+2. Once: `npm run phone:build` (about 10 minutes). Again only when native code, `app.json` or a package changes.
+3. Every time: start the backend (`npm start` in `../../CareOs/server`), then `npm run phone`. Also after unplugging the cable.
+
+Log in with Google and links: the phone may ask which app to use; choose CareOS Dev.
+
 ## Build the APK on this PC
 
 No limit on the number of builds, and the APK is the same as Expo's (same code, settings and signing key). Updates with

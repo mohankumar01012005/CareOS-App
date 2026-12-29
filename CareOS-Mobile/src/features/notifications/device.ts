@@ -145,7 +145,9 @@ export async function setupChannels(t: TFunction) {
 export async function registerForPush(language: LanguageCode) {
   try {
     const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
-    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+    // CareOS Dev (npm run phone) has its own name, but Expo has the Firebase key under the name of the real app.
+    const applicationId = __DEV__ && Platform.OS === 'android' ? 'com.careos.app' : undefined;
+    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId, applicationId });
     const saved = await registerDevice(token, language).catch((error) => {
       // A server that does not know this language yet still sends its messages, in English.
       if (language !== 'en' && error instanceof ApiError && error.status === 400) return registerDevice(token, 'en');

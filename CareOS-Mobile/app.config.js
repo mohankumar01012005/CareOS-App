@@ -24,6 +24,13 @@ module.exports = ({ config }) => {
     }
   }
 
+  // The test app of `npm run phone:build` stands beside the real one on the same phone.
+  const devApp = !!process.env.CAREOS_DEV_APP;
+  if (devApp) {
+    config.name = 'CareOS Dev';
+    config.android = { ...config.android, package: `${config.android.package}.dev` };
+  }
+
   // Push notifications on Android need the Firebase file. It is not in git (public repo): EAS builds get it
   // from the file variable GOOGLE_SERVICES_JSON. Without it the app works, but gets no push messages.
   const googleServices =
@@ -34,7 +41,7 @@ module.exports = ({ config }) => {
   // Invite links (https://<web app>/invite/<token>) open straight in the app. Android checks that the web
   // app allows this: CareOs/client/public/.well-known/assetlinks.json must list the APK's signing key.
   const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? '';
-  if (webUrl.startsWith('https://')) {
+  if (webUrl.startsWith('https://') && !devApp) {
     config.android = {
       ...config.android,
       intentFilters: [

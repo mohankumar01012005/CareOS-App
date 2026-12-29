@@ -86,7 +86,9 @@
     "e2e": "maestro test .maestro",
     "e2e:native": "node scripts/e2e-native.js",
     "update:app": "npx -y eas-cli@latest update --channel production --environment production",
-    "build:apk": "node scripts/build-apk.js"
+    "build:apk": "node scripts/build-apk.js",
+    "phone": "node scripts/phone.js",
+    "phone:build": "node scripts/phone.js --build"
   },
   "private": true,
   "jest": {
