@@ -16,11 +16,11 @@ import { makeStyles } from '@/hooks/use-theme';
 import { VideoTile } from './VideoTile';
 
 type Problem = 'camera' | 'mic' | 'failed' | 'tooBig' | 'unsupported';
-type Step = { name: 'menu' | 'record' } | { name: 'problem'; problem: Problem } | { name: 'preview'; file: LocalChatFile } | null;
-export type FileSheetsRef = { attach: () => void; speak: () => void };
+type Step = { name: 'record' } | { name: 'problem'; problem: Problem } | { name: 'preview'; file: LocalChatFile } | null;
+export type FileSheetsRef = { choose: (from: Source) => void; speak: () => void };
 
-/** Choose or record something, look at it, then send it. Nothing is sent before "Send". */
-export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: string; onSend: (file: LocalChatFile) => void }) {
+/** What was chosen or recorded is shown first. Nothing is sent before "Send". `onBack`: choose something else. */
+export function FileSheets({ ref, to, onSend, onBack }: { ref: Ref<FileSheetsRef>; to: string; onSend: (file: LocalChatFile) => void; onBack: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(null);
@@ -29,8 +29,6 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
     const { granted } = await requestRecordingPermissionsAsync();
     setStep(granted ? { name: 'record' } : { name: 'problem', problem: 'mic' });
   };
-  useImperativeHandle(ref, () => ({ attach: () => setStep({ name: 'menu' }), speak: () => void speak() }));
-
   const choose = async (from: Source) => {
     setStep(null);
     try {
@@ -42,6 +40,8 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
     }
   };
 
+  useImperativeHandle(ref, () => ({ choose: (from) => void choose(from), speak: () => void speak() }));
+
   const cancel = () => {
     if (step?.name === 'preview') dropChatFile(step.file);
     setStep(null);
@@ -52,18 +52,6 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
 
   return (
     <BottomSheet visible={!!step} title={title} onClose={cancel}>
-      {step?.name === 'menu' ? (
-        <View style={styles.list}>
-          <Button title={t('notes.files.takePhoto')} icon="camera" variant="secondary" onPress={() => void choose('photo')} />
-          <Button title={t('chat.files.recordVideo')} icon="video" variant="secondary" onPress={() => void choose('video')} />
-          <Button title={t('chat.files.gallery')} icon="photo" variant="secondary" onPress={() => void choose('gallery')} />
-          <Button title={t('chat.files.document')} icon="documents" variant="secondary" onPress={() => void choose('document')} />
-          <Button title={t('notes.files.speak')} icon="mic" variant="secondary" onPress={() => void speak()} />
-          <AppText variant="small" color="textSecondary">
-            {t('chat.files.limits')}
-          </AppText>
-        </View>
-      ) : null}
       {step?.name === 'record' ? (
         <Recorder
           onDone={(voice) =>
@@ -82,7 +70,14 @@ export function FileSheets({ ref, to, onSend }: { ref: Ref<FileSheetsRef>; to: s
             tone="warning"
             message={step.problem === 'camera' || step.problem === 'mic' ? t(`notes.files.problem.${step.problem}`) : t(`chat.files.${step.problem}`)}
           />
-          <Button title={t('common.back')} variant="secondary" onPress={() => setStep({ name: 'menu' })} />
+          <Button
+            title={t('common.back')}
+            variant="secondary"
+            onPress={() => {
+              setStep(null);
+              onBack();
+            }}
+          />
         </View>
       ) : null}
       {step?.name === 'preview' ? (

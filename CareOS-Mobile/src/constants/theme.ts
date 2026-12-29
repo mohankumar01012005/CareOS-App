@@ -70,6 +70,13 @@ export const LightColors = {
   // Log in pages: the curved panel on top, and the edge that looks out below it
   panel: '#C3E0D9',
   panelEdge: '#6DB3A5',
+
+  // Chat: what can be sent. Only to tell the buttons apart; not green, orange or red, which mean something.
+  attachGallery: '#7B4BC4',
+  attachCamera: '#C2387A',
+  attachVideo: '#1F74B8',
+  attachDocument: '#4C5BC9',
+  onAttach: '#FFFFFF',
 } as const;
 
 export type ColorName = keyof typeof LightColors;
@@ -130,6 +137,12 @@ export const DarkColors: Palette = {
 
   panel: '#1D463E',
   panelEdge: '#3B8475',
+
+  attachGallery: '#8A5CD0',
+  attachCamera: '#C94A88',
+  attachVideo: '#2E82C6',
+  attachDocument: '#5F6DD6',
+  onAttach: '#FFFFFF',
 };
 
 /** Colours that belong to other companies' logos. */

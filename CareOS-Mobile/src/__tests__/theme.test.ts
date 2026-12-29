@@ -41,6 +41,10 @@ const ICON_PAIRS: [ColorName, ColorName][] = [
   ['success', 'surface'],
   ['danger', 'dangerSoft'],
   ['primary', 'primarySoft'],
+  ['onAttach', 'attachGallery'],
+  ['onAttach', 'attachCamera'],
+  ['onAttach', 'attachVideo'],
+  ['onAttach', 'attachDocument'],
 ];
 
 describe.each([

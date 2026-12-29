@@ -1,6 +1,6 @@
-import { useRef, useState, type Ref } from 'react';
+import { useCallback, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View, type TextInputInstance } from 'react-native';
+import { Keyboard, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { ChatQuote } from '@/api/chat.api';
 import { Icon } from '@/components/ui';
@@ -9,13 +9,14 @@ import { MaxContentWidth, MaxFontScale, Radius, Spacing, TouchTarget, Typography
 import type { LocalChatFile } from '@/features/chat/files';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
+import { AttachPanel } from './AttachPanel';
 import { FileSheets, type FileSheetsRef } from './FileSheets';
 import { Quote } from './Quote';
 
 /** The server takes at most this many letters. */
 const MAX_LETTERS = 2000;
 
-/** Text box that grows with the message; + for photos, videos and documents; the microphone becomes "send" when there is text. */
+/** Text box that grows with the message; + opens the panel for photos, videos and documents; the microphone becomes "send" when there is text. */
 export function Composer({
   ref,
   to,
@@ -38,9 +39,18 @@ export function Composer({
   const [text, setText] = useState('');
   const ready = !!text.trim();
   const files = useRef<FileSheetsRef>(null);
+  const [attaching, setAttaching] = useState(false);
+  const closePanel = useCallback(() => setAttaching(false), []);
+  const openPanel = () => {
+    Keyboard.dismiss();
+    setAttaching(true);
+  };
 
   const send = () => {
-    if (!ready) return files.current?.speak();
+    if (!ready) {
+      closePanel();
+      return files.current?.speak();
+    }
     setText('');
     onSend(text.trim());
   };
@@ -59,16 +69,18 @@ export function Composer({
       ) : null}
       <View style={styles.bar}>
         <Pressable
-          onPress={() => files.current?.attach()}
+          onPress={attaching ? closePanel : openPanel}
           accessibilityRole="button"
-          accessibilityLabel={t('chat.files.attach')}
+          accessibilityLabel={t(attaching ? 'common.close' : 'chat.files.attach')}
+          accessibilityState={{ expanded: attaching }}
           style={[styles.send, styles.off]}>
-          <Icon name="add" size={28} color="primary" />
+          <Icon name={attaching ? 'close' : 'add'} size={28} color="primary" />
         </Pressable>
         <TextInput
           ref={ref}
           value={text}
           onChangeText={setText}
+          onFocus={closePanel}
           multiline
           maxLength={MAX_LETTERS}
           placeholder={t('chat.placeholder')}
@@ -85,7 +97,16 @@ export function Composer({
           <Icon name={ready ? 'send' : 'mic'} size={24} color="onPrimary" />
         </Pressable>
       </View>
-      <FileSheets ref={files} to={to} onSend={onSendFile} />
+      {attaching ? (
+        <AttachPanel
+          onClose={closePanel}
+          onChoose={(from) => {
+            closePanel();
+            files.current?.choose(from);
+          }}
+        />
+      ) : null}
+      <FileSheets ref={files} to={to} onSend={onSendFile} onBack={openPanel} />
     </View>
   );
 }
