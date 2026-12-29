@@ -4,11 +4,13 @@ import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { TaskDetail } from '@/api/tasks.api';
+import { useShareInChat } from '@/components/chat/ShareInChat';
 import { TaskForm, toTaskInput, type TaskFormValues } from '@/components/tasks/TaskForm';
 import { AppText, Button, ErrorState, LoadingState, Pill, SaveError, Screen, TopBar, useFormReload, useConfirm } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Radius, Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
+import { shareTask } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { PRIORITY_STYLE, TASK_ICONS, taskWhen } from '@/features/tasks/labels';
 import { useAssignableMembers } from '@/features/tasks/use-assignable';
@@ -32,11 +34,11 @@ function toForm(task: TaskDetail): TaskFormValues {
   };
 }
 
-/** Task detail: edit (caretakers / creator) or read-only view, plus Mark done and Delete. */
+/** Everything about a task, with Mark done, Share and Delete. "Edit task" (caretakers / creator) opens the same page as a form. */
 export default function TaskDetailScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const me = useSessionStore((s) => s.user);
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
@@ -46,10 +48,11 @@ export default function TaskDetailScreen() {
   const status = useSetTaskStatus(circleId);
   const remove = useDeleteTask(circleId);
   const { ask, confirmDialog } = useConfirm();
+  const { share, shareSheet } = useShareInChat();
   const members = useAssignableMembers(circleId);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tasks'));
 
-  const header = <TopBar title={t('taskForm.detailTitle')} onBack={goBack} />;
+  const header = <TopBar title={t(edit ? 'entry.editTask' : 'taskForm.detailTitle')} onBack={goBack} />;
   if (task.isPending) {
     return (
       <Screen header={header}>
@@ -116,19 +119,29 @@ export default function TaskDetailScreen() {
   );
   const after = (
     <>
+      <Button title={t('chat.share.button')} icon="forwardMessage" variant="secondary" onPress={() => share(shareTask(data))} />
+      {canEdit ? (
+        <Button
+          title={t('entry.editTask')}
+          icon="edit"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/task/[id]', params: { id: data.id, edit: '1' } })}
+        />
+      ) : null}
       {canDelete ? (
         <Button title={t('taskForm.delete')} icon="delete" variant="danger" loading={remove.isPending} onPress={confirmDelete} />
       ) : null}
       {confirmDialog}
+      {shareSheet}
     </>
   );
 
-  if (!canEdit) {
+  if (!canEdit || !edit) {
     return (
       <Screen header={header}>
         {statusBlock}
         {problem}
-        <ReadOnly task={data} />
+        <Details task={data} />
         {after}
       </Screen>
     );
@@ -137,8 +150,6 @@ export default function TaskDetailScreen() {
     <TaskForm
       key={`${data.id}-${formKey}`}
       header={header}
-      before={statusBlock}
-      after={after}
       problem={problem}
       initial={toForm(data)}
       members={members}
@@ -149,7 +160,7 @@ export default function TaskDetailScreen() {
   );
 }
 
-function ReadOnly({ task }: { task: TaskDetail }) {
+function Details({ task }: { task: TaskDetail }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const prio = PRIORITY_STYLE[task.priority] ?? PRIORITY_STYLE.MEDIUM;
@@ -166,6 +177,7 @@ function ReadOnly({ task }: { task: TaskDetail }) {
         <Pill tone={prio.tone} icon={prio.icon} label={t(`tasks.priorities.${task.priority}`)} />
       </View>
       <AppText variant="title">{task.title}</AppText>
+      {task.description ? <AppText>{task.description}</AppText> : null}
       {rows.map(([label, value]) => (
         <View key={label}>
           <AppText variant="small" color="textSecondary">

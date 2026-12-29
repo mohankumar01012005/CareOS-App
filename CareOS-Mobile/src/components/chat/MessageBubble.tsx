@@ -15,6 +15,7 @@ import { formatTimeOfDay } from '@/utils/time';
 import { ChatFile } from './ChatFile';
 import { Quote } from './Quote';
 import { ReactionChip } from './Reactions';
+import { SharedCard } from './SharedCard';
 import { SwipeToReply } from './SwipeToReply';
 
 /** Clock: still on this phone. One tick: sent. Two: on their phone. Two in orange-yellow: seen. */
@@ -41,7 +42,7 @@ type Props = {
 export const MessageBubble = memo(function MessageBubble({ message, circleId, chatWith, lit, canReply, onHold, onReply, onReactions, onOpenQuote }: Props) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { mine, state, name, file, deleted, replyTo, fileFrom } = message;
+  const { mine, state, name, file, shared, deleted, replyTo, fileFrom } = message;
   // Nothing can be done yet with a message that is still on this phone.
   const hold = state ? undefined : () => onHold(message);
   const reactions = deleted ? [] : (message.reactions ?? []);
@@ -63,8 +64,8 @@ export const MessageBubble = memo(function MessageBubble({ message, circleId, ch
         <Pressable
           quiet
           onLongPress={hold}
-          // A file and an answered message have their own button, which must stay reachable.
-          accessible={!file && !replyTo}
+          // A file, a shared card and an answered message have their own button, which must stay reachable.
+          accessible={!file && !shared && !replyTo}
           accessibilityLabel={[mine ? t('chat.me') : name, deleted ? t('chat.deleted') : message.text, time, status, ...marks].filter(Boolean).join(', ')}
           accessibilityHint={hold && t('chat.hold')}
           style={[styles.bubble, mine ? styles.mine : styles.theirs, lit && styles.lit]}>
@@ -89,10 +90,12 @@ export const MessageBubble = memo(function MessageBubble({ message, circleId, ch
             </View>
           ) : file ? (
             <ChatFile circleId={circleId} chatWith={fileFrom?.chatWith ?? chatWith} id={fileFrom?.id ?? message.id} file={file} onLongPress={hold} />
+          ) : shared ? (
+            <SharedCard shared={shared} onLongPress={hold} />
           ) : (
             <AppText color={mine ? 'onPrimarySoft' : 'text'}>{message.text}</AppText>
           )}
-          <View style={styles.foot} accessible={!!file} accessibilityLabel={file ? [time, status].filter(Boolean).join(', ') : undefined}>
+          <View style={styles.foot} accessible={!!(file || shared)} accessibilityLabel={file || shared ? [time, status].filter(Boolean).join(', ') : undefined}>
             {message.pinned ? <Icon name="pin" size={16} color={color} /> : null}
             {message.starred ? <Icon name="star" size={16} color="warning" /> : null}
             <AppText variant="small" color={color}>

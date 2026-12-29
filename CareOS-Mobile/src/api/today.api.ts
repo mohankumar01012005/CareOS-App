@@ -194,6 +194,7 @@ export type VitalAlert = {
   };
   alertSeverity: 'NORMAL' | 'WARNING' | 'CRITICAL';
   abnormalReasons?: string[];
+  recordedBy?: PersonRef;
 };
 
 /** Latest abnormal reading, or null. (This endpoint returns `alerts` at the top level, not in `data`.) */

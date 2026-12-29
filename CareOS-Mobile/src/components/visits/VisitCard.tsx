@@ -13,7 +13,7 @@ import { makeStyles } from '@/hooks/use-theme';
 import { daysFromToday } from '@/utils/time';
 
 /** One visit: day and time first, then the doctor and the place. */
-export function VisitCard({ visit, title }: { visit: DoctorVisit; title?: string }) {
+export function VisitCard({ visit, title, onHold }: { visit: DoctorVisit; title?: string; onHold?: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const over = daysFromToday(visit.date) < 0;
@@ -25,6 +25,9 @@ export function VisitCard({ visit, title }: { visit: DoctorVisit; title?: string
   return (
     <Pressable appear
       onPress={() => router.push({ pathname: '/visit/[id]', params: { id: visit.id } })}
+      onLongPress={onHold}
+      quiet
+      accessibilityHint={onHold && t('chat.hold')}
       accessibilityRole="button"
       accessibilityLabel={[title, when, visit.doctorName, visit.place].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>

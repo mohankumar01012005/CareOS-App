@@ -2,6 +2,8 @@ import type { TFunction } from 'i18next';
 
 import type { ChatFile, ChatQuote } from '@/api/chat.api';
 
+import { sharedLabel } from './shared';
+
 /** "Photo", "Video", "Voice message", or the name of a document; null for a text message. */
 export function fileLabel(t: TFunction, file?: Pick<ChatFile, 'kind' | 'name'> | null) {
   if (!file) return null;
@@ -10,6 +12,7 @@ export function fileLabel(t: TFunction, file?: Pick<ChatFile, 'kind' | 'name'> |
 }
 
 /** One line that says what a message is. */
-export function messageLabel(t: TFunction, message: Pick<ChatQuote, 'text' | 'file' | 'deleted'>) {
-  return message.deleted ? t('chat.deleted') : (fileLabel(t, message.file) ?? message.text);
+export function messageLabel(t: TFunction, message: Pick<ChatQuote, 'text' | 'file' | 'shared' | 'deleted'>) {
+  if (message.deleted) return t('chat.deleted');
+  return fileLabel(t, message.file) ?? (message.shared ? sharedLabel(t, message.shared) : message.text);
 }

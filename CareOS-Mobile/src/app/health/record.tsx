@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
-import { SYMPTOM_CATEGORIES, type SymptomCategory, type SymptomSeverity } from '@/api/health.api';
+import { SYMPTOM_CATEGORIES, type MealContext, type Measurements, type SymptomCategory, type SymptomSeverity } from '@/api/health.api';
 import { NumberPad } from '@/components/health/NumberPad';
 import { usePadInput, ValueBoxes, type PadField } from '@/components/health/PadInput';
 import { AppText, Button, Chip, Icon, type IconName, Notice, Screen, Toast, TopBar } from '@/components/ui';
@@ -28,21 +28,32 @@ import {
   type SinceKey,
   type VitalTab,
 } from '@/features/health/labels';
-import { useBaseline, useRecordHealth } from '@/features/health/use-health';
+import { useBaseline, useRecordHealth, useUpdateReading } from '@/features/health/use-health';
 
-/** Record BP / sugar / oxygen / temperature / weight with a big number pad, plus symptoms (kit screen 8). */
+function readValues(values?: string): Measurements | undefined {
+  try {
+    return values ? (JSON.parse(values) as Measurements) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Record BP / sugar / oxygen / temperature / weight with a big number pad, plus symptoms (kit screen 8). With `id` and `values` it changes that reading. */
 export default function RecordReadingScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ type?: string }>();
+  const params = useLocalSearchParams<{ type?: string; id?: string; values?: string }>();
+  const [start] = useState(() => readValues(params.values));
+  const changing = params.id && start ? params.id : null;
   const { circle, can } = useActiveCircle();
   const circleId = circle?.id ?? '';
   const patient = (circle?.careRecipient?.fullName ?? circle?.name ?? '').split(' ')[0];
   const baseline = useBaseline(circleId);
   const record = useRecordHealth(circleId);
+  const update = useUpdateReading(circleId);
 
   const [type, setType] = useState<VitalTab>(isVitalTab(params.type) ? params.type : 'BLOOD_PRESSURE');
-  const [mealContext, setMealContext] = useState<(typeof SUGAR_CONTEXTS)[number]>('FASTING');
+  const [mealContext, setMealContext] = useState<MealContext>(start?.mealContext ?? 'FASTING');
   const [symptoms, setSymptoms] = useState<SymptomCategory[]>([]);
   const [severity, setSeverity] = useState<SymptomSeverity>('MILD');
   const [since, setSince] = useState<SinceKey>('now');
@@ -53,7 +64,7 @@ export default function RecordReadingScreen() {
     () => FIELDS[type].map((f) => ({ ...f, label: t(`health.fields.${f.key}`) })),
     [type, t],
   );
-  const pad = usePadInput(fields);
+  const pad = usePadInput(fields, start);
   const m = type === 'BLOOD_SUGAR' ? { ...pad.measurements, mealContext } : pad.measurements;
   const required = type === 'BLOOD_PRESSURE' ? (['systolic', 'diastolic'] as const) : [fields[0].key];
   const complete = required.every((k) => (pad.measurements as Record<string, number | undefined>)[k] !== undefined);
@@ -71,8 +82,18 @@ export default function RecordReadingScreen() {
 
   const canSave = (complete && !pad.invalid.length) || (!hasAny && symptoms.length > 0);
 
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const save = () => {
     if (!canSave) return;
+    if (changing) {
+      // An emptied pulse is taken away; the server keeps what is not sent.
+      const measurements = type === 'BLOOD_PRESSURE' ? { ...m, pulse: m.pulse ?? null } : m;
+      update.mutate(
+        { id: changing, measurements },
+        { onSuccess: goBack, onError: (error) => setToast({ message: t(getErrorMessageKey(error)), icon: 'error' }) },
+      );
+      return;
+    }
     const hours = SINCE_OPTIONS.find((o) => o.key === since)?.hours ?? 0;
     record.mutate(
       {
@@ -121,10 +142,9 @@ export default function RecordReadingScreen() {
     );
   };
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const header = (
     <TopBar
-      title={t('health.recordTitle')}
+      title={t(changing ? 'health.change' : 'health.recordTitle')}
       onBack={goBack}
       right={
         <Pressable
@@ -157,13 +177,17 @@ export default function RecordReadingScreen() {
         header={header}
         gap={Spacing.md}
         footer={
-          <Button title={t('health.save')} icon="check" loading={record.isPending} disabled={!canSave} onPress={save} />
+          <Button title={t('health.save')} icon="check" loading={record.isPending || update.isPending} disabled={!canSave} onPress={save} />
         }>
-        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.typeRow}>
-          {VITAL_TABS.map((v) => (
-            <Chip key={v} label={t(`health.types.${v}`)} selected={v === type} onPress={() => switchType(v)} />
-          ))}
-        </ScrollView>
+        {changing ? (
+          <AppText variant="titleMd">{t(`health.typeName.${type}`)}</AppText>
+        ) : (
+          <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.typeRow}>
+            {VITAL_TABS.map((v) => (
+              <Chip key={v} label={t(`health.types.${v}`)} selected={v === type} onPress={() => switchType(v)} />
+            ))}
+          </ScrollView>
+        )}
 
         {type === 'BLOOD_SUGAR' ? (
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('health.mealContext')}>
@@ -188,35 +212,37 @@ export default function RecordReadingScreen() {
         {pad.invalid.length ? <Notice tone="warning" message={t('health.outOfRange')} /> : null}
 
         {/* Symptoms */}
-        <Appear style={styles.card}>
-          <AppText variant="titleMd">{t('health.symptomsTitle')}</AppText>
-          <View style={styles.chips}>
-            {SYMPTOM_CATEGORIES.map((s) => {
-              const on = symptoms.includes(s);
-              return <Chip key={s} label={t(`health.symptoms.${s}`)} selected={on} onPress={() => toggleSymptom(s)} />;
-            })}
-          </View>
-          {symptoms.length ? (
-            <View style={styles.symptomMore}>
-              <AppText variant="labelSm" color="textSecondary">
-                {t('health.severity')}
-              </AppText>
-              <View style={styles.chips}>
-                {SEVERITIES.map((s) => (
-                  <Chip key={s} label={t(`health.severities.${s}`)} selected={s === severity} onPress={() => setSeverity(s)} />
-                ))}
-              </View>
-              <AppText variant="labelSm" color="textSecondary">
-                {t('health.since')}
-              </AppText>
-              <View style={styles.chips}>
-                {SINCE_OPTIONS.map((o) => (
-                  <Chip key={o.key} label={t(`health.sinceOptions.${o.key}`)} selected={o.key === since} onPress={() => setSince(o.key)} />
-                ))}
-              </View>
+        {changing ? null : (
+          <Appear style={styles.card}>
+            <AppText variant="titleMd">{t('health.symptomsTitle')}</AppText>
+            <View style={styles.chips}>
+              {SYMPTOM_CATEGORIES.map((s) => {
+                const on = symptoms.includes(s);
+                return <Chip key={s} label={t(`health.symptoms.${s}`)} selected={on} onPress={() => toggleSymptom(s)} />;
+              })}
             </View>
-          ) : null}
-        </Appear>
+            {symptoms.length ? (
+              <View style={styles.symptomMore}>
+                <AppText variant="labelSm" color="textSecondary">
+                  {t('health.severity')}
+                </AppText>
+                <View style={styles.chips}>
+                  {SEVERITIES.map((s) => (
+                    <Chip key={s} label={t(`health.severities.${s}`)} selected={s === severity} onPress={() => setSeverity(s)} />
+                  ))}
+                </View>
+                <AppText variant="labelSm" color="textSecondary">
+                  {t('health.since')}
+                </AppText>
+                <View style={styles.chips}>
+                  {SINCE_OPTIONS.map((o) => (
+                    <Chip key={o.key} label={t(`health.sinceOptions.${o.key}`)} selected={o.key === since} onPress={() => setSince(o.key)} />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </Appear>
+        )}
       </Screen>
       <Toast
         visible={!!toast}

@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
+import type { VitalReading } from '@/api/health.api';
 import type { VitalAlert } from '@/api/today.api';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { alertDirection, alertValue } from '@/components/home/TodayCards';
 import { AppText, Button, Chip, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, TopBar } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -26,6 +28,7 @@ export default function HealthAlertsScreen() {
   const { circle, can } = useActiveCircle();
   const alerts = useAlerts(circle?.id ?? '');
   const [filter, setFilter] = useState<Filter>('all');
+  const { hold, entryMenu } = useEntryMenu(96);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const header = <TopBar title={t('alerts.title')} onBack={goBack} />;
@@ -52,40 +55,43 @@ export default function HealthAlertsScreen() {
   const shown = filter === 'all' ? all : all.filter((a) => a.alertSeverity === 'CRITICAL');
 
   return (
-    <Screen
-      header={header}
-      footer={can.recordVitals ? <Button title={t('alerts.record')} icon="add" onPress={() => router.push('/health/record')} /> : undefined}
-      refreshControl={<PullRefresh refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[colors.primary]} />}>
-      <AppText color="textSecondary">{t('alerts.intro')}</AppText>
+    <View style={styles.flex}>
+      <Screen
+        header={header}
+        footer={can.recordVitals ? <Button title={t('alerts.record')} icon="add" onPress={() => router.push('/health/record')} /> : undefined}
+        refreshControl={<PullRefresh refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} colors={[colors.primary]} />}>
+        <AppText color="textSecondary">{t('alerts.intro')}</AppText>
 
-      {all.length ? (
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          <Chip label={t('alerts.all', { count: all.length })} selected={filter === 'all'} onPress={() => setFilter('all')} />
-          <Chip
-            label={t('alerts.critical', { count: criticalCount })}
-            selected={filter === 'CRITICAL'}
-            onPress={() => setFilter('CRITICAL')}
-          />
-        </View>
-      ) : null}
+        {all.length ? (
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            <Chip label={t('alerts.all', { count: all.length })} selected={filter === 'all'} onPress={() => setFilter('all')} />
+            <Chip
+              label={t('alerts.critical', { count: criticalCount })}
+              selected={filter === 'CRITICAL'}
+              onPress={() => setFilter('CRITICAL')}
+            />
+          </View>
+        ) : null}
 
-      {shown.length ? (
-        <View style={styles.list}>
-          {shown.slice(0, page.count).map((a) => (
-            <AlertRow key={a.id} alert={a} />
-          ))}
-        </View>
-      ) : null}
-      {shown.length ? (
-        <ShowMore remaining={page.remaining} onPress={page.more} />
-      ) : (
-        <EmptyState icon="check" title={t('alerts.emptyTitle')} message={t('alerts.emptyMessage')} />
-      )}
-    </Screen>
+        {shown.length ? (
+          <View style={styles.list}>
+            {shown.slice(0, page.count).map((a) => (
+              <AlertRow key={a.id} alert={a} onHold={() => hold({ kind: 'READING', record: { ...a, isAbnormal: true } as VitalReading })} />
+            ))}
+          </View>
+        ) : null}
+        {shown.length ? (
+          <ShowMore remaining={page.remaining} onPress={page.more} />
+        ) : (
+          <EmptyState icon="check" title={t('alerts.emptyTitle')} message={t('alerts.emptyMessage')} />
+        )}
+      </Screen>
+      {entryMenu}
+    </View>
   );
 }
 
-function AlertRow({ alert }: { alert: VitalAlert }) {
+function AlertRow({ alert, onHold }: { alert: VitalAlert; onHold: () => void }) {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
@@ -96,6 +102,9 @@ function AlertRow({ alert }: { alert: VitalAlert }) {
   return (
     <Pressable appear
       onPress={() => router.push({ pathname: '/health/trends', params: { type: alert.vitalType } })}
+      onLongPress={onHold}
+      quiet
+      accessibilityHint={t('chat.hold')}
       accessibilityRole="button"
       accessibilityLabel={[title, value, dayTime(t, alert.recordedAt)].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.card, critical ? styles.critical : styles.warning, pressed && styles.pressed]}>

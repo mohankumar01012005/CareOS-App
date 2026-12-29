@@ -34,6 +34,7 @@ export type VitalReading = {
   alertSeverity: AlertSeverity;
   abnormalReasons?: string[];
   recordedBy?: PersonRef;
+  notes?: string | null;
 };
 
 export type Baseline = {
@@ -148,6 +149,21 @@ export async function recordVital(
 ) {
   const res = await raw(`${base(circleId)}/vitals`, { method: 'POST', body });
   return res.vitalReading as VitalReading;
+}
+
+export async function getVital(circleId: string, id: string) {
+  const res = await raw(`${base(circleId)}/vitals/${id}`);
+  return res.vitalReading as VitalReading;
+}
+
+/** Correct a reading. The server checks again whether it is normal. */
+export async function updateVital(circleId: string, id: string, measurements: Measurements) {
+  const res = await raw(`${base(circleId)}/vitals/${id}`, { method: 'PATCH', body: { measurements } });
+  return res.vitalReading as VitalReading;
+}
+
+export function deleteVital(circleId: string, id: string) {
+  return raw(`${base(circleId)}/vitals/${id}`, { method: 'DELETE' });
 }
 
 export async function listVitals(circleId: string, query: { vitalType?: VitalType; limit?: number } = {}) {

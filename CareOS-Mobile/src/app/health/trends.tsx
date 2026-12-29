@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Measurements, TrendPoint } from '@/api/health.api';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { TrendChart } from '@/components/health/TrendChart';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Pill, Screen, TopBar } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -24,6 +25,7 @@ import {
   severityStyle,
   type VitalTab,
 } from '@/features/health/labels';
+import { useMyEntries } from '@/features/outbox/store';
 import { useBaseline, useRecentVitals, useTrends } from '@/features/health/use-health';
 import { dayLabel, dayTime, shortDate } from '@/utils/date-labels';
 import { formatTimeOfDay, localDateString } from '@/utils/time';
@@ -44,6 +46,8 @@ export default function HealthTrendsScreen() {
   const trends = useTrends(circleId, type, days);
   const recent = useRecentVitals(circleId, type);
   const baseline = useBaseline(circleId);
+  const { hold, entryMenu } = useEntryMenu(96);
+  const waiting = new Set(useMyEntries(circleId).map((e) => e.id));
 
   const points = (trends.data?.points ?? []).filter((p) => mainValue(type, p.measurements) !== null);
   const band = normalBand(type, baseline.data);
@@ -122,92 +126,103 @@ export default function HealthTrendsScreen() {
   }
 
   return (
-    <Screen
-      header={header}
-      gap={Spacing.lg}
-      refreshControl={
-        <PullRefresh
-          refreshing={trends.isRefetching || recent.isRefetching}
-          onRefresh={() => void Promise.all([trends.refetch(), recent.refetch()])}
-          colors={[colors.primary]}
-        />
-      }
-      footer={
-        can.recordVitals ? (
-          <Button
-            title={t('health.recordButton')}
-            icon="add"
-            onPress={() => router.push({ pathname: '/health/record', params: { type } })}
+    <View style={styles.flex}>
+      <Screen
+        header={header}
+        gap={Spacing.lg}
+        refreshControl={
+          <PullRefresh
+            refreshing={trends.isRefetching || recent.isRefetching}
+            onRefresh={() => void Promise.all([trends.refetch(), recent.refetch()])}
+            colors={[colors.primary]}
           />
-        ) : undefined
-      }>
-      <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs} accessibilityRole="tablist">
-        {VITAL_TABS.map((v) => {
-          const on = v === type;
-          return (
-            <Pressable
-              key={v}
-              onPress={() => setType(v)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              style={[styles.tab, on && styles.tabOn]}>
-              <AppText variant="labelMd" color={on ? 'onPrimary' : 'text'}>
-                {t(`health.typeName.${v}`)}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        }
+        footer={
+          can.recordVitals ? (
+            <Button
+              title={t('health.recordButton')}
+              icon="add"
+              onPress={() => router.push({ pathname: '/health/record', params: { type } })}
+            />
+          ) : undefined
+        }>
+        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs} accessibilityRole="tablist">
+          {VITAL_TABS.map((v) => {
+            const on = v === type;
+            return (
+              <Pressable
+                key={v}
+                onPress={() => setType(v)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={[styles.tab, on && styles.tabOn]}>
+                <AppText variant="labelMd" color={on ? 'onPrimary' : 'text'}>
+                  {t(`health.typeName.${v}`)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
 
-      <View style={styles.segment}>
-        {RANGES.map((d) => {
-          const on = d === days;
-          return (
-            <Pressable
-              key={d}
-              onPress={() => setDays(d)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              style={[styles.segmentItem, on && styles.tabOn]}>
-              <AppText variant="labelMd" color={on ? 'onPrimary' : 'textSecondary'}>
-                {t('health.lastDays', { count: d })}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {chart}
-
-      {recent.data?.length ? (
-        <View style={styles.section}>
-          <AppText variant="titleMd" accessibilityRole="header">
-            {t('health.recent')}
-          </AppText>
-          <View style={styles.list}>
-            {recent.data.map((r, i) => {
-              const style = severityStyle(r.alertSeverity, directionFromReasons(r.abnormalReasons));
-              const by = r.recordedBy?.name?.split(' ')[0];
-              const when = dayTime(t, r.recordedAt);
-              return (
-                <View key={r.id} style={[styles.row, i > 0 && styles.rowDivider]}>
-                  <View style={styles.flex}>
-                    <AppText variant="titleMd" style={styles.num}>
-                      {formatReading(r.vitalType, r.measurements)}
-                      {unit ? <AppText variant="small" color="textSecondary">{` ${unit}`}</AppText> : null}
-                    </AppText>
-                    <AppText variant="small" color="textSecondary">
-                      {by ? t('health.whenBy', { when, name: by }) : when}
-                    </AppText>
-                  </View>
-                  <Pill tone={style.tone} icon={style.icon} label={t(`health.status.${style.key}`)} />
-                </View>
-              );
-            })}
-          </View>
+        <View style={styles.segment}>
+          {RANGES.map((d) => {
+            const on = d === days;
+            return (
+              <Pressable
+                key={d}
+                onPress={() => setDays(d)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={[styles.segmentItem, on && styles.tabOn]}>
+                <AppText variant="labelMd" color={on ? 'onPrimary' : 'textSecondary'}>
+                  {t('health.lastDays', { count: d })}
+                </AppText>
+              </Pressable>
+            );
+          })}
         </View>
-      ) : null}
-    </Screen>
+
+        {chart}
+
+        {recent.data?.length ? (
+          <View style={styles.section}>
+            <AppText variant="titleMd" accessibilityRole="header">
+              {t('health.recent')}
+            </AppText>
+            <View style={styles.list}>
+              {recent.data.map((r, i) => {
+                const style = severityStyle(r.alertSeverity, directionFromReasons(r.abnormalReasons));
+                const by = r.recordedBy?.name?.split(' ')[0];
+                const when = dayTime(t, r.recordedAt);
+                return (
+                  <Pressable
+                    key={r.id}
+                    quiet
+                    disabled={waiting.has(r.id)}
+                    onPress={() => router.push({ pathname: '/health/reading/[id]', params: { id: r.id } })}
+                    accessibilityRole="button"
+                    onLongPress={waiting.has(r.id) ? undefined : () => hold({ kind: 'READING', record: r })}
+                    accessibilityHint={t('chat.hold')}
+                    style={[styles.row, i > 0 && styles.rowDivider]}>
+                    <View style={styles.flex}>
+                      <AppText variant="titleMd" style={styles.num}>
+                        {formatReading(r.vitalType, r.measurements)}
+                        {unit ? <AppText variant="small" color="textSecondary">{` ${unit}`}</AppText> : null}
+                      </AppText>
+                      <AppText variant="small" color="textSecondary">
+                        {by ? t('health.whenBy', { when, name: by }) : when}
+                      </AppText>
+                    </View>
+                    <Pill tone={style.tone} icon={style.icon} label={t(`health.status.${style.key}`)} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+      </Screen>
+      {entryMenu}
+    </View>
   );
 }
 

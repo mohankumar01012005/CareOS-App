@@ -20,6 +20,12 @@ type PadAction =
 
 const EMPTY: PadState = { values: {}, active: 0 };
 
+/** Changing a reading starts with its numbers. */
+function startState(start?: Measurements): PadState {
+  const numbers = Object.entries(start ?? {}).filter(([, v]) => typeof v === 'number');
+  return numbers.length ? { values: Object.fromEntries(numbers.map(([k, v]) => [k, String(v)])), active: 0 } : EMPTY;
+}
+
 function padReducer(state: PadState, action: PadAction): PadState {
   if (action.type === 'reset') return EMPTY;
   if (action.type === 'select') return { ...state, active: action.index };
@@ -53,10 +59,10 @@ function padReducer(state: PadState, action: PadAction): PadState {
  * Typing numbers with the big pad: one box per field (e.g. BP top / bottom / pulse).
  * "/" jumps to the next box; a box auto-advances once it's full.
  */
-export function usePadInput(fields: PadField[]) {
+export function usePadInput(fields: PadField[], start?: Measurements) {
   // A reducer so fast taps never lose a digit: every key works on the latest state,
   // even when a slow phone hasn't re-rendered yet.
-  const [{ values, active }, dispatch] = useReducer(padReducer, EMPTY);
+  const [{ values, active }, dispatch] = useReducer(padReducer, start, startState);
 
   const onKey = useCallback((key: PadKey) => dispatch({ type: 'key', key, fields }), [fields]);
   const setActive = useCallback((index: number) => dispatch({ type: 'select', index }), []);

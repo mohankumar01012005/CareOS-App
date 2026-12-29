@@ -6,12 +6,14 @@ import { View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedicationDetail } from '@/api/medicines.api';
 import type { DoseLog } from '@/api/today.api';
+import { useShareInChat } from '@/components/chat/ShareInChat';
 import { AppText, BottomSheet, Button, Chip, ErrorState, Icon, Input, LoadingState, Pill, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Appear } from '@/components/ui/Appear';
 import { MedicinePhotoSheet, MedicineThumb } from '@/components/medicines/MedicinePhoto';
 import { Radius, Spacing, type ColorName, cardSurface } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+import { shareMedicine } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { doseAmount, foodLabel, skipReasonLabel } from '@/features/medicines/labels';
 import { useMedicationDetail, useMedicationDoses, useRefill, useStopMedication } from '@/features/medicines/use-medicines';
@@ -33,6 +35,7 @@ export default function MedicineDetailScreen() {
   const [photoOpen, setPhotoOpen] = useState(false);
   const stop = useStopMedication(circleId, id ?? '');
   const { ask, confirmDialog } = useConfirm();
+  const { share, shareSheet } = useShareInChat();
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/medicines'));
   const header = <TopBar title={t('medDetail.title')} onBack={goBack} />;
@@ -115,6 +118,7 @@ export default function MedicineDetailScreen() {
           )}
         </View>
 
+        <Button title={t('chat.share.button')} icon="forwardMessage" variant="secondary" onPress={() => share(shareMedicine(med))} />
         {canChange ? (
           <View style={styles.actions}>
             <Button
@@ -148,6 +152,7 @@ export default function MedicineDetailScreen() {
       </Screen>
       {/* Outside the scrolling page, so it always shows at the bottom of the screen. */}
       {confirmDialog}
+      {shareSheet}
       <Toast visible={!!toast} message={toast ?? ''} icon="check" okLabel={t('common.ok')} onClose={() => setToast(null)} />
     </View>
   );

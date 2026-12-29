@@ -5,14 +5,15 @@ import { View } from 'react-native';
 import type { ChatSummary, MessageReader } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { AppText, BottomSheet, Button, ErrorState, Icon, LoadingState, type IconName } from '@/components/ui';
-import { Pressable } from '@/components/ui/Pressable';
-import { Spacing, TouchTarget, type ColorName } from '@/constants/theme';
+import { ActionRow as Row } from '@/components/ui/ActionRow';
+import { Spacing, type ColorName } from '@/constants/theme';
 import { toQuote, type Bubble } from '@/features/chat/bubbles';
 import { useMessageInfo, type MessageChange } from '@/features/chat/use-chat';
 import { makeStyles } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
 import { dayTime } from '@/utils/date-labels';
 
+import { ChatPicker } from './ChatPicker';
 import { ChatPicture } from './ChatPicture';
 import { Quote } from './Quote';
 import { ReactionList, ReactionPicker } from './Reactions';
@@ -97,45 +98,12 @@ export function MessageSheet({ open, circleId, chatWith, chats, canReply, onStep
   );
 }
 
-function Row({ icon, label, color = 'primary', onPress }: { icon: IconName; label: string; color?: ColorName; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Icon name={icon} size={26} color={color} />
-      <AppText variant="label" color={color === 'danger' ? 'danger' : 'text'} style={styles.flex}>
-        {label}
-      </AppText>
-    </Pressable>
-  );
-}
-
 function Forward({ chats, onSend }: { chats: ChatSummary[]; onSend: (to: string[]) => void }) {
-  const styles = useStyles();
   const { t } = useTranslation();
   const [to, setTo] = useState<string[]>([]);
   return (
     <>
-      <View>
-        {chats.map((c) => {
-          const checked = to.includes(c.with);
-          const name = c.name ?? t('chat.everyone');
-          return (
-            <Pressable
-              key={c.with}
-              onPress={() => setTo(checked ? to.filter((x) => x !== c.with) : [...to, c.with])}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked }}
-              accessibilityLabel={name}
-              style={styles.row}>
-              <ChatPicture name={name} photo={c.profilePhoto} everyone={c.name === null} size={40} />
-              <AppText variant="label" style={styles.flex}>
-                {name}
-              </AppText>
-              <Icon name={checked ? 'check' : 'unchecked'} size={28} color={checked ? 'primary' : 'textSecondary'} />
-            </Pressable>
-          );
-        })}
-      </View>
+      <ChatPicker chats={chats} to={to} onChange={setTo} />
       <Button title={t('chat.actions.forwardSend', { n: to.length })} icon="send" disabled={!to.length} onPress={() => onSend(to)} />
     </>
   );
@@ -197,16 +165,6 @@ function Reader({ person, name }: { person: MessageReader; name: string }) {
 
 const useStyles = makeStyles((colors) => ({
   flex: { flex: 1 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.lg,
-    minHeight: TouchTarget.min + 6,
-    paddingVertical: Spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  pressed: { backgroundColor: colors.surfaceMuted },
   choice: { gap: Spacing.xs },
   reader: { flexDirection: 'row', gap: Spacing.md, paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   time: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs },

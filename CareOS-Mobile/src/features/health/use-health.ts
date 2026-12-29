@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import {
+  deleteVital,
   getBaseline,
   getDoctorsBrief,
   getTrends,
+  getVital,
   listVitals,
   saveBaseline,
+  updateVital,
   type Baseline,
   type Measurements,
   type SymptomInput,
@@ -22,6 +25,7 @@ import { useSessionStore } from '@/store/session-store';
 export const healthKeys = {
   baseline: (circleId: string) => ['today', circleId, 'baseline'] as const,
   trends: (circleId: string, type: VitalType, days: number) => ['today', circleId, 'trends', type, days] as const,
+  reading: (circleId: string, id: string) => ['today', circleId, 'reading', id] as const,
   recent: (circleId: string, type: VitalType) => ['today', circleId, 'vitals', type] as const,
   brief: (circleId: string, days: number) => ['today', circleId, 'brief', days] as const,
   alerts: (circleId: string) => ['today', circleId, 'alerts'] as const,
@@ -56,6 +60,10 @@ export function useTrends(circleId: string, type: VitalType, days: number) {
   });
 }
 
+export function useReading(circleId: string, id: string) {
+  return useQuery({ queryKey: healthKeys.reading(circleId, id), queryFn: () => getVital(circleId, id), enabled: !!circleId && !!id });
+}
+
 export function useRecentVitals(circleId: string, type: VitalType) {
   const entries = useMyEntries(circleId);
   const me = useSessionStore((s) => s.user);
@@ -73,6 +81,22 @@ export function useDoctorsBrief(circleId: string, days = 30) {
     queryKey: healthKeys.brief(circleId, days),
     queryFn: () => getDoctorsBrief(circleId, days),
     enabled: !!circleId,
+  });
+}
+
+export function useUpdateReading(circleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, measurements }: { id: string; measurements: Measurements }) => updateVital(circleId, id, measurements),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['today', circleId] }),
+  });
+}
+
+export function useDeleteReading(circleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteVital(circleId, id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['today', circleId] }),
   });
 }
 

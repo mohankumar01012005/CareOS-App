@@ -981,7 +981,11 @@
     "recent": "Recent readings",
     "whenBy": "{{when}} • By {{name}}",
     "chartLegend": "Green area = normal. Red dot = not normal.",
-    "touchChart": "Touch the chart to see each reading."
+    "touchChart": "Touch the chart to see each reading.",
+    "change": "Change reading",
+    "delete": "Delete reading",
+    "deleteTitle": "Delete this reading?",
+    "deleteConfirm": "It will be removed for everyone, also from the chart."
   },
   "brief": {
     "title": "Doctor's Brief",
@@ -1998,6 +2002,33 @@
       "shown": "Reactions: {{list}}",
       "title": "Reactions",
       "remove": "Tap to remove"
+    },
+    "share": {
+      "button": "Share in chat",
+      "title": "Share with",
+      "none": "Nothing to share yet",
+      "gone": "This was deleted.",
+      "kinds": {
+        "MEDICINE": "Medicine",
+        "TASK": "Task",
+        "NOTE": "Note",
+        "VISIT": "Doctor visit",
+        "DOCUMENT": "Document",
+        "READING": "Health reading"
+      },
+      "choose": {
+        "MEDICINE": "Choose a medicine",
+        "TASK": "Choose a task",
+        "NOTE": "Choose a note",
+        "VISIT": "Choose a doctor visit"
+      },
+      "open": "Tap to see everything"
     }
+  },
+  "entry": {
+    "editTask": "Edit task",
+    "deleted": "Deleted ✓",
+    "stopped": "Medicine stopped ✓",
+    "docPrivate": "Only documents that everyone can see can be shared in the chat. You can change that under “Edit details”."
   }
 }

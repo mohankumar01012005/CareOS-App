@@ -6,14 +6,19 @@ import { View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { Note } from '@/api/notes.api';
+import type { Medication } from '@/api/today.api';
+import { useShareInChat } from '@/components/chat/ShareInChat';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { NoteCard } from '@/components/notes/NoteCard';
 import { NoteSheet } from '@/components/notes/NoteSheet';
 import { AppText, EmptyState, ErrorState, Icon, type IconName, Input, LoadingState, Pill, Screen, Toast, TopBar } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { shareNote } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { CATEGORY_ICONS } from '@/features/documents/labels';
 import { useOpenDocument } from '@/features/documents/use-documents';
+import { useMedicationList } from '@/features/medicines/use-medicines';
 import { MAX_SEARCH, searchText, useSearch } from '@/features/search/use-search';
 import { useDebounced } from '@/hooks/use-debounced';
 import { makeStyles } from '@/hooks/use-theme';
@@ -28,6 +33,9 @@ export default function SearchScreen() {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<Note | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const { share, shareSheet } = useShareInChat();
+  const { hold, entryMenu } = useEntryMenu();
+  const medicines = useMedicationList(circleId).data;
   const q = searchText(useDebounced(typed));
   const search = useSearch(circleId, q);
   const openDocument = useOpenDocument(circleId);
@@ -61,6 +69,8 @@ export default function SearchScreen() {
             detail={m.prescribedBy?.doctorName}
             stopped={m.status === 'ACTIVE' ? undefined : t('search.stopped')}
             onPress={() => router.push({ pathname: '/medicine/[id]', params: { id: m.id } })}
+            // With its times when it is in use; the search result has only the name.
+            onHold={() => hold({ kind: 'MEDICINE', record: medicines?.find((x) => (x.id ?? x._id) === m.id) ?? (m as Medication) })}
           />
         ))}
         {found.documents.length ? <Heading icon="folder" title={t('search.documents')} count={found.documents.length} /> : null}
@@ -73,11 +83,13 @@ export default function SearchScreen() {
             busy={openDocument.isPending}
             opensOutside
             onPress={() => openDoc(d.id)}
+            // Its page shows everything that can be done with it.
+            onHold={() => router.push({ pathname: '/documents/[id]', params: { id: d.id } })}
           />
         ))}
         {found.notes.length ? <Heading icon="notes" title={t('search.notes')} count={found.notes.length} /> : null}
         {found.notes.map((n) => (
-          <NoteCard key={n.id} note={n} onPress={() => setNote(n)} />
+          <NoteCard key={n.id} note={n} onPress={() => setNote(n)} onHold={() => hold({ kind: 'NOTE', record: n })} />
         ))}
       </>
     );
@@ -105,7 +117,17 @@ export default function SearchScreen() {
         />
         {body}
       </Screen>
-      <NoteSheet circleId={circleId} note={note} onClose={() => setNote(null)} />
+      <NoteSheet
+        circleId={circleId}
+        note={note}
+        onClose={() => setNote(null)}
+        onShare={(n) => {
+          setNote(null);
+          share(shareNote(n));
+        }}
+      />
+      {shareSheet}
+      {entryMenu}
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} />
     </View>
   );
@@ -129,6 +151,7 @@ function ResultRow({
   busy,
   opensOutside,
   onPress,
+  onHold,
 }: {
   icon: IconName;
   title: string;
@@ -137,10 +160,12 @@ function ResultRow({
   busy?: boolean;
   opensOutside?: boolean;
   onPress: () => void;
+  onHold: () => void;
 }) {
   const styles = useStyles();
+  const { t } = useTranslation();
   return (
-    <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} onLongPress={onHold} quiet accessibilityHint={t('chat.hold')} disabled={busy} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.rowIcon}>
         <Icon name={icon} size={24} color="onPrimarySoft" />
       </View>

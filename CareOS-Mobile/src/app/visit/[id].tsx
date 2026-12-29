@@ -7,6 +7,7 @@ import { Linking, type ScrollViewInstance, Share, View } from 'react-native';
 import type { CareDocument } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
 import type { DoctorVisit, VisitPatch } from '@/api/visits.api';
+import { useShareInChat } from '@/components/chat/ShareInChat';
 import { PhotoPickSheet } from '@/components/photo/PhotoPickSheet';
 import { AppText, Button, ErrorState, Icon, type IconName, Input, LoadingState, Pill, SaveError, Screen, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -14,6 +15,7 @@ import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { AddLine } from '@/components/visits/VisitForm';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
+import { shareVisit } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useOpenDocument } from '@/features/documents/use-documents';
 import { newEntryId } from '@/features/outbox/outbox';
@@ -53,6 +55,7 @@ export default function VisitScreen() {
   const answered = useAnswerMessage((s) => s.message);
   const clearAnswered = useAnswerMessage((s) => s.set);
   const page = useRef<ScrollViewInstance>(null);
+  const inChat = useShareInChat();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/visits'));
   const header = <TopBar title={t('visits.one')} onBack={goBack} />;
 
@@ -88,11 +91,13 @@ export default function VisitScreen() {
             <Lists {...part} />
             {visit.status === 'PLANNED' && daysFromToday(visit.date) <= 0 ? <After {...after} /> : null}
             <Button title={t('visits.openBrief')} icon="summarize" variant="secondary" onPress={() => router.push('/health/brief')} />
+            <Button title={t('chat.share.button')} icon="forwardMessage" variant="secondary" onPress={() => inChat.share(shareVisit(visit))} />
             <Button title={t('visits.share')} icon="share" variant="secondary" onPress={share} />
           </>
         ) : null}
         <Manage {...part} canPlan={can.planVisit} canDeleteAny={can.deleteAnyVisit} onGone={goBack} />
       </Screen>
+      {inChat.shareSheet}
       <Toast
         visible={!!(toast ?? answered)}
         message={toast ?? answered ?? ''}

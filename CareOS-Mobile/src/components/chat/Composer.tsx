@@ -2,36 +2,42 @@ import { useCallback, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, TextInput, View, type TextInputInstance } from 'react-native';
 
-import type { ChatQuote } from '@/api/chat.api';
+import type { ChatQuote, SharedItem } from '@/api/chat.api';
 import { Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { MaxContentWidth, MaxFontScale, Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
 import type { LocalChatFile } from '@/features/chat/files';
+import type { PickKind } from '@/features/chat/shared';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AttachPanel } from './AttachPanel';
 import { FileSheets, type FileSheetsRef } from './FileSheets';
 import { Quote } from './Quote';
+import { SharePicker } from './SharePicker';
 
 /** The server takes at most this many letters. */
 const MAX_LETTERS = 2000;
 
-/** Text box that grows with the message; + opens the panel for photos, videos and documents; the microphone becomes "send" when there is text. */
+/** Text box that grows with the message; + opens the panel for files, medicines, tasks, notes and visits; the microphone becomes "send" when there is text. */
 export function Composer({
   ref,
+  circleId,
   to,
   replyTo,
   onCancelReply,
   onSend,
   onSendFile,
+  onShare,
 }: {
   ref?: Ref<TextInputInstance>;
+  circleId: string;
   to: string;
   /** The message that is being answered. */
   replyTo?: ChatQuote | null;
   onCancelReply: () => void;
   onSend: (text: string) => void;
   onSendFile: (file: LocalChatFile) => void;
+  onShare: (item: SharedItem) => void;
 }) {
   const colors = useColors();
   const styles = useStyles();
@@ -40,6 +46,7 @@ export function Composer({
   const ready = !!text.trim();
   const files = useRef<FileSheetsRef>(null);
   const [attaching, setAttaching] = useState(false);
+  const [sharing, setSharing] = useState<PickKind | null>(null);
   const closePanel = useCallback(() => setAttaching(false), []);
   const openPanel = () => {
     Keyboard.dismiss();
@@ -102,11 +109,13 @@ export function Composer({
           onClose={closePanel}
           onChoose={(from) => {
             closePanel();
-            files.current?.choose(from);
+            if (from === 'MEDICINE' || from === 'TASK' || from === 'NOTE' || from === 'VISIT') setSharing(from);
+            else files.current?.choose(from);
           }}
         />
       ) : null}
       <FileSheets ref={files} to={to} onSend={onSendFile} onBack={openPanel} />
+      <SharePicker kind={sharing} circleId={circleId} to={to} onSend={onShare} onClose={() => setSharing(null)} />
     </View>
   );
 }

@@ -125,13 +125,16 @@ export default function RootLayout() {
                 <Stack.Screen name="task/add" options={form} />
                 <Stack.Screen name="task/[id]" />
                 <Stack.Screen name="note/add" options={form} />
+                <Stack.Screen name="note/[id]" />
                 <Stack.Screen name="health/record" options={form} />
+                <Stack.Screen name="health/reading/[id]" />
                 <Stack.Screen name="health/trends" />
                 <Stack.Screen name="health/brief" />
                 <Stack.Screen name="health/alerts" />
                 <Stack.Screen name="health/ranges" />
                 <Stack.Screen name="documents" />
                 <Stack.Screen name="documents/add" options={form} />
+                <Stack.Screen name="documents/[id]" />
                 <Stack.Screen name="documents/emergency" />
                 <Stack.Screen name="circle/members" />
                 <Stack.Screen name="circle/patient" />

@@ -12,7 +12,7 @@ const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top:
 const show = () =>
   render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <Composer to="Asha" onCancelReply={jest.fn()} onSend={jest.fn()} onSendFile={jest.fn()} />
+      <Composer to="Asha" onCancelReply={jest.fn()} onSend={jest.fn()} onSendFile={jest.fn()} circleId="c1" onShare={jest.fn()} />
     </SafeAreaProvider>,
   );
 const PLUS = 'Add photo, video or document';

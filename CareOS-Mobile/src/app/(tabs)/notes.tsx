@@ -5,6 +5,8 @@ import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import { isSeenBy, type Note, type NoteCategory, type NoteUrgency } from '@/api/notes.api';
+import { useShareInChat } from '@/components/chat/ShareInChat';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { HandoverPinned, NoteCard } from '@/components/notes/NoteCard';
@@ -13,6 +15,7 @@ import { AppText, Button, EmptyState, ErrorState, Icon, LoadingState, ShowMore, 
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
+import { shareNote } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { formatReading } from '@/features/health/labels';
 import { useRecentVitals } from '@/features/health/use-health';
@@ -67,6 +70,8 @@ export default function NotesTab() {
   const bpHigh = bp.data?.[0]?.isAbnormal ?? false;
 
   const { ask, confirmDialog } = useConfirm();
+  const { share, shareSheet } = useShareInChat();
+  const { hold, entryMenu } = useEntryMenu(bar + Spacing.md + 64);
   const refreshAll = () => Promise.all([feed.refetch(), summary.refetch(), handover.refetch(), bp.refetch()]);
   const onError = (error: unknown) => setToast(t(getErrorMessageKey(error)));
 
@@ -104,7 +109,7 @@ export default function NotesTab() {
     body = (
       <>
         {notes.slice(0, page.count).map((n) => (
-          <NoteCard key={n.id} note={n} onPress={() => setOpen(n)} />
+          <NoteCard key={n.id} note={n} onPress={() => setOpen(n)} onHold={n.waiting ? undefined : () => hold({ kind: 'NOTE', record: n })} />
         ))}
         <ShowMore remaining={page.remaining} onPress={page.more} />
       </>
@@ -155,8 +160,14 @@ export default function NotesTab() {
               )
             }
             onDelete={confirmDelete}
+            onShare={(n) => {
+              setOpen(null);
+              share(shareNote(n));
+            }}
             confirmDialog={confirmDialog}
           />
+          {shareSheet}
+          {entryMenu}
         </>
       }>
       <AppText variant="title" accessibilityRole="header">
@@ -189,6 +200,7 @@ export default function NotesTab() {
           busy={ack.isPending}
           onSeen={() => ack.mutate(pinned.id, { onSuccess: () => setToast(t('notes.seenToast')), onError })}
           onPress={() => setOpen(pinned)}
+          onHold={pinned.waiting ? undefined : () => hold({ kind: 'NOTE', record: pinned })}
         />
       ) : null}
 

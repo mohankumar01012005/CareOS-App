@@ -105,6 +105,11 @@ export async function uploadDocument(circleId: string, file: PickedFile, meta: D
   return data.document;
 }
 
+export async function getDocument(circleId: string, docId: string) {
+  const data = await apiRequest<{ document: CareDocument }>(`${base(circleId)}/${docId}`);
+  return data.document;
+}
+
 /** GET /documents/:id/download — a short-lived link to open the file. */
 export function getDownloadLink(circleId: string, docId: string) {
   return apiRequest<DownloadLink>(`${base(circleId)}/${docId}/download`, { query: { inline: 'true' } });

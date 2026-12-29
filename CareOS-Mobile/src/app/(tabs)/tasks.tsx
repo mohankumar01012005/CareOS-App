@@ -6,6 +6,7 @@ import { ScrollView, TextInput, View } from 'react-native';
 import { getErrorMessageKey } from '@/api/errors';
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskDetail, type TaskPriority, type TaskTab } from '@/api/tasks.api';
 import type { TaskCategory } from '@/api/today.api';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
 import { TaskCard } from '@/components/tasks/TaskCard';
@@ -47,6 +48,7 @@ export default function TasksTab() {
   const [priority, setPriority] = useState<TaskPriority | undefined>();
   const [sheet, setSheet] = useState<FilterKind | null>(null);
   const [toast, setToast] = useState<{ message: string; undoId?: string } | null>(null);
+  const { hold, entryMenu } = useEntryMenu(bar + Spacing.md);
   const closeToast = useCallback(() => setToast(null), []);
 
   // Search after the user stops typing (saves data on slow networks).
@@ -159,6 +161,7 @@ export default function TasksTab() {
             canComplete={can.completeTask}
             busy={status.isPending && status.variables?.id === task.id && !(task.id in optimistic)}
             onOpen={() => router.push({ pathname: '/task/[id]', params: { id: task.id } })}
+            onHold={() => hold({ kind: 'TASK', record: task })}
             onDone={() => setDone(task, true, true)}
             onReopen={() => setDone(task, false, false)}
           />
@@ -199,6 +202,7 @@ export default function TasksTab() {
             onClose={closeToast}
             bottom={bar + Spacing.md}
           />
+          {entryMenu}
           <FilterSheet
             kind={sheet}
             onClose={() => setSheet(null)}

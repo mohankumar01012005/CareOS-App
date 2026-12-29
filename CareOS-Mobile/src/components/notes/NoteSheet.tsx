@@ -22,6 +22,7 @@ export function NoteSheet({
   onEdit,
   onPin,
   onDelete,
+  onShare,
   confirmDialog,
 }: {
   circleId: string;
@@ -33,41 +34,18 @@ export function NoteSheet({
   onEdit?: (n: Note) => void;
   onPin?: (n: Note) => void;
   onDelete?: (n: Note) => void;
+  onShare?: (n: Note) => void;
   /** The "Delete?" question, drawn on top of this sheet. */
   confirmDialog?: ReactNode;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
   if (!note) return <BottomSheet visible={false} title="" onClose={onClose}>{null}</BottomSheet>;
-  const urgency = URGENCY_STYLE[note.urgency] ?? URGENCY_STYLE.NORMAL;
-  const chips = dietMoodLabels(t, note);
-  const vitals = vitalsLine(t, note.vitalsSnapshot);
   return (
     <BottomSheet visible title={t(`notes.categories.${note.category}`)} onClose={onClose}>
       <View style={styles.sheet}>
-        <View style={styles.pills}>
-          <Pill tone={urgency.tone} icon={urgency.icon} label={t(`notes.urgency.${note.urgency}`)} />
-          <Pill tone="primary" icon={CATEGORY_ICONS[note.category]} label={t(`notes.categories.${note.category}`)} />
-          {note.shift && note.shift !== 'none' ? <Pill tone="muted" label={t(`slots.${note.shift}`)} /> : null}
-        </View>
-        {isAutoText(note.content, chips) ? null : <AppText>{note.content}</AppText>}
-        {chips.length ? (
-          <View style={styles.pills}>
-            {chips.map((c) => (
-              <Pill key={c} tone="muted" label={c} />
-            ))}
-          </View>
-        ) : null}
-        {vitals ? (
-          <AppText variant="small" color="textSecondary">
-            {vitals}
-          </AppText>
-        ) : null}
-        <NoteFiles circleId={circleId} note={note} />
-        <AppText variant="small" color="textSecondary">
-          {t('notes.byWhen', { name: note.author?.name ?? '', when: dayTime(t, note.createdAt) })}
-        </AppText>
-        <EditedLine note={note} />
+        <NoteBody circleId={circleId} note={note} />
+        {onShare && !note.waiting ? <Button title={t('chat.share.button')} icon="forwardMessage" variant="secondary" onPress={() => onShare(note)} /> : null}
         {canChange ? <Button title={t('notes.edit')} icon="edit" variant="secondary" onPress={() => onEdit?.(note)} /> : null}
         {canPin ? (
           <Button
@@ -82,6 +60,42 @@ export function NoteSheet({
         {confirmDialog}
       </View>
     </BottomSheet>
+  );
+}
+
+/** What the note says, for the sheet and for its own page. */
+export function NoteBody({ circleId, note }: { circleId: string; note: Note }) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  const urgency = URGENCY_STYLE[note.urgency] ?? URGENCY_STYLE.NORMAL;
+  const chips = dietMoodLabels(t, note);
+  const vitals = vitalsLine(t, note.vitalsSnapshot);
+  return (
+    <>
+      <View style={styles.pills}>
+        <Pill tone={urgency.tone} icon={urgency.icon} label={t(`notes.urgency.${note.urgency}`)} />
+        <Pill tone="primary" icon={CATEGORY_ICONS[note.category]} label={t(`notes.categories.${note.category}`)} />
+        {note.shift && note.shift !== 'none' ? <Pill tone="muted" label={t(`slots.${note.shift}`)} /> : null}
+      </View>
+      {isAutoText(note.content, chips) ? null : <AppText>{note.content}</AppText>}
+      {chips.length ? (
+        <View style={styles.pills}>
+          {chips.map((c) => (
+            <Pill key={c} tone="muted" label={c} />
+          ))}
+        </View>
+      ) : null}
+      {vitals ? (
+        <AppText variant="small" color="textSecondary">
+          {vitals}
+        </AppText>
+      ) : null}
+      <NoteFiles circleId={circleId} note={note} />
+      <AppText variant="small" color="textSecondary">
+        {t('notes.byWhen', { name: note.author?.name ?? '', when: dayTime(t, note.createdAt) })}
+      </AppText>
+      <EditedLine note={note} />
+    </>
   );
 }
 

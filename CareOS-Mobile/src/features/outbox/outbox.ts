@@ -75,11 +75,11 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
       await setTaskStatus(circleId, job.body.taskId, job.body.status, at);
       return undefined;
     case 'chat': {
-      const { chatWith, text, file, forward } = job.body;
+      const { chatWith, text, file, share, forward } = job.body;
       const replyTo = job.body.replyTo?.id;
       if (file) await sendChatFile(circleId, chatWith, id, file, replyTo);
       else if (forward) await sendMessage(circleId, chatWith, { id, forward: { from: forward.from, messageId: forward.messageId } });
-      else await sendMessage(circleId, chatWith, { id, text, replyTo });
+      else await sendMessage(circleId, chatWith, { id, text, replyTo, share: share?.id ? { kind: share.kind, id: share.id } : undefined });
       return undefined;
     }
   }

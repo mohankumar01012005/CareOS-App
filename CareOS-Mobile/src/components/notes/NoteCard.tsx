@@ -15,7 +15,7 @@ import { formatTimeOfDay } from '@/utils/time';
 const firstName = (name?: string) => (name ?? '').split(' ')[0];
 
 /** One duty note in the feed (kit screen 6). */
-export function NoteCard({ note, onPress }: { note: Note; onPress: () => void }) {
+export function NoteCard({ note, onPress, onHold }: { note: Note; onPress: () => void; onHold?: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const urgency = URGENCY_STYLE[note.urgency] ?? URGENCY_STYLE.NORMAL;
@@ -28,6 +28,9 @@ export function NoteCard({ note, onPress }: { note: Note; onPress: () => void })
   return (
     <Pressable appear
       onPress={onPress}
+      onLongPress={onHold}
+      quiet
+      accessibilityHint={onHold && t('chat.hold')}
       accessibilityRole="button"
       accessibilityLabel={`${note.isPinned ? `${t('notes.pinned')}, ` : ''}${t(`notes.urgency.${note.urgency}`)}, ${t(`notes.categories.${note.category}`)}. ${note.content}`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
@@ -93,6 +96,7 @@ export function HandoverPinned({
   busy,
   onSeen,
   onPress,
+  onHold,
 }: {
   note: Note;
   seen: boolean;
@@ -101,6 +105,7 @@ export function HandoverPinned({
   busy: boolean;
   onSeen: () => void;
   onPress: () => void;
+  onHold?: () => void;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -111,7 +116,7 @@ export function HandoverPinned({
 
   return (
     <View style={styles.handover}>
-      <Pressable onPress={onPress} accessibilityRole="button" style={styles.handoverBody}>
+      <Pressable onPress={onPress} onLongPress={onHold} quiet accessibilityHint={onHold && t('chat.hold')} accessibilityRole="button" style={styles.handoverBody}>
         <View style={[styles.top, styles.wrap]}>
           <View style={styles.row}>
             <Icon name="pin" size={20} color="onAccentSoft" />

@@ -88,7 +88,7 @@ export function useStarred(circleId: string) {
 
 export type MessageChange = { starred: boolean } | { pinned: boolean } | { reaction: string | null } | { deleteFor: 'me' | 'everyone' };
 
-const DELETED = { deleted: true, text: '', file: null, replyTo: null, forwarded: false, pinned: false, starred: false, reactions: [] };
+const DELETED = { deleted: true, text: '', file: null, shared: null, replyTo: null, forwarded: false, pinned: false, starred: false, reactions: [] };
 
 /**
  * Star, pin, react or delete. The chat shows it at once; if the server cannot be reached or says no, it goes back

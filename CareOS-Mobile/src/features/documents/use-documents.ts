@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   deleteDocument,
+  getDocument,
   getDownloadLink,
   getExpiringDocuments,
   listDocuments,
@@ -16,6 +17,7 @@ import {
 export const docKeys = {
   all: (circleId: string) => ['docs', circleId] as const,
   list: (circleId: string, category?: DocCategory) => ['docs', circleId, 'list', category ?? ''] as const,
+  one: (circleId: string, id: string) => ['docs', circleId, 'one', id] as const,
   emergency: (circleId: string) => ['docs', circleId, 'emergency'] as const,
   expiring: (circleId: string) => ['docs', circleId, 'expiring'] as const,
 };
@@ -27,6 +29,10 @@ export function useDocuments(circleId: string, category?: DocCategory) {
     enabled: !!circleId,
     placeholderData: (prev) => prev,
   });
+}
+
+export function useDocument(circleId: string, id: string) {
+  return useQuery({ queryKey: docKeys.one(circleId, id), queryFn: () => getDocument(circleId, id), enabled: !!circleId && !!id });
 }
 
 /** Kept in the offline cache so the emergency list opens at a hospital with no signal. */

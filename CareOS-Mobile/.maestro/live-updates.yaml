@@ -28,6 +28,9 @@ tags: [live]
     centerElement: true
 - tapOn: "Give lunch"
 - scrollUntilVisible:
+    element: "Edit task"
+- tapOn: "Edit task"
+- scrollUntilVisible:
     element: "Save changes"
     timeout: 30000
 - runScript:

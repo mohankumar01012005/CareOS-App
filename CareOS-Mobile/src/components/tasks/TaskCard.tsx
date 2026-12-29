@@ -20,6 +20,7 @@ export function TaskCard({
   canComplete,
   busy,
   onOpen,
+  onHold,
   onDone,
   onReopen,
 }: {
@@ -30,6 +31,7 @@ export function TaskCard({
   canComplete: boolean;
   busy?: boolean;
   onOpen: () => void;
+  onHold?: () => void;
   onDone: () => void;
   onReopen: () => void;
 }) {
@@ -42,7 +44,7 @@ export function TaskCard({
 
   return (
     <Appear style={[styles.card, done && styles.cardDone]}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={task.title} style={styles.top}>
+      <Pressable onPress={onOpen} onLongPress={onHold} quiet accessibilityHint={onHold && t('chat.hold')} accessibilityRole="button" accessibilityLabel={task.title} style={styles.top}>
         <View style={styles.main}>
           <View style={styles.pills}>
             <Pill tone="primary" icon={TASK_ICONS[task.category] ?? 'tasks'} iconSize={14} label={t(`tasks.categories.${task.category}`)} />

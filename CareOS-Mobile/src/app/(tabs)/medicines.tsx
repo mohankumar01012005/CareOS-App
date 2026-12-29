@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { getErrorMessageKey } from '@/api/errors';
 import type { MedSlot, ScheduleItem } from '@/api/today.api';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
 import { DoseCard, SkipSheet, type DoseView } from '@/components/medicines/DoseCard';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { TabScreen } from '@/components/navigation/TabScreen';
@@ -16,7 +17,7 @@ import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { SLOT_ICONS } from '@/features/medicines/labels';
-import { doseKey, useInvalidateToday, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
+import { doseKey, useInvalidateToday, useMedicationList, useUndoableDose, type DoseAction } from '@/features/medicines/use-medicines';
 import { useSchedule, type DueDose } from '@/features/today/use-today';
 import { personId } from '@/features/visits/visits';
 import { useSessionStore } from '@/store/session-store';
@@ -45,6 +46,14 @@ export default function MedicinesTab() {
   const circleId = circle?.id ?? '';
   const schedule = useSchedule(circleId);
   const refreshAll = useInvalidateToday(circleId);
+  const all = useMedicationList(circleId).data;
+  const { hold, entryMenu } = useEntryMenu(bar + Spacing.md);
+  const holdDose = (dose: DueDose) => {
+    const { medicationId: id, name, dosage, form, foodTiming, slot: at, scheduledTime: time, doseQuantity } = dose;
+    // The whole medicine; before its list has loaded, what this dose says about it.
+    const record = all?.find((m) => (m.id ?? m._id) === id);
+    hold({ kind: 'MEDICINE', record: record ?? { id, name, dosage, form, foodTiming, status: 'ACTIVE', schedule: [{ slot: at, time, doseQuantity }] } });
+  };
   const [picked, setPicked] = useState<MedSlot | null>(null);
   const [skipping, setSkipping] = useState<DueDose | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
@@ -196,6 +205,7 @@ export default function MedicinesTab() {
               canRecord={can.recordDose}
               self={self}
               onOpen={() => router.push({ pathname: '/medicine/[id]', params: { id: item.medicationId } })}
+              onHold={() => holdDose(dose)}
               onGive={() => act({ kind: 'give', dose }, givenMessage(dose))}
               onSkip={() => setSkipping(dose)}
               onGiveNow={() => {
@@ -236,6 +246,7 @@ export default function MedicinesTab() {
             onClose={closeToast}
             bottom={bar + Spacing.md}
           />
+          {entryMenu}
           <SkipSheet
             dose={skipping}
             self={self}

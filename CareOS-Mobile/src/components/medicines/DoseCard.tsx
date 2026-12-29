@@ -25,6 +25,7 @@ export function DoseCard({
   canRecord,
   self = false,
   onOpen,
+  onHold,
   onGive,
   onSkip,
   onGiveNow,
@@ -35,6 +36,7 @@ export function DoseCard({
   /** The patient looks at their own medicine: "I took it" instead of "Given". */
   self?: boolean;
   onOpen: () => void;
+  onHold?: () => void;
   onGive: () => void;
   onSkip: () => void;
   onGiveNow: () => void;
@@ -48,7 +50,7 @@ export function DoseCard({
 
   return (
     <Appear style={[styles.card, view.state === 'skipped' || view.state === 'missed' ? styles.tight : null]}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={title} style={styles.header}>
+      <Pressable onPress={onOpen} onLongPress={onHold} quiet accessibilityHint={onHold && t('chat.hold')} accessibilityRole="button" accessibilityLabel={title} style={styles.header}>
         <MedicineThumb name={dose.name} photo={dose.photo} size={64} />
         <View style={styles.flex}>
           <AppText variant="titleMd">{title}</AppText>

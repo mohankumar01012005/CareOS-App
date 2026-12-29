@@ -1,6 +1,11 @@
 import type { Role } from '@/constants/roles';
 
 import { apiRequest } from './client';
+import type { CareDocument } from './documents.api';
+import type { VitalReading } from './health.api';
+import type { Note } from './notes.api';
+import type { CareTask, Medication } from './today.api';
+import type { DoctorVisit } from './visits.api';
 
 /** The chat with the whole care group. Other chats are named by the user id of the other person. */
 export const EVERYONE = 'all';
@@ -13,12 +18,25 @@ export type Reaction = { emoji: string; id: string; name: string };
 export type ChatFileKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT' | 'VOICE';
 export type ChatFile = { kind: ChatFileKind; name: string; size: number; durationSeconds?: number | null; hasPreview?: boolean };
 
+/** A medicine, task, note, visit, document or reading in a message, as it is now. `id` and `item` are null when it was deleted. */
+export type SharedItem = { id: string | null } & (
+  | { kind: 'MEDICINE'; item: Pick<Medication, 'name' | 'dosage' | 'form' | 'foodTiming' | 'schedule' | 'status'> | null }
+  | { kind: 'TASK'; item: Pick<CareTask, 'title' | 'category' | 'status' | 'dueDate' | 'timeSlot' | 'exactTime'> | null }
+  | { kind: 'NOTE'; item: Pick<Note, 'content' | 'category' | 'urgency' | 'vitalsSnapshot' | 'createdAt'> | null }
+  | { kind: 'VISIT'; item: Pick<DoctorVisit, 'doctorName' | 'date' | 'time' | 'place' | 'status'> | null }
+  | { kind: 'DOCUMENT'; item: Pick<CareDocument, 'title' | 'category' | 'privacyLevel'> | null }
+  | { kind: 'READING'; item: Pick<VitalReading, 'vitalType' | 'measurements' | 'recordedAt' | 'alertSeverity' | 'abnormalReasons'> | null }
+);
+export type SharedKind = SharedItem['kind'];
+
 /** What an answer shows of the message it answers. */
 export type ChatQuote = {
   id: string;
   /** Empty when the message is a file, or deleted. */
   text: string;
   file?: ChatFile | null;
+  /** With this, `text` only says the same in words. */
+  shared?: SharedItem | null;
   sender: { id: string | null; name: string | null };
   createdAt: string;
   /** Deleted for everyone: only this is left. */
@@ -82,7 +100,7 @@ export function listChatFiles(circleId: string, chatWith: string, before?: strin
 }
 
 /** POST .../chat/:with/messages: sending the same id again never saves it twice. */
-export function sendMessage(circleId: string, chatWith: string, body: { id: string; replyTo?: string } & ({ text: string } | { file: true } | { forward: ForwardFrom })) {
+export function sendMessage(circleId: string, chatWith: string, body: { id: string; replyTo?: string } & ({ text: string; share?: { kind: SharedKind; id: string } } | { file: true } | { forward: ForwardFrom })) {
   return apiRequest<{ message: ChatMessage }>(`${base(circleId)}/${chatWith}/messages`, { method: 'POST', body });
 }
 

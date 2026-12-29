@@ -6,19 +6,22 @@ import { View } from 'react-native';
 
 import { uploaderId, type CareDocument, type DocCategory } from '@/api/documents.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { useEntryMenu } from '@/components/entries/EntryMenu';
+import { useShareInChat } from '@/components/chat/ShareInChat';
 import { CategoryGrid, DocCard } from '@/components/documents/DocCard';
-import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Pill, Screen, ShowMore, Toast, TopBar, useConfirm } from '@/components/ui';
+import { DocDetails } from '@/components/documents/DocDetails';
+import { AppText, BottomSheet, Button, EmptyState, ErrorState, Icon, LoadingState, Screen, ShowMore, Toast, TopBar, useConfirm } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
+import { shareDocument } from '@/features/chat/shared';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { CATEGORY_ICONS, PRIVACY_ICONS, fileSize } from '@/features/documents/labels';
+import { CATEGORY_ICONS } from '@/features/documents/labels';
 import { useAddDocument } from '@/features/documents/use-add-document';
 import { useDeleteDocument, useDocuments, useExpiringDocuments, useOpenDocument } from '@/features/documents/use-documents';
 import { useShowMore } from '@/hooks/use-show-more';
 import { useSessionStore } from '@/store/session-store';
-import { fullDate } from '@/utils/date-labels';
 
 /** Document vault: upload by camera or file, category grid, list with expiry warnings (kit screen 11). */
 export default function DocumentsScreen() {
@@ -30,6 +33,8 @@ export default function DocumentsScreen() {
   const me = useSessionStore((s) => s.user?.id);
   const [category, setCategory] = useState<DocCategory | null>(null);
   const [selected, setSelected] = useState<CareDocument | null>(null);
+  const { hold, entryMenu } = useEntryMenu(Spacing.xl);
+  const { share, shareSheet } = useShareInChat();
   const [toast, setToast] = useState<string | null>(null);
 
   const all = useDocuments(circleId);
@@ -99,7 +104,7 @@ export default function DocumentsScreen() {
     list = (
       <>
         {docs.data.slice(0, page.count).map((d) => (
-          <DocCard key={d.id} doc={d} onPress={() => setSelected(d)} />
+          <DocCard key={d.id} doc={d} onPress={() => setSelected(d)} onHold={() => hold({ kind: 'DOCUMENT', record: d })} />
         ))}
         <ShowMore remaining={page.remaining} onPress={page.more} />
       </>
@@ -177,6 +182,14 @@ export default function DocumentsScreen() {
         onClose={() => setSelected(null)}
         onOpen={openDoc}
         opening={open.isPending}
+        onShare={
+          selected?.privacyLevel === 'CIRCLE_WIDE'
+            ? () => {
+                setSelected(null);
+                share(shareDocument(selected));
+              }
+            : undefined
+        }
         onEdit={
           selected && canEdit(selected)
             ? () => {
@@ -191,6 +204,8 @@ export default function DocumentsScreen() {
         confirmDialog={confirmDialog}
       />
 
+      {shareSheet}
+      {entryMenu}
       <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl} />
     </View>
   );
@@ -220,6 +235,7 @@ function DocSheet({
   onClose,
   onOpen,
   opening,
+  onShare,
   onEdit,
   onDelete,
   deleting,
@@ -229,44 +245,20 @@ function DocSheet({
   onClose: () => void;
   onOpen: (doc: CareDocument) => void;
   opening: boolean;
+  onShare?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
   deleting: boolean;
   /** The "Delete?" question, drawn on top of this sheet. */
   confirmDialog: ReactNode;
 }) {
-  const styles = useStyles();
   const { t } = useTranslation();
   if (!doc) return <BottomSheet visible={false} title="" onClose={onClose}>{null}</BottomSheet>;
-  const by = typeof doc.uploadedBy === 'object' && doc.uploadedBy?.name ? doc.uploadedBy.name : null;
-  const facts = [
-    [t('docs.typeLabel'), t(`docs.category.${doc.category}`)],
-    doc.documentNumber ? [t('docs.numberLabel'), doc.documentNumber] : null,
-    doc.issuedDate ? [t('docs.issued'), fullDate(t, doc.issuedDate)] : null,
-    doc.expiryDate ? [t('docs.expiry'), fullDate(t, doc.expiryDate)] : null,
-    [t('docs.addedBy'), [by, fullDate(t, new Date(doc.createdAt))].filter(Boolean).join(' • ')],
-    fileSize(doc.fileSizeBytes) ? [t('docs.fileLabel'), `${doc.originalFileName ?? doc.fileName ?? ''} (${fileSize(doc.fileSizeBytes)})`] : null,
-  ].filter((x): x is string[] => !!x);
-
   return (
     <BottomSheet visible title={doc.title} onClose={onClose}>
-      <View style={styles.sheetPills}>
-        <Pill tone="muted" icon={PRIVACY_ICONS[doc.privacyLevel] ?? 'lock'} label={t(`docs.privacy.${doc.privacyLevel}`)} />
-        {doc.isEmergencyAccessible ? <Pill tone="danger" icon="emergency" label={t('docs.inEmergency')} /> : null}
-      </View>
-      <View style={styles.facts}>
-        {facts.map(([k, v]) => (
-          <View key={k} style={styles.factRow}>
-            <AppText variant="small" color="textSecondary" style={styles.factKey}>
-              {k}
-            </AppText>
-            <AppText variant="label" style={styles.flex}>
-              {v}
-            </AppText>
-          </View>
-        ))}
-      </View>
+      <DocDetails doc={doc} />
       <Button title={t('docs.open')} icon="openInNew" loading={opening} onPress={() => onOpen(doc)} />
+      {onShare ? <Button title={t('chat.share.button')} icon="forwardMessage" variant="secondary" onPress={onShare} /> : null}
       {onEdit ? <Button title={t('docs.editDetails')} icon="edit" variant="secondary" onPress={onEdit} /> : null}
       {onDelete ? <Button title={t('docs.delete')} icon="delete" variant="dangerSoft" loading={deleting} onPress={onDelete} /> : null}
       {confirmDialog}
@@ -330,21 +322,5 @@ const useStyles = makeStyles((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: Spacing.sm,
-  },
-  sheetPills: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  facts: {
-    gap: Spacing.sm,
-    paddingVertical: Spacing.sm,
-  },
-  factRow: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-  },
-  factKey: {
-    width: 110,
   },
 }));

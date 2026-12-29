@@ -22,9 +22,11 @@ import { fullDate } from "@/utils/date-labels";
 export function DocCard({
   doc,
   onPress,
+  onHold,
 }: {
   doc: CareDocument;
   onPress: () => void;
+  onHold?: () => void;
 }) {
   const colors = useColors();
   const styles = useStyles();
@@ -44,6 +46,9 @@ export function DocCard({
   return (
     <Pressable appear
       onPress={onPress}
+      onLongPress={onHold}
+      quiet
+      accessibilityHint={onHold && t('chat.hold')}
       accessibilityRole="button"
       accessibilityLabel={doc.title}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}

@@ -1,4 +1,4 @@
-import type { ChatFile, ChatMessage, ChatQuote, Reaction } from '@/api/chat.api';
+import type { ChatFile, ChatMessage, ChatQuote, Reaction, SharedItem } from '@/api/chat.api';
 import type { OutboxEntry } from '@/features/outbox/store';
 import { localDateString } from '@/utils/time';
 
@@ -7,6 +7,7 @@ export type Bubble = {
   text: string;
   /** `localName`: still on this phone, not opened from the server. */
   file?: (ChatFile & { localName?: string; previewName?: string }) | null;
+  shared?: SharedItem | null;
   /** A forwarded file that is still waiting here is opened from the message it comes from. */
   fileFrom?: { chatWith: string; id: string };
   sender: ChatMessage['sender'];
@@ -36,10 +37,11 @@ export function countReactions(reactions: Reaction[]) {
 }
 
 /** This message as an answer shows it. */
-export const toQuote = ({ id, text, file, sender, at, deleted }: Bubble): ChatQuote => ({
+export const toQuote = ({ id, text, file, shared, sender, at, deleted }: Bubble): ChatQuote => ({
   id,
   text,
   file: file && { kind: file.kind, name: file.name, size: file.size },
+  shared,
   sender,
   createdAt: at,
   deleted,
@@ -53,12 +55,13 @@ export function toBubbles(saved: ChatMessage[], entries: OutboxEntry[], chatWith
   const known = new Set(saved.map((m) => m.id));
   const mine = entries.flatMap((e): Omit<Bubble, 'mine' | 'name' | 'firstOfDay'>[] => {
     if (e.kind !== 'chat' || e.body.chatWith !== chatWith || known.has(e.id)) return [];
-    const { text, file, forward, replyTo } = e.body;
+    const { text, file, share, forward, replyTo } = e.body;
     return [
       {
         id: e.id,
         text,
         file: file ? { ...file, localName: file.fileName } : forward?.file,
+        shared: share ?? forward?.shared,
         fileFrom: forward && { chatWith: forward.from, id: forward.messageId },
         forwarded: !!forward,
         replyTo,

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, View, type FlatListInstance, type TextInputInstance, type ViewInstance } from 'react-native';
 
-import { EVERYONE } from '@/api/chat.api';
+import { EVERYONE, type SharedItem } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
 import { Composer } from '@/components/chat/Composer';
 import { ChatPicture } from '@/components/chat/ChatPicture';
@@ -14,6 +14,7 @@ import { AppText, EmptyState, ErrorState, LoadingState, Notice, Toast, TopBar } 
 import { SafeArea } from '@/components/ui/SafeArea';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { toQuote, type Bubble } from '@/features/chat/bubbles';
+import { sharedLabel } from '@/features/chat/shared';
 import { editMessage, sendChat, useChats, useMessages, useReading, type MessageChange } from '@/features/chat/use-chat';
 import type { LocalChatFile } from '@/features/chat/files';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -94,8 +95,8 @@ function Chat({ id, message }: { id: string; message?: string }) {
     return () => clearTimeout(timer);
   }, [lit]);
 
-  const send = (text: string, file?: LocalChatFile) => {
-    void sendChat(circleId, { chatWith: id, text, file, replyTo: replyTo ? toQuote(replyTo) : undefined });
+  const send = (text: string, more?: { file?: LocalChatFile; share?: SharedItem }) => {
+    void sendChat(circleId, { chatWith: id, text, ...more, replyTo: replyTo ? toQuote(replyTo) : undefined });
     setReplyTo(null);
   };
   const reply = (m: Bubble) => {
@@ -109,10 +110,10 @@ function Chat({ id, message }: { id: string; message?: string }) {
     };
     setTimeout(type, sheet ? 350 : 0);
   };
-  const forward = ({ id: messageId, text, file, fileFrom }: Bubble, to: string[]) => {
+  const forward = ({ id: messageId, text, file, shared, fileFrom }: Bubble, to: string[]) => {
     setSheet(null);
     const from = { from: fileFrom?.chatWith ?? id, messageId: fileFrom?.id ?? messageId };
-    for (const chatWith of to) void sendChat(circleId, { chatWith, text, forward: { ...from, file: file ?? undefined } });
+    for (const chatWith of to) void sendChat(circleId, { chatWith, text, forward: { ...from, file: file ?? undefined, shared: shared ?? undefined } });
     setToast(t('chat.actions.forwardDone'));
   };
   const change = async (m: Bubble, what: MessageChange) => {
@@ -192,8 +193,10 @@ function Chat({ id, message }: { id: string; message?: string }) {
               to={name}
               replyTo={replyTo && toQuote(replyTo)}
               onCancelReply={() => setReplyTo(null)}
-              onSend={send}
-              onSendFile={(file) => send('', file)}
+              circleId={circleId}
+              onSend={(text) => send(text)}
+              onSendFile={(file) => send('', { file })}
+              onShare={(share) => send(sharedLabel(t, share), { share })}
             />
           )}
         </KeyboardAvoidingView>

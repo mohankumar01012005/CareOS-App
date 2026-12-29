@@ -67,6 +67,7 @@ const CODE_MESSAGES: Record<string, ParseKeys> = {
   CIRCLE_NOT_FOUND: 'errors.circleNotFound',
   MEMBER_NOT_FOUND: 'errors.memberNotFound',
   MESSAGE_GONE: 'errors.messageGone',
+  SHARED_ITEM_GONE: 'chat.share.gone',
   NOT_YOUR_MESSAGE: 'errors.notYourMessage',
   CANNOT_MODIFY_SELF: 'errors.cannotChangeSelf',
   CANNOT_MODIFY_MAIN_CARETAKER: 'errors.cannotChangeMain',
