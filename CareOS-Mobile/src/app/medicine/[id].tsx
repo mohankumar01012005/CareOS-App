@@ -380,7 +380,26 @@ function RefillSheet({
   const valid = Number.isFinite(n) && n > 0 && n <= 1000;
 
   return (
-    <BottomSheet visible={visible} title={t('medDetail.addStockTitle', { name: med.name })} onClose={onClose}>
+    <BottomSheet
+      visible={visible}
+      title={t('medDetail.addStockTitle', { name: med.name })}
+      onClose={onClose}
+      footer={
+        <Button
+          title={valid ? t('medDetail.addCount', { count: n }) : t('medDetail.addStock')}
+          icon="add"
+          disabled={!valid}
+          loading={refill.isPending}
+          onPress={() =>
+            refill.mutate(n, {
+              onSuccess: () => {
+                setQty('');
+                onDone(n);
+              },
+            })
+          }
+        />
+      }>
       <View style={styles.chips}>
         {REFILL_CHIPS.map((c) => (
           <Chip key={c} label={`+${c}`} selected={n === c} onPress={() => setQty(String(c))} />
@@ -394,20 +413,6 @@ function RefillSheet({
         maxLength={4}
         placeholder="30"
         error={refill.isError ? t(getErrorMessageKey(refill.error)) : undefined}
-      />
-      <Button
-        title={valid ? t('medDetail.addCount', { count: n }) : t('medDetail.addStock')}
-        icon="add"
-        disabled={!valid}
-        loading={refill.isPending}
-        onPress={() =>
-          refill.mutate(n, {
-            onSuccess: () => {
-              setQty('');
-              onDone(n);
-            },
-          })
-        }
       />
     </BottomSheet>
   );

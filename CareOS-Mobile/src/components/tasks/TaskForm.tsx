@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, type TextInputInstance } from 'react-native';
 
 import { TASK_CATEGORIES, TASK_PRIORITIES, type TaskInput, type TaskPriority } from '@/api/tasks.api';
 import type { TaskCategory, TaskSlot } from '@/api/today.api';
 import { Avatar } from '@/components/home/TodayCards';
 import { TimeSheet } from '@/components/form/TimeSheet';
-import { AppText, Button, FieldError, Icon, Input } from '@/components/ui';
+import { AppText, Button, FieldError, Icon, Input, Screen } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
@@ -56,14 +56,24 @@ export function toTaskInput(v: TaskFormValues): TaskInput {
 const TYPES: TaskCategory[] = [...TASK_CATEGORIES.filter((c) => c !== 'GENERAL'), 'GENERAL'];
 const SLOTS: TaskSlot[] = ['morning', 'afternoon', 'evening', 'night', 'anytime'];
 
-/** Add / edit task form (kit screen 5): chips for everything, typing only for the title and place. */
+/** Add / edit task page (kit screen 5): chips for everything, typing only for the title and place. Save stays at the bottom. */
 export function TaskForm({
+  header,
+  before,
+  after,
+  problem,
   initial,
   members,
   submitLabel,
   saving,
   onSubmit,
 }: {
+  header: ReactNode;
+  /** Above and below the form. */
+  before?: ReactNode;
+  after?: ReactNode;
+  /** Why it was not saved, beside the button. */
+  problem?: ReactNode;
   initial: TaskFormValues;
   members: { id: string; name: string; fullName: string; photo?: string | null }[];
   submitLabel: string;
@@ -74,6 +84,7 @@ export function TaskForm({
   const { t } = useTranslation();
   const [v, setV] = useState(initial);
   const [tried, setTried] = useState(false);
+  const titleBox = useRef<TextInputInstance>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   const set = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]) => setV((cur) => ({ ...cur, [key]: value }));
 
@@ -81,9 +92,25 @@ export function TaskForm({
   const dates = Array.from({ length: 7 }, (_, i) => addDays(i));
   if (!dates.includes(v.dueDate)) dates.unshift(v.dueDate);
 
+  const submit = () => {
+    setTried(true);
+    if (titleError) titleBox.current?.focus(); // also brings it back into view
+    else onSubmit(v);
+  };
+
   return (
-    <View style={styles.form}>
+    <Screen
+      header={header}
+      footer={
+        <>
+          {tried && titleError ? <FieldError message={t('taskForm.fixErrors')} /> : null}
+          {problem}
+          <Button title={submitLabel} icon="check" loading={saving} onPress={submit} />
+        </>
+      }>
+      {before}
       <Input
+        ref={titleBox}
         label={t('taskForm.title')}
         value={v.title}
         onChangeText={(x) => set('title', x)}
@@ -197,16 +224,7 @@ export function TaskForm({
         </View>
       </Field>
 
-      {tried && titleError ? <FieldError message={t('taskForm.fixErrors')} /> : null}
-      <Button
-        title={submitLabel}
-        icon="check"
-        loading={saving}
-        onPress={() => {
-          setTried(true);
-          if (!titleError) onSubmit(v);
-        }}
-      />
+      {after}
 
       <TimeSheet
         visible={timeOpen}
@@ -217,11 +235,11 @@ export function TaskForm({
           setTimeOpen(false);
         }}
       />
-    </View>
+    </Screen>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   const styles = useStyles();
   return (
     <View style={styles.field}>
@@ -263,9 +281,6 @@ function SmallChip({ label, selected, onPress }: { label: string; selected: bool
 }
 
 const useStyles = makeStyles((colors) => ({
-  form: {
-    gap: Spacing.lg,
-  },
   field: {
     gap: Spacing.sm,
   },

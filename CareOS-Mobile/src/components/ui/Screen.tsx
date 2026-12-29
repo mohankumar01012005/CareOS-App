@@ -1,8 +1,9 @@
-import type { ReactNode, Ref } from 'react';
-import { ScrollView, View, type RefreshControlProps, type ScrollViewInstance } from 'react-native';
+import { useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
+import { ScrollView, View, type RefreshControlProps, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { type Edge } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useKeyboardRoom, useShowTypedBox } from '@/hooks/use-keyboard-room';
 import { makeStyles } from '@/hooks/use-theme';
 
 import { SafeArea } from './SafeArea';
@@ -11,7 +12,10 @@ type ScreenProps = {
   children: ReactNode;
   /** Fixed at the top, outside the scrolling area (e.g. `<TopBar>`). */
   header?: ReactNode;
-  /** Pinned to the bottom, within thumb reach — use for the screen's one main action. */
+  /**
+   * Pinned to the bottom, within thumb reach — use for the screen's one main action. Stays above the
+   * keyboard, so forms put their Save button here and not at the end of the page.
+   */
   footer?: ReactNode;
   scroll?: boolean;
   /** To scroll from outside, e.g. to the top after saving. */
@@ -23,7 +27,10 @@ type ScreenProps = {
   gap?: number;
 };
 
-/** Standard page wrapper: safe areas, cream background, 16dp margins, max width on tablets/web. */
+/**
+ * Standard page wrapper: safe areas, cream background, 16dp margins, max width on tablets/web. While the
+ * keyboard is open the page ends above it: everything can be scrolled to and the footer stays in sight.
+ */
 export function Screen({
   children,
   header,
@@ -35,23 +42,36 @@ export function Screen({
   gap = Spacing.lg,
 }: ScreenProps) {
   const styles = useStyles();
+  const page = useRef<ViewInstance>(null);
+  const visible = useRef<ViewInstance>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  useImperativeHandle(scrollRef, () => scroller.current as ScrollViewInstance);
+  const keyboard = useKeyboardRoom(page);
+  useShowTypedBox(keyboard, visible, (distance) => scroller.current?.scrollTo({ y: offset.current + distance }));
   const content = <View style={[styles.content, { gap }]}>{children}</View>;
 
   return (
-    <SafeArea style={styles.safe} edges={edges}>
+    <SafeArea ref={page} style={styles.safe} edges={edges} keyboard={keyboard}>
       {header}
       {scroll ? (
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={refreshControl}>
-          {content}
-        </ScrollView>
+        <View ref={visible} style={styles.flex}>
+          <ScrollView
+            ref={scroller}
+            onScroll={(e) => {
+              offset.current = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={16}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={refreshControl}>
+            {content}
+          </ScrollView>
+        </View>
       ) : (
         <View style={styles.flex}>{content}</View>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, keyboard > 0 && styles.footerTyping]}>{footer}</View> : null}
     </SafeArea>
   );
 }
@@ -85,5 +105,10 @@ const useStyles = makeStyles((colors) => ({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.background,
+  },
+  // Little room above the keyboard on small phones: the form gets it.
+  footerTyping: {
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.sm,
   },
 }));

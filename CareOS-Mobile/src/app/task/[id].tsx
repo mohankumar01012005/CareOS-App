@@ -105,35 +105,47 @@ export default function TaskDetailScreen() {
     </View>
   );
 
-  return (
-    <Screen header={header}>
-      {statusBlock}
-      <SaveError
-        error={save.error ?? remove.error ?? status.error}
-        onReload={async () => {
-          await reload();
-          save.reset();
-        }}
-      />
-
-      {canEdit ? (
-        <TaskForm
-          key={`${data.id}-${formKey}`}
-          initial={toForm(data)}
-          members={members}
-          submitLabel={t('taskForm.saveChanges')}
-          saving={save.isPending}
-          onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
-        />
-      ) : (
-        <ReadOnly task={data} />
-      )}
-
+  const problem = (
+    <SaveError
+      error={save.error ?? remove.error ?? status.error}
+      onReload={async () => {
+        await reload();
+        save.reset();
+      }}
+    />
+  );
+  const after = (
+    <>
       {canDelete ? (
         <Button title={t('taskForm.delete')} icon="delete" variant="danger" loading={remove.isPending} onPress={confirmDelete} />
       ) : null}
       {confirmDialog}
-    </Screen>
+    </>
+  );
+
+  if (!canEdit) {
+    return (
+      <Screen header={header}>
+        {statusBlock}
+        {problem}
+        <ReadOnly task={data} />
+        {after}
+      </Screen>
+    );
+  }
+  return (
+    <TaskForm
+      key={`${data.id}-${formKey}`}
+      header={header}
+      before={statusBlock}
+      after={after}
+      problem={problem}
+      initial={toForm(data)}
+      members={members}
+      submitLabel={t('taskForm.saveChanges')}
+      saving={save.isPending}
+      onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
+    />
   );
 }
 

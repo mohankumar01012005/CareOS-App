@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorMessageKey } from '@/api/errors';
@@ -23,11 +23,15 @@ export default function PlanVisitScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/visits'));
   const waiting = !!(id || after) && !visit;
 
+  const header = <TopBar title={t(id ? 'visits.changeTitle' : 'visits.plan')} onBack={goBack} />;
+  if (!waiting) {
+    return (
+      <PlanForm key={formKey} header={header} circleId={circle?.id ?? ''} visit={visit} changing={!!id} onReload={reload} onSaved={goBack} />
+    );
+  }
   return (
-    <Screen header={<TopBar title={t(id ? 'visits.changeTitle' : 'visits.plan')} onBack={goBack} />}>
-      {!waiting ? (
-        <PlanForm key={formKey} circleId={circle?.id ?? ''} visit={visit} changing={!!id} onReload={reload} onSaved={goBack} />
-      ) : list.isFetching ? (
+    <Screen header={header}>
+      {list.isFetching ? (
         <LoadingState />
       ) : (
         <ErrorState message={t(list.error ? getErrorMessageKey(list.error) : 'visits.gone')} onRetry={() => list.refetch()} />
@@ -37,12 +41,14 @@ export default function PlanVisitScreen() {
 }
 
 function PlanForm({
+  header,
   circleId,
   visit,
   changing,
   onReload,
   onSaved,
 }: {
+  header: ReactNode;
   circleId: string;
   visit?: DoctorVisit;
   changing: boolean;
@@ -76,17 +82,15 @@ function PlanForm({
         );
 
   return (
-    <>
-      <VisitForm
-        initial={start.plan}
-        members={members}
-        doctors={doctors}
-        submitLabel={t(changing ? 'taskForm.saveChanges' : 'visits.save')}
-        saving={create.isPending || update.isPending}
-        onSubmit={save}
-      />
-      {/* Under the button, where the person is looking. */}
-      <SaveError error={create.error ?? update.error} onReload={onReload} />
-    </>
+    <VisitForm
+      header={header}
+      problem={<SaveError error={create.error ?? update.error} onReload={onReload} />}
+      initial={start.plan}
+      members={members}
+      doctors={doctors}
+      submitLabel={t(changing ? 'taskForm.saveChanges' : 'visits.save')}
+      saving={create.isPending || update.isPending}
+      onSubmit={save}
+    />
   );
 }

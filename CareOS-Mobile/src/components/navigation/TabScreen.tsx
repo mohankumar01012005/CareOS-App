@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { ScrollView, View, type ViewInstance } from 'react-native';
 
 import { PullRefresh } from '@/components/ui/PullRefresh';
 import { SafeArea } from '@/components/ui/SafeArea';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useKeyboardRoom } from '@/hooks/use-keyboard-room';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 import { AppTopBar } from './AppTopBar';
@@ -32,8 +33,10 @@ export function TabScreen({
   const colors = useColors();
   const styles = useStyles();
   const bar = useTabBarSpace();
+  const page = useRef<ViewInstance>(null);
+  const keyboard = useKeyboardRoom(page);
   return (
-    <SafeArea style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeArea ref={page} style={styles.safe} edges={['top', 'left', 'right']} keyboard={keyboard}>
       <AppTopBar />
       <ScrollView
         contentContainerStyle={styles.scroll}

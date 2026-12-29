@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Children, use, useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
+import { Children, use, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Keyboard, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedScrollHandler,
@@ -21,6 +21,7 @@ import { Pressable } from '@/components/ui/Pressable';
 import { TopIsTaken } from '@/components/ui/SafeArea';
 import { EASE_OUT } from '@/constants/motion';
 import { MaxContentWidth, Spacing, TouchTarget } from '@/constants/theme';
+import { useKeyboardRoom, useShowTypedBox } from '@/hooks/use-keyboard-room';
 import { makeStyles, SoftLook, useColors } from '@/hooks/use-theme';
 
 import { startsCovered } from './cover';
@@ -115,6 +116,12 @@ function Page({ ref, title, subtitle, children, bottom, footer, onBack, compact 
     },
   }));
 
+  const page = useRef<ViewInstance>(null);
+  const visible = useRef<ViewInstance>(null);
+  const scroller = useRef<Animated.ScrollView>(null);
+  const keyboard = useKeyboardRoom(page);
+  useShowTypedBox(keyboard, visible, (distance) => scroller.current?.scrollTo({ y: scroll.get() + distance }));
+
   const onScroll = useAnimatedScrollHandler((e) => scroll.set(e.contentOffset.y));
   const head = useAnimatedStyle(() => ({ transform: [{ translateY: -scroll.get() }] }));
   const brand = useAnimatedStyle(() => ({ opacity: words.get(), transform: [{ translateX: (words.get() - 1) * 24 }] }));
@@ -124,33 +131,36 @@ function Page({ ref, title, subtitle, children, bottom, footer, onBack, compact 
   const parts = Children.toArray(children);
 
   return (
-    <View style={styles.page}>
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: shape.lowest + Spacing.lg, paddingBottom: (footer ? 0 : insets.bottom) + Spacing.md },
-        ]}>
-        <Appear delay={delay(0)}>
-          <AppText variant="title" accessibilityRole="header">
-            {title}
-          </AppText>
-        </Appear>
-        {parts.map((part, i) => (
-          <Appear key={(part as { key?: string }).key ?? i} delay={delay(i + 1)}>
-            {part}
+    <View ref={page} style={[styles.page, { paddingBottom: keyboard }]}>
+      <View ref={visible} style={styles.visible}>
+        <Animated.ScrollView
+          ref={scroller}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: shape.lowest + Spacing.lg, paddingBottom: (footer || keyboard ? 0 : insets.bottom) + Spacing.md },
+          ]}>
+          <Appear delay={delay(0)}>
+            <AppText variant="title" accessibilityRole="header">
+              {title}
+            </AppText>
           </Appear>
-        ))}
-        {bottom ? (
-          <Appear delay={delay(parts.length + 1)} style={styles.bottom}>
-            {bottom}
-          </Appear>
-        ) : null}
-      </Animated.ScrollView>
+          {parts.map((part, i) => (
+            <Appear key={(part as { key?: string }).key ?? i} delay={delay(i + 1)}>
+              {part}
+            </Appear>
+          ))}
+          {bottom ? (
+            <Appear delay={delay(parts.length + 1)} style={styles.bottom}>
+              {bottom}
+            </Appear>
+          ) : null}
+        </Animated.ScrollView>
+      </View>
 
-      {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.md }]}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, { paddingBottom: (keyboard ? 0 : insets.bottom) + Spacing.md }]}>{footer}</View> : null}
 
       <Panel cover={back} scroll={scroll} shape={shape} width={width} height={height} color={colors.panelEdge} lower={9} />
       <Panel cover={front} scroll={scroll} shape={shape} width={width} height={height} color={colors.panel} />
@@ -218,6 +228,9 @@ const useStyles = makeStyles((colors) => ({
     flex: 1,
     backgroundColor: colors.background,
     overflow: 'hidden',
+  },
+  visible: {
+    flex: 1,
   },
   content: {
     flexGrow: 1,

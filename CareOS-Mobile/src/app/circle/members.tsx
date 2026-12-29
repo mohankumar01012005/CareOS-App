@@ -429,7 +429,18 @@ function InviteSheet({
   };
 
   return (
-    <BottomSheet visible={visible} title={created ? (created.emailSent ? t('members.inviteEmailed') : t('members.inviteReady')) : t('members.inviteTitle')} onClose={close}>
+    <BottomSheet
+      visible={visible}
+      title={created ? (created.emailSent ? t('members.inviteEmailed') : t('members.inviteReady')) : t('members.inviteTitle')}
+      onClose={close}
+      footer={
+        created ? null : (
+          <>
+            {create.error ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
+            <Button title={t('members.sendInvite')} icon="share" loading={create.isPending} onPress={submit} />
+          </>
+        )
+      }>
       {created ? (
         <>
           <View style={styles.ready}>
@@ -498,8 +509,6 @@ function InviteSheet({
           <AppText variant="small" color="textSecondary">
             {t(`members.roleHelp.${role}`)}
           </AppText>
-          {create.error ? <Notice tone="danger" message={t(getErrorMessageKey(create.error))} /> : null}
-          <Button title={t('members.sendInvite')} icon="share" loading={create.isPending} onPress={submit} />
         </>
       )}
     </BottomSheet>

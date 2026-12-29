@@ -17,22 +17,23 @@ export default function AddTaskScreen() {
   const members = useAssignableMembers(circleId);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tasks'));
 
-  return (
-    <Screen header={<TopBar title={t('taskForm.addTitle')} onBack={goBack} />}>
-      {!can.addTask ? (
+  const header = <TopBar title={t('taskForm.addTitle')} onBack={goBack} />;
+  if (!can.addTask) {
+    return (
+      <Screen header={header}>
         <Notice tone="info" icon="lock" message={t('taskForm.noPermission')} />
-      ) : (
-        <>
-          {save.isError ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
-          <TaskForm
-            initial={emptyTask()}
-            members={members}
-            submitLabel={t('taskForm.save')}
-            saving={save.isPending}
-            onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
-          />
-        </>
-      )}
-    </Screen>
+      </Screen>
+    );
+  }
+  return (
+    <TaskForm
+      header={header}
+      problem={save.isError ? <Notice tone="danger" message={t(getErrorMessageKey(save.error))} /> : null}
+      initial={emptyTask()}
+      members={members}
+      submitLabel={t('taskForm.save')}
+      saving={save.isPending}
+      onSubmit={(v) => save.mutate(toTaskInput(v), { onSuccess: goBack })}
+    />
   );
 }

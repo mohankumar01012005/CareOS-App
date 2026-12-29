@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { View, type TextInputInstance } from 'react-native';
 
 import { CARRY_KEYS, type VisitPlan } from '@/api/visits.api';
 import { DateField } from '@/components/form/DateField';
 import { TimeSheet } from '@/components/form/TimeSheet';
-import { AppText, Button, Chip, Icon, Input } from '@/components/ui';
+import { AppText, Button, Chip, FieldError, Icon, Input, Screen } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { CARRY_ICONS } from '@/features/visits/visits';
@@ -15,8 +15,10 @@ import { formatClock } from '@/utils/time';
 /** Questions to add with one tap. */
 const IDEAS = ['next', 'needed', 'food', 'sideEffects'] as const;
 
-/** Plan or change a visit. Only the doctor's name has to be typed. */
+/** Page to plan or change a visit. Only the doctor's name has to be typed. Save stays at the bottom. */
 export function VisitForm({
+  header,
+  problem,
   initial,
   members,
   doctors = [],
@@ -24,6 +26,9 @@ export function VisitForm({
   saving,
   onSubmit,
 }: {
+  header: ReactNode;
+  /** Why it was not saved, beside the button. */
+  problem?: ReactNode;
   initial: VisitPlan;
   members: { id: string; name: string }[];
   /** Doctors of this family who use CareOS: one can be asked to accept the visit. */
@@ -36,6 +41,7 @@ export function VisitForm({
   const { t } = useTranslation();
   const [v, setV] = useState(initial);
   const [tried, setTried] = useState(false);
+  const nameBox = useRef<TextInputInstance>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   const [carryText, setCarryText] = useState('');
   const [questionText, setQuestionText] = useState('');
@@ -49,7 +55,7 @@ export function VisitForm({
 
   const submit = () => {
     setTried(true);
-    if (nameError) return;
+    if (nameError) return void nameBox.current?.focus(); // also brings it back into view
     const clean = (s: string | null) => s?.trim() || null;
     onSubmit({
       ...v,
@@ -64,7 +70,15 @@ export function VisitForm({
   };
 
   return (
-    <View style={styles.form}>
+    <Screen
+      header={header}
+      footer={
+        <>
+          {tried && nameError ? <FieldError message={nameError} /> : null}
+          {problem}
+          <Button title={submitLabel} icon="check" loading={saving} onPress={submit} />
+        </>
+      }>
       {doctors.length ? (
         <Field label={t('visits.linkDoctor')}>
           <View style={styles.wrap}>
@@ -88,6 +102,7 @@ export function VisitForm({
         </Field>
       ) : null}
       <Input
+        ref={nameBox}
         label={t('visits.doctor')}
         value={v.doctorName}
         onChangeText={(doctorName) => set({ doctorName })}
@@ -193,8 +208,6 @@ export function VisitForm({
         />
       </Field>
 
-      <Button title={submitLabel} icon="check" loading={saving} onPress={submit} />
-
       <TimeSheet
         visible={timeOpen}
         value={v.time}
@@ -204,7 +217,7 @@ export function VisitForm({
           setTimeOpen(false);
         }}
       />
-    </View>
+    </Screen>
   );
 }
 
@@ -258,9 +271,6 @@ export function AddLine({
 }
 
 const useStyles = makeStyles((colors) => ({
-  form: {
-    gap: Spacing.lg,
-  },
   field: {
     gap: Spacing.sm,
   },
