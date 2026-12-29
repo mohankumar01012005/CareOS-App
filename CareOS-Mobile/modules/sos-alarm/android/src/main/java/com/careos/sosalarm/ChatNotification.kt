@@ -28,6 +28,8 @@ object ChatNotification {
   private const val KEEP = 8
   /** Android needs a moment to list a notification it has just shown. */
   private const val JUST_SHOWN_MS = 3_000L
+  /** The ids of the lines, kept in the notification itself (see restore). */
+  private const val LINE_IDS = "careos.lines"
 
   private class Line(val id: String, val from: String?, val text: String, val at: Long)
   private class Chat(val lines: MutableList<Line>, val push: Bundle, var shownAt: Long)
@@ -69,7 +71,7 @@ object ChatNotification {
     val title = extras.getString("gcm.notification.title") ?: extras.getString("title") ?: "CareOS"
     val body = extras.getString("gcm.notification.body") ?: extras.getString("message") ?: return false
     val tag = tag(data)
-    val before = chats[tag]?.takeIf { isShown(manager, tag, it) }?.lines ?: mutableListOf()
+    val before = (chats[tag] ?: restore(manager, tag, extras))?.takeIf { isShown(manager, tag, it) }?.lines ?: mutableListOf()
     val id = lineId(data)
     if (before.any { it.id == id }) return true // the same push twice
     before.add(Line(id, title, body, System.currentTimeMillis()))
@@ -99,23 +101,36 @@ object ChatNotification {
     post(context, tag, chat, data(chat), quiet = true)
   }
 
-  /** What I answered. `failed`: it stays with "Try again", so nothing has to be typed twice. */
+  /**
+   * What I answered, under the messages. The notification stays until it is opened or put away, like in other chat apps.
+   * FAILED: with "Try again", so nothing has to be typed twice.
+   */
   @Synchronized
   fun showAnswer(context: Context, push: Bundle, id: String, text: String, state: AnswerState) {
     val data = data(push) ?: return
     val tag = tag(data)
-    // Android may have ended our process since the notification came: then only the answer is shown.
-    val chat = chats.getOrPut(tag) { Chat(mutableListOf(), push, 0) }
-    chat.lines.removeAll { it.id == id }
+    val manager = context.getSystemService(NotificationManager::class.java)
+    val known = chats[tag] ?: restore(manager, tag, push)
+    // Opened or put away while the answer was on its way: it must not come back, unless the answer needs "Try again".
+    if (state == AnswerState.SENT && (known == null || !isShown(manager, tag, known, 500))) {
+      chats.remove(tag)
+      return
+    }
+    val chat = known ?: Chat(mutableListOf(), push, 0)
+    chats[tag] = chat
+    val place = chat.lines.indexOfFirst { it.id == id }
     val mark = when (state) {
       AnswerState.SENDING -> "🕓"
       AnswerState.SENT -> "✓"
       AnswerState.FAILED -> "⚠ " + SosTexts.get(context, "notSent", "Not sent")
     }
-    chat.lines.add(Line(id, null, "$text  $mark", System.currentTimeMillis()))
+    val at = if (place < 0) System.currentTimeMillis() else chat.lines[place].at
+    val line = Line(id, null, "$text  $mark", at)
+    // A message that came meanwhile stays below my answer.
+    if (place < 0) chat.lines.add(line) else chat.lines[place] = line
+    while (chat.lines.size > KEEP) chat.lines.removeAt(0)
     val again = if (state == AnswerState.FAILED) answerIntent(context, tag, push).putExtra(ANSWER, text).putExtra("id", id) else null
-    post(context, tag, chat, data, quiet = true, again = again, leave = state == AnswerState.SENT)
-    if (state == AnswerState.SENT) chats.remove(tag)
+    post(context, tag, chat, data, quiet = true, again = again)
   }
 
   @Synchronized
@@ -127,7 +142,7 @@ object ChatNotification {
 
   enum class AnswerState { SENDING, SENT, FAILED }
 
-  private fun post(context: Context, tag: String, chat: Chat, data: JSONObject, quiet: Boolean, again: Intent? = null, leave: Boolean = false) {
+  private fun post(context: Context, tag: String, chat: Chat, data: JSONObject, quiet: Boolean, again: Intent? = null) {
     val group = data.optString("chatId") == "all"
     val me = Person.Builder().setName(SosTexts.get(context, "me", "You")).build()
     val style = MessagingStyle(me).setGroupConversation(group)
@@ -153,11 +168,11 @@ object ChatNotification {
       // Phones set to hide private things on the lock screen show only "CareOS: new notification".
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setOnlyAlertOnce(quiet)
+      .addExtras(Bundle().apply { putStringArray(LINE_IDS, chat.lines.map { it.id }.toTypedArray()) })
       .addAction(reply)
     if (again != null) {
       note.addAction(0, SosTexts.get(context, "retry", "Try again"), broadcast(context, tag, again, 2))
     }
-    if (leave) note.setTimeoutAfter(2_000)
     chat.shownAt = System.currentTimeMillis()
     @SuppressLint("MissingPermission") // asked in show(); without it Android ignores this
     val manager = context.getSystemService(NotificationManager::class.java)
@@ -190,8 +205,19 @@ object ChatNotification {
     }
   }
 
-  private fun isShown(manager: NotificationManager, tag: String, chat: Chat) =
-    System.currentTimeMillis() - chat.shownAt < JUST_SHOWN_MS || manager.activeNotifications.any { it.id == ID && it.tag == tag }
+  /** Android may have ended our process since the notification came: the lines are read back from the notification. */
+  private fun restore(manager: NotificationManager, tag: String, push: Bundle): Chat? {
+    val note = manager.activeNotifications.firstOrNull { it.id == ID && it.tag == tag }?.notification ?: return null
+    val messages = MessagingStyle.extractMessagingStyleFromNotification(note)?.messages ?: return null
+    val ids = note.extras.getStringArray(LINE_IDS)
+    val lines = messages.mapIndexed { index, one ->
+      Line(ids?.getOrNull(index) ?: "old-$index", one.person?.name?.toString(), one.text?.toString().orEmpty(), one.timestamp)
+    }
+    return Chat(lines.toMutableList(), Bundle(push), 0)
+  }
+
+  private fun isShown(manager: NotificationManager, tag: String, chat: Chat, justShown: Long = JUST_SHOWN_MS) =
+    System.currentTimeMillis() - chat.shownAt < justShown || manager.activeNotifications.any { it.id == ID && it.tag == tag }
 
   fun data(push: Bundle): JSONObject? = push.getString("body")?.let { runCatching { JSONObject(it) }.getOrNull() }
   private fun data(chat: Chat) = data(chat.push) ?: JSONObject()
