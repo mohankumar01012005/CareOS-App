@@ -116,3 +116,25 @@ The older tests (`test-auth`, `test-care-tasks`, …) use the database in `MONGO
 
 Run the screen tests in the cloud on every pull request with EAS Workflows (`type: maestro`) and an
 `e2e-test` build profile pointing at a test backend. See https://docs.expo.dev/eas/workflows/examples/e2e-tests/.
+
+## Build the APK on this PC
+
+No limit on the number of builds, and the APK is the same as Expo's (same code, settings and signing key). Updates with
+`npm run update:app` still reach it.
+
+**Once: get the signing key.** It is stored at Expo. Whoever has it can make fake CareOS updates, so never put it in git,
+OneDrive, chat or email. In PowerShell:
+
+```
+cd C:\cb
+$env:EAS_NO_VCS=1
+npx eas-cli@latest credentials --platform android
+```
+
+Choose `production`, then `credentials.json: Upload/Download credentials between EAS servers and your local json`, then
+`Download credentials from EAS to credentials.json`. This makes `C:\cb\credentials.json` and the key file beside it.
+
+**Every time:** `npm run build:apk` in `CareOS-Mobile`. The APK is in `C:\cb\apk`. The script raises the build number,
+checks version, key and update channel, and refuses a wrong APK. `npm run build:apk -- --trial` only tries the build.
+
+Afterwards point the website's "Get it" button to the new APK. It needs a public link, which Expo no longer gives you.

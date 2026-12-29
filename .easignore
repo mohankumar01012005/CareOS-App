@@ -16,3 +16,9 @@
 # Our own native modules have an "android" folder that is source code, not build output.
 !CareOS-Mobile/modules/*/android/
 **/modules/*/android/build/
+
+# Signing key of the app
+**/credentials.json
+**/credentials/
+**/*.jks
+**/*.keystore

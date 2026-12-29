@@ -48,3 +48,8 @@ example
 # Firebase (stored in EAS; this repo is public)
 google-services.json
 *firebase-adminsdk*.json
+
+# Signing key of the app (npm run build:apk): never in git
+credentials.json
+credentials/
+*.keystore
