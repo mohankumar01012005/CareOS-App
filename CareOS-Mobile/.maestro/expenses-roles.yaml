@@ -1,0 +1,84 @@
+appId: host.exp.exponent
+name: Expenses - a family member adds one for all three, the patient sees it, the helper has no expenses
+tags: [expenses]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: ravi@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Expenses.*"
+    centerElement: true
+- tapOn: "Expenses.*"
+- extendedWaitUntil:
+    visible: "Nothing in this month"
+    timeout: 60000
+- tapOn: "Add expense"
+- extendedWaitUntil:
+    visible: "How much\\?"
+    timeout: 60000
+- tapOn: "₹"
+- inputText: "900"
+- hideKeyboard
+- tapOn: "Doctor / hospital"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Equal parts"
+    centerElement: true
+- tapOn: "Equal parts"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "About ₹450 for each person"
+- tapOn: "Save expense"
+- extendedWaitUntil:
+    visible: "₹450 \\(50%\\)"
+    timeout: 60000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Asha Devi should give you"
+    timeout: 60000
+- tapOn: "Back"
+- runFlow: subflows/logout.yaml
+
+# The patient sees it, owes nothing, and cannot say that the money was given
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- runFlow: subflows/patient-home.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Expenses.*"
+    centerElement: true
+- tapOn: "Expenses.*"
+- extendedWaitUntil:
+    visible: "Asha Devi should give Ravi Kumar"
+    timeout: 60000
+- assertNotVisible: "Money was given"
+- takeScreenshot: expenses-patient
+- tapOn: "Back"
+- runFlow: subflows/logout.yaml
+
+# Not for the helper
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Family & Caretakers.*"
+    centerElement: true
+- assertNotVisible: "Expenses.*"

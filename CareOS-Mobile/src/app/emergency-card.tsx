@@ -1,10 +1,10 @@
 import { File, Paths } from 'expo-file-system';
-import { Redirect, router } from 'expo-router';
+import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import type Svg from 'react-native-svg';
 
 import type { EmergencyInfo } from '@/api/emergency-card.api';
@@ -23,29 +23,37 @@ import { pdfName, sharePdf } from '@/utils/share-pdf';
 import { localDateString } from '@/utils/time';
 
 /**
- * Emergency QR card, only for the patient: whoever scans it sees the details, can call the family and open the
- * papers marked "Show in Emergency", without a login. For the wallet (PDF) and the lock screen (picture).
+ * Emergency QR card: whoever scans it sees the details, can call the family and open the patient's papers marked
+ * "Show in Emergency", without a login. For the wallet (PDF) and the lock screen (picture). Everybody in the family
+ * can show and print it; only the patient makes it, gets a new code or turns it off.
  */
 export default function EmergencyCardScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle, can, circles } = useActiveCircle();
-  const circleId = can.emergencyCard ? (circle?.id ?? '') : '';
+  const { circle, can } = useActiveCircle();
+  const circleId = circle?.id ?? '';
+  const mine = can.changeEmergencyCard;
   const query = useEmergencyCard(circleId);
   const change = useChangeEmergencyCard(circleId);
   const { ask, confirmDialog } = useConfirm();
   const [toast, setToast] = useState<string | null>(null);
   const [making, setMaking] = useState<'wallet' | 'lock' | null>(null);
   const picture = useRef<Svg>(null);
+  const page = useRef<ScrollViewInstance>(null);
   const window = useWindowDimensions();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
-  if (!can.emergencyCard && !circles.isPending) return <Redirect href="/home" />;
-
   const data = query.data;
+  const info = data?.info;
   const card = data?.card;
   const run = (action: 'make' | 'renew' | 'off', done?: string) =>
-    change.mutate(action, { onSuccess: () => done && setToast(done), onError: (e) => setToast(t(getErrorMessageKey(e))) });
+    change.mutate(action, {
+      onSuccess: () => {
+        page.current?.scrollTo({ y: 0, animated: false }); // the new code, ready to scan
+        if (done) setToast(done);
+      },
+      onError: (e) => setToast(t(getErrorMessageKey(e))),
+    });
 
   const save = async (what: 'wallet' | 'lock', work: () => Promise<void>) => {
     if (making) return;
@@ -77,15 +85,19 @@ export default function EmergencyCardScreen() {
   let body;
   if (!data) {
     body = query.isError ? <ErrorState message={t(getErrorMessageKey(query.error))} onRetry={() => query.refetch()} retrying={query.isFetching} /> : <LoadingState />;
-  } else if (!card) {
+  } else if (!card || !info) {
     body = (
       <>
         <View style={styles.start}>
           <Icon name="qrCode" size={96} color="primary" />
-          <AppText align="center">{t('qr.intro')}</AppText>
+          <AppText align="center">{t(mine ? 'qr.intro' : 'qr.notYet')}</AppText>
         </View>
-        <Shown info={data.info} />
-        <Notice tone="warning" message={t('qr.anybody')} />
+        {mine && info ? (
+          <>
+            <Shown info={info} canEdit />
+            <Notice tone="warning" message={t('qr.anybody')} />
+          </>
+        ) : null}
       </>
     );
   } else {
@@ -100,7 +112,7 @@ export default function EmergencyCardScreen() {
             <QrCode value={card.url} size={side} label={t('qr.title')} />
           </View>
           <AppText variant="heading" align="center">
-            {data.info.name}
+            {info.name}
           </AppText>
           <AppText variant="small" color="textSecondary" align="center">
             {card.lastOpenedAt ? t('qr.lastOpened', { when: dayTime(t, card.lastOpenedAt) }) : t('qr.neverOpened')}
@@ -108,39 +120,45 @@ export default function EmergencyCardScreen() {
         </View>
 
         <Card style={styles.card}>
-          <Button title={t('qr.wallet')} icon="pdf" loading={making === 'wallet'} onPress={() => void shareWallet(data.info, card.url)} />
+          <Button title={t('qr.wallet')} icon="pdf" loading={making === 'wallet'} onPress={() => void shareWallet(info, card.url)} />
           <AppText variant="small" color="textSecondary">
-            {t('qr.walletHelp')}
+            {t(mine ? 'qr.walletHelp' : 'qr.walletHelpFamily')}
           </AppText>
         </Card>
 
-        <Card style={styles.card}>
-          <View style={styles.preview} accessible={false} importantForAccessibility="no-hide-descendants">
-            <LockScreenPicture ref={picture} info={data.info} url={card.url} width={150} />
-          </View>
-          <Button title={t('qr.lock')} icon="photo" variant="secondary" loading={making === 'lock'} onPress={() => void sharePicture()} />
-          <AppText variant="small" color="textSecondary">
-            {t('qr.lockHelp')}
-          </AppText>
-        </Card>
+        {mine ? (
+          <Card style={styles.card}>
+            <View style={styles.preview} accessible={false} importantForAccessibility="no-hide-descendants">
+              <LockScreenPicture ref={picture} info={info} url={card.url} width={150} />
+            </View>
+            <Button title={t('qr.lock')} icon="photo" variant="secondary" loading={making === 'lock'} onPress={() => void sharePicture()} />
+            <AppText variant="small" color="textSecondary">
+              {t('qr.lockHelp')}
+            </AppText>
+          </Card>
+        ) : null}
 
-        <Shown info={data.info} />
-        <Notice tone="info" message={t('qr.live')} />
+        <Shown info={info} canEdit={can.editPatient} />
+        <Notice tone="info" message={t(mine ? 'qr.live' : 'qr.liveFamily')} />
         <Notice tone="warning" message={t('qr.anybody')} />
 
         <Card>
           <ActionRow icon="eye" label={t('qr.seePage')} onPress={() => void WebBrowser.openBrowserAsync(card.url).catch(() => setToast(t('qr.failed')))} />
-          <ActionRow
-            icon="repeat"
-            label={t('qr.renew')}
-            onPress={() => ask({ icon: 'repeat', title: t('qr.renewTitle'), message: t('qr.renewText'), confirmLabel: t('qr.renew'), onConfirm: () => run('renew', t('qr.renewed')) })}
-          />
-          <ActionRow
-            icon="cancel"
-            label={t('qr.off')}
-            color="danger"
-            onPress={() => ask({ icon: 'cancel', title: t('qr.offTitle'), message: t('qr.offText'), confirmLabel: t('qr.off'), onConfirm: () => run('off', t('qr.offDone')) })}
-          />
+          {mine ? (
+            <>
+              <ActionRow
+                icon="repeat"
+                label={t('qr.renew')}
+                onPress={() => ask({ icon: 'repeat', title: t('qr.renewTitle'), message: t('qr.renewText'), confirmLabel: t('qr.renew'), onConfirm: () => run('renew', t('qr.renewed')) })}
+              />
+              <ActionRow
+                icon="cancel"
+                label={t('qr.off')}
+                color="danger"
+                onPress={() => ask({ icon: 'cancel', title: t('qr.offTitle'), message: t('qr.offText'), confirmLabel: t('qr.off'), onConfirm: () => run('off', t('qr.offDone')) })}
+              />
+            </>
+          ) : null}
         </Card>
       </>
     );
@@ -149,18 +167,19 @@ export default function EmergencyCardScreen() {
   return (
     <View style={styles.flex}>
       <Screen
+        scrollRef={page}
         header={<TopBar title={t('qr.title')} onBack={goBack} />}
-        footer={data && !card ? <Button title={t('qr.make')} icon="qrCode" loading={change.isPending} onPress={() => run('make')} /> : undefined}>
+        footer={mine && data && !card ? <Button title={t('qr.make')} icon="qrCode" loading={change.isPending} onPress={() => run('make')} /> : undefined}>
         {body}
       </Screen>
-      <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={Spacing.xl} />
+      <Toast message={toast ?? ''} visible={!!toast} onClose={() => setToast(null)} okLabel={t('common.ok')} bottom={card ? Spacing.xl : Spacing.xl * 4 /* not over the button */} />
       {confirmDialog}
     </View>
   );
 }
 
 /** What people see after scanning, and what is still missing. */
-function Shown({ info }: { info: EmergencyInfo }) {
+function Shown({ info, canEdit }: { info: EmergencyInfo; canEdit: boolean }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const none = t('qr.nothing');
@@ -191,8 +210,8 @@ function Shown({ info }: { info: EmergencyInfo }) {
           </View>
         </View>
       ))}
-      <Button title={t('emergency.editDetails')} icon="edit" variant="secondary" onPress={() => router.push('/circle/edit')} />
-      {info.documents.length ? null : (
+      {canEdit ? <Button title={t('emergency.editDetails')} icon="edit" variant="secondary" onPress={() => router.push('/circle/edit')} /> : null}
+      {info.documents.length || !canEdit ? null : (
         <>
           <AppText variant="small" color="textSecondary">
             {t('emergency.emptyMessage')}

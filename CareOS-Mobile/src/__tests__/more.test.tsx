@@ -65,10 +65,10 @@ describe('More', () => {
 
   it('hides what a family member cannot change', async () => {
     mockRole = 'FAMILY_MEMBER';
-    const { queryByLabelText } = await render(<MoreTab />);
+    const { getByLabelText, queryByLabelText } = await render(<MoreTab />);
     expect(queryByLabelText('Normal ranges')).toBeNull();
     expect(queryByLabelText('Patient details')).toBeNull();
-    expect(queryByLabelText('Emergency QR card')).toBeNull();
+    getByLabelText('Emergency QR card'); // everybody can show it
   });
 
   it('the patient finds everything except the alert limits', async () => {

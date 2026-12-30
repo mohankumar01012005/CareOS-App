@@ -302,6 +302,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 const useStyles = makeStyles(() => ({
   field: { gap: Spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  amount: { fontSize: 24 },
+  amount: { fontSize: 24, lineHeight: undefined },
   bill: { width: '100%', height: 200, borderRadius: Radius.md },
 }));

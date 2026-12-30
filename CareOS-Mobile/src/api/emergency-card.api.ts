@@ -1,6 +1,6 @@
 import { apiRequest } from './client';
 
-/** The patient's emergency QR card (`/api/care-circles/:circleId/emergency-card`). Only the patient gets it. */
+/** The patient's emergency QR card (`/api/care-circles/:circleId/emergency-card`). Everybody sees it, only the patient changes it. */
 
 /** What somebody sees after scanning the code. */
 export type EmergencyInfo = {
@@ -21,7 +21,8 @@ export type EmergencyInfo = {
 export type EmergencyCard = {
   /** Null until the patient makes one. `url` is what the code contains. */
   card: { url: string; createdAt: string; lastOpenedAt: string | null } | null;
-  info: EmergencyInfo;
+  /** Null for everybody but the patient while there is no card. */
+  info: EmergencyInfo | null;
 };
 
 const base = (circleId: string) => `/api/care-circles/${circleId}/emergency-card`;

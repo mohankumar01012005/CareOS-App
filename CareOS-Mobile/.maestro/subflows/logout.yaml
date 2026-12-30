@@ -3,6 +3,7 @@ appId: host.exp.exponent
 ---
 - tapOn: "More"
 - scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
     element: "Log out"
     centerElement: true # not behind the floating tab bar
 - tapOn: "Log out"
@@ -11,4 +12,4 @@ appId: host.exp.exponent
     id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Create account"
-    timeout: 20000
+    timeout: 60000

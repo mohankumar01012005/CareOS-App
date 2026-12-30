@@ -17,8 +17,8 @@ const info: EmergencyInfo = {
   documents: [],
 };
 
-it('only the patient has the card', () => {
-  expect(ROLES.filter((role) => getPermissions(role).emergencyCard)).toEqual(['CARE_RECEIVER']);
+it('only the patient makes, renews and turns off the card', () => {
+  expect(ROLES.filter((role) => getPermissions(role).changeEmergencyCard)).toEqual(['CARE_RECEIVER']);
 });
 
 it('the code has the white edge scanners need', () => {

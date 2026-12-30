@@ -1571,7 +1571,7 @@
       },
       "see": {
         "title": "Who can see it",
-        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. The person who sent a message sees when it was seen. They can also see when you last opened the app. Only the family and the patient see the expenses, not helpers and doctors. If the patient makes an emergency QR card, anybody who scans it sees the name, age, photo, blood group, allergies, illnesses, medicines, family phone numbers and the papers marked \"Show in Emergency\", without logging in, until the patient turns it off."
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. The person who sent a message sees when it was seen. They can also see when you last opened the app. Only the family and the patient see the expenses, not helpers and doctors. If the patient makes an emergency QR card, anybody who scans it sees the name, age, photo, blood group, allergies, illnesses, medicines, family phone numbers and the papers marked \"Show in Emergency\", without logging in, until the patient turns it off. Everybody in the care group can open this card in the app too."
       },
       "companies": {
         "title": "Companies that help us run the app",
@@ -2272,6 +2272,9 @@
     "offDone": "The card is turned off",
     "failed": "Could not do this. Please try again.",
     "nameAge": "Name, age and photo",
-    "illnesses": "Illnesses"
+    "illnesses": "Illnesses",
+    "notYet": "The patient has not made this card yet. Only the patient can make it, on their own phone: More → Emergency QR card.",
+    "walletHelpFamily": "Print it, cut it out and fold it, for the patient's wallet.",
+    "liveFamily": "The code always shows the patient's newest details. What is printed does not change by itself: print it again when the medicines change. Only the patient can make a new code or turn the card off."
   }
 }

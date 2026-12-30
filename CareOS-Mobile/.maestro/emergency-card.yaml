@@ -1,5 +1,5 @@
 appId: host.exp.exponent
-name: Emergency QR card - the patient makes it, gets a new code and turns it off; nobody else has it
+name: Emergency QR card - the patient makes it, gets a new code and turns it off; the others can only show it
 tags: [patient]
 ---
 - runFlow: subflows/open-app.yaml
@@ -38,17 +38,26 @@ tags: [patient]
     visible: "New code ready ✓"
     timeout: 20000
 - tapOn: "OK"
+- assertVisible: "Scan this in an emergency"
+- scrollUntilVisible:
+    element: "Turn off the card"
+    centerElement: true
 - tapOn: "Turn off the card"
 - tapOn:
     id: "confirm-yes"
 - extendedWaitUntil:
     visible: "Make my QR card"
     timeout: 20000
-# Only for the patient
+# On again, for the family
+- tapOn: "Make my QR card"
+- extendedWaitUntil:
+    visible: "Scan this in an emergency"
+    timeout: 20000
 - back
 - tapOn: "More"
 - assertVisible: "Emergency QR card"
 - runFlow: subflows/logout.yaml
+# The main caretaker sees the same card, but cannot change it
 - runFlow:
     file: subflows/login.yaml
     env:
@@ -58,5 +67,14 @@ tags: [patient]
     timeout: 60000
 - runFlow: subflows/dismiss-popups.yaml
 - tapOn: "More"
-- assertVisible: "Emergency documents"
-- assertNotVisible: "Emergency QR card"
+- tapOn: "Emergency QR card"
+- extendedWaitUntil:
+    visible: "Scan this in an emergency"
+    timeout: 60000
+- takeScreenshot: emergency-card-family
+- scrollUntilVisible:
+    element: "See the page"
+    centerElement: true
+    timeout: 120000
+- assertNotVisible: "Make a new code"
+- assertNotVisible: "Turn off the card"

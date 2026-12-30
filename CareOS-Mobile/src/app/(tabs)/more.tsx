@@ -40,6 +40,7 @@ export default function MoreTab() {
 
   const tiles: Tile[] = [
     { icon: 'emergency', label: t('more.emergency'), href: '/documents/emergency', danger: true },
+    { icon: 'qrCode', label: t('qr.title'), href: '/emergency-card' },
     { icon: 'doctor', label: t('visits.title'), href: '/visits' },
     { icon: 'meals', label: t('routine.title'), href: '/routine' },
     { icon: 'thumbUp', label: t('checkin.title'), href: '/checkin' },
@@ -50,7 +51,6 @@ export default function MoreTab() {
     { icon: 'share', label: t('summary.title'), href: '/summary' },
     { icon: 'search', label: t('search.title'), href: '/search' },
   ];
-  if (can.emergencyCard) tiles.splice(1, 0, { icon: 'qrCode', label: t('qr.title'), href: '/emergency-card' });
   if (can.editBaseline) tiles.push({ icon: 'verified', label: t('ranges.title'), href: '/health/ranges' });
 
   return (

@@ -1,0 +1,129 @@
+appId: host.exp.exponent
+name: Expenses in Hindi on the dark screen - empty page, mistakes, share in rupees, detail, list, money given back, delete question
+tags: [expenses]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "App settings"
+    centerElement: true
+- tapOn: "App settings"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Light or dark screen"
+    centerElement: true
+- tapOn: "Dark"
+- assertVisible:
+    text: "Dark"
+    selected: true
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element:
+      id: "language-setting"
+    direction: UP
+- tapOn:
+    id: "language-setting"
+- tapOn:
+    id: "language-hi"
+- extendedWaitUntil:
+    visible: "वापस"
+    timeout: 10000
+- tapOn: "वापस"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "खर्च.*"
+    centerElement: true
+- takeScreenshot: hi-dark-0-more
+- tapOn: "खर्च.*"
+- extendedWaitUntil:
+    visible: "इस महीने कुछ नहीं"
+    timeout: 60000
+- takeScreenshot: hi-dark-1-empty
+- tapOn: "खर्च जोड़ें"
+- extendedWaitUntil:
+    visible: "कितने रुपये\\?"
+    timeout: 60000
+- tapOn: "खर्च सेव करें"
+- assertVisible: "कृपया रकम रुपयों में लिखें।"
+- takeScreenshot: hi-dark-2-mistake
+- inputText: "500"
+- hideKeyboard
+- tapOn: "जाँच"
+- takeScreenshot: hi-dark-3-form
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "रुपयों में \\(₹\\)"
+    centerElement: true
+- tapOn: "रुपयों में \\(₹\\)"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "मैं, रुपयों में.*"
+    centerElement: true
+- tapOn: "मैं, रुपयों में.*"
+- inputText: "200"
+- hideKeyboard
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Ravi Kumar, रुपयों में.*"
+    centerElement: true
+- tapOn: "Ravi Kumar, रुपयों में.*"
+- inputText: "400"
+- hideKeyboard
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "इतना ज़्यादा है: ₹100"
+- takeScreenshot: hi-dark-4-too-much
+- tapOn: "Ravi Kumar, रुपयों में.*"
+- eraseText: 4
+- inputText: "300"
+- hideKeyboard
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "बिल की फ़ोटो.*"
+- takeScreenshot: hi-dark-5-form-end
+- tapOn: "खर्च सेव करें"
+- extendedWaitUntil:
+    visible: "₹300 \\(60%\\)"
+    timeout: 60000
+- takeScreenshot: hi-dark-6-detail
+- tapOn: "वापस"
+- extendedWaitUntil:
+    visible: "Ravi Kumar को आपको देने हैं"
+    timeout: 60000
+- takeScreenshot: hi-dark-7-list
+- scroll
+- takeScreenshot: hi-dark-8-list-below
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "पैसे दे दिए गए"
+    direction: UP
+    centerElement: true
+- tapOn: "पैसे दे दिए गए"
+- extendedWaitUntil:
+    visible: "हाँ, दे दिए गए"
+    timeout: 10000
+- takeScreenshot: hi-dark-9-given
+- tapOn: "हाँ, दे दिए गए"
+- extendedWaitUntil:
+    visible: "सबका हिसाब बराबर है.*"
+    timeout: 60000
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "पैसे लौटाए.*"
+    centerElement: true
+- tapOn: "पैसे लौटाए.*"
+- extendedWaitUntil:
+    visible: "एंट्री हटाएँ"
+    timeout: 60000
+- tapOn: "एंट्री हटाएँ"
+- assertVisible: "यह एंट्री हटाएँ\\?"
+- takeScreenshot: hi-dark-10-delete

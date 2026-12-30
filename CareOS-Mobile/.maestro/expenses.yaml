@@ -1,0 +1,183 @@
+appId: host.exp.exponent
+name: Expenses - mistakes in the form, not shared, equal parts, percent, change, money given back, delete
+tags: [expenses]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Expenses.*"
+    centerElement: true
+- tapOn: "Expenses.*"
+- extendedWaitUntil:
+    visible: "Nothing in this month"
+    timeout: 60000
+- assertVisible: "Everyone is even.*"
+- takeScreenshot: expenses-1-empty
+
+# Mistakes, then an expense that is not shared
+- tapOn: "Add expense"
+- extendedWaitUntil:
+    visible: "How much\\?"
+    timeout: 60000
+- takeScreenshot: expenses-2-form
+- tapOn: "Save expense"
+- assertVisible: "Please write the amount in rupees."
+- inputText: "250"
+- hideKeyboard
+- tapOn: "Save expense"
+- assertVisible: "Please choose what it was for."
+- tapOn: "Travel"
+- tapOn: "Save expense"
+- extendedWaitUntil:
+    visible: "Share of each person"
+    timeout: 60000
+- assertVisible: "₹250"
+- assertVisible: "The person who paid keeps the whole cost.*"
+- takeScreenshot: expenses-3-not-shared
+- tapOn: "Back"
+
+# Equal parts
+- extendedWaitUntil:
+    visible: "Spent this month"
+    timeout: 60000
+- assertVisible: "Everyone is even.*"
+- tapOn: "Add expense"
+- extendedWaitUntil:
+    visible: "How much\\?"
+    timeout: 60000
+- tapOn: "₹"
+- inputText: "600"
+- hideKeyboard
+- tapOn: "Medicines"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Equal parts"
+    centerElement: true
+- tapOn: "Equal parts"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "About ₹300 for each person"
+- takeScreenshot: expenses-4-equal
+- tapOn: "Save expense"
+- extendedWaitUntil:
+    visible: "Share of each person"
+    timeout: 60000
+- assertVisible: "₹300 \\(50%\\)"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Ravi Kumar should give you"
+    timeout: 60000
+
+# In percent: must add up
+- tapOn: "Add expense"
+- extendedWaitUntil:
+    visible: "How much\\?"
+    timeout: 60000
+- tapOn: "₹"
+- inputText: "1000"
+- hideKeyboard
+- tapOn: "Tests"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "In percent \\(%\\)"
+    centerElement: true
+- tapOn: "In percent \\(%\\)"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: ".*Ravi Kumar, In percent.*"
+    centerElement: true
+- tapOn: ".*Ravi Kumar, In percent.*"
+- inputText: "30"
+- takeScreenshot: expenses-5-percent-keyboard
+- hideKeyboard
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Still to share: 70%"
+- tapOn: "Save expense"
+- assertVisible: "Still to share: 70%"
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Me, In percent.*"
+    direction: UP
+    centerElement: true
+- tapOn: "Me, In percent.*"
+- inputText: "70"
+- hideKeyboard
+- takeScreenshot: expenses-6-percent
+- tapOn: "Save expense"
+- extendedWaitUntil:
+    visible: "Share of each person"
+    timeout: 60000
+- assertVisible: "₹300 \\(30%\\)"
+- assertVisible: "₹700 \\(70%\\)"
+- takeScreenshot: expenses-7-detail
+
+# Change the amount: the percents stay, the rupees follow
+- tapOn: "Change expense"
+- extendedWaitUntil:
+    visible: "Save changes"
+    timeout: 60000
+- tapOn: "1000"
+- eraseText: 6
+- inputText: "2000"
+- hideKeyboard
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "₹600 \\(30%\\)"
+    timeout: 60000
+- tapOn: "Back"
+
+# 250 + 600 + 2000; Ravi owes 300 + 600
+- extendedWaitUntil:
+    visible: "₹2,850"
+    timeout: 60000
+- assertVisible: "₹900"
+- takeScreenshot: expenses-8-list
+- scroll
+- takeScreenshot: expenses-9-list-below
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Money was given"
+    direction: UP
+    centerElement: true
+- tapOn: "Money was given"
+- extendedWaitUntil:
+    visible: "Yes, it was given"
+    timeout: 10000
+- takeScreenshot: expenses-10-given
+- tapOn: "Yes, it was given"
+- extendedWaitUntil:
+    visible: "Everyone is even.*"
+    timeout: 60000
+- assertVisible: "₹2,850"
+
+# Delete the payment: the debt is back
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Money given back.*"
+    centerElement: true
+- tapOn: "Money given back.*"
+- extendedWaitUntil:
+    visible: "Delete entry"
+    timeout: 60000
+- takeScreenshot: expenses-11-payment
+- tapOn: "Delete entry"
+- assertVisible: "Delete this entry\\?"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible: "All entries"
+    timeout: 60000
+- scrollUntilVisible:
+    timeout: 120000 # a slow computer needs long for one swipe
+    element: "Ravi Kumar should give you"
+    direction: UP
