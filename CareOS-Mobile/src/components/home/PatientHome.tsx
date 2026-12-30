@@ -11,6 +11,7 @@ import { LowStockChip, PatientSummary, QuickActions, type QuickAction } from '@/
 import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { RoutineCard } from '@/components/routine/RoutineButtons';
+import { CheckInCard } from '@/components/checkin/CheckInCard';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, Toast } from '@/components/ui';
@@ -82,6 +83,7 @@ export function PatientHome() {
 
           <SosBanner circleId={circleId} />
           <SosButton />
+          <CheckInCard circleId={circleId} />
           <TurnOnCard />
           <VisitReminder circleId={circleId} />
 

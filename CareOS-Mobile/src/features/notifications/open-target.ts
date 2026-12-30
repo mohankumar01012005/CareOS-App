@@ -38,6 +38,14 @@ export function openTarget({ type, circleId, taskId, sosId, visitId, medicineId,
     case 'WITH_PATIENT_ASK':
       router.push({ pathname: '/circle/members', params: { manage: personId ?? '' } });
       break;
+    case 'CHECK_IN':
+    case 'CHECK_IN_MISSED':
+      router.navigate('/checkin');
+      break;
+    // The buttons are on the patient's Home and in Simple Mode, whichever is on.
+    case 'CHECK_IN_REMINDER':
+      router.navigate('/home');
+      break;
     case 'WITH_PATIENT_ANSWER':
     case 'ROUTINE':
       router.navigate('/routine');

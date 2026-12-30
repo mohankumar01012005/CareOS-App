@@ -3,10 +3,11 @@ import type { LanguageCode } from '@/i18n';
 
 import type { WithMode } from './circles.api';
 import { apiRequest } from './client';
+import type { Feeling } from './checkin.api';
 import type { ExpenseCategory } from './expenses.api';
 import type { VitalType } from './today.api';
 
-const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED', 'WITH_PATIENT_ASK', 'WITH_PATIENT_ANSWER'] as const;
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED', 'WITH_PATIENT_ASK', 'WITH_PATIENT_ANSWER', 'CHECK_IN', 'CHECK_IN_MISSED', 'CHECK_IN_REMINDER'] as const;
 export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
@@ -31,6 +32,8 @@ export type AppNotification = {
     expenseId?: string | null;
     /** WITH_PATIENT_ASK: who asks. */
     personId?: string | null;
+    /** CHECK_IN: what the patient tapped. */
+    feeling?: Feeling | null;
     /** WITH_PATIENT_ANSWER */
     mode?: WithMode | null;
     /** Paise. */

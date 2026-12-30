@@ -145,6 +145,14 @@ export const DarkColors: Palette = {
   onAttach: '#FFFFFF',
 };
 
+/** The emergency QR card and its lock screen picture: the same in light and dark mode, so cameras can read it. */
+export const QrColors = {
+  paper: '#FFFFFF',
+  ink: '#000000',
+  red: '#B3261E',
+  wall: '#10201D',
+} as const;
+
 /** Colours that belong to other companies' logos. */
 export const LogoColors = {
   facebook: '#1877F2',

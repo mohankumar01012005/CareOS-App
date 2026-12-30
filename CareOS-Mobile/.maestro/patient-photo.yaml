@@ -42,6 +42,9 @@ tags: [more]
       EMAIL: papa@e2e.test
 - runFlow: subflows/patient-home.yaml
 - runFlow: subflows/simple-on.yaml
+- scrollUntilVisible:
+    element: "Change my photo"
+    direction: UP
 - tapOn: "Change my photo"
 - assertVisible: "My photo"
 - tapOn: "Remove photo"

@@ -22,6 +22,7 @@ import { useActiveCircle } from '@/features/circles/use-circles';
 import { notificationsSupported } from '@/features/notifications/device';
 import { filterNotifications, isFiltered, type NotificationFilter } from '@/features/notifications/filters';
 import { openTarget } from '@/features/notifications/open-target';
+import { FEELING_ICON } from '@/features/checkin/checkin';
 import { useRemindersOn } from '@/features/notifications/reminders';
 import { useMarkRead, useNotificationHistory, useNotifications } from '@/features/notifications/use-notifications';
 import { useShowMore } from '@/hooks/use-show-more';
@@ -43,6 +44,9 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   VISIT_REQUEST: { icon: 'appointment', fg: 'onWarningSoft', bg: 'warningSoft' },
   VISIT_REPLY: { icon: 'doctor', fg: 'onPrimarySoft', bg: 'primarySoft' },
   WITH_PATIENT_ASK: { icon: 'groupAdd', fg: 'onWarningSoft', bg: 'warningSoft' },
+  CHECK_IN: { icon: 'thumbUp', fg: 'onSuccessSoft', bg: 'successSoft' },
+  CHECK_IN_MISSED: { icon: 'warning', fg: 'onDangerSoft', bg: 'dangerSoft' },
+  CHECK_IN_REMINDER: { icon: 'thumbUp', fg: 'onPrimarySoft', bg: 'primarySoft' },
   WITH_PATIENT_ANSWER: { icon: 'heart', fg: 'onPrimarySoft', bg: 'primarySoft' },
   EXPENSE_ADDED: { icon: 'rupee', fg: 'onPrimarySoft', bg: 'primarySoft' },
   MEDICINE_CHANGED: { icon: 'medicine', fg: 'onWarningSoft', bg: 'warningSoft' },
@@ -212,6 +216,12 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
     case 'MEDICINE_CHANGED':
       return { title: t(`notif.medicineChange.${data.change ?? 'CHANGED'}`, names), detail: data.medicines };
+    case 'CHECK_IN':
+      return { title: t(`checkin.said.${data.feeling ?? 'OK'}`, { name: names.patient }), detail: null };
+    case 'CHECK_IN_MISSED':
+      return { title: t('checkin.late', { name: names.patient, time: formatClock(data.time) ?? '' }), detail: t('checkin.pleaseCall') };
+    case 'CHECK_IN_REMINDER':
+      return { title: t('checkin.ask'), detail: t('checkin.help') };
     case 'WITH_PATIENT_ASK':
       return { title: t('with.notifAsk', { name: names.actor, patient: names.patient }), detail: t('with.notifTap') };
     case 'WITH_PATIENT_ANSWER':
@@ -235,7 +245,7 @@ function Row({ item, onPress }: { item: AppNotification; onPress: () => void }) 
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
-  const look = LOOK[item.type];
+  const look = item.data.feeling && item.data.feeling !== 'OK' ? { icon: FEELING_ICON[item.data.feeling], fg: 'onWarningSoft' as const, bg: 'warningSoft' as const } : LOOK[item.type];
   const { title, detail } = describe(t, item);
   const unread = !item.readAt;
   const when = dayTime(t, item.createdAt);

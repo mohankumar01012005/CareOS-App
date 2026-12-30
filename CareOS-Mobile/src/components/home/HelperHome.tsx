@@ -15,6 +15,7 @@ import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { canMark } from '@/features/routine/with-patient';
 import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
+import { CheckInStatus } from '@/components/checkin/CheckInStatus';
 import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
@@ -98,6 +99,7 @@ export function HelperHome() {
           </View>
 
           <PatientSummary circle={circle} />
+          <CheckInStatus circleId={circleId} />
 
           <SosBanner circleId={circleId} />
           <TurnOnCard />

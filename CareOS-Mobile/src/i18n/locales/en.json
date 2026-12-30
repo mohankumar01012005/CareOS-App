@@ -1098,7 +1098,7 @@
     "titleRequired": "Please give the document a name.",
     "whoCanSee": "Who can see it?",
     "showInEmergency": "Show in Emergency",
-    "emergencyHelp": "It will be on the Emergency page, ready to show at a hospital.",
+    "emergencyHelp": "It will be on the Emergency page, ready to show at a hospital. People who scan the patient's emergency QR card can open it too.",
     "emergencyNotPersonal": "\"Only me\" documents cannot be shown in Emergency.",
     "moreDetails": "More details (optional)",
     "datePlaceholder": "DD-MM-YYYY",
@@ -1563,7 +1563,7 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages, photos, videos, documents and voice messages you send in the chat. Meals, water, sleep, toilet and walks that are marked. Care expenses and photos of bills. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages, photos, videos, documents and voice messages you send in the chat. Meals, water, sleep, toilet and walks that are marked. What the patient tells the family with \"I am OK today\" and its other buttons; it is deleted after 30 days. Care expenses and photos of bills. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
       },
       "why": {
         "title": "Why we save it",
@@ -1571,7 +1571,7 @@
       },
       "see": {
         "title": "Who can see it",
-        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. The person who sent a message sees when it was seen. They can also see when you last opened the app. Only the family and the patient see the expenses, not helpers and doctors."
+        "text": "The people in the patient's care group: family, caretakers, helpers and doctors. The main caretaker chooses who joins and can remove them. For each paper you choose who can see it. In the app, a private chat message is shown only to you and the person you write to. The person who sent a message sees when it was seen. They can also see when you last opened the app. Only the family and the patient see the expenses, not helpers and doctors. If the patient makes an emergency QR card, anybody who scans it sees the name, age, photo, blood group, allergies, illnesses, medicines, family phone numbers and the papers marked \"Show in Emergency\", without logging in, until the patient turns it off."
       },
       "companies": {
         "title": "Companies that help us run the app",
@@ -2208,5 +2208,70 @@
       "ALWAYS": "You can mark the daily routine now",
       "OFF": "You can see the daily routine, but not mark it now"
     }
+  },
+  "checkin": {
+    "title": "I am OK today",
+    "ask": "How are you today?",
+    "help": "One tap tells your whole family.",
+    "feelings": {
+      "OK": "I am OK today",
+      "UNWELL": "I do not feel well",
+      "CALL_ME": "Please call me",
+      "COME": "Please come to me",
+      "NEED_THINGS": "I need something"
+    },
+    "told": "Your family was told at {{time}} ✓",
+    "sosHint": "If it is an emergency, press SOS.",
+    "notSent": "No internet: your family does not know this yet. It will be sent by itself. If it cannot wait, please call.",
+    "said": {
+      "OK": "{{name}} is OK today",
+      "UNWELL": "{{name}} does not feel well",
+      "CALL_ME": "{{name}} asks for a call",
+      "COME": "{{name}} asks somebody to come",
+      "NEED_THINGS": "{{name}} needs something"
+    },
+    "none": "No message from {{name}} yet today",
+    "late": "{{name}} has not said \"I am OK\" by {{time}}",
+    "pleaseCall": "Please call",
+    "write": "Write to {{name}}",
+    "alert": "Tell the family when nothing was tapped",
+    "byTime": "By what time?",
+    "alertHelp": "{{name}} gets a reminder one hour before. If nothing was tapped by this time, the family and helpers get an alert. Times are Indian time.",
+    "alertHelpSelf": "You get a reminder one hour before. If you did not tap anything by this time, your family gets an alert.",
+    "history": "Last 7 days",
+    "empty": "No messages yet",
+    "emptyHelp": "They show here when {{name}} taps \"I am OK today\" on their phone.",
+    "noPatient": "This works when {{name}} uses CareOS on their own phone, with the role Patient."
+  },
+  "qr": {
+    "title": "Emergency QR card",
+    "help": "For your wallet and lock screen",
+    "intro": "If you need help outside, anybody can scan this code with a phone camera. They see your details, can call your family and open your hospital papers.",
+    "anybody": "Anybody who has the code can open this without a password. Keep the card as safe as your ID card.",
+    "make": "Make my QR card",
+    "scan": "Scan this in an emergency",
+    "lastOpened": "Last opened: {{when}}",
+    "neverOpened": "Nobody has opened it yet",
+    "wallet": "Card for the wallet",
+    "walletHelp": "Print it, cut it out, fold it and keep it in your wallet.",
+    "lock": "Picture for the lock screen",
+    "lockHelp": "Save the picture on your phone. Then choose it as lock screen wallpaper in the phone settings. Everybody who sees your phone can read it.",
+    "shown": "What people see",
+    "allergies": "Allergies",
+    "numbers": "Family numbers",
+    "nothing": "Nothing saved yet",
+    "live": "The code always shows your newest details. What is printed or in the picture does not change by itself: make it again when your medicines change.",
+    "seePage": "See the page",
+    "renew": "Make a new code",
+    "renewTitle": "Make a new code?",
+    "renewText": "Do this when you lost your card. Cards you printed and pictures you saved stop working. You have to make them again.",
+    "renewed": "New code ready ✓",
+    "off": "Turn off the card",
+    "offTitle": "Turn off the card?",
+    "offText": "The code stops working at once, also on printed cards. If you turn it on again, you get another code.",
+    "offDone": "The card is turned off",
+    "failed": "Could not do this. Please try again.",
+    "nameAge": "Name, age and photo",
+    "illnesses": "Illnesses"
   }
 }

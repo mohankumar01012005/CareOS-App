@@ -10,6 +10,7 @@ import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { RoutineCard } from "@/components/routine/RoutineButtons";
 import { canMark } from "@/features/routine/with-patient";
+import { CheckInCard } from "@/components/checkin/CheckInCard";
 import { TurnOnCard } from "@/components/notifications/TurnOnCard";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
@@ -103,6 +104,8 @@ export default function SimpleModeScreen() {
 
         <SosBanner circleId={circleId} />
         <SosButton />
+
+        {can.tellFamily ? <CheckInCard circleId={circleId} large /> : null}
 
         <TurnOnCard />
 

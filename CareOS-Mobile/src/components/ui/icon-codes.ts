@@ -1,5 +1,8 @@
 /** Where each Material symbol sits in the icon font. Copied from expo-symbols; `icon-codes.test.js` checks it. */
 export const ICON_CODES: Record<string, number> = {
+  sick: 0xf220,
+  qr_code_2: 0xe00a,
+  thumb_up: 0xe8dc,
   add: 0xe145,
   add_task: 0xf23a,
   arrow_back: 0xe5c4,

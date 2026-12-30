@@ -136,6 +136,7 @@ export default function RootLayout() {
                 <Stack.Screen name="documents/add" options={form} />
                 <Stack.Screen name="documents/[id]" />
                 <Stack.Screen name="documents/emergency" />
+                <Stack.Screen name="emergency-card" />
                 <Stack.Screen name="circle/members" />
                 <Stack.Screen name="circle/patient" />
                 <Stack.Screen name="circle/edit" options={form} />

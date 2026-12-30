@@ -14,6 +14,7 @@ it('at the hospital: one tap to everything the doctor asks for, and to keep a ne
   const { getByLabelText } = await render(<HospitalCard onToast={jest.fn()} />);
   for (const [label, href] of [
     ['Show my details', '/documents/emergency'],
+    ['Emergency QR card', '/emergency-card'],
     ['Show my health', '/health/brief'],
     ['My papers', '/documents'],
     ['Doctor visits', '/visits'],

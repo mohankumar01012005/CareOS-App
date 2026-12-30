@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { Feeling } from '@/api/checkin.api';
 import type { ChatFile, ChatQuote, ForwardFrom, SharedItem } from '@/api/chat.api';
 import type { ExpenseInput, Settlement } from '@/api/expenses.api';
 import type { Measurements, SymptomInput } from '@/api/health.api';
@@ -35,6 +36,8 @@ export type Jobs = {
   task: TaskInput;
   /** A meal, a glass of water, sleep, toilet or a walk. */
   routine: RoutineInput;
+  /** "I am OK today" or another message of the patient to the whole family. */
+  checkin: { feeling: Feeling };
   expense: ExpenseInput;
   /** Photo of the bill of an expense, sent after it; the file stays in the app's folder until then. */
   expenseBill: { expenseId: string; fileName: string };

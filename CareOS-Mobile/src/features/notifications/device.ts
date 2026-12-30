@@ -21,7 +21,7 @@ import { medicineChannel, soundFile, type ReminderSound } from './sounds';
 export const notificationsSupported = Platform.OS !== 'web';
 
 /** The server names these in its messages (notify.util.js). Android never changes the sound or vibration of an existing channel. */
-export const CHANNELS = { family: 'family', sos: 'sos', missed: 'dose_missed', routine: 'routine' } as const;
+export const CHANNELS = { family: 'family', sos: 'sos', missed: 'dose_missed', routine: 'routine', checkIn: 'check_in' } as const;
 
 const PUSH_TOKEN_KEY = 'careos-push-token';
 
@@ -131,6 +131,13 @@ export async function setupChannels(t: TFunction) {
     importance: AndroidImportance.DEFAULT,
     enableVibrate: false,
     sound: soundFile('chime') ?? undefined,
+  });
+  // The patient asks for something, or nobody heard from them this morning.
+  await Notifications.setNotificationChannelAsync(CHANNELS.checkIn, {
+    name: t('checkin.title'),
+    importance: AndroidImportance.MAX,
+    vibrationPattern: [0, 800, 300, 800, 300, 800],
+    sound: soundFile('long') ?? undefined,
   });
   // A medicine nobody marked: five long vibrations and a long sound, but only a notification.
   await Notifications.setNotificationChannelAsync(CHANNELS.missed, {

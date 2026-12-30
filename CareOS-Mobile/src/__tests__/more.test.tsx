@@ -68,12 +68,13 @@ describe('More', () => {
     const { queryByLabelText } = await render(<MoreTab />);
     expect(queryByLabelText('Normal ranges')).toBeNull();
     expect(queryByLabelText('Patient details')).toBeNull();
+    expect(queryByLabelText('Emergency QR card')).toBeNull();
   });
 
   it('the patient finds everything except the alert limits', async () => {
     mockRole = 'CARE_RECEIVER';
     const { getByLabelText, queryByLabelText } = await render(<MoreTab />);
-    for (const label of ['Emergency documents', 'Doctor visits', 'Documents', 'Health Trends', 'Health alerts', "Doctor's Brief", 'Care summary', 'Search', 'Family & Caretakers', 'My details', 'Simple mode for elders', 'Log out'])
+    for (const label of ['Emergency documents', 'Emergency QR card', 'Doctor visits', 'Documents', 'Health Trends', 'Health alerts', "Doctor's Brief", 'Care summary', 'Search', 'Family & Caretakers', 'My details', 'Simple mode for elders', 'Log out'])
       getByLabelText(label);
     expect(queryByLabelText('Normal ranges')).toBeNull();
   });

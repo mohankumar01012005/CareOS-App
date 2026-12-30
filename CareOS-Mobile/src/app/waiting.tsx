@@ -10,6 +10,7 @@ import { Spacing, cardSurface } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { useCircles } from '@/features/circles/use-circles';
 import { UNITS, formatReading } from '@/features/health/labels';
+import { FEELING_ICON } from '@/features/checkin/checkin';
 import { fileLabel } from '@/features/chat/file-label';
 import { rupees } from '@/features/expenses/money';
 import { retryEntry, sendWaiting } from '@/features/outbox/outbox';
@@ -131,6 +132,8 @@ function describe(t: TFunction, e: OutboxEntry): { icon: IconName; text: string 
       return { icon: 'tasks', text: t('outbox.newTask', { title: e.body.title }) };
     case 'routine':
       return { icon: routineIcon(e.body), text: routineLabel(t, e.body) };
+    case 'checkin':
+      return { icon: FEELING_ICON[e.body.feeling], text: t(`checkin.feelings.${e.body.feeling}`) };
     case 'expense':
       return { icon: 'rupee', text: [rupees(e.body.amount), t(`expenses.categories.${e.body.category}`), e.body.note].filter(Boolean).join(' • ') };
     case 'expenseBill':

@@ -1,6 +1,7 @@
 import { onlineManager } from '@tanstack/react-query';
 
 import { sendMessage } from '@/api/chat.api';
+import { createCheckIn } from '@/api/checkin.api';
 import { ApiError, getErrorMessageKey } from '@/api/errors';
 import { createExpense, saveBill, savePayment } from '@/api/expenses.api';
 import { recordSymptom, recordVital, type VitalReading } from '@/api/health.api';
@@ -76,6 +77,9 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
     case 'routine':
       await createRoutineEntry(circleId, { ...job.body, id, at });
       return undefined;
+    case 'checkin':
+      await createCheckIn(circleId, { ...job.body, id, at });
+      return undefined;
     case 'expense':
       await createExpense(circleId, { ...job.body, id });
       return undefined;
@@ -99,8 +103,8 @@ async function send({ id, circleId, at, ...job }: OutboxEntry): Promise<VitalRea
   }
 }
 
-/** Chat messages, expenses and the daily routine have their own lists; everything else is under 'today'. */
-const listOf = (kind: JobKind) => (kind === 'chat' || kind === 'routine' ? kind : kind.startsWith('expense') ? 'expenses' : 'today');
+/** Chat messages, expenses, the daily routine and "I am OK today" have their own lists; everything else is under 'today'. */
+const listOf = (kind: JobKind) => (kind === 'chat' || kind === 'routine' || kind === 'checkin' ? kind : kind.startsWith('expense') ? 'expenses' : 'today');
 const refresh = ({ kind, circleId }: OutboxEntry) => queryClient.invalidateQueries({ queryKey: [listOf(kind), circleId] });
 
 /** Reload the lists, and only then forget the sent entries, so nothing jumps back on screen for a moment. */

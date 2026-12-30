@@ -1,5 +1,5 @@
 /** Sections the server counts changes for (GET /api/care-circles/:id/changes). */
-export type Changes = Partial<Record<'circle' | 'tasks' | 'medications' | 'notes' | 'documents' | 'health' | 'sos' | 'visits' | 'chat' | 'expenses' | 'routine', number>>;
+export type Changes = Partial<Record<'circle' | 'tasks' | 'medications' | 'notes' | 'documents' | 'health' | 'sos' | 'visits' | 'chat' | 'expenses' | 'routine' | 'checkin', number>>;
 export type Section = keyof Changes;
 
 /** Saved data of a patient sits under ['today', circleId, <name>]: which names belong to which section. */
@@ -23,6 +23,8 @@ export function isAffected(queryKey: readonly unknown[], circleId: string, secti
   if (group === 'sos') return sections.includes('sos');
   if (group === 'visits') return sections.includes('visits');
   if (group === 'routine') return sections.includes('routine');
+  if (group === 'checkin') return sections.includes('checkin');
+  if (group === 'emergency-card') return (['circle', 'medications', 'documents'] as const).some((s) => sections.includes(s));
   if (group === 'expenses') return sections.includes('expenses');
   if (group === 'chat') return sections.includes('chat');
   return group === 'today' && sections.some((s) => TODAY_NAMES[s]?.includes(String(name)));

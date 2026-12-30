@@ -11,4 +11,11 @@ appId: host.exp.exponent
     when:
       visible: "Not now"
     commands:
+      # On the patient's Home it can be behind the floating tab bar
+      - scrollUntilVisible:
+          element: "Not now"
+          centerElement: true
       - tapOn: "Not now"
+      - scrollUntilVisible:
+          element: "My day|My duty today|Patient summary|.*Blood Group.*"
+          direction: UP

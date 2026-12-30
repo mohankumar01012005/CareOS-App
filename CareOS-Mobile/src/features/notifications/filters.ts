@@ -8,6 +8,7 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   SOS: 'urgent',
   SOS_OVER: 'urgent',
   NOTE_URGENT: 'urgent',
+  CHECK_IN_MISSED: 'urgent',
   DOSE_MISSED: 'medicines',
   STOCK_LOW: 'medicines',
   MEDICINE_CHANGED: 'medicines',
@@ -20,6 +21,8 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   MEMBER_JOINED: 'family',
   WITH_PATIENT_ASK: 'family',
   WITH_PATIENT_ANSWER: 'family',
+  CHECK_IN: 'family',
+  CHECK_IN_REMINDER: 'family',
 };
 
 /** Several groups or patients can be chosen: an entry shows when it fits any of them. Empty = no filter. */

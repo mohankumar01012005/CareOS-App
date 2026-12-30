@@ -21,6 +21,7 @@ export function HospitalCard({ large = false, onToast }: { large?: boolean; onTo
 
   const rows: { icon: IconName; label: string; hint: string; onPress: () => void }[] = [
     { icon: 'idCard', label: t('own.showDetails'), hint: t('own.showDetailsHelp'), onPress: go('/documents/emergency') },
+    { icon: 'qrCode', label: t('qr.title'), hint: t('qr.help'), onPress: go('/emergency-card') },
     { icon: 'summarize', label: t('own.showHealth'), hint: t('own.showHealthHelp'), onPress: go('/health/brief') },
     { icon: 'folder', label: t('own.papers'), hint: t('own.papersHelp'), onPress: go('/documents') },
     { icon: 'camera', label: t('own.savePaper'), hint: t('own.savePaperHelp'), onPress: () => void addDocument('camera') },

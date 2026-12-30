@@ -1,0 +1,68 @@
+appId: host.exp.exponent
+name: I am OK today, the patient taps, helper and caretaker see it
+tags: [checkin, patient, helper, caretaker]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- runFlow: subflows/patient-home.yaml
+- scrollUntilVisible:
+    element: "How are you today\\?"
+    direction: UP
+- assertVisible: "I need something"
+- takeScreenshot: checkin-1-patient
+- tapOn:
+    id: "checkin-ok"
+- extendedWaitUntil:
+    visible: "Your family was told at .*"
+    timeout: 15000
+- takeScreenshot: checkin-2-told
+- tapOn: "Please call me"
+- extendedWaitUntil:
+    visible: ".*If it is an emergency, press SOS\\."
+    timeout: 15000
+- takeScreenshot: checkin-3-call
+- runFlow: subflows/simple-on.yaml
+- takeScreenshot: checkin-4-simple-medicines
+- scrollUntilVisible:
+    element: "Namaste, .*"
+    direction: UP
+- takeScreenshot: checkin-5-simple
+- scrollUntilVisible:
+    element: "Exit simple mode"
+    timeout: 60000
+- longPressOn: "Exit simple mode"
+- runFlow: subflows/patient-home.yaml
+- runFlow: subflows/logout.yaml
+
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: meena@e2e.test
+- extendedWaitUntil:
+    visible: "My duty today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- assertVisible: "Ramesh asks for a call.*"
+- assertNotVisible: "How are you today\\?"
+- takeScreenshot: checkin-6-helper
+- runFlow: subflows/logout.yaml
+
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- takeScreenshot: checkin-7-main
+- tapOn:
+    id: "checkin-status"
+- assertVisible: "Tell the family when nothing was tapped"
+- tapOn: "9:00 AM"
+- waitForAnimationToEnd
+- takeScreenshot: checkin-8-page
+- assertVisible: "Ramesh is OK today"

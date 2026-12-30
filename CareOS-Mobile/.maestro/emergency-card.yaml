@@ -1,0 +1,62 @@
+appId: host.exp.exponent
+name: Emergency QR card - the patient makes it, gets a new code and turns it off; nobody else has it
+tags: [patient]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: papa@e2e.test
+- runFlow: subflows/patient-home.yaml
+- scrollUntilVisible:
+    element: "Emergency QR card"
+    centerElement: true
+- tapOn: "Emergency QR card"
+- extendedWaitUntil:
+    visible: "What people see"
+    timeout: 20000
+- takeScreenshot: emergency-card-start
+- tapOn: "Make my QR card"
+- extendedWaitUntil:
+    visible: "Scan this in an emergency"
+    timeout: 20000
+- assertVisible: "Nobody has opened it yet"
+- takeScreenshot: emergency-card
+- scrollUntilVisible:
+    element: "Picture for the lock screen"
+    centerElement: true
+- takeScreenshot: emergency-card-pictures
+- scrollUntilVisible:
+    element: "Make a new code"
+    centerElement: true
+- assertVisible: "Turn off the card"
+- tapOn: "Make a new code"
+- assertVisible: "Make a new code?"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible: "New code ready ✓"
+    timeout: 20000
+- tapOn: "OK"
+- tapOn: "Turn off the card"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible: "Make my QR card"
+    timeout: 20000
+# Only for the patient
+- back
+- tapOn: "More"
+- assertVisible: "Emergency QR card"
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: asha@e2e.test
+- extendedWaitUntil:
+    visible: "Medicines today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-popups.yaml
+- tapOn: "More"
+- assertVisible: "Emergency documents"
+- assertNotVisible: "Emergency QR card"
