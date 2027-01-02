@@ -77,6 +77,8 @@ export function getPermissions(role: Role | null | undefined) {
     planCheckIn: is(CARETAKERS_AND_PATIENT),
     /** Say who is with the patient, for themselves too. */
     allowRoutine: is(CARETAKERS),
+    /** Be in a call to everyone. Doctors are only called one to one, and call one to one. */
+    callEveryone: !!role && role !== 'PAID_DOCTOR',
     /** "Seen" on a handover note is for the people who look after the patient. */
     acknowledgeNote: !!role && role !== 'CARE_RECEIVER',
   };

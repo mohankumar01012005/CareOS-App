@@ -2294,7 +2294,7 @@
     "videoTo": "Video call to {{name}}",
     "byPhone": "Phone",
     "everyoneTitle": "Call everyone?",
-    "everyoneMessage": "The phones of everyone in {{patient}}'s group will ring.",
+    "everyoneMessage": "The phones of everyone in {{patient}}'s group will ring, except the doctors.",
     "callsEveryone": "Calls everyone in {{patient}}'s group",
     "calling": "Calling…",
     "ringing": "Ringing…",

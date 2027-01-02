@@ -2294,7 +2294,7 @@
     "videoTo": "{{name}}కు వీడియో కాల్",
     "byPhone": "ఫోన్",
     "everyoneTitle": "అందరికీ కాల్ చేయాలా?",
-    "everyoneMessage": "{{patient}} గ్రూప్‌లో అందరి ఫోన్లు మోగుతాయి.",
+    "everyoneMessage": "డాక్టర్లు తప్ప, {{patient}} గ్రూప్‌లో అందరి ఫోన్లు మోగుతాయి.",
     "callsEveryone": "{{patient}} గ్రూప్‌లో అందరికీ కాల్",
     "calling": "కాల్ వెళ్తోంది…",
     "ringing": "మోగుతోంది…",

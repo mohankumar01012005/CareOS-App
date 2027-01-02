@@ -13,8 +13,8 @@ import { makeStyles } from '@/hooks/use-theme';
 /** What to do for "Call" and "Video call" with one person or everyone. A call to everyone asks first: many phones ring. */
 export function useCallPerson(chatWith: string, name: string, photo?: string | null) {
   const { t } = useTranslation();
-  const { circle } = useActiveCircle();
-  const available = useCallsAvailable();
+  const { circle, can } = useActiveCircle();
+  const available = useCallsAvailable() && (chatWith !== EVERYONE || can.callEveryone);
   const { ask, confirmDialog } = useConfirm();
   const patientName = circle?.careRecipient?.fullName ?? circle?.name ?? '';
   const call = (video: boolean) => {

@@ -17,6 +17,10 @@ describe('role permissions', () => {
     for (const role of ROLES) expect(getPermissions(role).seeExpenses).toBe(!role.startsWith('PAID_'));
   });
 
+  it('a call to everyone is for all but the doctor', () => {
+    for (const role of ROLES) expect(getPermissions(role).callEveryone).toBe(role !== 'PAID_DOCTOR');
+  });
+
   it('a helper gives medicines, finishes work and writes notes, but cannot plan or manage', () => {
     const p = getPermissions('PAID_CARETAKER');
     expect(p.recordDose).toBe(true);

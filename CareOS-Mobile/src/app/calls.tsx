@@ -68,7 +68,7 @@ export default function CallsScreen() {
 function Row({ call, divider }: { call: Call; divider: boolean }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const { circle } = useActiveCircle();
+  const { circle, can } = useActiveCircle();
   const available = useCallsAvailable();
   const myId = useSessionStore((s) => s.user?.id);
   const members = useCircleMembers(call.circleId).data?.members;
@@ -79,7 +79,7 @@ function Row({ call, divider }: { call: Call; divider: boolean }) {
   const length = lengthOf(call);
   const about = [t(`calls.kinds.${kind}`), length === null ? (kind === 'outgoing' ? t('calls.notAnswered') : null) : clock(length)].filter(Boolean).join(' • ');
   // Somebody who left the group cannot be called.
-  const canCall = available && !!chatWith && (call.everyone || !!members?.some((m) => m.user?.id === chatWith));
+  const canCall = available && !!chatWith && (call.everyone ? can.callEveryone : !!members?.some((m) => m.user?.id === chatWith));
   const look = LOOK[kind];
   return (
     <View style={[styles.row, divider && styles.divider]}>
