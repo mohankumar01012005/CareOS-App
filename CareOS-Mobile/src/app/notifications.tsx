@@ -49,6 +49,7 @@ const LOOK: Record<NotificationType, { icon: IconName; fg: ColorName; bg: ColorN
   CHECK_IN_REMINDER: { icon: 'thumbUp', fg: 'onPrimarySoft', bg: 'primarySoft' },
   WITH_PATIENT_ANSWER: { icon: 'heart', fg: 'onPrimarySoft', bg: 'primarySoft' },
   EXPENSE_ADDED: { icon: 'rupee', fg: 'onPrimarySoft', bg: 'primarySoft' },
+  CALL_MISSED: { icon: 'callMissed', fg: 'onDangerSoft', bg: 'dangerSoft' },
   MEDICINE_CHANGED: { icon: 'medicine', fg: 'onWarningSoft', bg: 'warningSoft' },
 };
 
@@ -103,7 +104,7 @@ export default function NotificationsScreen() {
           );
         })}
       </View>
-      {notificationsSupported ? <TurnOnCard always /> : null}
+      {notificationsSupported ? <TurnOnCard /> : null}
 
       {tab === 'settings' ? (
         <>
@@ -216,6 +217,8 @@ function describe(t: TFunction, { type, data }: AppNotification) {
       return { title: t(`notif.visitReply.${data.answer ?? 'ACCEPTED'}`, names), detail: visitDay(t, data) };
     case 'MEDICINE_CHANGED':
       return { title: t(`notif.medicineChange.${data.change ?? 'CHANGED'}`, names), detail: data.medicines };
+    case 'CALL_MISSED':
+      return { title: t(data.everyone ? 'calls.notifEveryone' : 'calls.notif', { name: names.actor, patient: names.patient }), detail: t(data.video ? 'calls.video' : 'calls.voice') };
     case 'CHECK_IN':
       return { title: t(`checkin.said.${data.feeling ?? 'OK'}`, { name: names.patient }), detail: null };
     case 'CHECK_IN_MISSED':

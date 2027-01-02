@@ -10,10 +10,12 @@ export const sosAlarm = Platform.OS === 'android' ? requireOptionalNativeModule<
 
 /** Words and the key for chat notifications, which can be answered while CareOS is closed (only in APKs newer than 13). */
 type ChatText = 'reply' | 'me' | 'everyone' | 'photo' | 'video' | 'voice' | 'notSent' | 'retry' | 'pushToken' | 'replyKey';
+/** Words for calls (only in APKs from 1.5.0, see features/calls/phone.ts). */
+type CallText = 'callGroup' | 'callVideo' | 'callAudio' | 'callDecline' | 'callAccept' | 'callMissed' | 'callBack' | 'callChannel' | 'callOngoing';
 
 type SosAlarmModule = {
   /** `server`: where the phone confirms a chat message that arrived while CareOS is closed (two ticks for the writer). */
-  setTexts(texts: Partial<Record<'open' | 'stop' | 'channel' | 'server' | ChatText, string>>): void;
+  setTexts(texts: Partial<Record<'open' | 'stop' | 'channel' | 'server' | ChatText | CallText, string>>): void;
   /** Only in APKs newer than 13: shows a message that just arrived, with "Reply". `received` comes with the push. */
   showChat?(received: string): boolean;
   /** Only in APKs newer than 13: takes the notification of this chat away. */

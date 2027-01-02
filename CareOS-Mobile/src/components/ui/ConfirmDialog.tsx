@@ -25,6 +25,8 @@ type ConfirmDialogProps = {
   cancelLabel?: string;
   /** Only tells something: one normal button, no question. */
   notice?: boolean;
+  /** A question about something harmless: normal colours instead of red. */
+  friendly?: boolean;
   /** A second red choice, e.g. "This and all coming days". */
   more?: { label: string; onPress: () => void };
   onConfirm: () => void;
@@ -41,6 +43,7 @@ export function ConfirmDialog({
   working = false,
   cancelLabel,
   notice = false,
+  friendly = false,
   more,
   onConfirm,
   onCancel,
@@ -63,8 +66,8 @@ export function ConfirmDialog({
         <Animated.View style={[styles.card, pop]} accessibilityViewIsModal accessibilityRole="alert">
           <Frozen frozen={!visible}>
             <View style={styles.body}>
-              <View style={[styles.badge, notice && styles.badgeNotice]}>
-                <Icon name={icon} size={30} color={notice ? 'primary' : 'danger'} />
+              <View style={[styles.badge, (notice || friendly) && styles.badgeNotice]}>
+                <Icon name={icon} size={30} color={notice || friendly ? 'primary' : 'danger'} />
               </View>
               <AppText variant="heading" align="center">
                 {title}
@@ -74,8 +77,8 @@ export function ConfirmDialog({
                 <Button
                   testID="confirm-yes"
                   title={confirmLabel}
-                  icon={notice ? undefined : icon}
-                  variant={notice ? 'primary' : 'danger'}
+                  icon={notice || friendly ? undefined : icon}
+                  variant={notice || friendly ? 'primary' : 'danger'}
                   loading={working}
                   onPress={onConfirm}
                 />
@@ -92,7 +95,7 @@ export function ConfirmDialog({
   );
 }
 
-type Question = Pick<ConfirmDialogProps, 'icon' | 'title' | 'message' | 'confirmLabel' | 'cancelLabel' | 'more'> & { onConfirm: () => void };
+type Question = Pick<ConfirmDialogProps, 'icon' | 'title' | 'message' | 'confirmLabel' | 'cancelLabel' | 'more' | 'friendly'> & { onConfirm: () => void };
 
 /**
  * Ask before deleting or stopping something: call `ask({...})` and draw `confirmDialog` on the page.

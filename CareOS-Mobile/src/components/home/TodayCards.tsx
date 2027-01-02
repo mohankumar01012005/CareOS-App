@@ -39,7 +39,7 @@ export function Avatar({ name, photo, size }: { name?: string | null; photo?: st
   const uri = photoUri(photo);
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
-      <AppText variant={size >= 56 ? 'heading' : 'labelMd'} color="onPrimarySoft">
+      <AppText variant={size >= 56 ? 'heading' : 'labelMd'} color="onPrimarySoft" style={size >= 100 && { fontSize: size * 0.34, lineHeight: size * 0.46 }}>
         {initials(name)}
       </AppText>
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}

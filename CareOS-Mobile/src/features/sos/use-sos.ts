@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { answerSos, getSos, listOpenSos } from '@/api/sos.api';
+import { useCallsAvailable } from '@/features/calls/use-calls';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { useCircleMembers } from '@/features/circles/use-members';
 import { useSessionStore } from '@/store/session-store';
 
-import { sosContacts } from './contacts';
+import { familyToCall, sosContacts } from './contacts';
 
 export const sosKeys = {
   open: (circleId: string) => ['sos', circleId, 'open'] as const,
@@ -51,4 +52,13 @@ export function useSosContacts() {
   const myId = useSessionStore((s) => s.user?.id);
   const members = useCircleMembers(circle?.id ?? '');
   return sosContacts(members.data?.members ?? [], circle?.careRecipient?.emergencyContact, myId);
+}
+
+/** For "Call family": also people without a phone number, while calls inside CareOS are possible. */
+export function useFamilyToCall() {
+  const { circle } = useActiveCircle();
+  const myId = useSessionStore((s) => s.user?.id);
+  const members = useCircleMembers(circle?.id ?? '').data?.members ?? [];
+  const list = familyToCall(members, circle?.careRecipient?.emergencyContact, myId);
+  return useCallsAvailable() ? list : list.filter((c) => c.phone);
 }

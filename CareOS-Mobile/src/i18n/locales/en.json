@@ -208,17 +208,18 @@
     "turnedOff": "Phone login is off",
     "deleteIntro": "To be sure it is you, we will send a code by SMS."
   },
-  "google": {
-    "checking": "Checking your Google login…",
-    "cancelled": "Google login was cancelled.",
-    "failed": "Google login did not work. Please try again.",
-    "expired": "That took too long. Please try Google login again.",
-    "emailInUse": "Another Google account already uses this email in CareOS.",
-    "wrongAccount": "Please choose the Google account you use for CareOS.",
+  "social": {
+    "checking": "Checking your {{name}} login…",
+    "cancelled": "{{name}} login was cancelled.",
+    "failed": "{{name}} login did not work. Please try again.",
+    "expired": "That took too long. Please try {{name}} login again.",
+    "emailInUse": "Another {{name}} account already uses this email in CareOS.",
+    "wrongAccount": "Please choose the {{name}} account you use for CareOS.",
     "newTitle": "You are new here. Please check your name.",
     "linkTitle": "You already have a CareOS account",
-    "linkIntro": "Type your CareOS password for {{email}} once. After that, Google is enough.",
-    "deleteIntro": "To be sure it is you, please log in with Google again."
+    "linkIntro": "Type your CareOS password for {{email}} once. After that, {{name}} is enough.",
+    "deleteIntro": "To be sure it is you, please log in with {{name}} again.",
+    "useOther": "You already have a CareOS account with this email. Please log in with {{name}}."
   },
   "invite": {
     "haveInvite": "Join with invite",
@@ -1166,7 +1167,7 @@
     "alarm": {
       "open": "See and help",
       "stop": "Stop ringing",
-      "allowTitle": "Let SOS fill the whole screen",
+      "allowTitle": "Let SOS and calls fill the whole screen",
       "allowLockScreen": "When somebody needs help, CareOS rings like an alarm. On the next screen, allow CareOS to show on the full screen, also when the phone is locked.",
       "allowOverApps": "When somebody needs help, CareOS rings like an alarm. On the next screen, turn on CareOS under “Display over other apps”, so you also see it while using another app."
     }
@@ -1563,7 +1564,7 @@
       "intro": "What we save, who can see it, and what you can do about it.",
       "collect": {
         "title": "What we save",
-        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages, photos, videos, documents and voice messages you send in the chat. Meals, water, sleep, toilet and walks that are marked. What the patient tells the family with \"I am OK today\" and its other buttons; it is deleted after 30 days. Care expenses and photos of bills. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google, Google gives us your name and email."
+        "text": "Your name, photo, email and phone number (if you give them). The patient's details, medicines, tasks, notes, health readings, symptoms, doctor visits (questions and what the doctor said), photos of medicines, the photos and voice messages in notes, the papers you upload, and the messages, photos, videos, documents and voice messages you send in the chat. Who called whom in the app and when; it is deleted after 30 days. Calls are never recorded. Meals, water, sleep, toilet and walks that are marked. What the patient tells the family with \"I am OK today\" and its other buttons; it is deleted after 30 days. Care expenses and photos of bills. If you press SOS, also where your phone is at that moment; it is deleted after 30 days. If you log in with Google or Facebook, they give us your name and email."
       },
       "why": {
         "title": "Why we save it",
@@ -1575,7 +1576,7 @@
       },
       "companies": {
         "title": "Companies that help us run the app",
-        "text": "We use other companies to run the server, store data and files, and send emails, text messages and notifications. They include Vercel, MongoDB, Amazon, Google, Expo and MSG91. Some of them may handle data outside India."
+        "text": "We use other companies to run the server, store data and files, carry the sound and picture of calls, and send emails, text messages and notifications. They include Vercel, MongoDB, Amazon, Google, Meta (Facebook), Expo, LiveKit and MSG91. Some of them may handle data outside India."
       },
       "safe": {
         "title": "How we keep it safe",
@@ -1587,7 +1588,7 @@
       },
       "permissions": {
         "title": "Camera, microphone and notifications",
-        "text": "The app uses the camera, microphone and files only when you add a photo, a voice message or a paper. Notifications are used for medicine reminders and family alerts. You can turn them off."
+        "text": "The app uses the camera, microphone and files only when you add a photo, a voice message or a paper, or during a call. Notifications are used for medicine reminders, family alerts and calls. You can turn them off."
       },
       "keep": {
         "title": "How long we keep it",
@@ -1595,7 +1596,7 @@
       },
       "delete": {
         "title": "Deleting your account",
-        "text": "Your name, email and phone are removed. If you were alone in a care group, its patient and all records are deleted. In a shared group, what you added stays for the family and shows \"Deleted user\". Delete your own papers first if you do not want them kept."
+        "text": "Open My profile and tap \"Delete my account\". Your name, email and phone are removed. If you were alone in a care group, its patient and all records are deleted. In a shared group, what you added stays for the family and shows \"Deleted user\". Delete your own papers first if you do not want them kept."
       },
       "rights": {
         "title": "Your rights",
@@ -2276,5 +2277,92 @@
     "notYet": "The patient has not made this card yet. Only the patient can make it, on their own phone: More → Emergency QR card.",
     "walletHelpFamily": "Print it, cut it out and fold it, for the patient's wallet.",
     "liveFamily": "The code always shows the patient's newest details. What is printed does not change by itself: print it again when the medicines change. Only the patient can make a new code or turn the card off."
+  },
+  "permissions": {
+    "title": "Some permissions are off",
+    "message": "CareOS is not allowed to use: {{names}}. Open settings, tap “Permissions” and allow them.",
+    "notifications": "Notifications",
+    "camera": "Camera",
+    "microphone": "Microphone",
+    "location": "Location"
+  },
+  "calls": {
+    "title": "Calls",
+    "voice": "Voice call",
+    "video": "Video call",
+    "voiceTo": "Voice call to {{name}}",
+    "videoTo": "Video call to {{name}}",
+    "byPhone": "Phone",
+    "everyoneTitle": "Call everyone?",
+    "everyoneMessage": "The phones of everyone in {{patient}}'s group will ring.",
+    "callsEveryone": "Calls everyone in {{patient}}'s group",
+    "calling": "Calling…",
+    "ringing": "Ringing…",
+    "connecting": "Connecting…",
+    "reconnecting": "Weak internet. Connecting again…",
+    "talking": "In the call",
+    "ongoing": "Call is on",
+    "answer": "Accept",
+    "decline": "Decline",
+    "back": "Call back",
+    "again": "Call again",
+    "write": "Write a message",
+    "hangUp": "End",
+    "micOn": "Mic on",
+    "micOff": "Mic off",
+    "mute": "Turn my microphone off",
+    "unmute": "Turn my microphone on",
+    "camera": "Camera",
+    "cameraOn": "Turn my camera on",
+    "cameraOff": "Turn my camera off",
+    "flip": "Front or back camera",
+    "small": "Make the call small",
+    "sound": "Where do you want to hear?",
+    "outputs": {
+      "speaker": "Speaker",
+      "earpiece": "At the ear",
+      "bluetooth": "Bluetooth",
+      "headset": "Earphones"
+    },
+    "otherMuted": "{{name}}'s microphone is off",
+    "weakMe": "Your internet is weak",
+    "weakOther": "{{name}}'s internet is weak",
+    "noCamera": "CareOS may not use the camera. Allow it in the phone settings.",
+    "backTo": "Back to the call: {{name}}",
+    "groupNow": "The group is in a call",
+    "join": "Join",
+    "states": {
+      "RINGING": "ringing…",
+      "DECLINED": "not now",
+      "MISSED": "no answer",
+      "BUSY": "in another call",
+      "LEFT": "left"
+    },
+    "ended": {
+      "over": "Call ended",
+      "declined": "Cannot talk now",
+      "noAnswer": "No answer",
+      "busy": "In another call right now",
+      "elsewhere": "The call continues on your other phone",
+      "lost": "The connection was lost",
+      "noMicrophone": "CareOS needs the microphone for calls. Open settings, tap “Permissions” and allow it.",
+      "needsApp": "Calls need the newest CareOS app. Please update CareOS on this phone.",
+      "error": "The call did not work"
+    },
+    "failed": "The call did not work. Check your internet and try again.",
+    "notReady": "Calls are not possible yet. Please try later.",
+    "nobody": "There is nobody to call in this group.",
+    "noneTitle": "No calls yet",
+    "none": "Open a chat and tap the phone or the video camera on top. Calls stay here for 30 days.",
+    "kinds": {
+      "missed": "Missed call",
+      "incoming": "Incoming",
+      "outgoing": "Outgoing"
+    },
+    "notAnswered": "not answered",
+    "notif": "{{name}} called you",
+    "notifEveryone": "{{name}} called everyone in {{patient}}'s group",
+    "allowTitle": "Let calls fill the whole screen",
+    "allowLockScreen": "So you see who calls, also when the phone is locked: on the next screen, allow CareOS to show on the full screen."
   }
 }

@@ -5,6 +5,8 @@ import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, View, type
 
 import { EVERYONE, type SharedItem } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { CallButtons } from '@/components/calls/CallButtons';
+import { JoinCallBar } from '@/components/calls/JoinCallBar';
 import { Composer } from '@/components/chat/Composer';
 import { ChatPicture } from '@/components/chat/ChatPicture';
 import { MessageBubble } from '@/components/chat/MessageBubble';
@@ -174,7 +176,9 @@ function Chat({ id, message }: { id: string; message?: string }) {
           }}
           titleLabel={t('chat.contact.open', { name })}
           left={name ? <ChatPicture name={name} photo={chat?.profilePhoto} everyone={everyone} size={44} /> : null}
+          right={name && chat?.active ? <CallButtons chatWith={id} name={name} photo={chat.profilePhoto} /> : null}
         />
+        {everyone ? <JoinCallBar /> : null}
         {typing ? null : <PinnedBar messages={pinned} onOpen={setTarget} />}
         <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={top} style={styles.flex}>
           {everyone && !typing ? (

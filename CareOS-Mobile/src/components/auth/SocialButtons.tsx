@@ -4,33 +4,37 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { ApiError, getErrorMessageKey } from '@/api/errors';
+import { ApiError } from '@/api/errors';
+import type { SocialProvider } from '@/api/social.api';
 import { AppText, Notice, OrDivider } from '@/components/ui';
 import { Appear } from '@/components/ui/Appear';
 import { Pressable } from '@/components/ui/Pressable';
 import { LogoColors, Radius, Spacing } from '@/constants/theme';
-import { openGoogle } from '@/features/auth/google';
+import { openSocial, SOCIAL_NAMES, socialErrorText } from '@/features/auth/social';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 
 const NAMES = ['Facebook', 'Google', 'Apple'] as const;
 type Name = (typeof NAMES)[number];
 
-/** This server has no Google login (yet). Older servers do not know the address at all. */
-const notReady = (error: unknown) => error instanceof ApiError && (error.code === 'GOOGLE_NOT_CONFIGURED' || error.status === 404);
+const PROVIDERS: Partial<Record<Name, SocialProvider>> = { Facebook: 'facebook', Google: 'google' };
 
-/** "or" + Facebook, Google, Apple. Google logs in; the other two only say that they are coming. */
+/** This server has no such login (yet). Older servers do not know the address at all. */
+const notReady = (error: unknown) => error instanceof ApiError && (error.code.endsWith('_NOT_CONFIGURED') || error.status === 404);
+
+/** "or" + Facebook, Google, Apple. Apple only says that it is coming, and so does one that the server has no settings for. */
 export function SocialButtons() {
   const styles = useStyles();
   const { t } = useTranslation();
   const colors = useColors();
-  const google = useMutation({ mutationFn: () => openGoogle('login') });
+  const login = useMutation({ mutationFn: (provider: SocialProvider) => openSocial(provider, 'login') });
   const [asked, setAsked] = useState<Name | null>(null);
   const press = (name: Name) => {
-    const real = name === 'Google' && Platform.OS !== 'web';
-    setAsked(real ? null : name);
-    if (real) google.mutate();
+    const provider = Platform.OS === 'web' ? undefined : PROVIDERS[name];
+    setAsked(provider ? null : name);
+    if (provider) login.mutate(provider);
   };
-  const soon = asked ?? (notReady(google.error) ? 'Google' : null);
+  const tried = login.variables;
+  const soon = asked ?? (tried && notReady(login.error) ? SOCIAL_NAMES[tried] : null);
 
   return (
     <View style={styles.box}>
@@ -40,15 +44,15 @@ export function SocialButtons() {
           <Pressable
             key={name}
             onPress={() => press(name)}
-            disabled={google.isPending}
+            disabled={login.isPending}
             accessibilityRole="button"
             accessibilityLabel={t('auth.socialWith', { name })}
             style={styles.button}>
-            {name === 'Google' && google.isPending ? <ActivityIndicator color={colors.primary} /> : <Logo name={name} />}
+            {login.isPending && PROVIDERS[name] === tried ? <ActivityIndicator color={colors.primary} /> : <Logo name={name} />}
           </Pressable>
         ))}
       </View>
-      {google.error && !soon ? <Notice tone="danger" message={t(getErrorMessageKey(google.error))} /> : null}
+      {login.error && tried && !soon ? <Notice tone="danger" message={socialErrorText(t, login.error, tried)} /> : null}
       {soon ? (
         <Appear key={soon} from={-4} delay={0} accessibilityLiveRegion="polite">
           <AppText variant="small" color="textSecondary" align="center">

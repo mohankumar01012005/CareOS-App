@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -8,6 +8,19 @@
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
   <!-- Over another app that is being used. The person turns this on in the phone's settings. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+  <!-- Calls: talking goes on while another app is open or the screen is off. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+  <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
   <application>
     <!-- Gets every push first (Expo's own service has priority -1) and passes on what is not an SOS. -->
@@ -38,6 +51,34 @@
       android:screenOrientation="portrait"
       android:showWhenLocked="true"
       android:taskAffinity="com.careos.sosalarm"
+      android:theme="@android:style/Theme.Material.Light.NoActionBar"
+      android:turnScreenOn="true" />
+
+    <!-- Calls never share the screen. -->
+    <service
+      android:name="io.livekit.reactnative.webrtc.MediaProjectionService"
+      tools:node="remove" />
+
+    <service
+      android:name=".CallRingService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
+
+    <service
+      android:name=".CallService"
+      android:exported="false"
+      android:foregroundServiceType="microphone|camera"
+      android:stopWithTask="false" />
+
+    <activity
+      android:name=".IncomingCallActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|locale|layoutDirection|fontScale"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:screenOrientation="portrait"
+      android:showWhenLocked="true"
+      android:taskAffinity="com.careos.call"
       android:theme="@android:style/Theme.Material.Light.NoActionBar"
       android:turnScreenOn="true" />
   </application>

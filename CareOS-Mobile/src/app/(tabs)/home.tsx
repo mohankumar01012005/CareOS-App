@@ -22,7 +22,6 @@ import { SosBanner } from '@/components/sos/SosParts';
 import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
 import { canMark } from '@/features/routine/with-patient';
 import { CheckInStatus } from '@/components/checkin/CheckInStatus';
-import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -101,7 +100,6 @@ function CaretakerHome() {
           <CheckInStatus circleId={circleId} />
 
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
-          <TurnOnCard />
 
           {lowStock ? (
             <LowStockChip

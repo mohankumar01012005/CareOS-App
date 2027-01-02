@@ -6,6 +6,7 @@ import { Linking, View } from 'react-native';
 import { EVERYONE, type ChatMessage } from '@/api/chat.api';
 import type { CircleMember } from '@/api/circles.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { useCallPerson } from '@/components/calls/CallButtons';
 import { ChatFile } from '@/components/chat/ChatFile';
 import { ChatPicture } from '@/components/chat/ChatPicture';
 import { Action } from '@/components/chat/ContactPopup';
@@ -44,6 +45,8 @@ export default function ContactScreen() {
   const chat = chats.data?.chats.find((c) => c.with === id);
   const people = members.data?.members ?? [];
   const member = people.find((m) => m.user?.id === id);
+  const { available, call, confirmDialog } = useCallPerson(id, everyone ? '' : (member?.user?.name ?? chat?.name ?? ''), member?.user?.profilePhoto);
+  const canCall = available && (everyone ? !!chat?.active : !!member);
   const header = <TopBar title={t(everyone ? 'chat.contact.group' : 'chat.contact.title')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/chats'))} />;
 
   if (!everyone && !member && !chat) {
@@ -100,7 +103,9 @@ export default function ContactScreen() {
       <Appear style={styles.actions}>
         {/* Back to the chat this was opened from, or to a new one. */}
         <Action icon="chat" label={t('chat.contact.message')} onPress={() => router.dismissTo({ pathname: '/chat/[id]', params: { id } })} />
-        {phone ? <Action icon="call" label={t('chat.contact.call')} onPress={() => void Linking.openURL(`tel:${phone}`)} /> : null}
+        {canCall ? <Action icon="call" label={t('calls.voice')} onPress={() => call(false)} /> : null}
+        {canCall ? <Action icon="video" label={t('calls.video')} onPress={() => call(true)} /> : null}
+        {phone ? <Action icon={canCall ? 'dialpad' : 'call'} label={t(canCall ? 'calls.byPhone' : 'chat.contact.call')} onPress={() => void Linking.openURL(`tel:${phone}`)} /> : null}
       </Appear>
 
       {member ? (
@@ -123,6 +128,7 @@ export default function ContactScreen() {
         ) : null}
         {everyone ? <Row icon="family" label={t(can.manageMembers ? 'members.invite' : 'members.title')} onPress={() => router.push('/circle/members')} /> : null}
       </Appear>
+      {confirmDialog}
       <PhotoViewer source={uri ? { uri } : null} label={label} visible={full} onClose={() => setFull(false)} />
     </Screen>
   );

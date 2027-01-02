@@ -35,6 +35,12 @@ const TEXT_PAIRS: [ColorName, ColorName][] = [
   ['onInverse', 'inverse'],
   ['accent', 'inverse'],
   ['text', 'panel'],
+  ['onCall', 'callPage'],
+  ['onCall', 'callTile'],
+  ['onCall', 'callEnd'],
+  ['onCall', 'callAnswer'],
+  ['onCall', 'callButton'],
+  ['onCallButtonOn', 'callButtonOn'],
 ];
 /** Icons and chart lines only need 3:1. */
 const ICON_PAIRS: [ColorName, ColorName][] = [

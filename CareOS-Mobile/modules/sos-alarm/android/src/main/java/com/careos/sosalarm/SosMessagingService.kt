@@ -19,7 +19,7 @@ class SosMessagingService : ExpoFirebaseMessagingService() {
   override fun handleIntent(intent: Intent) {
     val data = dataOf(intent)
     val done = try {
-      data != null && (handleSos(intent, data) || ChatNotification.show(applicationContext, intent.extras, data))
+      data != null && (handleSos(intent, data) || handleCall(intent, data) || ChatNotification.show(applicationContext, intent.extras, data))
     } catch (error: Throwable) {
       Log.e(TAG, "Own notification failed, showing the normal one instead", error)
       false
@@ -60,6 +60,29 @@ class SosMessagingService : ExpoFirebaseMessagingService() {
       "SOS_OVER" -> {
         SosAlarm.over(this, sosId)
         false // "The SOS is over" is an ordinary notification
+      }
+      else -> false
+    }
+  }
+
+  /** True when nothing else has to be shown. */
+  private fun handleCall(intent: Intent, data: JSONObject): Boolean {
+    val call = CallInfo.from(data) ?: return false
+    return when (data.optString("type")) {
+      "CALL" -> call.slip.isNotEmpty() && CallRinger.ring(applicationContext, call)
+      "CALL_STOPPED" -> {
+        CallRinger.over(applicationContext, call.callId, missed = null)
+        true
+      }
+      "CALL_MISSED" -> {
+        CallRinger.over(applicationContext, call.callId, missed = null)
+        val message = intent.extras?.let { RemoteMessage(it) }
+        CallRinger.showMissed(
+          applicationContext, call,
+          message?.notification?.title ?: intent.extras?.getString("title"),
+          message?.notification?.body ?: intent.extras?.getString("message")
+        )
+        true
       }
       else -> false
     }

@@ -34,6 +34,7 @@ object SosAlarm {
     val manager = context.getSystemService(NotificationManager::class.java)
     if (!manager.areNotificationsEnabled()) return false
     createChannels(context, manager)
+    CallRingService.current?.mute()
     try {
       val start = alert.putInto(Intent(context, SosAlarmService::class.java).setAction(SosAlarmService.RING))
       ContextCompat.startForegroundService(context, start)

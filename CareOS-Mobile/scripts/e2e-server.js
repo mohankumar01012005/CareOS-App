@@ -10,6 +10,9 @@
  *   npm run e2e:server            (backend expected at ../../CareOs/server)
  *   node scripts/e2e-server.js <path-to-CareOs/server>
  *
+ * Calls (see TESTING.md): E2E_LIVEKIT_URL=ws://<address of this PC>:7880 with `livekit-server --dev` running, or E2E_LIVEKIT_URL=real. E2E_PUSH=emulator-5554
+ * hands every push to CareOS Dev on that emulator, the way Firebase does (Expo and Google are left out). E2E_PORT when something else already uses port 5000.
+ *
  * Test family "Papa care", patient Ramesh Kumar (Diabetes, High BP, allergic to Penicillin):
  *   Asha Devi    asha@e2e.test    Main caretaker (phone 9876543210)
  *   Meena Kumari meena@e2e.test   Helper
@@ -33,7 +36,12 @@ const url = new URL(env.MONGO_URI);
 url.pathname = '/careos_e2e';
 Object.assign(process.env, {
   MONGO_URI: url.href,
-  EXPO_PUSH_URL: 'http://127.0.0.1:9',
+  EXPO_PUSH_URL: process.env.E2E_PUSH ? 'http://127.0.0.1:5001/push' : 'http://127.0.0.1:9',
+  // The real call server only when asked for: E2E_LIVEKIT_URL=real takes the values of the backend's .env.
+  LIVEKIT_URL: process.env.E2E_LIVEKIT_URL ?? '',
+  LIVEKIT_API_KEY: 'devkey',
+  LIVEKIT_API_SECRET: 'secret',
+  ...(process.env.E2E_LIVEKIT_URL === 'real' && { LIVEKIT_URL: env.LIVEKIT_URL, LIVEKIT_API_KEY: env.LIVEKIT_API_KEY, LIVEKIT_API_SECRET: env.LIVEKIT_API_SECRET }),
   // Emails go to the small mail server below and no further. The last one can be read at GET http://localhost:5001/mail
   WEB_APP_URL: 'http://localhost:5173',
   USE_MOCK_S3: 'true',
@@ -52,7 +60,7 @@ Object.assign(process.env, {
 
 const mongoose = req('mongoose');
 const app = req('./server');
-const PORT = 5000;
+const PORT = Number(process.env.E2E_PORT) || 5000;
 const RESET_PORT = 5001;
 const PASSWORD = 'Test1234';
 
@@ -65,6 +73,21 @@ async function call(method, route, token, body) {
   const json = await res.json();
   if (!res.ok) throw new Error(`${method} ${route}: ${JSON.stringify(json)}`);
   return json.data;
+}
+
+/** What Expo and Firebase do with a push, but only for the one emulator. An urgent push may start the closed app for a moment. */
+const DEV_APP = 'com.careos.app.dev';
+function pushToEmulator(message) {
+  const adb = (command) =>
+    require('child_process').execFile('adb', ['-s', process.env.E2E_PUSH, 'shell', command], { timeout: 40_000 }, (error) => error && console.error('Push:', error.message.slice(0, 200)));
+  const quoted = (text) => `'${String(text ?? '').replaceAll("'", "'\\''")}'`;
+  console.log(new Date().toISOString(), 'push', message.data?.type, 'to', message.to);
+  adb(
+    (message.priority === 'high' ? `cmd deviceidle tempwhitelist -d 10000 ${DEV_APP} >/dev/null; ` : '') +
+      `run-as ${DEV_APP} am broadcast --user 0 -a com.google.android.c2dm.intent.RECEIVE -n ${DEV_APP}/com.google.firebase.iid.FirebaseInstanceIdReceiver` +
+      ` --es google.message_id ${Date.now()}${Math.random()} --es google.delivered_priority ${message.priority ?? 'normal'} --es title ${quoted(message.title)} --es message ${quoted(message.body)}` +
+      ` --es channelId ${quoted(message.channelId ?? 'default')} --es body ${quoted(JSON.stringify(message.data ?? {}))}`,
+  );
 }
 
 /** Takes every email the backend sends and keeps who it was for and the 6-digit code in it, if any. */
@@ -231,6 +254,16 @@ async function connect() {
       request.on('end', () => {
         lastSms = JSON.stringify(JSON.parse(text).recipients[0]);
         answer('{"type":"success"}');
+      });
+      return;
+    }
+    if (request.method === 'POST' && request.url === '/push') {
+      let text = '';
+      request.on('data', (chunk) => (text += chunk));
+      request.on('end', () => {
+        const messages = [JSON.parse(text)].flat();
+        messages.forEach(pushToEmulator);
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: messages.map(() => ({ status: 'ok' })) }));
       });
       return;
     }

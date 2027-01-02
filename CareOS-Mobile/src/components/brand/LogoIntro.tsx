@@ -27,10 +27,10 @@ const CREAM = '#FBF5EB';
 /** True while the logo covers the page: the landing page waits with its own animation. */
 export const LogoPlaying = createContext(false);
 
-/** Somebody who taps an SOS alert must see it at once. */
-export function openedBySos() {
+/** Somebody who taps an SOS alert or takes a call must see it at once. */
+export function openedInHurry() {
   if (!notificationsSupported) return false;
-  if (getLinkingURL()?.includes('to=sos')) return true; // from the SOS alarm
+  if (/[?&]to=(sos|call|callback|ongoing)(&|$)/.test(getLinkingURL() ?? '')) return true; // from the SOS alarm or a call
   return Notifications.getLastNotificationResponse()?.notification.request.content.data?.type === 'SOS';
 }
 

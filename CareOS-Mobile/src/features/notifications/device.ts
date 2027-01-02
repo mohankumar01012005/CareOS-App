@@ -125,6 +125,17 @@ export async function setupChannels(t: TFunction) {
     notSent: t('chat.notSent'),
     retry: t('common.tryAgain'),
   });
+  sosAlarm?.setTexts({
+    callGroup: t('calls.callsEveryone', { patient: '{{patient}}' }),
+    callVideo: t('calls.video'),
+    callAudio: t('calls.voice'),
+    callDecline: t('calls.decline'),
+    callAccept: t('calls.answer'),
+    callMissed: t('calls.kinds.missed'),
+    callBack: t('calls.back'),
+    callChannel: t('calls.title'),
+    callOngoing: t('calls.ongoing'),
+  });
   // Gentle: a soft tune, no vibration, and it does not pop up over other apps.
   await Notifications.setNotificationChannelAsync(CHANNELS.routine, {
     name: t('routine.title'),

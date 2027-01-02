@@ -6,12 +6,20 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.os.Bundle
+import androidx.core.os.bundleOf
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
+import org.json.JSONObject
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.lang.ref.WeakReference
 
-/** What the app itself needs: the words, chat notifications, and the two permissions for the full screen (src/features/sos/alarm.ts). */
+/** What the app itself needs: the words, chat notifications, calls (src/features/calls/phone.ts), and the two permissions for the full screen (src/features/sos/alarm.ts). */
 class SosAlarmModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -45,13 +53,66 @@ class SosAlarmModule : Module() {
     }
 
     Function("openOverAppsSettings") { openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
+
+    // ---- Calls ----
+    Events("onHangUp")
+
+    /** The app found a call that no push told about. */
+    Function("ringCall") { call: Map<String, Any?> ->
+      CallInfo.from(JSONObject(call))?.let { CallRinger.ring(context.applicationContext, it) } ?: false
+    }
+
+    /** Taken or declined inside the app. */
+    Function("stopRinging") { callId: String -> CallRinger.over(context.applicationContext, callId, missed = null) }
+
+    Function("clearMissedCalls") { CallRinger.clearMissed(context) }
+
+    /** The running call at the top of the phone. `since`: when it was answered (ms), 0 = not yet. */
+    Function("showOngoingCall") { call: Map<String, Any?>, since: Double ->
+      CallInfo.from(JSONObject(call))?.let { CallService.start(context.applicationContext, it, since.toLong()) }
+      Unit
+    }
+
+    /** Everything back to normal after a call. */
+    Function("endOngoingCall") {
+      CallService.stop(context.applicationContext)
+      CallSounds.atEar(context, false)
+      CallSounds.keepScreenOn(false)
+      CallRinger.forgetAccepted()
+      UiThreadUtil.runOnUiThread { activity()?.let { CallSounds.overLockScreen(it, false) } }
+    }
+
+    /** Timers of the app stop while another app is open, unless such a task runs (CareosCall, ends with the call). */
+    Function("keepAppAwake") {
+      (context as? ReactContext)?.let { react ->
+        UiThreadUtil.runOnUiThread {
+          runCatching { HeadlessJsTaskContext.getInstance(react).startTask(HeadlessJsTaskConfig("CareosCall", Arguments.createMap(), 0, true)) }
+        }
+      }
+      Unit
+    }
+
+    Function("playCallSound") { name: String -> CallSounds.play(name) }
+
+    Function("setAtEar") { on: Boolean -> CallSounds.atEar(context.applicationContext, on) }
+
+    Function("setScreenOn") { on: Boolean -> CallSounds.keepScreenOn(on) }
+
+    Function("isPhoneLocked") { CallSounds.isLocked(context) }
   }
 
   companion object {
     private var current: WeakReference<SosAlarmModule>? = null
 
     /** Is the app itself open, maybe behind the alarm? */
-    fun appIsOpen(): Boolean = current?.get()?.appContext?.currentActivity != null
+    fun appIsOpen(): Boolean = activity() != null
+
+    fun activity(): android.app.Activity? = current?.get()?.appContext?.currentActivity
+
+    /** "Hang up" on the notification. */
+    fun hangUp() {
+      runCatching { current?.get()?.sendEvent("onHangUp", bundleOf()) }
+    }
   }
 
   private fun openSettings(action: String) {

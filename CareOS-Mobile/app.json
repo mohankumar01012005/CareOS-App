@@ -2,7 +2,7 @@
   "expo": {
     "name": "CareOS",
     "slug": "CareOS-Mobile",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "careosmobile",
@@ -47,19 +47,27 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "CareOS uses the camera to take photos of medical papers and for care notes.",
+          "cameraPermission": "CareOS uses the camera for video calls with your family, and to take photos of medical papers and for care notes.",
           "photosPermission": "CareOS lets you pick photos to save for your family.",
-          "microphonePermission": "CareOS uses the microphone only while you record a voice message for a care note."
+          "microphonePermission": "CareOS uses the microphone only during a call and while you record a voice message."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "CareOS uses the microphone only while you record a voice message for a care note.",
+          "microphonePermission": "CareOS uses the microphone only during a call and while you record a voice message.",
           "enableBackgroundPlayback": false
         }
       ],
       "expo-sharing",
+      [
+        "@livekit/react-native-expo-plugin",
+        {
+          "android": {
+            "audioType": "communication"
+          }
+        }
+      ],
       [
         "expo-notifications",
         {

@@ -1,17 +1,19 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ApiError } from "@/api/errors";
 import type { ScheduleItem, MedSlot } from "@/api/today.api";
+import { useCircleMembers } from "@/features/circles/use-members";
+import { useCallFamily, VideoButton } from "@/components/home/CallFamilyCard";
 import { HospitalCard } from "@/components/home/HospitalCard";
 import { PatientPhotoBlock } from "@/components/circle/PatientPhoto";
 import { SpeakButton } from "@/components/speech/SpeakButton";
 import { RoutineCard } from "@/components/routine/RoutineButtons";
 import { canMark } from "@/features/routine/with-patient";
 import { CheckInCard } from "@/components/checkin/CheckInCard";
-import { TurnOnCard } from "@/components/notifications/TurnOnCard";
+import { JoinCallBar } from "@/components/calls/JoinCallBar";
 import { SosBanner, SosButton } from "@/components/sos/SosParts";
 import { MedicineThumb } from "@/components/medicines/MedicinePhoto";
 import { AppText, Icon, LoadingState, Screen, Toast } from "@/components/ui";
@@ -21,7 +23,6 @@ import { Pressable } from '@/components/ui/Pressable';
 import { Radius, Spacing } from '@/constants/theme';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useActiveCircle } from "@/features/circles/use-circles";
-import { useCircleMembers } from "@/features/circles/use-members";
 import { doseAmount, foodLabel, SLOT_ICONS } from "@/features/medicines/labels";
 import { useInvalidateToday } from "@/features/medicines/use-medicines";
 import { medicinesSpeech } from "@/features/speech/scripts";
@@ -50,6 +51,7 @@ export default function SimpleModeScreen() {
   const setSimpleMode = useSettingsStore((s) => s.setSimpleMode);
   const schedule = useSchedule(circleId);
   const refreshAll = useInvalidateToday(circleId);
+  const family = useCallFamily();
   const members = useCircleMembers(circleId);
   const give = useGiveDose(circleId);
   const visits = useVisits(circleId);
@@ -68,10 +70,6 @@ export default function SimpleModeScreen() {
   const visit = homeVisit(visits.data?.filter((v) => v.date >= localDateString()));
   const left = items.filter((i) => !i.isLogged).length;
 
-  const callable = (members.data?.members ?? []).filter(
-    (m) => m.user?.phone && m.user.id !== me?.id && m.role !== "CARE_RECEIVER",
-  );
-  const emergency = circle.careRecipient?.emergencyContact;
 
   const exit = () => {
     setSimpleMode(false);
@@ -103,11 +101,10 @@ export default function SimpleModeScreen() {
         </View>
 
         <SosBanner circleId={circleId} />
+        <JoinCallBar card />
         <SosButton />
 
         {can.tellFamily ? <CheckInCard circleId={circleId} large /> : null}
-
-        <TurnOnCard />
 
         {/* Today's medicines */}
         <Appear style={styles.card}>
@@ -182,7 +179,7 @@ export default function SimpleModeScreen() {
         {isPatient ? <HospitalCard large onToast={setToast} /> : null}
 
         {/* Call family */}
-        {callable.length || emergency?.phone ? (
+        {family.length ? (
           <Appear style={styles.card}>
             <View style={styles.cardHead}>
               <Icon name="call" size={36} color="primary" />
@@ -190,21 +187,15 @@ export default function SimpleModeScreen() {
                 {t("simple.callFamily")}
               </AppText>
             </View>
-            {callable.map((m) => (
+            {family.map((c) => (
               <CallButton
-                key={m.id}
-                name={m.user?.name ?? ""}
-                who={t(`roles.${m.role}`)}
-                phone={m.user!.phone!}
+                key={c.userId ?? c.phone}
+                name={c.name}
+                who={c.relationship || (c.role ? t(`roles.${c.role}`) : t("emergency.contact"))}
+                onPress={c.call}
+                onVideo={c.videoCall}
               />
             ))}
-            {emergency?.phone ? (
-              <CallButton
-                name={emergency.name || t("emergency.contact")}
-                who={emergency.relationship || t("emergency.contact")}
-                phone={emergency.phone}
-              />
-            ) : null}
           </Appear>
         ) : null}
 
@@ -351,17 +342,19 @@ function DoseRow({
 function CallButton({
   name,
   who,
-  phone,
+  onPress,
+  onVideo,
 }: {
   name: string;
   who: string;
-  phone: string;
+  onPress: () => void;
+  onVideo: (() => void) | null;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Pressable
-      onPress={() => void Linking.openURL(`tel:${phone}`)}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("simple.call", { name })}
       style={({ pressed }) => [styles.call, pressed && styles.pressed]}
@@ -375,6 +368,7 @@ function CallButton({
           {who}
         </AppText>
       </View>
+      {onVideo ? <VideoButton name={name} large onPress={onVideo} /> : null}
     </Pressable>
   );
 }

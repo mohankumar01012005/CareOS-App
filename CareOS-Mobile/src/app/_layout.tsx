@@ -11,12 +11,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { startsCovered } from '@/components/auth/cover';
-import { LogoIntro, LogoPlaying, openedBySos } from '@/components/brand/LogoIntro';
+import { LogoIntro, LogoPlaying, openedInHurry } from '@/components/brand/LogoIntro';
+import { CallBar, useCallBar } from '@/components/calls/CallBar';
 import { AccountDeletedDialog } from '@/components/auth/AccountDeletedDialog';
 import { StatusBanner, useStatusBanner } from '@/components/outbox/StatusBanner';
+import { PermissionQuestions } from '@/components/permissions/PermissionQuestions';
 import { ICON_FONT } from '@/components/ui/Icon';
 import { TopIsTaken } from '@/components/ui/SafeArea';
 import { makeStyles, useColors, useIsDark } from '@/hooks/use-theme';
+import { CallManager } from '@/features/calls/CallManager';
 import { LiveUpdates } from '@/features/live/LiveUpdates';
 import { HomeWidgets } from '@/features/widgets/HomeWidgets';
 import { useStartAfterLogout } from '@/features/auth/use-start-after-logout';
@@ -62,7 +65,7 @@ export default function RootLayout() {
   const signedIn = useSessionStore((s) => s.status === 'signedIn');
 
   // The logo animation plays once per start, over the first page. Phones set to fewer animations skip it.
-  const [intro, setIntro] = useState<'playing' | 'leaving' | 'done'>(() => (reduced || openedBySos() ? 'done' : 'playing'));
+  const [intro, setIntro] = useState<'playing' | 'leaving' | 'done'>(() => (reduced || openedInHurry() ? 'done' : 'playing'));
   const hideSplash = useCallback(() => void SplashScreen.hideAsync(), []);
   const introLeaving = useCallback(() => setIntro('leaving'), []);
   const introDone = useCallback(() => setIntro('done'), []);
@@ -78,13 +81,16 @@ export default function RootLayout() {
     <AppProviders>
       <StatusBar style={dark && intro !== 'playing' ? 'light' : 'dark'} />
       <GestureHandlerRootView style={styles.root}>
+        <CallBar />
         <StatusBanner />
         <AfterLogout />
         <AccountDeletedDialog />
         <NotificationsManager />
         <OutboxManager />
         <LiveUpdates />
+        <CallManager />
         <HomeWidgets />
+        <PermissionQuestions ready={intro === 'done'} />
         <LogoPlaying value={intro === 'playing'}>
           <BelowBanner>
             <Stack
@@ -98,6 +104,7 @@ export default function RootLayout() {
               <Stack.Screen name="intro" options={fade} />
               <Stack.Screen name="terms" />
               <Stack.Screen name="google-login" options={fade} />
+              <Stack.Screen name="facebook-login" options={fade} />
               <Stack.Screen name="invite/index" options={logIn} />
               <Stack.Screen name="invite/[token]" options={logIn} />
 
@@ -143,6 +150,8 @@ export default function RootLayout() {
                 <Stack.Screen name="chats" />
                 <Stack.Screen name="chat/[id]" />
                 <Stack.Screen name="contact/[id]" />
+                <Stack.Screen name="calls" />
+                <Stack.Screen name="call" options={{ ...fade, gestureEnabled: false }} />
                 <Stack.Screen name="starred" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="waiting" />
@@ -171,7 +180,7 @@ function AfterLogout() {
 }
 
 function BelowBanner({ children }: { children: ReactNode }) {
-  return <TopIsTaken value={useStatusBanner().shown}>{children}</TopIsTaken>;
+  return <TopIsTaken value={[useStatusBanner().shown, useCallBar()].includes(true)}>{children}</TopIsTaken>;
 }
 
 const useStyles = makeStyles((colors) => ({

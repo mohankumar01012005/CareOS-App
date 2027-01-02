@@ -1,6 +1,18 @@
 /** Where each Material symbol sits in the icon font. Copied from expo-symbols; `icon-codes.test.js` checks it. */
 export const ICON_CODES: Record<string, number> = {
   sick: 0xf220,
+  keyboard_arrow_down: 0xe313,
+  call_end: 0xe0b1,
+  mic_off: 0xe02b,
+  videocam_off: 0xe04c,
+  flip_camera_android: 0xea37,
+  phone_in_talk: 0xe61d,
+  bluetooth_audio: 0xe60f,
+  headphones: 0xf01f,
+  call_missed: 0xe0b4,
+  call_made: 0xe0b2,
+  call_received: 0xe0b5,
+  dialpad: 0xe0bc,
   qr_code_2: 0xe00a,
   thumb_up: 0xe8dc,
   add: 0xe145,

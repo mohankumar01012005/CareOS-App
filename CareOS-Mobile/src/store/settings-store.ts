@@ -42,13 +42,6 @@ type SettingsState = {
   setRoutineReminders: (on: boolean) => void;
   reminderSound: ReminderSound;
   setReminderSound: (sound: ReminderSound) => void;
-  /** "Not now" was tapped on Home's notification cards. */
-  hideTurnOnCard: boolean;
-  setHideTurnOnCard: () => void;
-  hideOnTimeCard: boolean;
-  setHideOnTimeCard: () => void;
-  hideSosAlarmCard: boolean;
-  setHideSosAlarmCard: () => void;
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -63,9 +56,6 @@ export const useSettingsStore = create<SettingsState>()(
       medicineReminders: null,
       routineReminders: null,
       reminderSound: 'phone',
-      hideTurnOnCard: false,
-      hideOnTimeCard: false,
-      hideSosAlarmCard: false,
       setTextSize: (textSize) => set({ textSize }),
       setTheme: (theme) => {
         applyTheme(theme);
@@ -81,9 +71,6 @@ export const useSettingsStore = create<SettingsState>()(
       setMedicineReminders: (medicineReminders) => set({ medicineReminders }),
       setRoutineReminders: (routineReminders) => set({ routineReminders }),
       setReminderSound: (reminderSound) => set({ reminderSound }),
-      setHideTurnOnCard: () => set({ hideTurnOnCard: true }),
-      setHideOnTimeCard: () => set({ hideOnTimeCard: true }),
-      setHideSosAlarmCard: () => set({ hideSosAlarmCard: true }),
     }),
     {
       name: 'careos-settings',
@@ -98,8 +85,6 @@ export const useSettingsStore = create<SettingsState>()(
         medicineReminders: state.medicineReminders,
         routineReminders: state.routineReminders,
         reminderSound: state.reminderSound,
-        hideTurnOnCard: state.hideTurnOnCard,
-        hideOnTimeCard: state.hideOnTimeCard,
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.language) i18n.changeLanguage(state.language);

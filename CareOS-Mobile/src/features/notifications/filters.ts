@@ -22,6 +22,7 @@ export const GROUP_OF: Record<NotificationType, NotificationGroup> = {
   WITH_PATIENT_ASK: 'family',
   WITH_PATIENT_ANSWER: 'family',
   CHECK_IN: 'family',
+  CALL_MISSED: 'family',
   CHECK_IN_REMINDER: 'family',
 };
 

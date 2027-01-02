@@ -6,23 +6,19 @@ import { usePermissionStore } from '@/features/notifications/device';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { sosAlarm } from '@/features/sos/alarm';
 import { useRemindersOn } from '@/features/notifications/reminders';
-import { useSettingsStore } from '@/store/settings-store';
 
 /**
  * Step by step: allow notifications, then (Android) reminders exactly on time, then the SOS alarm on the full screen.
- * Explains why, then opens the phone's own screen. On Home each step can be put away with "Not now";
- * on the notifications screen (`always`) it stays until it is done.
+ * Explains why, then opens the phone's own screen, and stays until it is done. For the notifications pages;
+ * at each start of the app `PermissionQuestions` asks.
  */
-export function TurnOnCard({ always = false }: { always?: boolean }) {
+export function TurnOnCard() {
   const { t } = useTranslation();
   const permission = usePermissionStore((s) => s.permission);
   const request = usePermissionStore((s) => s.request);
-  const hidden = useSettingsStore((s) => s.hideTurnOnCard);
-  const hide = useSettingsStore((s) => s.setHideTurnOnCard);
 
   if (permission === 'unknown') return null;
-  if (permission === 'granted') return <OnTimeCard always={always} />;
-  if (!always && (hidden || permission === 'blocked')) return null;
+  if (permission === 'granted') return <OnTimeCard />;
 
   return (
     <Notice
@@ -34,39 +30,33 @@ export function TurnOnCard({ always = false }: { always?: boolean }) {
       ) : (
         <Button title={t('notif.turnOn')} icon="bell" onPress={() => void request()} />
       )}
-      {always ? null : <Button title={t('notif.notNow')} variant="secondary" onPress={hide} />}
     </Notice>
   );
 }
 
-function OnTimeCard({ always }: { always: boolean }) {
+function OnTimeCard() {
   const { t } = useTranslation();
   const onTime = usePermissionStore((s) => s.onTime);
   const request = usePermissionStore((s) => s.requestOnTime);
   const remindersOn = useRemindersOn();
-  const hidden = useSettingsStore((s) => s.hideOnTimeCard);
-  const hide = useSettingsStore((s) => s.setHideOnTimeCard);
 
-  if (onTime !== false || !remindersOn || (hidden && !always)) return <SosAlarmCard always={always} />;
+  if (onTime !== false || !remindersOn) return <SosAlarmCard />;
 
   return (
     <Notice icon="time" title={t('notif.onTimeTitle')} message={t('notif.onTimeMessage')}>
       <Button title={t('notif.openSettings')} onPress={() => void request()} />
-      {always ? null : <Button title={t('notif.notNow')} variant="secondary" onPress={hide} />}
     </Notice>
   );
 }
 
 /** Without these the SOS still rings and vibrates, but over another app it is only a small box at the top. */
-function SosAlarmCard({ always }: { always: boolean }) {
+function SosAlarmCard() {
   const { t } = useTranslation();
   const needs = usePermissionStore((s) => s.sosNeeds);
   const { role } = useActiveCircle();
-  const hidden = useSettingsStore((s) => s.hideSosAlarmCard);
-  const hide = useSettingsStore((s) => s.setHideSosAlarmCard);
 
   // The patient sends the SOS and never gets one.
-  if (!needs || !role || role === 'CARE_RECEIVER' || (hidden && !always)) return null;
+  if (!needs || !role || role === 'CARE_RECEIVER') return null;
 
   const lock = needs === 'lockScreen';
   return (
@@ -75,7 +65,6 @@ function SosAlarmCard({ always }: { always: boolean }) {
         title={t('notif.openSettings')}
         onPress={() => (lock ? sosAlarm?.openLockScreenSettings() : sosAlarm?.openOverAppsSettings())}
       />
-      {always ? null : <Button title={t('notif.notNow')} variant="secondary" onPress={hide} />}
     </Notice>
   );
 }

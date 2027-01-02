@@ -6,6 +6,7 @@ import { Linking, Modal, Pressable as PlainPressable, StyleSheet, View } from 'r
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import type { ChatSummary } from '@/api/chat.api';
+import { useCallPerson } from '@/components/calls/CallButtons';
 import { initials } from '@/components/home/TodayCards';
 import { PhotoViewer } from '@/components/photo/PhotoViewer';
 import { AppText, Icon, type IconName } from '@/components/ui';
@@ -50,6 +51,9 @@ function Content({ chat, onClose }: { chat: ChatSummary; onClose: () => void }) 
   const everyone = chat.name === null;
   const name = chat.name ?? t('chat.everyone');
   const uri = photoUri(chat.profilePhoto);
+  const { available, call, confirmDialog } = useCallPerson(chat.with, name, chat.profilePhoto);
+  // Everyone asks first, so its popup stays until then.
+  const start = (video: boolean) => (everyone ? () => call(video) : go(() => call(video)));
   const label = t('chat.contact.photoOf', { name });
   const params = { id: chat.with };
   const go = (then: () => void) => () => {
@@ -80,9 +84,12 @@ function Content({ chat, onClose }: { chat: ChatSummary; onClose: () => void }) 
       </Pressable>
       <View style={styles.actions}>
         <Action icon="chat" label={t('chat.contact.message')} onPress={go(() => router.push({ pathname: '/chat/[id]', params }))} />
-        {phone ? <Action icon="call" label={t('chat.contact.call')} onPress={go(() => void Linking.openURL(`tel:${phone}`))} /> : null}
+        {available && chat.active ? <Action icon="call" label={t('calls.voice')} onPress={start(false)} /> : null}
+        {available && chat.active ? <Action icon="video" label={t('calls.video')} onPress={start(true)} /> : null}
+        {phone && !available ? <Action icon="call" label={t('chat.contact.call')} onPress={go(() => void Linking.openURL(`tel:${phone}`))} /> : null}
         <Action icon="info" label={t('chat.contact.details')} onPress={go(() => router.push({ pathname: '/contact/[id]', params }))} />
       </View>
+      {confirmDialog}
       <PhotoViewer source={uri ? { uri } : null} label={label} visible={full} onClose={() => setFull(false)} />
     </>
   );

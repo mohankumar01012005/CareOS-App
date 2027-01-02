@@ -7,7 +7,6 @@ import type { Role } from '@/constants/roles';
 import { sosAlarm, sosAlarmNeeds, type SosAlarmNeeds } from '@/features/sos/alarm';
 import '@/i18n';
 import { useSessionStore } from '@/store/session-store';
-import { useSettingsStore } from '@/store/settings-store';
 
 let mockNeeds: SosAlarmNeeds = null;
 let mockRole: Role = 'FAMILY_MEMBER';
@@ -33,7 +32,6 @@ jest.mock('@/features/sos/alarm', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockRole = 'FAMILY_MEMBER';
-  useSettingsStore.setState({ hideSosAlarmCard: false });
 });
 
 const phone = (lock: boolean, over: boolean) => ({ canShowOnLockScreen: () => lock, canShowOverApps: () => over });
@@ -45,7 +43,7 @@ it('asks for the lock screen first, then for other apps', () => {
   expect(sosAlarmNeeds(null)).toBeNull(); // Expo Go, iPhone
 });
 
-it('the card opens the right settings page and can be put away', async () => {
+it('the card on the notifications page opens the right settings page', async () => {
   mockNeeds = 'lockScreen';
   const first = await render(<TurnOnCard />);
   await fireEvent.press(first.getByText('Open settings'));
@@ -56,14 +54,12 @@ it('the card opens the right settings page and can be put away', async () => {
   const second = await render(<TurnOnCard />);
   await fireEvent.press(second.getByText('Open settings'));
   expect(sosAlarm?.openOverAppsSettings).toHaveBeenCalled();
-  await fireEvent.press(second.getByText('Not now'));
-  expect(second.queryByText('Open settings')).toBeNull();
 });
 
 it('is not shown to the patient, who never gets an SOS', async () => {
   mockNeeds = 'overApps';
   mockRole = 'CARE_RECEIVER';
-  const { queryByText } = await render(<TurnOnCard always />);
+  const { queryByText } = await render(<TurnOnCard />);
   expect(queryByText('Open settings')).toBeNull();
 });
 

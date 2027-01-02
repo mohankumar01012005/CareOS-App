@@ -7,8 +7,9 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/errors';
-import * as api from '@/api/google.api';
-import GoogleLoginScreen from '@/app/google-login';
+import * as api from '@/api/social.api';
+import FacebookLoginRoute from '@/app/facebook-login';
+import GoogleLoginRoute from '@/app/google-login';
 import { SocialButtons } from '@/components/auth/SocialButtons';
 import '@/i18n';
 
@@ -30,7 +31,7 @@ jest.mock('expo-secure-store', () => {
 });
 jest.mock('expo-linking', () => ({ createURL: (path: string) => `careosmobile://${path}` }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(async () => ({ type: 'dismiss' })) }));
-jest.mock('@/api/google.api');
+jest.mock('@/api/social.api');
 jest.mock('@/store/session-store', () => {
   const state = { status: 'signedOut', user: null, signIn: mockSignInLater };
   return { useSessionStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) };
@@ -49,7 +50,7 @@ jest.mock('@/components/auth/AuthScreen', () => {
   };
 });
 
-const google = jest.mocked(api);
+const social = jest.mocked(api);
 const session = { user: { id: 'u1', name: 'Asha', email: 'asha@gmail.com' }, tokens: { accessToken: 'a', refreshToken: 'r' } };
 const KEY = 'careos.googleLogin';
 
@@ -70,39 +71,42 @@ beforeEach(async () => {
 
 describe('the Google button', () => {
   it('opens Google and keeps the secret on this phone', async () => {
-    google.startGoogle.mockResolvedValue({ url: 'https://accounts.google.com/x', secret: 's2' });
+    social.startSocial.mockResolvedValue({ url: 'https://accounts.google.com/x', secret: 's2' });
     const { getByLabelText } = await show(<SocialButtons />);
     await fireEvent.press(getByLabelText('Continue with Google'));
     await waitFor(() => expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalled());
     expect(jest.mocked(WebBrowser.openAuthSessionAsync).mock.calls[0][0]).toBe('https://accounts.google.com/x');
     // Otherwise Android shows the page of the last login again.
     expect(jest.mocked(WebBrowser.openAuthSessionAsync).mock.calls[0][2]).toMatchObject({ createTask: false });
-    expect(google.startGoogle.mock.calls[0][0]).toMatch(/google-login$/);
+    expect(social.startSocial.mock.calls[0][1]).toMatch(/google-login$/);
     expect(JSON.parse((await SecureStore.getItemAsync(KEY)) ?? '')).toEqual({ secret: 's2', purpose: 'login' });
   });
 
   it('comes back to Expo Go when the app is tested there', async () => {
     jest.mocked(isRunningInExpoGo).mockReturnValue(true);
-    google.startGoogle.mockResolvedValue({ url: 'https://accounts.google.com/x', secret: 's2' });
+    social.startSocial.mockResolvedValue({ url: 'https://accounts.google.com/x', secret: 's2' });
     const { getByLabelText } = await show(<SocialButtons />);
     await fireEvent.press(getByLabelText('Continue with Google'));
     await waitFor(() => expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalled());
-    expect(google.startGoogle.mock.calls[0][0]).toMatch(/^exp:.*\/--\/google-login$/);
+    expect(social.startSocial.mock.calls[0][1]).toMatch(/^exp:.*\/--\/google-login$/);
     jest.mocked(isRunningInExpoGo).mockReturnValue(false);
   });
 
-  it('says "coming soon" while the server has no Google settings, and for Facebook', async () => {
-    google.startGoogle.mockRejectedValue(new ApiError(503, 'GOOGLE_NOT_CONFIGURED', ''));
+  it('says "coming soon" while the server has no settings for it, and for Apple', async () => {
+    social.startSocial.mockRejectedValue(new ApiError(503, 'GOOGLE_NOT_CONFIGURED', ''));
     const { getByLabelText, findByText } = await show(<SocialButtons />);
     await fireEvent.press(getByLabelText('Continue with Google'));
     await findByText(/^Google login is coming soon/);
+    social.startSocial.mockRejectedValue(new ApiError(503, 'FACEBOOK_NOT_CONFIGURED', ''));
     await fireEvent.press(getByLabelText('Continue with Facebook'));
     await findByText(/^Facebook login is coming soon/);
+    await fireEvent.press(getByLabelText('Continue with Apple'));
+    await findByText(/^Apple login is coming soon/);
     expect(WebBrowser.openAuthSessionAsync).not.toHaveBeenCalled();
   });
 
   it('says so when there is no internet', async () => {
-    google.startGoogle.mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', ''));
+    social.startSocial.mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', ''));
     const { getByLabelText, findByText } = await show(<SocialButtons />);
     await fireEvent.press(getByLabelText('Continue with Google'));
     await findByText(/Could not reach CareOS/);
@@ -111,31 +115,31 @@ describe('the Google button', () => {
 
 describe('coming back from Google', () => {
   it('logs in, and forgets the secret', async () => {
-    google.exchangeGoogle.mockResolvedValue(session as never);
-    await show(<GoogleLoginScreen />);
+    social.exchangeSocial.mockResolvedValue(session as never);
+    await show(<GoogleLoginRoute />);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
-    expect(google.exchangeGoogle).toHaveBeenCalledWith({ ticket: 't1', secret: 's1' });
+    expect(social.exchangeSocial).toHaveBeenCalledWith('google', { ticket: 't1', secret: 's1' });
     expect(mockSignIn).toHaveBeenCalledTimes(1);
     expect(await SecureStore.getItemAsync(KEY)).toBeNull();
   });
 
   it('makes no account before the person agrees to the terms', async () => {
-    google.exchangeGoogle.mockResolvedValue({ next: 'register', name: 'Asha Devi', email: 'asha@gmail.com' });
-    google.registerWithGoogle.mockResolvedValue(session as never);
-    const { findByText, getByText, getByRole } = await show(<GoogleLoginScreen />);
+    social.exchangeSocial.mockResolvedValue({ next: 'register', name: 'Asha Devi', email: 'asha@gmail.com' });
+    social.registerWithSocial.mockResolvedValue(session as never);
+    const { findByText, getByText, getByRole } = await show(<GoogleLoginRoute />);
     await fireEvent.press(await findByText('Create account'));
     getByText('Please agree to continue.');
-    expect(google.registerWithGoogle).not.toHaveBeenCalled();
+    expect(social.registerWithSocial).not.toHaveBeenCalled();
     await fireEvent.press(getByRole('checkbox'));
     await fireEvent.press(getByText('Create account'));
     await waitFor(() => expect(mockSignIn).toHaveBeenCalled());
-    expect(google.registerWithGoogle.mock.calls[0][0]).toMatchObject({ ticket: 't1', secret: 's1', name: 'Asha Devi' });
+    expect(social.registerWithSocial.mock.calls[0][1]).toMatchObject({ ticket: 't1', secret: 's1', name: 'Asha Devi' });
   });
 
   it('asks once for the password of an account that exists', async () => {
-    google.exchangeGoogle.mockResolvedValue({ next: 'link', email: 'asha@gmail.com' });
-    google.linkGoogle.mockRejectedValueOnce(new ApiError(400, 'PASSWORD_INCORRECT', '')).mockResolvedValue(session as never);
-    const { findByText, findByLabelText, getByText } = await show(<GoogleLoginScreen />);
+    social.exchangeSocial.mockResolvedValue({ next: 'link', email: 'asha@gmail.com' });
+    social.linkSocial.mockRejectedValueOnce(new ApiError(400, 'PASSWORD_INCORRECT', '')).mockResolvedValue(session as never);
+    const { findByText, findByLabelText, getByText } = await show(<GoogleLoginRoute />);
     await fireEvent.changeText(await findByLabelText('Password'), 'Test1234');
     await fireEvent.press(getByText('Log in'));
     await findByText('The password is not correct.');
@@ -146,23 +150,61 @@ describe('coming back from Google', () => {
 
   it('a link this phone did not start does nothing', async () => {
     await SecureStore.deleteItemAsync(KEY);
-    const { findByText } = await show(<GoogleLoginScreen />);
+    const { findByText } = await show(<GoogleLoginRoute />);
     await findByText(/That took too long/);
-    expect(google.exchangeGoogle).not.toHaveBeenCalled();
+    expect(social.exchangeSocial).not.toHaveBeenCalled();
   });
 
   it('says when it was cancelled', async () => {
     mockParams = { error: 'cancelled' };
-    const { getByText } = await show(<GoogleLoginScreen />);
+    const { getByText } = await show(<GoogleLoginRoute />);
     getByText('Google login was cancelled.');
     await act(async () => {});
-    expect(google.exchangeGoogle).not.toHaveBeenCalled();
+    expect(social.exchangeSocial).not.toHaveBeenCalled();
   });
 
   it('before deleting an account it only confirms who it is', async () => {
     await SecureStore.setItemAsync(KEY, JSON.stringify({ secret: 's1', purpose: 'delete' }));
-    const { findByText } = await show(<GoogleLoginScreen />);
+    const { findByText } = await show(<GoogleLoginRoute />);
     await findByText('Delete my account');
-    expect(google.exchangeGoogle).not.toHaveBeenCalled();
+    expect(social.exchangeSocial).not.toHaveBeenCalled();
+  });
+});
+
+describe('Facebook', () => {
+  const FB_KEY = 'careos.facebookLogin';
+  beforeEach(() => SecureStore.setItemAsync(FB_KEY, JSON.stringify({ secret: 'f1', purpose: 'login' })));
+
+  it('opens Facebook and comes back to its own page', async () => {
+    social.startSocial.mockResolvedValue({ url: 'https://www.facebook.com/x', secret: 'f2' });
+    const { getByLabelText } = await show(<SocialButtons />);
+    await fireEvent.press(getByLabelText('Continue with Facebook'));
+    await waitFor(() => expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalled());
+    expect(social.startSocial.mock.calls[0]).toEqual(['facebook', 'careosmobile://facebook-login']);
+    expect(JSON.parse((await SecureStore.getItemAsync(FB_KEY)) ?? '')).toEqual({ secret: 'f2', purpose: 'login' });
+  });
+
+  it('makes an account also when Facebook gives no email', async () => {
+    social.exchangeSocial.mockResolvedValue({ next: 'register', name: 'Kamla', email: null });
+    social.registerWithSocial.mockResolvedValue(session as never);
+    const { findByText, getByText, getByRole, queryByLabelText } = await show(<FacebookLoginRoute />);
+    await findByText('Create account');
+    expect(queryByLabelText('Email')).toBeNull();
+    await fireEvent.press(getByRole('checkbox'));
+    await fireEvent.press(getByText('Create account'));
+    await waitFor(() => expect(mockSignIn).toHaveBeenCalled());
+    expect(social.registerWithSocial).toHaveBeenCalledWith('facebook', expect.objectContaining({ ticket: 't1', secret: 'f1', name: 'Kamla' }));
+  });
+
+  it('says which login the account was made with', async () => {
+    social.exchangeSocial.mockRejectedValue(new ApiError(409, 'USE_OTHER_LOGIN', '', undefined, { provider: 'Google' }));
+    const { findByText } = await show(<FacebookLoginRoute />);
+    await findByText(/Please log in with Google\.$/);
+  });
+
+  it('names Facebook when something went wrong', async () => {
+    mockParams = { error: 'failed' };
+    const { getByText } = await show(<FacebookLoginRoute />);
+    getByText('Facebook login did not work. Please try again.');
   });
 });

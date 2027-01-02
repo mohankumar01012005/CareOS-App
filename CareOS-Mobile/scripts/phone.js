@@ -6,7 +6,7 @@
  *   npm run phone          connect the phone and open CareOS Dev (starts Metro if it is not running)
  *   npm run phone:build    make CareOS Dev and install it; again only when native code, app.json or a package changes
  *
- * More than one phone connected: set ANDROID_SERIAL to the one to use (`adb devices`).
+ * More than one phone connected, or an emulator: set ANDROID_SERIAL to the one to use (`adb devices`).
  */
 /* global __dirname */
 const { execFileSync, spawn, spawnSync } = require('child_process');
@@ -30,9 +30,9 @@ const say = (text) => console.log(`\n▶ ${text}`);
 const read = (file) => fs.readFileSync(file, 'utf8');
 
 function findPhone() {
-  const lines = execFileSync(ADB, ['devices'], { encoding: 'utf8' }).split(/\r?\n/).slice(1);
-  const phones = lines.map((l) => l.trim().split(/\s+/)).filter(([id]) => id && !id.startsWith('emulator-'));
   const wanted = process.env.ANDROID_SERIAL;
+  const lines = execFileSync(ADB, ['devices'], { encoding: 'utf8' }).split(/\r?\n/).slice(1);
+  const phones = lines.map((l) => l.trim().split(/\s+/)).filter(([id]) => id && (id === wanted || !id.startsWith('emulator-')));
   const found = wanted ? phones.filter(([id]) => id === wanted) : phones;
   if (!found.length) stop('No phone found. Connect it with a USB cable and turn on USB debugging.');
   if (found.length > 1) stop('More than one phone is connected. Leave only one, or set ANDROID_SERIAL.');

@@ -32,7 +32,8 @@ Three terminals, from `CareOS-Mobile`:
    ```
    Wait for `READY`. Needs the backend at `../../CareOs/server` with its `.env`.
 2. **Emulator + Metro**: start the emulator, then `npm run emulator` (the app's `.env` must point to
-   `http://localhost:5000`).
+   `http://localhost:5000`). While Metro runs, an emulator that starts again gets its link to port 5000
+   by itself (`metro.config.js`, `scripts/emulator-link.js`); a link that points elsewhere is left alone.
 3. **Tests**:
    ```bash
    npm run e2e                                  # all flows
@@ -72,6 +73,22 @@ Expo package, the icon, the splash or a sound changes. On this PC:
 - `adb -s emulator-5556 install -r android/app/build/outputs/apk/debug/app-debug.apk`, and Metro from the same copy with
   `npx expo start --localhost`.
 - If the emulator is slow after the laptop slept, restart it: Maestro cannot start on an overloaded emulator.
+
+## Audio and video calls
+
+Calls do not exist in Expo Go; they need CareOS Dev (`ANDROID_SERIAL=emulator-5554 npm run phone:build`). The call
+server can run on this PC: download `livekit-server` for Windows from https://github.com/livekit/livekit/releases.
+
+```bash
+livekit-server --dev --bind 0.0.0.0 --node-ip <address of this PC>
+E2E_PORT=5010 E2E_PUSH=emulator-5554 E2E_LIVEKIT_URL=ws://<address of this PC>:7880 npm run e2e:server
+adb -s emulator-5554 reverse tcp:5000 tcp:5010      # afterwards back: reverse tcp:5000 tcp:5000
+```
+
+With `E2E_LIVEKIT_URL=real` the calls go over the real LiveKit project of the backend's `.env` instead (needs internet, uses its minutes).
+
+`E2E_PUSH` hands every push to CareOS Dev on that emulator like Firebase does, so it also rings while the app is closed.
+Expo does not accept real pushes for CareOS Dev. The way over Expo and Google can only be tried with a normal APK.
 
 ### If the laptop crashes during screen tests
 

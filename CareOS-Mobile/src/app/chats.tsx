@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import type { ChatSummary } from '@/api/chat.api';
 import { getErrorMessageKey } from '@/api/errors';
+import { JoinCallBar } from '@/components/calls/JoinCallBar';
 import { ChatPicture } from '@/components/chat/ChatPicture';
 import { ContactPopup } from '@/components/chat/ContactPopup';
 import { UnreadBadge } from '@/components/chat/UnreadBadge';
@@ -15,6 +16,7 @@ import { PullRefresh } from '@/components/ui/PullRefresh';
 import { Radius, Spacing, TouchTarget, cardSurface } from '@/constants/theme';
 import { messageLabel } from '@/features/chat/file-label';
 import { useChats } from '@/features/chat/use-chat';
+import { useCallsAvailable } from '@/features/calls/use-calls';
 import { useActiveCircle } from '@/features/circles/use-circles';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
@@ -28,6 +30,7 @@ export default function ChatsScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
   const { circle, can } = useActiveCircle();
+  const calls = useCallsAvailable();
   const chats = useChats(circle?.id ?? '');
   const patient = circle?.careRecipient?.fullName ?? '';
   const [looking, setLooking] = useState<ChatSummary | null>(null);
@@ -70,13 +73,21 @@ export default function ChatsScreen() {
             title={t('chat.title')}
             onBack={goBack}
             right={
-              <Pressable onPress={() => router.push('/starred')} accessibilityRole="button" accessibilityLabel={t('chat.stars.title')} style={styles.star}>
-                <Icon name="star" size={26} color="warning" />
-              </Pressable>
+              <View style={styles.right}>
+                {calls ? (
+                  <Pressable onPress={() => router.push('/calls')} accessibilityRole="button" accessibilityLabel={t('calls.title')} style={styles.star}>
+                    <Icon name="call" size={26} color="primary" />
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={() => router.push('/starred')} accessibilityRole="button" accessibilityLabel={t('chat.stars.title')} style={styles.star}>
+                  <Icon name="star" size={26} color="warning" />
+                </Pressable>
+              </View>
             }
           />
         }
         refreshControl={<PullRefresh refreshing={chats.isRefetching} onRefresh={() => void chats.refetch()} colors={[colors.primary]} />}>
+        <JoinCallBar />
         {body}
       </Screen>
       <ContactPopup chat={looking} onClose={() => setLooking(null)} />
@@ -131,6 +142,9 @@ function ChatRow({ chat, patient, divider, onPicture }: { chat: ChatSummary; pat
 const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
+  },
+  right: {
+    flexDirection: 'row',
   },
   card: {
     ...cardSurface(colors),

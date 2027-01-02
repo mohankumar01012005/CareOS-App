@@ -4,14 +4,16 @@ import { tokenStorage, type Tokens } from './token-storage';
 export type User = {
   id: string;
   name: string;
-  /** Null when the account was made with a phone number. */
+  /** Null when the account was made with a phone number, or with a Facebook account that has no email. */
   email: string | null;
   phone?: string | null;
   /** Verified number this person can log in with. */
   loginPhone?: string | null;
   /** Can log in with Google. */
   googleLogin?: boolean;
-  /** False when the account was made with a phone number or Google (older servers leave it out). */
+  /** Can log in with Facebook. */
+  facebookLogin?: boolean;
+  /** False when the account was made with a phone number, Google or Facebook (older servers leave it out). */
   hasPassword?: boolean;
   /** Text me when a medicine stays unmarked. */
   smsReminders?: boolean;
@@ -102,10 +104,16 @@ export async function removeProfilePhoto() {
 export type HandOverCircle = { id: string; name: string; patientName: string | null };
 
 /**
- * DELETE /api/auth/me — delete my account. Confirm with the password, or if there is none with an SMS code or a new Google login.
+ * DELETE /api/auth/me — delete my account. Confirm with the password, or if there is none with an SMS code or a new Google or Facebook login.
  * Families where I am alone are deleted; in shared families my records stay as "Deleted user".
  */
-export function deleteAccount(proof: { password: string } | { code: string } | { googleTicket: string; googleSecret: string }) {
+export function deleteAccount(
+  proof:
+    | { password: string }
+    | { code: string }
+    | { googleTicket: string; googleSecret: string }
+    | { facebookTicket: string; facebookSecret: string },
+) {
   return apiRequest<{ deletedFamilies: number }>('/api/auth/me', { method: 'DELETE', body: proof });
 }
 

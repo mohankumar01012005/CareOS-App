@@ -1,21 +1,16 @@
-# Closes pop-ups that may cover the screen after logging in.
+# After logging in, CareOS asks for what is not allowed yet: Expo Go's box for each permission, then our popup.
 appId: host.exp.exponent
 ---
 - waitForAnimationToEnd
-- runFlow:
-    when:
-      visible: "Never"
+- repeat:
+    times: 5
     commands:
-      - tapOn: "Never"
-- runFlow:
-    when:
-      visible: "Not now"
-    commands:
-      # On the patient's Home it can be behind the floating tab bar
-      - scrollUntilVisible:
-          element: "Not now"
-          centerElement: true
-      - tapOn: "Not now"
-      - scrollUntilVisible:
-          element: "My day|My duty today|Patient summary|.*Blood Group.*"
-          direction: UP
+      - extendedWaitUntil:
+          visible: "Never|ALLOW|While using the app|Not now"
+          timeout: 3000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Never|ALLOW|While using the app|Not now"
+          commands:
+            - tapOn: "Never|ALLOW|While using the app|Not now"

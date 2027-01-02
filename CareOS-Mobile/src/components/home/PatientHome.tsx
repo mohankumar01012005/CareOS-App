@@ -12,7 +12,6 @@ import { AppTopBar } from '@/components/navigation/AppTopBar';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { RoutineCard } from '@/components/routine/RoutineButtons';
 import { CheckInCard } from '@/components/checkin/CheckInCard';
-import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { AppText, Button, Toast } from '@/components/ui';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -20,7 +19,6 @@ import { SafeArea } from '@/components/ui/SafeArea';
 import { VisitReminder } from '@/components/visits/VisitCard';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useActiveCircle } from '@/features/circles/use-circles';
-import { useSosContacts } from '@/features/sos/use-sos';
 import { lowStockMedicines, useToday } from '@/features/today/use-today';
 import { makeStyles, useColors } from '@/hooks/use-theme';
 import { useSessionStore } from '@/store/session-store';
@@ -39,7 +37,6 @@ export function PatientHome() {
   const me = useSessionStore((s) => s.user);
   const circleId = circle?.id ?? '';
   const today = useToday(circleId);
-  const contacts = useSosContacts();
   const switchToSimple = useSimpleModeSwitch();
   const [toast, setToast] = useState<string | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -84,7 +81,6 @@ export function PatientHome() {
           <SosBanner circleId={circleId} />
           <SosButton />
           <CheckInCard circleId={circleId} />
-          <TurnOnCard />
           <VisitReminder circleId={circleId} />
 
           <DosesCard circleId={circleId} schedule={today.schedule} canRecord={can.recordDose} self onToast={setToast} />
@@ -95,7 +91,7 @@ export function PatientHome() {
 
           <HospitalCard onToast={setToast} />
           <QuickActions title={t('today.quick.title')} actions={actions} />
-          <CallFamilyCard contacts={contacts} />
+          <CallFamilyCard />
           <MyTasksCard circleId={circleId} tasks={today.tasks} canComplete={can.completeTask} onToast={setToast} />
           <PatientSummary circle={circle} />
 

@@ -77,6 +77,17 @@ export const LightColors = {
   attachVideo: '#1F74B8',
   attachDocument: '#4C5BC9',
   onAttach: '#FFFFFF',
+
+  // During a call: dark green in both themes, as behind a picture. Button, button that is on, what is written on them
+  callPage: '#0B3F37',
+  callTile: '#15564B',
+  callButton: '#2B6157',
+  callButtonOn: '#FFFFFF',
+  onCallButtonOn: '#0B3F37',
+  onCall: '#FFFFFF',
+  callEnd: '#C0392B',
+  callAnswer: '#2E7D4F',
+  callShade: 'rgba(6, 35, 30, 0.72)',
 } as const;
 
 export type ColorName = keyof typeof LightColors;
@@ -143,6 +154,17 @@ export const DarkColors: Palette = {
   attachVideo: '#2E82C6',
   attachDocument: '#5F6DD6',
   onAttach: '#FFFFFF',
+
+  // During a call: dark green in both themes, as behind a picture. Button, button that is on, what is written on them
+  callPage: '#0A2A25',
+  callTile: '#12433B',
+  callButton: '#2B6157',
+  callButtonOn: '#FFFFFF',
+  onCallButtonOn: '#0B3F37',
+  onCall: '#FFFFFF',
+  callEnd: '#C0392B',
+  callAnswer: '#2E7D4F',
+  callShade: 'rgba(6, 35, 30, 0.72)',
 };
 
 /** The emergency QR card and its lock screen picture: the same in light and dark mode, so cameras can read it. */

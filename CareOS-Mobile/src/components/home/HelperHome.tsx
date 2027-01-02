@@ -16,7 +16,6 @@ import { SosBanner, SosButton } from '@/components/sos/SosParts';
 import { canMark } from '@/features/routine/with-patient';
 import { RoutineStrip, RoutineSummary } from '@/components/routine/RoutineButtons';
 import { CheckInStatus } from '@/components/checkin/CheckInStatus';
-import { TurnOnCard } from '@/components/notifications/TurnOnCard';
 import { AppText, Toast } from '@/components/ui';
 import { useTabBarSpace } from '@/components/navigation/TabBar';
 import { PullRefresh } from '@/components/ui/PullRefresh';
@@ -102,7 +101,6 @@ export function HelperHome() {
           <CheckInStatus circleId={circleId} />
 
           <SosBanner circleId={circleId} />
-          <TurnOnCard />
 
           {showAlert && alert ? <AlertBanner alert={alert} onPress={() => router.push('/health/alerts')} /> : null}
 

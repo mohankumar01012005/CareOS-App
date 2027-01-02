@@ -75,7 +75,7 @@ function PlanForm({ header, circleId, plan: saved, canEdit, onReload, onSaved }:
         ) : undefined
       }>
       <AppText color="textSecondary">{t('routine.remindersHelp')}</AppText>
-      <TurnOnCard always />
+      <TurnOnCard />
       <Card style={styles.card}>
         <AppText variant="label">{t('routine.onPhone')}</AppText>
         {canMark(circle) ? (

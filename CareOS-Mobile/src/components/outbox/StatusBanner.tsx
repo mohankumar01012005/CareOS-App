@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCallBar } from '@/components/calls/CallBar';
 import { AppText, Icon } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { Spacing, TouchTarget } from '@/constants/theme';
@@ -16,9 +17,11 @@ export function useStatusBanner() {
   const offline = useIsOffline();
   const signedIn = useSessionStore((s) => s.status === 'signedIn');
   const entries = useMyEntries();
+  // The page of a call says by itself when the internet is gone.
+  const inCall = usePathname() === '/call';
   const waiting = signedIn ? entries.filter((e) => e.state === 'waiting').length : 0;
   const failed = signedIn ? entries.filter((e) => e.state === 'failed').length : 0;
-  return { offline, waiting, failed, shown: offline || waiting + failed > 0 };
+  return { offline, waiting, failed, shown: !inCall && (offline || waiting + failed > 0) };
 }
 
 /**
@@ -30,6 +33,7 @@ export function StatusBanner() {
   const { t } = useTranslation();
   const { offline, waiting, failed, shown } = useStatusBanner();
   const insets = useSafeAreaInsets();
+  const belowCall = useCallBar();
   const pathname = usePathname();
   const count = waiting + failed;
 
@@ -52,7 +56,7 @@ export function StatusBanner() {
       style={[
         styles.banner,
         {
-          paddingTop: insets.top + Spacing.sm,
+          paddingTop: (belowCall ? 0 : insets.top) + Spacing.sm,
           backgroundColor: failed ? colors.dangerSoft : colors.warningSoft,
           borderBottomColor: failed ? colors.dangerBorder : colors.warningBorder,
         },

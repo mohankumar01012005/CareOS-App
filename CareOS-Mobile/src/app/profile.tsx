@@ -17,7 +17,7 @@ import { ROLE_ICONS } from '@/constants/roles';
 import { Spacing } from '@/constants/theme';
 import { makeStyles } from '@/hooks/use-theme';
 import { cleanPhone, showMobile } from '@/features/auth/schemas';
-import { openGoogle } from '@/features/auth/google';
+import { openSocial, SOCIAL_NAMES, socialErrorText } from '@/features/auth/social';
 import { useDeleteAccount } from '@/features/auth/use-delete-account';
 import { usePhoneLoginAvailable } from '@/features/auth/use-phone-login';
 import { useActiveCircle } from '@/features/circles/use-circles';
@@ -192,7 +192,7 @@ export default function ProfileScreen() {
                 onPress={() => setLinkOpen(true)}
               />
             ) : null}
-            {user?.loginPhone && (user.hasPassword !== false || user.googleLogin) ? (
+            {user?.loginPhone && (user.hasPassword !== false || user.googleLogin || user.facebookLogin) ? (
               <Button title={t('phoneLogin.turnOff')} variant="ghost" loading={unlink.isPending} onPress={() => unlink.mutate()} />
             ) : null}
           </View>
@@ -231,18 +231,19 @@ export default function ProfileScreen() {
   );
 }
 
-/** Explains what happens, asks for the password (or an SMS code or Google when there is none), and handles "hand over first". */
+/** Explains what happens, asks for the password (or an SMS code, Google or Facebook when there is none), and handles "hand over first". */
 function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const setActiveCircle = useSessionStore((s) => s.setActiveCircle);
   const user = useSessionStore((s) => s.user);
   const codePhone = user?.hasPassword === false ? user.loginPhone : null;
-  const byGoogle = user?.hasPassword === false && !codePhone && !!user.googleLogin;
+  const provider = user?.googleLogin ? 'google' : 'facebook';
+  const bySocial = user?.hasPassword === false && !codePhone && !!(user.googleLogin || user.facebookLogin);
   const [password, setPassword] = useState('');
 
   const { remove, confirm, confirmDialog } = useDeleteAccount();
-  const google = useMutation({ mutationFn: () => openGoogle('delete'), onSuccess: onClose });
+  const social = useMutation({ mutationFn: () => openSocial(provider, 'delete'), onSuccess: onClose });
 
   const handOver =
     remove.error instanceof ApiError && remove.error.code === 'HAND_OVER_FIRST'
@@ -301,18 +302,18 @@ function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onClose: (
               onReset={remove.reset}
             />
           ) : null}
-          {byGoogle ? (
+          {bySocial ? (
             <>
-              <AppText>{t('google.deleteIntro')}</AppText>
-              {google.error ? <Notice tone="danger" message={t(getErrorMessageKey(google.error))} /> : null}
+              <AppText>{t('social.deleteIntro', { name: SOCIAL_NAMES[provider] })}</AppText>
+              {social.error ? <Notice tone="danger" message={socialErrorText(t, social.error, provider)} /> : null}
               <Button
-                title={t('auth.socialWith', { name: 'Google' })}
-                loading={google.isPending}
-                onPress={() => google.mutate()}
+                title={t('auth.socialWith', { name: SOCIAL_NAMES[provider] })}
+                loading={social.isPending}
+                onPress={() => social.mutate()}
               />
             </>
           ) : null}
-          {codePhone || byGoogle ? null : (
+          {codePhone || bySocial ? null : (
             <>
               <PasswordInput
                 label={t('account.passwordLabel')}

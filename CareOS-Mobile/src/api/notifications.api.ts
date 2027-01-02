@@ -7,7 +7,7 @@ import type { Feeling } from './checkin.api';
 import type { ExpenseCategory } from './expenses.api';
 import type { VitalType } from './today.api';
 
-const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED', 'WITH_PATIENT_ASK', 'WITH_PATIENT_ANSWER', 'CHECK_IN', 'CHECK_IN_MISSED', 'CHECK_IN_REMINDER'] as const;
+const TYPES = ['TASK_ASSIGNED', 'NOTE_URGENT', 'VITAL_ABNORMAL', 'MEMBER_JOINED', 'DOSE_MISSED', 'STOCK_LOW', 'VISIT_SOON', 'SOS', 'SOS_OVER', 'VISIT_REQUEST', 'VISIT_REPLY', 'MEDICINE_CHANGED', 'EXPENSE_ADDED', 'WITH_PATIENT_ASK', 'WITH_PATIENT_ANSWER', 'CHECK_IN', 'CHECK_IN_MISSED', 'CHECK_IN_REMINDER', 'CALL_MISSED'] as const;
 export type NotificationType = (typeof TYPES)[number];
 
 export type AppNotification = {
@@ -36,6 +36,9 @@ export type AppNotification = {
     feeling?: Feeling | null;
     /** WITH_PATIENT_ANSWER */
     mode?: WithMode | null;
+    /** CALL_MISSED */
+    video?: boolean | null;
+    everyone?: boolean | null;
     /** Paise. */
     amount?: number | null;
     category?: ExpenseCategory | null;

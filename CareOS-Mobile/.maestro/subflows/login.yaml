@@ -11,3 +11,5 @@ appId: host.exp.exponent
 - tapOn:
     text: "Log in"
     below: "Password"
+# The phone asks for permissions at once. Its box hides the page below, so nothing else can be checked before it is gone.
+- runFlow: dismiss-popups.yaml
