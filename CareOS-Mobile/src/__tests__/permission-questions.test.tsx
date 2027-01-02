@@ -5,6 +5,9 @@ import type { PermissionQuestions as Questions } from '@/components/permissions/
 import type { Role } from '@/constants/roles';
 import '@/i18n';
 
+// Every start loads the app parts anew: slow the first time on a machine without a cache (GitHub).
+jest.setTimeout(60_000);
+
 type Answer = { granted: boolean; canAskAgain: boolean };
 const YES = { granted: true, canAskAgain: true };
 const NOT_YET = { granted: false, canAskAgain: true };
