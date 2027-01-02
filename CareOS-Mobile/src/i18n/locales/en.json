@@ -149,7 +149,7 @@
     "emailTaken": "This email is already used. Try logging in.",
     "loginWelcome": "Welcome back! Log in to continue.",
     "registerWelcome": "Your family’s care, in one place.",
-    "socialSoon": "{{name}} login is coming soon. Please use your email for now.",
+    "socialSoon": "{{name}} login is not available right now. It will be available after some time. Please use your email for now.",
     "socialWith": "Continue with {{name}}"
   },
   "validation": {

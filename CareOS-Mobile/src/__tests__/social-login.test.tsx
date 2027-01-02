@@ -92,16 +92,16 @@ describe('the Google button', () => {
     jest.mocked(isRunningInExpoGo).mockReturnValue(false);
   });
 
-  it('says "coming soon" while the server has no settings for it, and for Apple', async () => {
+  it('says "not available right now" while the server has no settings for it, and for Apple', async () => {
     social.startSocial.mockRejectedValue(new ApiError(503, 'GOOGLE_NOT_CONFIGURED', ''));
     const { getByLabelText, findByText } = await show(<SocialButtons />);
     await fireEvent.press(getByLabelText('Continue with Google'));
-    await findByText(/^Google login is coming soon/);
+    await findByText(/^Google login is not available right now/);
     social.startSocial.mockRejectedValue(new ApiError(503, 'FACEBOOK_NOT_CONFIGURED', ''));
     await fireEvent.press(getByLabelText('Continue with Facebook'));
-    await findByText(/^Facebook login is coming soon/);
+    await findByText(/^Facebook login is not available right now/);
     await fireEvent.press(getByLabelText('Continue with Apple'));
-    await findByText(/^Apple login is coming soon/);
+    await findByText(/^Apple login is not available right now/);
     expect(WebBrowser.openAuthSessionAsync).not.toHaveBeenCalled();
   });
 

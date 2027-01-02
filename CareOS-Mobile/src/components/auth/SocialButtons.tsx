@@ -6,8 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { ApiError } from '@/api/errors';
 import type { SocialProvider } from '@/api/social.api';
-import { AppText, Notice, OrDivider } from '@/components/ui';
-import { Appear } from '@/components/ui/Appear';
+import { Notice, OrDivider } from '@/components/ui';
 import { Pressable } from '@/components/ui/Pressable';
 import { LogoColors, Radius, Spacing } from '@/constants/theme';
 import { openSocial, SOCIAL_NAMES, socialErrorText } from '@/features/auth/social';
@@ -21,7 +20,7 @@ const PROVIDERS: Partial<Record<Name, SocialProvider>> = { Facebook: 'facebook',
 /** This server has no such login (yet). Older servers do not know the address at all. */
 const notReady = (error: unknown) => error instanceof ApiError && (error.code.endsWith('_NOT_CONFIGURED') || error.status === 404);
 
-/** "or" + Facebook, Google, Apple. Apple only says that it is coming, and so does one that the server has no settings for. */
+/** "or" + Facebook, Google, Apple. Apple only says that it is not available yet, and so does one that the server has no settings for. */
 export function SocialButtons() {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -53,13 +52,7 @@ export function SocialButtons() {
         ))}
       </View>
       {login.error && tried && !soon ? <Notice tone="danger" message={socialErrorText(t, login.error, tried)} /> : null}
-      {soon ? (
-        <Appear key={soon} from={-4} delay={0} accessibilityLiveRegion="polite">
-          <AppText variant="small" color="textSecondary" align="center">
-            {t('auth.socialSoon', { name: soon })}
-          </AppText>
-        </Appear>
-      ) : null}
+      {soon ? <Notice key={soon} message={t('auth.socialSoon', { name: soon })} /> : null}
     </View>
   );
 }
